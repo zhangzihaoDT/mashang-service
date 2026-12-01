@@ -1,0 +1,20 @@
+<section id="assign-week-distribution" data-viz-composition>
+  <div data-viz-container></div>
+  <script type="application/json" data-viz-chart>
+  {
+    "id":"assign-week-distribution-chart",
+    "title":"下发线索的周中与周末分布",
+    "description":"2025 W52：12月22—28日；2026 W47：11月16—22日。占比以当前可见类别为分母。",
+    "height":220,
+    "spec":{"type":"horizontalStackedBar100","y":"周次","x":["周中（周一至周五）","周末（周六、周日）"],"xLabel":"占全周线索比例","showValues":true,"showLegend":true,"sortOrder":"original"},
+    "columns":["周次","周中（周一至周五）","周末（周六、周日）"],
+    "rows":[["2025 W52",69468,28358],["2026 W47",65928,28590]]
+  }
+  </script>
+</section>
+<script type="module">
+  import { mountChart } from "https://persistent.oaistatic.com/plugins/visualize/charts/1.8.1/element.js";
+  const root = document.getElementById("assign-week-distribution");
+  const config = JSON.parse(root.querySelector("[data-viz-chart]").textContent);
+  mountChart(root.querySelector("[data-viz-container]"), config);
+</script>

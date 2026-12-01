@@ -1,0 +1,455 @@
+{
+  "ytd": {
+    "total": 70447,
+    "weekend": 28009,
+    "weekend_share": 0.39758967734608996,
+    "weekend_daily": 297.968085106383,
+    "weekday_daily": 182.92241379310346,
+    "ratio": 1.6289315176181924,
+    "days": 326
+  },
+  "this_week": {
+    "2026-11-16": 114,
+    "2026-11-17": 96,
+    "2026-11-18": 106,
+    "2026-11-19": 133,
+    "2026-11-20": 60,
+    "2026-11-21": 285,
+    "2026-11-22": 386
+  },
+  "this_week_stats": {
+    "total": 1180,
+    "weekend": 671,
+    "weekend_share": 0.5686440677966101,
+    "weekend_daily": 335.5,
+    "weekday_daily": 101.8,
+    "ratio": 3.295677799607073,
+    "days": 7
+  },
+  "previous_week_stats": {
+    "total": 1582,
+    "weekend": 890,
+    "weekend_share": 0.5625790139064475,
+    "weekend_daily": 445.0,
+    "weekday_daily": 138.4,
+    "ratio": 3.215317919075144,
+    "days": 7
+  },
+  "monthly": {
+    "2026-01": {
+      "total": 4072,
+      "weekend": 1801,
+      "weekend_share": 0.44228880157170924,
+      "weekend_daily": 200.11111111111111,
+      "weekday_daily": 103.22727272727273,
+      "ratio": 1.938548852683595,
+      "days": 31
+    },
+    "2026-02": {
+      "total": 2995,
+      "weekend": 1129,
+      "weekend_share": 0.37696160267111856,
+      "weekend_daily": 141.125,
+      "weekday_daily": 93.3,
+      "ratio": 1.512593783494105,
+      "days": 28
+    },
+    "2026-03": {
+      "total": 6428,
+      "weekend": 2928,
+      "weekend_share": 0.4555071561916615,
+      "weekend_daily": 325.3333333333333,
+      "weekday_daily": 159.0909090909091,
+      "ratio": 2.0449523809523806,
+      "days": 31
+    },
+    "2026-04": {
+      "total": 10756,
+      "weekend": 3499,
+      "weekend_share": 0.3253068055039048,
+      "weekend_daily": 437.375,
+      "weekday_daily": 329.8636363636364,
+      "ratio": 1.3259266914703045,
+      "days": 30
+    },
+    "2026-05": {
+      "total": 7891,
+      "weekend": 3543,
+      "weekend_share": 0.44899252312761373,
+      "weekend_daily": 354.3,
+      "weekday_daily": 207.04761904761904,
+      "ratio": 1.711200551977921,
+      "days": 31
+    },
+    "2026-06": {
+      "total": 6378,
+      "weekend": 2995,
+      "weekend_share": 0.4695829413609282,
+      "weekend_daily": 374.375,
+      "weekday_daily": 153.77272727272728,
+      "ratio": 2.4345994679278746,
+      "days": 30
+    },
+    "2026-07": {
+      "total": 5021,
+      "weekend": 2164,
+      "weekend_share": 0.4309898426608245,
+      "weekend_daily": 270.5,
+      "weekday_daily": 124.21739130434783,
+      "ratio": 2.1776338816940846,
+      "days": 31
+    },
+    "2026-08": {
+      "total": 6292,
+      "weekend": 2988,
+      "weekend_share": 0.47488874761602035,
+      "weekend_daily": 298.8,
+      "weekday_daily": 157.33333333333334,
+      "ratio": 1.8991525423728812,
+      "days": 31
+    },
+    "2026-09": {
+      "total": 7925,
+      "weekend": 1918,
+      "weekend_share": 0.24201892744479495,
+      "weekend_daily": 239.75,
+      "weekday_daily": 273.04545454545456,
+      "ratio": 0.8780589312468786,
+      "days": 30
+    },
+    "2026-10": {
+      "total": 6678,
+      "weekend": 2538,
+      "weekend_share": 0.38005390835579517,
+      "weekend_daily": 282.0,
+      "weekday_daily": 188.1818181818182,
+      "ratio": 1.498550724637681,
+      "days": 31
+    },
+    "2026-11": {
+      "total": 6011,
+      "weekend": 2506,
+      "weekend_share": 0.4169023456995508,
+      "weekend_daily": 358.0,
+      "weekday_daily": 233.66666666666666,
+      "ratio": 1.5320970042796007,
+      "days": 22
+    }
+  },
+  "periods": {
+    "Q1": {
+      "total": 13495,
+      "weekend": 5858,
+      "weekend_share": 0.4340866987773249,
+      "weekend_daily": 225.30769230769232,
+      "weekday_daily": 119.328125,
+      "ratio": 1.8881356956517361,
+      "days": 90,
+      "retail": {
+        "total": 12625,
+        "weekend": 5802,
+        "weekend_share": 0.4595643564356436,
+        "weekend_daily": 223.15384615384616,
+        "weekday_daily": 106.609375,
+        "ratio": 2.093191580513873,
+        "days": 90
+      },
+      "weekly_median_share": 0.47642967145790555,
+      "peak_weekend_weeks": 11,
+      "weeks": 12
+    },
+    "Q2": {
+      "total": 25025,
+      "weekend": 10037,
+      "weekend_share": 0.40107892107892107,
+      "weekend_daily": 386.03846153846155,
+      "weekday_daily": 230.58461538461538,
+      "ratio": 1.6741726714705099,
+      "days": 91,
+      "retail": {
+        "total": 24355,
+        "weekend": 9963,
+        "weekend_share": 0.4090741120919729,
+        "weekend_daily": 383.1923076923077,
+        "weekday_daily": 221.41538461538462,
+        "ratio": 1.730648971650917,
+        "days": 91
+      },
+      "weekly_median_share": 0.46828570446058304,
+      "peak_weekend_weeks": 9,
+      "weeks": 12
+    },
+    "Q3": {
+      "total": 19238,
+      "weekend": 7070,
+      "weekend_share": 0.36750181931593723,
+      "weekend_daily": 271.9230769230769,
+      "weekday_daily": 184.36363636363637,
+      "ratio": 1.4749279320285236,
+      "days": 92,
+      "retail": {
+        "total": 17680,
+        "weekend": 6748,
+        "weekend_share": 0.38167420814479636,
+        "weekend_daily": 259.53846153846155,
+        "weekday_daily": 165.63636363636363,
+        "ratio": 1.5669171662585495,
+        "days": 92
+      },
+      "weekly_median_share": 0.45025534140864326,
+      "peak_weekend_weeks": 10,
+      "weeks": 12
+    },
+    "Q4_to_date": {
+      "total": 12689,
+      "weekend": 5044,
+      "weekend_share": 0.39750965403105054,
+      "weekend_daily": 315.25,
+      "weekday_daily": 206.6216216216216,
+      "ratio": 1.5257357750163507,
+      "days": 53,
+      "retail": {
+        "total": 12008,
+        "weekend": 4940,
+        "weekend_share": 0.41139240506329117,
+        "weekend_daily": 308.75,
+        "weekday_daily": 191.02702702702703,
+        "ratio": 1.616263440860215,
+        "days": 53
+      },
+      "weekly_median_share": 0.524390243902439,
+      "peak_weekend_weeks": 5,
+      "weeks": 7
+    },
+    "first8weeks": {
+      "total": 7071,
+      "weekend": 3038,
+      "weekend_share": 0.4296422005374063,
+      "weekend_daily": 189.875,
+      "weekday_daily": 100.825,
+      "ratio": 1.8832134887180758,
+      "days": 56,
+      "retail": {
+        "total": 6855,
+        "weekend": 3006,
+        "weekend_share": 0.43851203501094094,
+        "weekend_daily": 187.875,
+        "weekday_daily": 96.225,
+        "ratio": 1.9524551831644583,
+        "days": 56
+      },
+      "weekly_median_share": 0.47460603218362596,
+      "peak_weekend_weeks": 7,
+      "weeks": 8
+    },
+    "previous8weeks": {
+      "total": 13186,
+      "weekend": 4450,
+      "weekend_share": 0.3374791445472471,
+      "weekend_daily": 278.125,
+      "weekday_daily": 218.4,
+      "ratio": 1.2734661172161172,
+      "days": 56,
+      "retail": {
+        "total": 11984,
+        "weekend": 4148,
+        "weekend_share": 0.346128170894526,
+        "weekend_daily": 259.25,
+        "weekday_daily": 195.9,
+        "ratio": 1.3233792751403777,
+        "days": 56
+      },
+      "weekly_median_share": 0.44389406782793484,
+      "peak_weekend_weeks": 6,
+      "weeks": 8
+    },
+    "last8weeks": {
+      "total": 13264,
+      "weekend": 5044,
+      "weekend_share": 0.38027744270205066,
+      "weekend_daily": 315.25,
+      "weekday_daily": 205.5,
+      "ratio": 1.5340632603406326,
+      "days": 56,
+      "retail": {
+        "total": 12371,
+        "weekend": 4940,
+        "weekend_share": 0.399320992644087,
+        "weekend_daily": 308.75,
+        "weekday_daily": 185.775,
+        "ratio": 1.6619566680123805,
+        "days": 56
+      },
+      "weekly_median_share": 0.49050742479033627,
+      "peak_weekend_weeks": 5,
+      "weeks": 8
+    },
+    "last4weeks": {
+      "total": 6963,
+      "weekend": 2834,
+      "weekend_share": 0.4070084733591843,
+      "weekend_daily": 354.25,
+      "weekday_daily": 206.45,
+      "ratio": 1.715911843061274,
+      "days": 28,
+      "retail": {
+        "total": 6614,
+        "weekend": 2748,
+        "weekend_share": 0.41548231025098276,
+        "weekend_daily": 343.5,
+        "weekday_daily": 193.3,
+        "ratio": 1.7770305225038798,
+        "days": 28
+      },
+      "weekly_median_share": 0.5434846289044433,
+      "peak_weekend_weeks": 3,
+      "weeks": 4
+    }
+  },
+  "series": {
+    "L6": {
+      "H1": {
+        "total": 3709,
+        "weekend": 1629,
+        "weekend_share": 0.4392019412240496,
+        "weekend_daily": 31.326923076923077,
+        "weekday_daily": 16.124031007751938,
+        "ratio": 1.942871671597633,
+        "days": 181
+      },
+      "H2": {
+        "total": 3656,
+        "weekend": 1523,
+        "weekend_share": 0.41657549234135666,
+        "weekend_daily": 36.26190476190476,
+        "weekday_daily": 20.70873786407767,
+        "ratio": 1.7510436898622552,
+        "days": 145
+      }
+    },
+    "LS6": {
+      "H1": {
+        "total": 17563,
+        "weekend": 8272,
+        "weekend_share": 0.47099014974662645,
+        "weekend_daily": 159.07692307692307,
+        "weekday_daily": 72.02325581395348,
+        "ratio": 2.2086883087851765,
+        "days": 181
+      },
+      "H2": {
+        "total": 17962,
+        "weekend": 6836,
+        "weekend_share": 0.38058122703485137,
+        "weekend_daily": 162.76190476190476,
+        "weekday_daily": 108.01941747572816,
+        "ratio": 1.5067837668952175,
+        "days": 145
+      }
+    },
+    "LS8": {
+      "H1": {
+        "total": 9320,
+        "weekend": 2884,
+        "weekend_share": 0.3094420600858369,
+        "weekend_daily": 55.46153846153846,
+        "weekday_daily": 49.89147286821706,
+        "ratio": 1.1116436391451927,
+        "days": 181
+      },
+      "H2": {
+        "total": 7446,
+        "weekend": 2613,
+        "weekend_share": 0.3509266720386785,
+        "weekend_daily": 62.214285714285715,
+        "weekday_daily": 46.922330097087375,
+        "ratio": 1.3258993231060272,
+        "days": 145
+      }
+    },
+    "LS9": {
+      "H1": {
+        "total": 7807,
+        "weekend": 3083,
+        "weekend_share": 0.3949020110157551,
+        "weekend_daily": 59.28846153846154,
+        "weekday_daily": 36.62015503875969,
+        "ratio": 1.6190117566599362,
+        "days": 181
+      },
+      "H2": {
+        "total": 2665,
+        "weekend": 1118,
+        "weekend_share": 0.4195121951219512,
+        "weekend_daily": 26.61904761904762,
+        "weekday_daily": 15.019417475728156,
+        "ratio": 1.7723089235694278,
+        "days": 145
+      }
+    }
+  },
+  "top_days": [
+    {
+      "index": "2026-09-23",
+      "locks": "3192",
+      "weekend": "False"
+    },
+    {
+      "index": "2026-04-16",
+      "locks": "2667",
+      "weekend": "False"
+    },
+    {
+      "index": "2026-11-05",
+      "locks": "1863",
+      "weekend": "False"
+    },
+    {
+      "index": "2026-04-18",
+      "locks": "710",
+      "weekend": "True"
+    },
+    {
+      "index": "2026-04-19",
+      "locks": "662",
+      "weekend": "True"
+    },
+    {
+      "index": "2026-04-17",
+      "locks": "592",
+      "weekend": "False"
+    },
+    {
+      "index": "2026-06-21",
+      "locks": "576",
+      "weekend": "True"
+    },
+    {
+      "index": "2026-11-15",
+      "locks": "564",
+      "weekend": "True"
+    },
+    {
+      "index": "2026-05-05",
+      "locks": "554",
+      "weekend": "False"
+    },
+    {
+      "index": "2026-10-07",
+      "locks": "542",
+      "weekend": "False"
+    },
+    {
+      "index": "2026-05-01",
+      "locks": "523",
+      "weekend": "False"
+    },
+    {
+      "index": "2026-04-26",
+      "locks": "512",
+      "weekend": "True"
+    }
+  ],
+  "zero_days": 0,
+  "weekly_spearman": -0.0021584952204748687
+}

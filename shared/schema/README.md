@@ -17,6 +17,7 @@
 | `model_positioning.yaml` | 车型定位知识 | `shared/loaders/model_positioning_loader.py` |
 | `store_info_schema.json` | 门店/经销商主数据字段与编码定义 | `shared/loaders/store_info_loader.py` |
 | `tp_and_mix_ways_schema.py` | 乘用车上险数据 6 张表的 grain / dimensions / metrics | `shared/loaders/tp_and_mix_ways_loader.py` |
+| `auto_show_calendar.json` | 国内主要车展档期（年度 / 名称 / 届次 / 起止日期 / 天数），供车展窗口相关分析引用 | 待接入；当前为纯数据契约 |
 | `schema.md` | 数据集字段级 schema（订单 / 线索 / 选配 / 库存 / 门店 / 群聊） | 人类查阅；`test_store_info_loader.py` 校验登记 |
 | `data_path.md` | 数据路径登记（行情/外部 original 文件） | `workspace/utils/paths.py`、`shared/loaders/store_info_loader.py` |
 

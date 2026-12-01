@@ -26,6 +26,7 @@ for path in (REPO, WS):
         sys.path.insert(0, str(path))
 
 from utils.monitors.series_group import apply_series_group_logic
+from utils.orders.filters import flag_test_orders
 from utils.paths import BUSINESS_DEFINITION_PATH
 from operators.product_attributes import UNKNOWN, resolve_product_attributes
 
@@ -341,6 +342,16 @@ def main():
 
     order = pd.read_parquet(ORDER_PARQUET)
     monthly_locked = select_monthly_locked_orders(order, start, end)
+    test_mask = flag_test_orders(monthly_locked, bd)
+    excluded_test_order_numbers = set(
+        monthly_locked.loc[test_mask, "order_number"].dropna().unique()
+    )
+    excluded_test_count = len(excluded_test_order_numbers)
+    # 按订单号剔除，避免同一订单存在多行时只过滤命中的那一行。
+    if excluded_test_order_numbers:
+        monthly_locked = monthly_locked[
+            ~monthly_locked["order_number"].isin(excluded_test_order_numbers)
+        ].copy()
     monthly_total = int(monthly_locked["order_number"].nunique())
     df = prepare_locked_orders(monthly_locked, bd, series_list)
     grand_total = int(df["order_number"].nunique())
@@ -443,6 +454,7 @@ def main():
     <strong>数据来源</strong>：{html.escape(source)}<br>
     <strong>时间窗口</strong>：{start.date()} 至 {(end - pd.Timedelta(days=1)).date()}（含首尾日期）<br>
     <strong>锁单口径</strong>：COUNTD(order_number)，筛选 lock_time 非空且落在统计窗口；未限定 order_type（非“用户车”订单亦纳入）<br>
+    <strong>测试单</strong>：按共享 flag_test_orders 规则剔除 {excluded_test_count:,} 单<br>
     <strong>代际范围</strong>：{html.escape(scope_desc)} · {html.escape(title_short)}<br>
     <strong>代际分类</strong>：共享业务定义 series_group_logic；车系族映射自动解析，族内按新到旧排序<br>
     <strong>动力分类</strong>：共享产品属性解析器；拆分代际按纯电/增程展示，动力未识别订单单列；合并代际不拆动力<br>
@@ -459,6 +471,7 @@ def main():
     output.write_text(html_report, encoding="utf-8")
     print(f"  HTML: {output.resolve()}")
     print(f"  时间窗口: {start.date()} 至 {(end - pd.Timedelta(days=1)).date()}")
+    print(f"  剔除测试单: {excluded_test_count:,} 单")
     print(f"  全部车型锁单: COUNTD(order_number) = {monthly_total:,}")
     print(f"  本报告纳入范围: {grand_total:,} 单")
     for family, members in family_groups:

@@ -16,6 +16,9 @@
 跨代际预售对比使用 [累计订单对比脚本](research_scripts/presale_cumulative_order_compare.py)。其他常用入口包括[线索转化](business_scripts/assign_conversion_analysis.py)、[配置渗透率](business_scripts/attribute_penetration_report.py)、[ATP 月报](business_scripts/atp_price_report.py)和[上险数据使用指南](../docs/业务能力/市场与竞争/tp_and_mix_ways_usage.md)。
 
 <a id="dsh-launch-monitor"></a>
+
+CDGMiX 月度车型锁单分布使用 [月度锁单报告脚本](research_scripts/CDGMiX.py)。从仓库根目录运行 `python workspace/research_scripts/CDGMiX.py --month YYYY-MM`，默认覆盖 LS6 和 L6 全部代际。
+
 ## DSH 只读查询示例 · LS9 上市以来累计锁单
 
 当工单询问累计锁单和其中的用户车锁单时，读取 Prepare 记录，在工单工作副本中使用已声明的 `officialQueries` 条目 `launch-monitor`。执行参数和结果字段以该工单的契约为准。

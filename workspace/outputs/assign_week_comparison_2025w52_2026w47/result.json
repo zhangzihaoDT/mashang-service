@@ -1,0 +1,240 @@
+{
+  "source": "/Users/zihao_/Documents/github/mashang-service/dataset/assign_data.csv",
+  "source_sha256": "ec4ef19bf53501f048c8c8cdc1b9efef35836ebed67984006cec71bc222757ec",
+  "source_file_modified": "2026-11-23T12:36:56.146573+08:00",
+  "date_coverage": [
+    "2023-01-01",
+    "2026-11-23"
+  ],
+  "definition": "ISO周；周中=周一至周五；周末=周六、周日；按下发日期汇总下发线索数；全渠道，无车型或地域过滤",
+  "checks": "两周各7天、日期唯一、所用线索字段无缺失且非负、分组加总与周总量一致",
+  "results": [
+    {
+      "week": "2025-W52",
+      "start": "2025-12-22",
+      "end": "2025-12-28",
+      "daily": [
+        {
+          "date": "2025-12-22",
+          "weekday": 1,
+          "count": 13642,
+          "share": 0.139451679512604
+        },
+        {
+          "date": "2025-12-23",
+          "weekday": 2,
+          "count": 14856,
+          "share": 0.15186146832130518
+        },
+        {
+          "date": "2025-12-24",
+          "weekday": 3,
+          "count": 14262,
+          "share": 0.14578946292396705
+        },
+        {
+          "date": "2025-12-25",
+          "weekday": 4,
+          "count": 12707,
+          "share": 0.1298938932390162
+        },
+        {
+          "date": "2025-12-26",
+          "weekday": 5,
+          "count": 14001,
+          "share": 0.14312146055240937
+        },
+        {
+          "date": "2025-12-27",
+          "weekday": 6,
+          "count": 14393,
+          "share": 0.1471285752254002
+        },
+        {
+          "date": "2025-12-28",
+          "weekday": 7,
+          "count": 13965,
+          "share": 0.14275346022529797
+        }
+      ],
+      "metrics": {
+        "下发线索数 (门店)": {
+          "total": 18669,
+          "weekday": 12254,
+          "weekend": 6415,
+          "weekend_share": 0.3436177620654561,
+          "weekday_daily": 2450.8,
+          "weekend_daily": 3207.5,
+          "weekend_to_weekday_daily_ratio": 1.3087563244654805
+        },
+        "下发线索数": {
+          "total": 97826,
+          "weekday": 69468,
+          "weekend": 28358,
+          "weekend_share": 0.2898820354506982,
+          "weekday_daily": 13893.6,
+          "weekend_daily": 14179.0,
+          "weekend_to_weekday_daily_ratio": 1.0205418322105142
+        },
+        "下发线索数（APP小程序)": {
+          "total": 7624,
+          "weekday": 5723,
+          "weekend": 1901,
+          "weekend_share": 0.24934417628541447,
+          "weekday_daily": 1144.6,
+          "weekend_daily": 950.5,
+          "weekend_to_weekday_daily_ratio": 0.8304211078105889
+        },
+        "下发线索数（平台)": {
+          "total": 35352,
+          "weekday": 25256,
+          "weekend": 10096,
+          "weekend_share": 0.2855849739760127,
+          "weekday_daily": 5051.2,
+          "weekend_daily": 5048.0,
+          "weekend_to_weekday_daily_ratio": 0.9993664871713652
+        },
+        "下发线索数（快慢闪)": {
+          "total": 5131,
+          "weekday": 3461,
+          "weekend": 1670,
+          "weekend_share": 0.3254726174235042,
+          "weekday_daily": 692.2,
+          "weekend_daily": 835.0,
+          "weekend_to_weekday_daily_ratio": 1.206298757584513
+        },
+        "下发线索数（直播）": {
+          "total": 11195,
+          "weekday": 8290,
+          "weekend": 2905,
+          "weekend_share": 0.2594908441268423,
+          "weekday_daily": 1658.0,
+          "weekend_daily": 1452.5,
+          "weekend_to_weekday_daily_ratio": 0.8760554885404102
+        }
+      }
+    },
+    {
+      "week": "2026-W47",
+      "start": "2026-11-16",
+      "end": "2026-11-22",
+      "daily": [
+        {
+          "date": "2026-11-16",
+          "weekday": 1,
+          "count": 13451,
+          "share": 0.14231151738293235
+        },
+        {
+          "date": "2026-11-17",
+          "weekday": 2,
+          "count": 12494,
+          "share": 0.1321864618379568
+        },
+        {
+          "date": "2026-11-18",
+          "weekday": 3,
+          "count": 12254,
+          "share": 0.1296472629552043
+        },
+        {
+          "date": "2026-11-19",
+          "weekday": 4,
+          "count": 13853,
+          "share": 0.14656467551154279
+        },
+        {
+          "date": "2026-11-20",
+          "weekday": 5,
+          "count": 13876,
+          "share": 0.14680801540447322
+        },
+        {
+          "date": "2026-11-21",
+          "weekday": 6,
+          "count": 14207,
+          "share": 0.1503099938636027
+        },
+        {
+          "date": "2026-11-22",
+          "weekday": 7,
+          "count": 14383,
+          "share": 0.15217207304428787
+        }
+      ],
+      "metrics": {
+        "下发线索数 (门店)": {
+          "total": 18527,
+          "weekday": 12013,
+          "weekend": 6514,
+          "weekend_share": 0.3515949695039672,
+          "weekday_daily": 2402.6,
+          "weekend_daily": 3257.0,
+          "weekend_to_weekday_daily_ratio": 1.355614750686756
+        },
+        "下发线索数": {
+          "total": 94518,
+          "weekday": 65928,
+          "weekend": 28590,
+          "weekend_share": 0.30248206690789053,
+          "weekday_daily": 13185.6,
+          "weekend_daily": 14295.0,
+          "weekend_to_weekday_daily_ratio": 1.0841372406261376
+        },
+        "下发线索数（APP小程序)": {
+          "total": 7617,
+          "weekday": 4935,
+          "weekend": 2682,
+          "weekend_share": 0.35210712879086253,
+          "weekday_daily": 987.0,
+          "weekend_daily": 1341.0,
+          "weekend_to_weekday_daily_ratio": 1.358662613981763
+        },
+        "下发线索数（平台)": {
+          "total": 34009,
+          "weekday": 24211,
+          "weekend": 9798,
+          "weekend_share": 0.2881002087682672,
+          "weekday_daily": 4842.2,
+          "weekend_daily": 4899.0,
+          "weekend_to_weekday_daily_ratio": 1.0117302052785924
+        },
+        "下发线索数（快慢闪)": {
+          "total": 3875,
+          "weekday": 2557,
+          "weekend": 1318,
+          "weekend_share": 0.3401290322580645,
+          "weekday_daily": 511.4,
+          "weekend_daily": 659.0,
+          "weekend_to_weekday_daily_ratio": 1.2886194759483771
+        },
+        "下发线索数（直播）": {
+          "total": 8055,
+          "weekday": 5774,
+          "weekend": 2281,
+          "weekend_share": 0.28317815021725634,
+          "weekday_daily": 1154.8,
+          "weekend_daily": 1140.5,
+          "weekend_to_weekday_daily_ratio": 0.9876169033598892
+        }
+      }
+    }
+  ],
+  "delta": {
+    "total": -3308,
+    "weekday": -3540,
+    "weekend": 232,
+    "weekend_share": 0.012600031457192351,
+    "weekday_daily": -708.0,
+    "weekend_daily": 116.0,
+    "weekend_to_weekday_daily_ratio": 0.06359540841562339
+  },
+  "growth": {
+    "total": -0.03381514116901441,
+    "weekday": -0.05095871480393854,
+    "weekend": 0.008181112913463462
+  },
+  "limitations": [
+    "仅比较指定两周，不代表全年变化或因果策略变化；渠道列不穷尽总线索，不能直接相加替代总量"
+  ]
+}

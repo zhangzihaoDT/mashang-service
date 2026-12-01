@@ -1,0 +1,352 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "weekend-concentration",
+      "title": "本周锁单与 YTD 周末集中度",
+      "queries": [
+        {
+          "id": "order-locks",
+          "source": {
+            "label": "Service 订单主表与业务定义",
+            "files": [
+              "dataset/order_data.parquet",
+              "shared/schema/reference/metric_definitions.md",
+              "shared/schema/business_definition.json"
+            ],
+            "metricDefinitions": [
+              {
+                "label": "锁单数",
+                "definition": "按 lock_time 的自然日归属，对 order_number 去重计数；全订单类型，不扣除后续退订。"
+              },
+              {
+                "label": "周末占比",
+                "definition": "周六与周日锁单数 / 同期全部锁单数。"
+              },
+              {
+                "label": "周末日均倍数",
+                "definition": "周末日均锁单 / 周一至周五日均锁单；周末按自然星期，不按调休工作日。"
+              }
+            ],
+            "filters": [
+              "车系、城市与订单类型：不限",
+              "YTD：2026-01-01 ≤ lock_time < 2026-11-23",
+              "完整周趋势：2026-01-05—2026-11-22"
+            ],
+            "caveats": [
+              "数据文件更新时间为北京时间 2026-11-23 12:36；最新锁单事件为当日 12:07:50，事件时间不等于采集截止时间。",
+              "历史结果来自当前快照，可能包含回填；本分析未验证历史每一天的独立刷新日志。",
+              "Q4 只截至 11 月 22 日。剔除上市日仅为敏感性分析，未排除完整上市期、节假日或其他营销活动，不能据此认定行为原因。"
+            ],
+            "evidenceFlow": [
+              {
+                "kind": "validation",
+                "text": "560229 行订单号全部唯一、无缺失；lock_time 无非空解析失败；YTD 326 天均有锁单。"
+              },
+              {
+                "kind": "validation",
+                "text": "独立调用 daily_lock_count.py 得到 11/16—11/22 共 1180 单，与逐日聚合一致。"
+              }
+            ]
+          },
+          "reportingPeriod": "2026-01-01—2026-11-22",
+          "methods": [
+            {
+              "language": "python",
+              "code": "df = pd.read_parquet('dataset/order_data.parquet', columns=['order_number','lock_time','order_type','series'])\ndf['lock_time'] = pd.to_datetime(df['lock_time'], errors='coerce')\nassert df.order_number.is_unique\ndf = df[df.lock_time.ge('2026-01-01') & df.lock_time.lt('2026-11-23')]\ndaily = df.groupby(df.lock_time.dt.normalize()).order_number.nunique().reindex(pd.date_range('2026-01-01','2026-11-22'), fill_value=0)\nweekend = daily.index.dayofweek >= 5\nweekend_share = daily[weekend].sum() / daily.sum()\nweekend_daily_ratio = daily[weekend].mean() / daily[~weekend].mean()"
+            }
+          ],
+          "columns": [
+            "week",
+            "total",
+            "weekend",
+            "share"
+          ],
+          "rows": [
+            {
+              "week": "2026-01-11",
+              "total": 937,
+              "weekend": 444,
+              "share": 0.4738527214514407
+            },
+            {
+              "week": "2026-01-18",
+              "total": 974,
+              "weekend": 463,
+              "share": 0.4753593429158111
+            },
+            {
+              "week": "2026-01-25",
+              "total": 1033,
+              "weekend": 509,
+              "share": 0.4927395934172314
+            },
+            {
+              "week": "2026-02-01",
+              "total": 1053,
+              "weekend": 414,
+              "share": 0.3931623931623931
+            },
+            {
+              "week": "2026-02-08",
+              "total": 1200,
+              "weekend": 573,
+              "share": 0.4775
+            },
+            {
+              "week": "2026-02-15",
+              "total": 599,
+              "weekend": 90,
+              "share": 0.1502504173622704
+            },
+            {
+              "week": "2026-02-22",
+              "total": 284,
+              "weekend": 153,
+              "share": 0.5387323943661971
+            },
+            {
+              "week": "2026-03-01",
+              "total": 991,
+              "weekend": 392,
+              "share": 0.3955600403632694
+            },
+            {
+              "week": "2026-03-08",
+              "total": 1240,
+              "weekend": 645,
+              "share": 0.5201612903225806
+            },
+            {
+              "week": "2026-03-15",
+              "total": 1390,
+              "weekend": 696,
+              "share": 0.5007194244604316
+            },
+            {
+              "week": "2026-03-22",
+              "total": 1245,
+              "weekend": 648,
+              "share": 0.5204819277108433
+            },
+            {
+              "week": "2026-03-29",
+              "total": 1854,
+              "weekend": 658,
+              "share": 0.354908306364617
+            },
+            {
+              "week": "2026-04-05",
+              "total": 1326,
+              "weekend": 484,
+              "share": 0.3650075414781297
+            },
+            {
+              "week": "2026-04-12",
+              "total": 1496,
+              "weekend": 657,
+              "share": 0.4391711229946524
+            },
+            {
+              "week": "2026-04-19",
+              "total": 5036,
+              "weekend": 1372,
+              "share": 0.2724384432088959
+            },
+            {
+              "week": "2026-04-26",
+              "total": 2397,
+              "weekend": 986,
+              "share": 0.4113475177304964
+            },
+            {
+              "week": "2026-05-03",
+              "total": 2317,
+              "weekend": 875,
+              "share": 0.3776435045317221
+            },
+            {
+              "week": "2026-05-10",
+              "total": 2111,
+              "weekend": 475,
+              "share": 0.2250118427285646
+            },
+            {
+              "week": "2026-05-17",
+              "total": 1467,
+              "weekend": 789,
+              "share": 0.5378323108384458
+            },
+            {
+              "week": "2026-05-24",
+              "total": 1427,
+              "weekend": 658,
+              "share": 0.4611072179397337
+            },
+            {
+              "week": "2026-05-31",
+              "total": 1488,
+              "weekend": 746,
+              "share": 0.5013440860215054
+            },
+            {
+              "week": "2026-06-07",
+              "total": 1508,
+              "weekend": 717,
+              "share": 0.4754641909814323
+            },
+            {
+              "week": "2026-06-14",
+              "total": 1523,
+              "weekend": 747,
+              "share": 0.4904793171372291
+            },
+            {
+              "week": "2026-06-21",
+              "total": 1883,
+              "weekend": 907,
+              "share": 0.4816781731279873
+            },
+            {
+              "week": "2026-06-28",
+              "total": 1169,
+              "weekend": 624,
+              "share": 0.5337895637296834
+            },
+            {
+              "week": "2026-07-05",
+              "total": 1137,
+              "weekend": 532,
+              "share": 0.4678979771328056
+            },
+            {
+              "week": "2026-07-12",
+              "total": 1063,
+              "weekend": 498,
+              "share": 0.4684854186265287
+            },
+            {
+              "week": "2026-07-19",
+              "total": 1348,
+              "weekend": 620,
+              "share": 0.4599406528189911
+            },
+            {
+              "week": "2026-07-26",
+              "total": 1129,
+              "weekend": 514,
+              "share": 0.4552701505757307
+            },
+            {
+              "week": "2026-08-02",
+              "total": 1095,
+              "weekend": 456,
+              "share": 0.4164383561643835
+            },
+            {
+              "week": "2026-08-09",
+              "total": 1098,
+              "weekend": 532,
+              "share": 0.4845173041894353
+            },
+            {
+              "week": "2026-08-16",
+              "total": 1136,
+              "weekend": 584,
+              "share": 0.5140845070422535
+            },
+            {
+              "week": "2026-08-23",
+              "total": 1523,
+              "weekend": 674,
+              "share": 0.4425476034143139
+            },
+            {
+              "week": "2026-08-30",
+              "total": 1896,
+              "weekend": 742,
+              "share": 0.3913502109704641
+            },
+            {
+              "week": "2026-09-06",
+              "total": 1204,
+              "weekend": 559,
+              "share": 0.4642857142857143
+            },
+            {
+              "week": "2026-09-13",
+              "total": 977,
+              "weekend": 435,
+              "share": 0.4452405322415558
+            },
+            {
+              "week": "2026-09-20",
+              "total": 775,
+              "weekend": 291,
+              "share": 0.3754838709677419
+            },
+            {
+              "week": "2026-09-27",
+              "total": 4577,
+              "weekend": 633,
+              "share": 0.1383001966353506
+            },
+            {
+              "week": "2026-10-04",
+              "total": 1947,
+              "weekend": 621,
+              "share": 0.3189522342064715
+            },
+            {
+              "week": "2026-10-11",
+              "total": 1969,
+              "weekend": 410,
+              "share": 0.2082275266632808
+            },
+            {
+              "week": "2026-10-18",
+              "total": 1268,
+              "weekend": 579,
+              "share": 0.4566246056782334
+            },
+            {
+              "week": "2026-10-25",
+              "total": 1117,
+              "weekend": 600,
+              "share": 0.5371530886302597
+            },
+            {
+              "week": "2026-11-01",
+              "total": 1312,
+              "weekend": 688,
+              "share": 0.524390243902439
+            },
+            {
+              "week": "2026-11-08",
+              "total": 2889,
+              "weekend": 585,
+              "share": 0.2024922118380062
+            },
+            {
+              "week": "2026-11-15",
+              "total": 1582,
+              "weekend": 890,
+              "share": 0.5625790139064475
+            },
+            {
+              "week": "2026-11-22",
+              "total": 1180,
+              "weekend": 671,
+              "share": 0.5686440677966101
+            }
+          ],
+          "preview": {
+            "kind": "aggregate",
+            "note": "46 个完整周的聚合结果；年初 1/1—1/4 计入 YTD，但不计入完整周趋势。",
+            "totalRows": 46
+          }
+        }
+      ]
+    }
+  ]
+}
