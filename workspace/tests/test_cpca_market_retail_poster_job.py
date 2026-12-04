@@ -325,3 +325,24 @@ def test_registered_contract_rejects_bad_input():
     assert invalid_date["summary_json"]["result"]["outcome"] == "invalid_parameters"
     unpinned_redraw = run_job(poster.JOB, {"mode": "render", "redraw": REDRAW})
     assert unpinned_redraw["summary_json"]["result"]["outcome"] == "invalid_parameters"
+
+
+def test_render_reuses_the_preflight_layout(job, monkeypatch, tmp_path):
+    prepared = tmp_path / "prepared.json"
+    monkeypatch.setenv("DSH_CPCA_PREPARED_BRIEFING", str(prepared))
+    assert invoke(mode="dry-run")["result"]["outcome"] == "preflight_passed"
+    saved = poster.read_json(prepared)
+    calls = stub_generation(monkeypatch)
+
+    def unexpected_layout(*args):
+        pytest.fail("render recalculated the preflight layout")
+
+    monkeypatch.setattr(poster, "prepare_layout", unexpected_layout)
+    monkeypatch.setenv("DSH_CPCA_PREPARED_SHA256", "0" * 64)
+    assert invoke(redraw=REDRAW)["result"]["outcome"] == "preflight_failed"
+    assert not calls
+    monkeypatch.setenv("DSH_CPCA_PREPARED_SHA256", poster.digest(prepared))
+    pending = invoke(redraw=REDRAW)
+    assert pending["result"]["outcome"] == "pending_review"
+    assert len(calls) == 1
+    assert poster.read_json(calls[0] / "briefing.json")["layout"] == saved["layout"]

@@ -144,7 +144,17 @@ def prepare_layout(edition, sections):
     return {"date_strip": date_strip, "sections": rows, "footer": footer}
 
 
-def prepare(selection):
+def load_assets():
+    try:
+        baseline, template, reference = drawing.load_assets(PROMPT_VERSION)
+    except (ValueError, KeyError, TypeError, OSError) as error:
+        raise JobFailure("baseline_invalid", str(error)) from error
+    if baseline["version"] != PROMPT_VERSION or generation.MODEL != MODEL or generation.EXPECTED_SIZE != SIZE:
+        raise JobFailure("baseline_invalid", "Prompt、模型或原生尺寸偏离正式基线")
+    return baseline, template, reference
+
+
+def prepare(selection, prepared_path=None):
     export_path = cpca.get_briefing_path()
     export = cpca.load_cpca_briefing(export_path)
     if selection == "latest":
@@ -157,6 +167,29 @@ def prepare(selection):
         )
     if edition is None:
         raise ValueError(f"CPCA 出口无此统计截止日：{selection}")
+
+    if prepared_path is not None:
+        data = prepared_path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != os.environ.get("DSH_CPCA_PREPARED_SHA256"):
+            raise ValueError("预检简报的 SHA-256 不匹配")
+        snapshot = json.loads(data)
+        expected_export = {
+            "path": str(export_path),
+            **{key: export[key] for key in ("contract", "schema_version", "generated_at", "source")},
+        }
+        if snapshot["business"] != edition or snapshot["export"] != expected_export:
+            raise ValueError("预检简报与锁定的数据出口不一致")
+        baseline, template, reference = load_assets()
+        execution = snapshot["execution"]
+        if (execution["acceptance_status"] != "preflight_passed" or
+                execution["requested_model"] != MODEL or
+                execution["prompt_version"] != PROMPT_VERSION or
+                execution["reference_version"] != REFERENCE_VERSION or
+                execution["prompt_sha256"] != baseline["prompt_sha256"] or
+                execution["reference_sha256"] != baseline["reference_sha256"] or
+                not snapshot["layout"]["sections"]):
+            raise ValueError("预检简报的绘图基线或排版无效")
+        return snapshot, template, reference
 
     cutoff = edition["edition"]
     validate_period(edition["period"], cutoff)
@@ -180,12 +213,7 @@ def prepare(selection):
         raise ValueError("缺少 v1 必需的最新区间")
 
     layout = prepare_layout(edition, sections)
-    try:
-        baseline, template, reference = drawing.load_assets(PROMPT_VERSION)
-    except (ValueError, KeyError, TypeError, OSError) as error:
-        raise JobFailure("baseline_invalid", str(error)) from error
-    if baseline["version"] != PROMPT_VERSION or generation.MODEL != MODEL or generation.EXPECTED_SIZE != SIZE:
-        raise JobFailure("baseline_invalid", "Prompt、模型或原生尺寸偏离正式基线")
+    baseline, template, reference = load_assets()
     snapshot = {
         "business": edition,
         "export": {
@@ -466,13 +494,17 @@ def run(args):
                 summary = EditionOutput(edition).review(args, run_id, child_id)
             else:
                 try:
-                    snapshot, template, reference = prepare(args.date)
+                    prepared = os.environ.get("DSH_CPCA_PREPARED_BRIEFING")
+                    prepared_input = Path(prepared) if prepared and args.mode == "render" else None
+                    snapshot, template, reference = prepare(args.date, prepared_input)
                 except (cpca.CpcaBriefingError, ValueError, KeyError, TypeError, OSError) as error:
                     raise JobFailure(getattr(error, "code", "preflight_failed"), str(error)) from error
                 edition = snapshot["business"]["edition"]
                 output = EditionOutput(edition)
                 published = output.check_published(recover=args.mode == "render")
                 if args.mode == "dry-run":
+                    if prepared:
+                        _atomic_json(Path(prepared), snapshot)
                     if not published:
                         previous = read_json(output.briefing) if output.briefing.is_file() else {}
                         inputs = ("business", "export", "layout")
