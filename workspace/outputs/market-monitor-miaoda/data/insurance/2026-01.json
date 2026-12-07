@@ -1,0 +1,130 @@
+{
+  "data": {
+    "metrics": {
+      "total_sales": 1388000,
+      "yoy_pct": 26.181818181818173,
+      "mom_pct": 1.7595307917888547,
+      "nev_penetration": 46,
+      "weighted_tp": 165000
+    },
+    "energy": [
+      {
+        "type": "燃油",
+        "sales": 749520,
+        "share_pct": 54
+      },
+      {
+        "type": "纯电",
+        "sales": 458040,
+        "share_pct": 33
+      },
+      {
+        "type": "插混",
+        "sales": 180440,
+        "share_pct": 13
+      }
+    ],
+    "brands": [
+      {
+        "brand": "模拟品牌 01",
+        "sales": 208200,
+        "share_pct": 15
+      },
+      {
+        "brand": "模拟品牌 02",
+        "sales": 194320,
+        "share_pct": 14
+      },
+      {
+        "brand": "模拟品牌 03",
+        "sales": 180440,
+        "share_pct": 13
+      },
+      {
+        "brand": "模拟品牌 04",
+        "sales": 166560,
+        "share_pct": 12
+      },
+      {
+        "brand": "模拟品牌 05",
+        "sales": 152680,
+        "share_pct": 11
+      },
+      {
+        "brand": "模拟品牌 06",
+        "sales": 138800,
+        "share_pct": 10
+      },
+      {
+        "brand": "模拟品牌 07",
+        "sales": 124920,
+        "share_pct": 9
+      },
+      {
+        "brand": "模拟品牌 08",
+        "sales": 111040,
+        "share_pct": 8
+      },
+      {
+        "brand": "模拟品牌 09",
+        "sales": 97160,
+        "share_pct": 7
+      },
+      {
+        "brand": "模拟品牌 10",
+        "sales": 83280,
+        "share_pct": 6
+      }
+    ]
+  },
+  "trend": [
+    {
+      "month": "2025-02",
+      "total_sales": 1124000
+    },
+    {
+      "month": "2025-03",
+      "total_sales": 1148000
+    },
+    {
+      "month": "2025-04",
+      "total_sales": 1172000
+    },
+    {
+      "month": "2025-05",
+      "total_sales": 1196000
+    },
+    {
+      "month": "2025-06",
+      "total_sales": 1220000
+    },
+    {
+      "month": "2025-07",
+      "total_sales": 1244000
+    },
+    {
+      "month": "2025-08",
+      "total_sales": 1268000
+    },
+    {
+      "month": "2025-09",
+      "total_sales": 1292000
+    },
+    {
+      "month": "2025-10",
+      "total_sales": 1316000
+    },
+    {
+      "month": "2025-11",
+      "total_sales": 1340000
+    },
+    {
+      "month": "2025-12",
+      "total_sales": 1364000
+    },
+    {
+      "month": "2026-01",
+      "total_sales": 1388000
+    }
+  ]
+}

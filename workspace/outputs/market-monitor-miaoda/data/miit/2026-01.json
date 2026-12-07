@@ -1,0 +1,48 @@
+{
+  "data": [
+    {
+      "brand": "模拟品牌 01",
+      "common_name": "模拟车型 01",
+      "model_code": "POC-2026-01-01",
+      "manufacturer": "模拟车企 01",
+      "stage": "proposed",
+      "batch_no": "901",
+      "publish_date": "2026-01-05",
+      "source": "mock",
+      "detail_url": null
+    },
+    {
+      "brand": "模拟品牌 02",
+      "common_name": "模拟车型 02",
+      "model_code": "POC-2026-01-02",
+      "manufacturer": "模拟车企 02",
+      "stage": "confirmed",
+      "batch_no": "901",
+      "publish_date": "2026-01-06",
+      "source": "mock",
+      "detail_url": null
+    },
+    {
+      "brand": "模拟品牌 03",
+      "common_name": "模拟车型 03",
+      "model_code": "POC-2026-01-03",
+      "manufacturer": "模拟车企 03",
+      "stage": "proposed",
+      "batch_no": "902",
+      "publish_date": "2026-01-07",
+      "source": "mock",
+      "detail_url": null
+    },
+    {
+      "brand": "模拟品牌 04",
+      "common_name": "模拟车型 04",
+      "model_code": "POC-2026-01-04",
+      "manufacturer": "模拟车企 04",
+      "stage": "confirmed",
+      "batch_no": "902",
+      "publish_date": "2026-01-08",
+      "source": "mock",
+      "detail_url": null
+    }
+  ]
+}
