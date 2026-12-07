@@ -6,7 +6,7 @@
 |---|---|
 | 查锁单、门店、库存、预售或上市；更新数据 | [业务任务索引](workspace/README.md)，按问题选命令，查看数据写入和飞书推送影响 |
 | 找数据、核对指标或上市日 | [数据集声明](dataset/updater/dataset_registry.py) · [字段与业务口径](shared/schema/README.md) |
-| 通过 Hub/Worker 运行固定任务 | [已发布 Job](jobs/config/jobs_config.json) · [调用方式与返回值](jobs/README.md) |
+| 通过 DSH-superagent 执行已授权固定任务 | [已发布 Job](jobs/config/jobs_config.json) · [调用方式与返回值](jobs/README.md) |
 | 让 dsh-superagent 查某代际上市以来锁单 | [LS9 查询示例与工单执行说明](workspace/README.md#dsh-launch-monitor) |
 | 开发业务脚本、维护共享算子或 OCR 等通用工具 | [工作区规则](workspace/AGENTS.md) · [共享层](shared/README.md) · [基础能力](capabilities/README.md) |
 | 查看月度乘用车上险与 MIIT 公告 | [中国乘用车市场观察台](apps/market_monitor/README.md) |
@@ -15,11 +15,13 @@
 
 **结果位置**　日常分析表、图、报告分别交付到 `workspace/outputs/{tables,charts,reports}/`。终端查询直接返回结果；DSH 只读查询使用工单指定的临时文件。
 
-**仓库边界**　Service 维护业务数据、计算和查询入口。Hub/Worker 负责调度，DSH 负责工单和只读工作副本。平级仓库 [mashang-miit](../mashang-miit) 维护 MIIT 公告采集、归档与 canonical 数据资产。[市场观察台](apps/market_monitor/README.md) 只读消费该数据资产。其他研究项目见下文「独立产品与研究仓库」。
+**当前架构**　mashang-Hub 已于 2026-12-02 退役，Hub Worker 已停止，Hub → Worker → OpenCode 链路不再有效。外部业务任务由 **DSH-superagent + 自建飞书应用**承接；DSH-superagent 负责其任务授权、触发、工单和只读工作副本，Service 提供确定性 Jobs 与业务能力。OpenCode 是独立的开发、维护及研究入口，不属于 Hub 运行链路。
+
+**仓库边界**　Service 维护业务数据、计算和查询入口。平级仓库 [mashang-miit](../mashang-miit) 维护 MIIT 公告采集、归档与 canonical 数据资产。[市场观察台](apps/market_monitor/README.md) 只读消费该数据资产。其他研究项目见下文「独立产品与研究仓库」。
 
 ## 项目定位与分层
 
-mashang-service 专注汽车业务数据生产、指标与分析。Service 维护从数据更新到业务计算的链路，并通过确定性 Job 向 Hub/Worker 提供稳定入口。
+mashang-service 专注汽车业务数据生产、指标与分析。Service 维护从数据更新到业务计算的链路，并通过确定性 Job 为 DSH-superagent 等明确授权的调用方提供稳定入口。
 
 | 职责 | 主要目录 | 维护内容 |
 |---|---|---|
@@ -101,7 +103,7 @@ dataset/
 .venv/
 ```
 
-否则部分脚本和 Runtime 路径解析可能失效。
+否则部分脚本的路径解析可能失效。
 
 ---
 
@@ -149,7 +151,7 @@ make jobs-list
 make jobs-run JOB=daily_lock_count JOB_PARAMS="--job-param date=2026-11-03"
 ```
 
-用于验证 `jobs/` 确定性执行契约（Hub/Worker 调用入口）。
+用于验证 `jobs/` 的确定性执行契约。外部业务任务由 DSH-superagent 按其授权规则调用；用户也可在明确授权下独立运行 CLI。
 
 ---
 
@@ -178,7 +180,8 @@ jobs
 其中：
 
 - Workspace 用于探索和沉淀能力；
-- Hub/Worker 通过已声明的 Job 调用稳定业务脚本，业务实现由 Workspace 维护。
+- DSH-superagent 仅通过已声明且获授权的 Job 调用稳定业务脚本；业务实现由 Workspace 维护。
+- 用户直接授权的 OpenCode 开发、维护和研究任务独立于外部业务任务入口。
 
 ---
 
@@ -227,7 +230,7 @@ workspace/eval/
 
 ---
 
-### Runtime 开发者
+### Service Job / 执行契约维护者
 
 重点关注：
 
@@ -256,7 +259,7 @@ shared/operators/
 jobs/
 ```
 
-这里存放确定性 Job Contract（供 Hub/Worker 调用）。
+这里存放确定性 Job Contract（供 DSH-superagent 等明确授权的调用方使用）。
 
 ---
 
@@ -282,7 +285,7 @@ workspace/research_scripts/
 workspace/business_scripts/
 ```
 
-标准 Runtime Script。
+标准业务脚本（`business_scripts/`）。
 
 ### Step 3
 
@@ -326,15 +329,13 @@ jobs
 
 `mashang-service` 的目标是构建一个面向汽车业务分析的 AI-native 数据服务系统。
 
-它支持：
+它提供：
 
-- 用自然语言描述业务问题；
-- 将问题解析为可执行分析上下文；
-- 调度标准化 Runtime Scripts；
-- 输出结构化 Result Contract；
-- 支持多轮追问；
-- 通过 Eval / Contract / Registry 管理能力质量；
-- 将成熟能力逐步产品化。
+- 业务脚本、指标口径、确定性 Jobs 和结构化 Result Contract；
+- Context Parser / Follow-up Eval 等自然语言上下文解析与多轮逻辑验证工具（不构成 Service 内部的生产任务路由运行时）；
+- DSH-superagent + 自建飞书应用按其授权规则调用确定性 Jobs；
+- OpenCode 作为独立的开发、维护及研究入口；
+- 通过 Eval / Contract / Registry 管理能力质量，并将成熟能力逐步产品化。
 
 核心思想是：
 
@@ -344,7 +345,7 @@ jobs
 而是在 Workspace 中持续沉淀业务能力，
 通过文档、脚本、Result Contract 和 Eval 管理质量，
 
-最终把成熟能力回流到 Runtime，
+最终把成熟能力通过确定性 Job Contract 提供给经授权的外部调用方，
 形成稳定可复用的产品能力。
 ```
 
@@ -418,7 +419,7 @@ mashang-service/
 │   └── search/            # 豆包 Global Search 检索原语
 │
 ├── workspace/     # 3. Daily Business Analytics Workspace（日常业务分析工具箱）
-│   ├── business_scripts/   #    高频确定业务分析，成熟后经 jobs/ 被 Hub 确定性调度
+│   ├── business_scripts/   #    高频确定业务分析，成熟后可经 jobs/ 按授权调用
 │   ├── research_scripts/
 │   ├── utility_scripts/
 │   ├── registry/
@@ -435,7 +436,7 @@ mashang-service/
 ```
 
 > 分层要点：`capabilities/`（Base Capabilities）与 `workspace/`（Daily Business Analytics）是两支平级的能力来源；
-> `jobs/`（确定性执行契约）供 Hub/Worker 调用 workspace 业务能力。
+> `jobs/`（确定性执行契约）为 DSH-superagent 等明确授权的调用方提供 workspace 业务能力入口。
 
 ## 独立产品与研究仓库
 
@@ -523,14 +524,14 @@ workspace/
 
 - 能力孵化（research_scripts → business_scripts）；
 - 数据探索；
-- Runtime Script 管理；
+- business / research / utility Script 管理；
 - Result Contract；
 - Eval；
 - Capability Registry；
 - 文档沉淀；
 - 能力治理。
 
-成熟后的 `business_scripts` 会被 Hub 经 `jobs/` 以确定性方式调用。
+成熟后的 `business_scripts` 可在完成契约、权限和副作用审查后，经 `jobs/` 提供确定性调用入口。
 
 ---
 
@@ -541,13 +542,12 @@ workspace/
 ```text
 jobs/
 ├── adapter.py              # execution contract：load_jobs / validate_params / run_job
-├── cli.py                  # Worker/Hub 调用入口（--job / --job-param / --list）
+├── cli.py                  # Service Job CLI（--job / --job-param / --list）
 ├── config/jobs_config.json # 声明式 job 定义
 └── tests/
 ```
 
-**确定性执行契约层**。运行时系统由 **Hub（Control Plane）+ Worker（Execution Gateway）+ OpenCode**
-组成，`jobs/` 是 service 侧唯一被调度的确定性边界：
+**确定性执行契约层**。mashang-Hub 已退役，`jobs/` 是 Service 对外提供的确定性执行边界，由 DSH-superagent 等调用方按自身授权规则使用：
 
 ```text
 jobs/
@@ -565,7 +565,7 @@ jobs 调用 workspace 已治理能力（不复制业务代码）；
 jobs 只做声明、校验、执行与结果契约，不做 NL 路由 / 会话 / 渲染 / UI。
 ```
 
-独立研究仓库的编排不在 service 内；service 只保留 workspace job 契约。
+独立研究仓库的编排不在 Service 内；Service 只保留 workspace Job 契约。OpenCode 独立承担开发、维护及研究执行，不是该 Job 的调度控制面。
 
 ---
 
@@ -620,10 +620,12 @@ jobs
 
 | Tier     | Directory           | Role         | Auto Schedulable | Default Eval |
 | -------- | ------------------- | ------------ | ---------------- | ------------ |
-| runtime  | `business_scripts/`  | 稳定分析能力 | yes              | yes          |
+| runtime* | `business_scripts/`  | 稳定分析能力 | yes              | yes          |
 | research | `research_scripts/` | 研究能力     | no               | no           |
 | utility  | `utility_scripts/`  | 工具脚本     | no               | no           |
 | legacy   | `legacy_scripts/`   | 历史脚本     | no               | no           |
+
+`runtime*` 仅是历史脚本 tier 名称，不代表 `mashang_runtime/`、`mashang_runtime_v2/` 或生产任务路由运行时仍在运行。
 
 原则：
 
@@ -730,7 +732,7 @@ make jobs-list
 make jobs-run JOB=daily_lock_count JOB_PARAMS="--job-param date=2026-11-03"
 ```
 
-> 普通问数不由 service 内部 Runtime 承担：运行时系统 = Hub（Control Plane）+ Worker（Execution Gateway）+ OpenCode。
+> 普通业务任务不由已退役的 Service 内部 Runtime 或 mashang-Hub 承担：外部任务入口为 DSH-superagent + 自建飞书应用；OpenCode 独立使用。
 
 ---
 
@@ -745,7 +747,7 @@ make jobs-run JOB=daily_lock_count JOB_PARAMS="--job-param date=2026-11-03"
 ```text
 shared              # shared business semantics
 workspace   # capability incubation and governance
-jobs                # deterministic execution contract (Hub/Worker)
+jobs                # deterministic execution contract (DSH-superagent / authorized callers)
 ```
 
 核心原则：
@@ -755,7 +757,7 @@ jobs                # deterministic execution contract (Hub/Worker)
 让 OpenCode 分析、写脚本、补文档、沉淀 Eval 和 Result Contract；
 
 当能力经过验证、使用频繁且业务口径稳定后，
-再经 jobs/ 契约被 Hub 确定性调度，成为真正的产品能力。
+再经 jobs/ 契约提供给 DSH-superagent 等明确授权的调用方，成为稳定可复用的产品能力。
 ```
 
 ---

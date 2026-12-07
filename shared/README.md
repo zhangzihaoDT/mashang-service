@@ -4,7 +4,7 @@ shared is the shared business logic and business definition layer.
 
 It is consumed by:
 - `workspace` — AI-native analysis workspace
-- `jobs` — deterministic execution contract (Hub/Worker)
+- `jobs` — deterministic execution contract for DSH-superagent and other explicitly authorized callers
 
 ## Contents
 

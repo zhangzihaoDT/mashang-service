@@ -79,6 +79,6 @@ Candidate 不设迁移截止时间；**在出现真实复用需求时**按本 RE
 
 ## 边界声明（本轮约定）
 
-- **编排边界**：运行时系统 = **Hub（Control Plane）+ Worker（Execution Gateway）+ OpenCode**；service 侧确定性边界是根目录 `jobs/`（声明式 service job + 状态/摘要/artifact 契约）。Base Capabilities 与 Daily Business Analytics（workspace 能力）供其上调用。
+- **调用边界**：mashang-Hub 已于 2026-12-02 退役，Hub Worker 已停止。当前外部业务任务由 DSH-superagent + 自建飞书应用承接；Service 侧确定性边界是根目录 `jobs/`（声明式 service job + 状态/摘要/artifact 契约）。DSH-superagent 自身负责授权、审批与任务编排；OpenCode 独立用于开发、维护及研究。Base Capabilities 与 Daily Business Analytics（workspace 能力）供经授权的调用方使用。
 - **独立研究仓库现状**：`auto_launch` / `product_expert` / `nev_apeal` 已迁至平级仓库；MIIT 在 `mashang-miit`，均不属于 Service 的能力或 Job 清单。
 - **不要**在 capabilities/ 里放业务规则、业务脚本或领域解析逻辑——那属于 `workspace/` 或独立研究仓库。

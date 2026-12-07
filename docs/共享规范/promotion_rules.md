@@ -3,7 +3,7 @@
 ## 能力生命周期
 
 ```
-research_script → business_script → jobs (产品化，Hub/Worker 调度)
+research_script → business_script → jobs (产品化；按授权供 DSH-superagent 等调用方使用)
                       ↑
                   utility_script (需包装)
                       ↑

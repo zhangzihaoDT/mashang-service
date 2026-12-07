@@ -667,7 +667,7 @@ def test_tableau_export_module_is_shared():
 
 
 def test_makefile_has_data_refresh_daily_and_allupdate():
-    """Makefile 存在 data-refresh-daily、allupdate 与 updateall(hub 别名) target。"""
+    """Makefile 存在 data-refresh-daily、allupdate 与 updateall(兼容别名) target。"""
     text = MAKEFILE_PATH.read_text()
     assert "data-refresh-daily:" in text
     assert "allupdate:" in text

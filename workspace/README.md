@@ -33,7 +33,7 @@ CDGMiX 月度车型锁单分布使用 [月度锁单报告脚本](research_script
 
 ## 数据更新与推送
 
-Scheduler、Daily pipeline、Full data update 和预售/上市监控的固定流程入口统一归类于 [plans/](plans/README.md)，机器可读目录为 [plans/catalog.json](plans/catalog.json)，供后续 DSH-superagent macOS App 对接。
+Scheduler、Daily pipeline、Full data update 和预售/上市监控的固定流程入口统一归类于 [plans/](plans/README.md)，机器可读目录为 [plans/catalog.json](plans/catalog.json)，供 DSH-superagent + 自建飞书应用按授权对接；外部任务的身份、审批与运行规则由 DSH-superagent 维护。
 
 以下操作按实际授权选择。向飞书写入前先预览并核对口径，正式推送遵守对应入口的新鲜度门槛。
 
@@ -49,6 +49,6 @@ Scheduler、Daily pipeline、Full data update 和预售/上市监控的固定流
 
 ## 维护与交付
 
-- 稳定业务脚本放在 [business_scripts](business_scripts)，预测与回测放在 [research_scripts](research_scripts)，整理和同步工具放在 [utility_scripts](utility_scripts)。能力成熟度查 [Workspace 注册表](registry/capability_registry.json)，能通过 Hub/Worker 调用的 Job 查 [Job 声明](../jobs/config/jobs_config.json)。
+- 稳定业务脚本放在 [business_scripts](business_scripts)，预测与回测放在 [research_scripts](research_scripts)，整理和同步工具放在 [utility_scripts](utility_scripts)。能力成熟度查 [Workspace 注册表](registry/capability_registry.json)；可供 DSH-superagent 按授权调用的 Job 见 [Job 声明](../jobs/config/jobs_config.json)。
 - 原始数据统一从根 `dataset/` 读取。临时分析写到 workspace 的 `scratch/`，业务表格、图和报告分别放在 workspace 的 `outputs/tables/`、`outputs/charts/`、`outputs/reports/`。导出时按脚本的 `--output` 约定指定位置。
 - 分析方法与专题手册见[文档索引](../docs/README.md)，结构化业务结果见 [Result Contract](../docs/共享规范/result_contract.md)。任务执行边界见[根 AGENTS](../AGENTS.md)和[Workspace AGENTS](AGENTS.md)。

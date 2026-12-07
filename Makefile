@@ -177,7 +177,7 @@ shared-audit:
 jobs-list:
 	$(PYTHON) -m jobs.cli --list
 
-## jobs — 执行一个 job（确定性执行契约；Hub/Worker 调用）
+## jobs — 执行一个 job（确定性执行契约；按调用方授权）
 ## 用法: make jobs-run JOB=daily_lock_count JOB_PARAMS="--job-param date=2026-11-03"
 jobs-run:
 	$(PYTHON) -m jobs.cli --job $(or $(JOB),daily_lock_count) $(JOB_PARAMS)
@@ -192,7 +192,7 @@ jobs-run:
 ##   make observe-dry-run    每日观察预检（read-only）
 ##   make observe-sync       每日观察同步（external write：飞书多维表 + 机器人）
 ##   make allupdate          全量更新 + 校验 = data-refresh + data-validate（local write）
-##   make updateall          allupdate 别名（hub 统一调度入口）
+##   make updateall          allupdate 兼容别名
 ##   make data-pipeline      data-refresh-daily → data-validate → observe-sync（local + external write；不含销售监控）
 ##   make daily-ops          data-pipeline + sales-monitor（local + external write；含飞书推送）
 ##
@@ -226,10 +226,10 @@ data-refresh:
 	$(PYTHON) dataset/updater/update_all_datasets.py $(if $(MOBILE),--mobile)
 
 ## 全量更新 + 校验（allupdate；写操作）：data-refresh + data-validate
-## hub 统一调度入口：一次完成 full scope 全量数据集刷新
+## canonical 全量更新入口：一次完成 full scope 全量数据集刷新
 allupdate: data-refresh data-validate
 
-## 全量更新 hub 别名（与 allupdate 等价）
+## 全量更新兼容别名（与 allupdate 等价）
 updateall: allupdate
 
 ## 数据集现状（只读）：逐数据集 行数 / 文件更新时间 / 数据最新时点，不触发数据源
@@ -519,7 +519,7 @@ help:
 	@echo "make capability-audit  Capability Audit"
 	@echo "make shared-audit     Shared Layer Audit"
 	@echo ""
-	@echo "=== jobs（确定性执行契约；Hub/Worker 调用）==="
+	@echo "=== jobs（确定性执行契约；按调用方授权）==="
 	@echo "make jobs-list        列出已声明确定性 job"
 	@echo "make jobs-run         JOB=daily_lock_count JOB_PARAMS=--job-param\ date=YYYY-MM-DD"
 	@echo ""
@@ -527,7 +527,7 @@ help:
 	@echo "make data-refresh-daily      仅刷新订单数据 + 下发线索（写操作；Daily pipeline 用）"
 	@echo "make data-refresh            全量刷新 dataset（写操作；含试驾 / 锁单归因）"
 	@echo "make allupdate               全量更新 + 校验 = data-refresh + data-validate（写操作）"
-	@echo "make updateall               allupdate 别名（hub 统一调度入口）"
+	@echo "make updateall               allupdate 兼容别名"
 	@echo "make data-validate           校验 dataset（只读）"
 	@echo "make observe-dry-run         每日观察预检（只读）"
 	@echo "make observe-sync            每日观察同步（写操作：飞书多维表 + 机器人）"

@@ -2,6 +2,8 @@
 
 审计日期 2026-11-27，业务日期均按北京时间。以 Service `845b6484623c` 和 DSH-superagent `ef6633f190a4` 的本机工作树为基线。Service 工作树已有 CPCA 海报相关改动，DSH 的 019 报告是本机工作文件。历史运行与离线回放分别标注。本次交付范围为文档，执行只读检查和历史快照查询。 [DSH 019 审计](../../dsh-superagent-prototype/docs/019-fast-path-business-job-audit.md)
 
+> **历史审计，不代表当前部署或授权状态。** 报告基线早于 2026-12-02 的 mashang-Hub 退役。本文涉及的 Hub Worker / 旧 DSH 部署、Ticket 与运行链路仅作为当时证据保留；当前外部业务任务由 DSH-superagent + 自建飞书应用承接，具体授权以 DSH-superagent 现行规则为准。
+
 ## 1. 成熟度与注册结论
 
 Ready 表示所列范围可由受管宿主直接调用，参数、回执、授权边界及验证证据足以确定性消费。Partial 表示已有业务能力，仍有会改变业务答案或写入终态的契约缺口。Missing 表示缺少必要的业务计算或执行能力。评级适用于 Service 交接，DSH 的生产路由验收另计。

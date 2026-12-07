@@ -20,7 +20,7 @@
 ### 设计原则
 
 - **不合并成一张宽表**：6 张表各有独立 grain，保持 Tableau 导出时的逻辑拆分，避免宽表冗余和歧义。
-- **workspace 和 Hub（经 `jobs/`）只消费 Parquet/Registry**，不直接读 raw_csv。
+- **workspace 和经授权的外部调用方（经 `jobs/`）只消费 Parquet/Registry**，不直接读 raw_csv。
 - **loader 不硬编码本机绝对路径**，基于 `__file__` 向上推导 service root。
 
 ### Grain 契约
@@ -142,7 +142,7 @@ Tableau 表头别名由 `COLUMN_ALIASES` 归一化，不依赖列出现顺序。
 
 ---
 
-## Hub / 其他上层如何读取
+## DSH-superagent / 其他授权上层如何读取
 
 与 workspace 导入方式一致：
 

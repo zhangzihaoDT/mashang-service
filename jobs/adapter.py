@@ -12,7 +12,7 @@ subprocess（无 shell）→ status/duration → artifact 探测 → 结构化�
 
 边界：业务逻辑留在各自目录（当前为 `workspace/…`），
 不复制进 jobs/；本 adapter 只负责「如何调用 + 收集状态/摘要/产物」。
-Hub 调度 / Worker 执行，service 侧只提供本契约。
+调用方由外部宿主按其授权规则管理；Service 侧只提供本确定性契约。
 """
 
 import json

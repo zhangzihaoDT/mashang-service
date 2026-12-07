@@ -2,7 +2,7 @@
 
 ## 用途
 
-定义脚本执行输出的标准 JSON 结构，供 follow-up runner、OpenCode、Hub/Worker、Feishu Bot 等消费端复用。
+定义脚本执行输出的标准 JSON 结构，供 follow-up runner、OpenCode、DSH-superagent + 自建飞书应用及其他遵循契约的消费端复用。结果协议不授予任何调用权限；外部身份与审批仍由 DSH-superagent 自身规则管理。
 
 ## 标准结构
 

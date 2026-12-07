@@ -2,6 +2,8 @@
 
 日期：2026-10-10，Asia/Shanghai。
 
+> **已退役部署的历史验收证据。** mashang-Hub 于 2026-12-02 正式退役，Hub Worker 已停止，相关 LaunchAgent 已禁用并归档。以下 Pod、镜像和 Worker 状态仅记录 2026-10-10 的当时事实；不得据此启动、恢复或认定该运行链路仍有效。
+
 - 源码提交：`5a176de1989af000d4d072d8edeb90cfbe3ff607`。
 - 镜像：`docker.io/byte1717712/mashang-hub:0.3.2-5a176de`，平台 `linux/amd64`。
 - 远端 manifest：`sha256:afb293d445f032ca3b96b21af5cf8d84de47a078a4a40f2487da7be273f4c2f8`。

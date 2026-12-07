@@ -25,7 +25,7 @@ mashang-service/                   # 总项目根目录
 ├── requirements.txt               # 共享依赖
 ├── shared/               # Semantic Foundation — operators / schema / reference docs，谨慎修改
 │
-├── jobs/                         # 确定性执行契约层：声明式 service job（Hub/Worker 调用）
+├── jobs/                         # 确定性执行契约层：供 DSH-superagent 等授权调用方使用
 │   └── README.md
 │
 ├── capabilities/                 # Base Capabilities（领域无关原语：OCR/Search/Notify…）
@@ -33,7 +33,7 @@ mashang-service/                   # 总项目根目录
 └── workspace/             # ← Daily Business Analytics Workspace（日常业务分析工具箱；当前所在目录）
 │   ├── AGENTS.md                  # 本文件
 │   ├── README.md
-│   ├── business_scripts/           # Core — Hub 经 jobs/ 可调度
+│   ├── business_scripts/           # Core — 稳定业务脚本，可按授权经 jobs/ 调用
 │   ├── research_scripts/          # Research — 预测/回测/释放曲线
 │   ├── utility_scripts/           # Utility — DataOps/SyncOps 工具
 │   ├── (scripts/ — 已删除)        # 原始混合池已删除
@@ -46,14 +46,20 @@ mashang-service/                   # 总项目根目录
 
 ## 工作原则
 
-**Hub 调度边界**：Hub 经 Worker 发出的任务统一为运行时任务。允许调用已有能力、读取数据/代码/文档、`python -c` 和临时 SQL/Python 分析；临时脚本及产物写入 workspace 的 `scratch/` 或 `outputs/`，业务数据按授权和既有契约更新。禁止修改项目源代码/模板/Agent 规则/开发配置/依赖/测试，禁止开发测试、重构、自动修复及 Git 变更操作。能力不足可临时分析，必须修改软件实现或遇到程序缺陷时报告问题。数据校验、业务口径检查、刷新校验、结果错误处理及推送前 dry-run 仍执行。下述代码沉淀与开发验证规则仅适用于独立开发任务；完整边界见根 `AGENTS.md` 的「Hub Runtime Execution Policy」。
+## 任务类型与授权边界
+
+- **外部业务任务**由 DSH-superagent + 自建飞书应用承接。DSH-superagent 自身的身份、授权、审批、工单和安全规则仍是权威；本仓库规则不替代、不放宽这些规则。只按任务明确授权调用现有脚本、Job、CLI 或 MCP，并执行数据新鲜度、字段与口径检查、刷新校验、Result Contract 错误处理及推送前 dry-run。
+- 外部业务任务不是软件开发：不得借业务任务修改项目源代码、模板、Agent 规则、开发配置、依赖或测试，也不得绕过 DSH-superagent 的授权路径扩大数据写入、飞书推送等副作用。允许的临时分析及产物按该任务契约写入 `scratch/` 或 `outputs/`。能力不足或发现程序缺陷时说明阻塞，交由用户另行授权开发。
+- **用户直接授权的 OpenCode 开发、维护或研究任务**，可在用户指定范围内读写代码/文档并按改动范围验证。生产数据写入或外部推送仍须单独明确授权并遵守既有契约。
+- OpenCode 是独立执行入口，不是 mashang-Hub / Hub Worker 的下游。Hub 已于 2026-12-02 退役；旧 `mashang_runtime/` 与 `mashang_runtime_v2/` 也保持退役。
+- 如果任务来源、授权范围或副作用不清，先向用户确认。
 
 1. **不要修改 dataset/ 下的原始数据**
 2. **不要移动 .env 或 .venv/**
 3. **优先使用已有 business_scripts/ / research_scripts/ / utility_scripts/ 脚本**
 4. **临时分析写入 outputs/，稳定后再沉淀到 business_scripts/**
 5. **所有分析结果说明数据来源、时间窗口、口径**
-6. **高频能力产品化路径**：先在 workspace 内沉淀（`business_scripts/`），供 Hub 经 `jobs/` 确定性调度；不要绕过 workspace 直接在 `jobs/` 中开发，也不把业务代码复制进 `jobs/`。
+6. **高频能力产品化路径**：先在 workspace 内沉淀（`business_scripts/`）；需要外部调用时，再按授权注册确定性 `jobs/` 契约并由 DSH-superagent 接入；不要绕过 workspace 直接在 `jobs/` 中开发，也不把业务代码复制进 `jobs/`。
 7. **验证范围与改动范围匹配**：先 `make verify-scope` 解析最小验证范围，再 `make verify` 执行；scope 外失败不算本次回归，扩大范围必须显式（`make verify-all`）。契约见 `.opencode/verification/README.md`。
    - 同一份代码只执行一次 scope 内检查；不要先单独运行 pytest，再让 `make verify` 重跑相同检查。只有后续代码变化、检查失败或未解决的问题才需要重跑。
    - 工作区含其他任务的未提交改动时，两个命令均传 `VERIFY_CHANGED="本次修改的文件路径列表"`，仅纳入本次文件；默认 worktree 范围会包含所有未提交改动。
@@ -209,7 +215,7 @@ from shared.loaders.tp_and_mix_ways_loader import (
 - 分析探索
 - 图表输出
 - 报告生成
-- 验证后为 Hub（经 `jobs/`）提供查询原型
+- 验证后为 DSH-superagent 等经授权调用方提供查询原型（通过 `jobs/` 契约）
 
 **不负责**：
 - 读取 Tableau raw_csv
@@ -234,7 +240,7 @@ from shared.loaders.tp_and_mix_ways_loader import (
 注意：
 - "数据更新并同步" 不是带日期条件的分析问题，不表示"只更新今天的数据"
 - "数据更新并同步 <代际> 上市/小订/预售监控" 指 `monitor-sync` 走廊：**仅刷新订单表**（非全量 `data-refresh`）→ 计算 → 推送/dry-run
-- service 的 `jobs/` 层不响应这个指令（Hub/Worker 负责调度触发）
+- service 的 `jobs/` 层不响应这个自然语言指令；外部任务由 DSH-superagent 按其授权和任务编排规则处理
 - "小订监控" 默认指**指定代际预售快照**（`presale-snapshot`），不是当前 active 阶段监控（`sales-monitor`）。指定代际已进入 `launch` 阶段时，仍可用 `presale-snapshot` 发送上市日最终预售快照，并标注统计截止时间、预售窗口、当前阶段。
 
 ## Visual Identity Usage

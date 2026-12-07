@@ -1,8 +1,10 @@
-# Architecture Baseline — Service 边界封板
+# Architecture Baseline — Service 历史边界基线（已被后续退役声明取代）
 
 > 记录日期: 2026-10-07
 > 架构 tag: `arch-service-boundary-v1`
 > 目的: 冻结「mashang-service 只保留业务能力 + 确定性 Job Contract」这一架构边界。
+
+> **历史记录，不是现行运行架构。** 本文保留 2026-10 至 2026-11 的 Service/Hub Worker 迁移与验收事实。mashang-Hub 已于 2026-12-02 退役，Hub Worker 已停止并归档，文中 Hub/Worker 调度、部署及工作区发现链路均为历史状态，不得作为当前调用入口或任务授权依据。当前外部业务任务由 DSH-superagent + 自建飞书应用承接；OpenCode 独立用于开发、维护及研究。
 
 ## 2026-11-05 工作区归并
 
@@ -30,7 +32,7 @@ Hub Worker 的默认产物目录声明已加入 `workspace/outputs`。部署 Wor
 
 以下章节记录此前的拆分基线。
 
-## 1. 运行时边界
+## 1. 退役前运行时边界（历史）
 
 运行时系统不再是 service 内的 Python package，而是：
 

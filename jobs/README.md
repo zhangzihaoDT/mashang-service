@@ -3,13 +3,15 @@
 Service 侧唯一的 **确定性 job 执行边界**（当前承载 workspace 业务能力）。
 
 ```text
-mashang-hub (Control Plane)  ──调度──▶  Worker (Execution Gateway)  ──调用──▶  jobs/ (确定性执行契约)
+DSH-superagent + 自建飞书应用  ──按授权调用──▶  jobs/ (确定性执行契约)
 ```
+
+> mashang-Hub 已于 2026-12-02 退役，Hub Worker 已停止；旧 Hub → Worker → OpenCode 链路不再有效。OpenCode 是独立的开发、维护及研究入口。DSH-superagent 的身份、审批和任务授权规则由其自身维护，本 Service 契约不替代或放宽。
 
 ## 定位
 
 - **只负责** job 的声明、参数校验与确定性执行，以及状态/摘要/artifact 契约。
-- **不负责** 自然语言路由、多轮会话、答案渲染、UI/CLI 交互；这些由 Hub / Worker / OpenCode 承担。
+- **不负责** 外部身份授权、任务审批、自然语言路由、多轮会话、答案渲染或 UI；这些由 DSH-superagent + 自建飞书应用及其宿主规则承担。OpenCode 独立用于开发、维护及研究。
 - 业务逻辑留在各项目目录（当前为 `workspace/…`），不复制进本目录。
 
 ## 结构
@@ -17,7 +19,7 @@ mashang-hub (Control Plane)  ──调度──▶  Worker (Execution Gateway)  
 ```text
 jobs/
 ├── adapter.py              # execution contract：load_jobs / validate_params / run_job
-├── cli.py                  # Worker/Hub 调用入口（--job / --job-param / --list）
+├── cli.py                  # Service Job CLI（--job / --job-param / --list）
 ├── production.py           # 受控生产写入：固定 job、主 checkout 校验、锁、超时、data-status 核验
 ├── config/jobs_config.json # 声明式 job 定义（argv 模板 / cwd / 参数白名单 / artifact）
 └── tests/                  # hermetic 契约测试

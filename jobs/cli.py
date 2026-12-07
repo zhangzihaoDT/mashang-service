@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""jobs — Worker / Hub 调用入口（确定性执行，无自然语言路由）。
+"""jobs — Service Job CLI（确定性执行，无自然语言路由或宿主授权）。
 
 用法:
     python -m jobs.cli --job daily_lock_count --job-param date=2026-11-03

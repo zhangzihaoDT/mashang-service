@@ -19,19 +19,15 @@ mashang-service 根目录是 **Agent Harness / service 宿主层**，承载以�
 
 Agent 工作边界：**启动在根目录，工作在 `workspace/`**。
 
-## Hub Runtime Execution Policy
+## 当前架构与任务授权边界
 
-从 mashang-hub 经 Worker 发起的任务统一为 `runtime_execution`（运行时任务），不进行软件开发；会话历史中的开发行为或旧的“只能调用已有能力”约定不改变本轮边界。
+- **mashang-Hub 已于 2026-12-02 退役**；Hub Worker 已停止，相关 LaunchAgent 已禁用并归档。Hub → Worker → OpenCode 不再是有效运行链路。`mashang_runtime/` 与 `mashang_runtime_v2/` 也继续保持退役状态。
+- 当前外部业务任务入口为 **DSH-superagent + 自建飞书应用**。DSH-superagent 负责其任务触发、身份/权限、审批与工单等宿主职责；调用 Service 时只使用现有、明确授权的 Jobs/脚本及契约。Service 文档不覆盖、不替代或放宽 DSH-superagent 自身的授权与安全规则。
+- **DSH-superagent 发起的外部业务任务**是业务执行，不是软件开发。按该任务的授权范围调用现有能力，遵守数据新鲜度、字段与口径检查、刷新校验、Result Contract 错误处理及推送前 dry-run；不得借业务任务修改程序、Agent 规则、开发配置、依赖或测试，也不得绕过 DSH 的授权路径扩大副作用。能力不足或发现程序缺陷时，说明阻塞并交由用户另行授权开发，不宣称未完成任务成功。
+- **用户直接授权的 OpenCode 开发、维护或研究任务**可在明确范围内修改代码/文档并按改动范围验证。生产数据写入、飞书推送等业务副作用仍须另有明确授权并遵守既有契约。
+- OpenCode 保留为独立的开发、维护及研究执行入口，不再被描述为 Hub Worker 的下游运行时。若任务来源或授权边界不清，先向用户确认。
 
-- 可以调用已有脚本、Job、CLI 或 MCP，读取数据、代码和业务文档。
-- 可以使用 `python -c`、临时 SQL/Python 分析脚本完成必要的数据处理、统计分析和报告生成；临时脚本及 CSV、Markdown、图表等产物写入工作空间规定的 `scratch/` 或 `outputs/`。
-- 业务操作可以按照授权和既有契约更新业务数据，不得擅自修改程序实现。
-- 不得修改项目源代码、模板、Agent 规则、开发配置、依赖或测试文件，不得执行开发测试、重构、自动修复 Bug 或 Git 暂存、提交、推送、重置等仓库变更操作，也不得通过 bash、Python、MCP 或委派绕过边界。
-- 不运行 pytest、开发 eval、`make verify-scope`、`make verify`、`make verify-all` 或 CI。工作区已有未提交改动不触发开发验证。
-- 能力自身的数据新鲜度、字段与口径检查、刷新校验、Result Contract 错误处理和推送前 dry-run 仍须执行。
-- 现有能力不足时，可在上述边界内临时分析；若必须修改软件实现或发现程序缺陷，应报告问题及所需开发改动，转交独立开发任务，不擅自进入开发流程或宣称未完成的任务成功。
-
-以下代码开发与验证规则适用于仓库内的独立开发任务；不适用于 Hub 的运行时任务。
+本指南中的代码开发与验证规则适用于用户直接授权的独立开发任务；外部 DSH 业务任务遵循上述业务执行边界。
 
 ## 项目定位
 
@@ -39,14 +35,15 @@ mashang-service 是一个**汽车业务数据分析项目**，包含以下分支
 
 | 分支 | 目录 | 定位 |
 |------|------|------|
-| **Jobs** | `jobs/` | 确定性执行契约层：声明式 job + 参数白名单 + 固定执行入口 + 状态/摘要/artifact 契约（Hub/Worker 调用） |
+| **Jobs** | `jobs/` | 确定性执行契约层：声明式 job + 参数白名单 + 固定执行入口 + 状态/摘要/artifact 契约（供 DSH-superagent 等明确授权的调用方使用） |
 | **Workspace** | `workspace/` | **Daily Business Analytics Workspace** —— 日常业务分析工具箱（research → business → eval） |
 | **Shared** | `shared/` | Semantic Foundation —— 共享 operator/schema 层（非默认工作区） |
 | **Base Capabilities** | `capabilities/` | 领域无关基础能力层（OCR/Search/Notify 等），与日常业务分析能力平级，供 workspace / jobs / 独立研究仓库复用 |
 
-> 旧 `mashang_runtime/`（legacy frozen Runtime）与 `mashang_runtime_v2/`（NL 问数 Runtime）均已退役移除：
-> 运行时系统由 **Hub（Control Plane）+ Worker（Execution Gateway）+ OpenCode** 共同组成；
-> service 侧只保留「业务能力 + 确定性 Job Contract」，即 `workspace/` + `jobs/`。
+> `mashang_runtime/`（legacy frozen Runtime）、`mashang_runtime_v2/`（NL 问数 Runtime）及 mashang-Hub 均已退役。
+> 当前外部业务任务由 **DSH-superagent + 自建飞书应用**承接；OpenCode 独立用于开发、维护及研究。
+> Service 维护「业务能力 + 确定性 Job Contract」，即 `workspace/` + `jobs/`，不承担已退役 Hub 的控制面职责。
+> `workspace/business_scripts/` 在部分脚本分层文档中的 `runtime` 是历史 tier 名称，不代表旧 Runtime 软件包或任务路由运行时仍在运行。
 > 独立研究仓库（`mashang-auto-launch` / `mashang-product-expert` / `mashang-nev-apeal` / `mashang-miit`）与 service 平级维护。
 
 **共享底座**：
@@ -73,7 +70,7 @@ mashang-service 是一个**汽车业务数据分析项目**，包含以下分支
 ## 工作原则
 
 1. **新分析能力**：优先进入 `workspace/`
-2. **运行时分层**：旧 `mashang_runtime/`（legacy frozen）与 `mashang_runtime_v2/`（NL 问数）均已退役移除。运行时系统 = **Hub（Control Plane）+ Worker（Execution Gateway）+ OpenCode**；service 侧只保留业务能力 + 确定性 `jobs/` contract。operators/schema 的 canonical 位置是 `shared/`。
+2. **运行时分层**：`mashang_runtime/`、`mashang_runtime_v2/` 与 mashang-Hub 均已退役；Hub Worker 已停止，Hub → Worker → OpenCode 链路失效。当前外部业务任务入口为 DSH-superagent + 自建飞书应用；OpenCode 是独立的开发、维护及研究入口。Service 保留业务能力 + 确定性 `jobs/` contract，operators/schema 的 canonical 位置是 `shared/`。
 3. **不要移动 `dataset/` `.env` `.venv/`**
 4. **不要在 `jobs/` 中做临时分析**（jobs 只承接确定性执行契约）
 5. **不要在 workspace 中引入破坏 `jobs/` 契约的改动**
@@ -83,7 +80,7 @@ mashang-service 是一个**汽车业务数据分析项目**，包含以下分支
 9. **新分析能力优先沉淀到 `workspace/business_scripts/ + workspace/research_scripts/ + docs/ + workspace/eval/`**
 10. **验证范围必须与改动范围匹配**：改动后先 `make verify-scope` 解析本次改动的最小验证范围，再 `make verify` 执行。**scope 外失败不算本次回归**；扩大范围必须显式（`make verify-all` / `--include`），不得把「充分验证」等价成「跑全量 pytest / `make ci`」。契约见 `.opencode/verification/README.md`。
     同一份代码的相同检查只执行一次，不要在 `make verify` 前单独重复运行它包含的 pytest。存在其他任务的未提交改动时，两步都用 `VERIFY_CHANGED="本次修改的文件路径列表"` 限定范围。
-11. **能力产品化路径**：workspace 中验证稳定的能力先成为 `business_scripts`，供 Hub 经 `jobs/` 确定性调度；不要绕过 workspace 直接在 `jobs/` 或独立研究仓库中重复实现业务分析逻辑。
+11. **能力产品化路径**：workspace 中验证稳定的能力先成为 `business_scripts`，需要对外执行时再按授权注册为确定性 `jobs/` 契约，供 DSH-superagent 等明确授权的调用方使用；不要绕过 workspace 直接在 `jobs/` 或独立研究仓库中重复实现业务分析逻辑。
 12. **`shared/` 边界**：共享 operator/schema 层，不应随意修改。如修改需说明影响范围，并同步相关测试。
 13. **MCP 边界**：MCP 能力由根目录统一提供（`.opencode/` / `opencode.jsonc`），workspace 只消费能力。不得将本地 profile、cookies、API key、incoming 原始数据等提交进仓库。
 14. **`capabilities/` 边界**：Base Capabilities 是领域无关基础能力层。新基础能力先以 `capabilities/ocr/` 为样板归位并自描述（接口 + provider + mock + tests + 消费方记录）；不要在 capabilities/ 中写入业务规则或领域解析逻辑。OCR 已从历史根 `ocr/` 迁移至此（namespace `capabilities.ocr`）。
@@ -101,7 +98,7 @@ mashang-service 是一个**汽车业务数据分析项目**，包含以下分支
 4. **不要编造数据**：在数据无法支撑结论时，明确说明"无数据/数据不足"。
 5. **所有分析结果必须说明来源**：包括数据源、过滤条件、时间窗口、指标口径。
 6. **临时代码放 `scratch/` 或 `outputs/`**，稳定脚本再沉淀到 `workspace/{business_scripts,research_scripts,utility_scripts}/`。
-7. **高频能力先在 workspace 内沉淀**：高频分析路径先沉淀到 `workspace/business_scripts/`，供 Hub 经 `jobs/` 确定性调度；业务代码不复制进 `jobs/`。
+7. **高频能力先在 workspace 内沉淀**：高频分析路径先沉淀到 `workspace/business_scripts/`；需外部调用时再通过 `jobs/` 声明确定性契约并按 DSH-superagent 授权接入；业务代码不复制进 `jobs/`。
 8. **回答数据问题前，先看 `docs/共享规范/data_dictionary.md`、`shared/schema/schema.md` 和 `shared/schema/reference/metric_definitions.md`**，确认字段名和口径。
 9. **对标准分析问题，优先调用 `workspace/{business_scripts,research_scripts,utility_scripts}/` 下已有脚本**，不要重复造轮子。
 10. **如果脚本缺少参数，先小范围补充 CLI 参数，不要重写脚本**。
@@ -334,7 +331,7 @@ mashang-service/
 ├── docs/                  ← 项目文档与业务手册
 ├── shared/        ← 共享 operator/schema（非默认工作区）
 │
-├── jobs/                  ← 确定性执行契约层（Hub/Worker 调用的 job）
+├── jobs/                  ← 确定性执行契约层（供 DSH-superagent 等授权调用方使用）
 │   └── README.md          ← jobs 说明
 │
 ├── capabilities/          ← Base Capabilities（领域无关原语：OCR/Search/Notify/Diagram/Feishu）
@@ -342,7 +339,7 @@ mashang-service/
 └── workspace/     ← Daily Business Analytics Workspace（日常业务分析工具箱）
     ├── AGENTS.md          ← Workspace Agent 指南
     ├── README.md
-    ├── business_scripts/    ← business tier（可被 Hub 经 jobs/ 调度）
+    ├── business_scripts/    ← business tier（稳定业务能力；外部调用经授权 jobs/）
     ├── research_scripts/   ← research tier（预测/回测/报告）
     ├── utility_scripts/    ← utility tier（DataOps/SyncOps/生成/检查）
     ├── eval/               ← Eval 测试框架
@@ -362,7 +359,7 @@ mashang-service/
 |------|----------------|-----------------|-----------|
 | Daily 数据集刷新（订单 + 下发线索） | `make data-refresh-daily` | — | local write |
 | 全量数据集刷新 | `make data-refresh` | `dataset-update` | local write |
-| 全量更新 + 校验（hub 统一入口） | `make allupdate` | `updateall` | local write |
+| 全量更新 + 校验（canonical 入口） | `make allupdate` | `updateall`（兼容别名） | local write |
 | 数据集校验 | `make data-validate` | `dataset-validate` | read-only |
 | 每日观察预检 | `make observe-dry-run` | `daily-observation-dry-run` | read-only |
 | 每日观察同步 | `make observe-sync` | `daily-observation-sync` | Feishu write（多维表 + 机器人） |
@@ -439,7 +436,7 @@ mashang-service/
 | 每日观察 | `python workspace/utility_scripts/skills_order_observation_daily.py` | utility |
 | 达成率预警 | `python workspace/utility_scripts/skills_attainment_rate_alert.py --days 10` | utility |
 | 数据更新并同步 | `make data-pipeline`（写操作；**仅刷新订单 + 下发线索**；旧名 `daily-data-pipeline`；办公网不可达时自动回退移动链路，可 `MOBILE=1` 强制） | DataOps |
-| 全量更新 + 校验 | `make allupdate`（写操作：`data-refresh` + `data-validate`；含试驾 / 锁单归因“更新 + 整理”；hub 调度别名 `make updateall`） | DataOps |
+| 全量更新 + 校验 | `make allupdate`（写操作：`data-refresh` + `data-validate`；含试驾 / 锁单归因“更新 + 整理”；`make updateall` 为兼容别名） | DataOps |
 | 数据更新 + 监控推送 | `make daily-ops`（写操作：data-pipeline + sales-monitor） | DataOps |
 | 预检数据 | `make data-pipeline-dry-run`（只读；旧名 `daily-data-pipeline-dry-run`） | DataOps |
 | 当前预售/上市监控 | `make sales-monitor`（当前 active 代际 + phase；旧名 `monitor`；先 `make sales-monitor-dry-run` 预览） | monitor |

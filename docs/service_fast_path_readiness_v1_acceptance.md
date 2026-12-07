@@ -2,6 +2,8 @@
 
 验收日期 2026-11-27。业务日期和无偏移的业务时间均按北京时间。以 [Readiness Audit V1](service_fast_path_readiness_audit_v1.md) 为基准。Ready 表示可由受管宿主直接以固定参数和结构化结果调用，通过 Service 独立验收。
 
+> **历史验收记录，不代表当前部署或接入状态。** 本记录早于 2026-12-02 的 mashang-Hub 退役；文中的旧 Hub Worker/DSH 注册与发布计划仅表示当时状态。当前外部任务通过 DSH-superagent + 自建飞书应用承接，当前授权以 DSH-superagent 规则为准。
+
 | 能力 | 最终状态 | 固定入口 |
 | --- | --- | --- |
 | 订单配置 Mix | **Ready** | `python -m workspace.business_scripts.order_config_mix --snapshot PATH --request JSON` |

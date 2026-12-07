@@ -4,7 +4,7 @@
 
 | Tier | 目录 | 说明 | 自动调度 | Core Eval | Research Eval | 示例 |
 |------|------|------|:--------:|:---------:|:-------------:|------|
-| **core** | `business_scripts/` | 稳定日常脚本，can be auto-invoked by followup_runner / OpenCode / Hub(经 jobs) | ✅ | ✅ | ❌ | lock_by_model, daily_lock_count |
+| **core** | `business_scripts/` | 稳定日常脚本，可由 followup_runner / OpenCode 使用；外部调用须经已授权 Job | ✅ | ✅ | ❌ | lock_by_model, daily_lock_count |
 | **research** | `research_scripts/` | 研发脚本，仅用户明确要求时调用（预测/回测/释放曲线） | ❌ | ❌ | ✅ | cohort_forecast, backtest, release_curve |
 | **utility** | `utility_scripts/` | 基础设施脚本（DataOps/SyncOps/数据字典/VOC），非分析能力 | ❌ | ❌ | ❌ | data_dictionary, skills_order_observation_daily |
 
@@ -12,7 +12,7 @@
 
 ```
 workspace/
-├── business_scripts/       # Core — Hub 经 jobs/ 可调度
+├── business_scripts/       # Core — 稳定业务脚本，外部调用经授权 jobs/
 ├── research_scripts/      # Research — 仅手动执行
 ├── utility_scripts/       # Utility — DataOps/SyncOps 工具
 ├── outputs/reports/       # 报告输出
@@ -99,7 +99,7 @@ workspace/
 
 ## 使用规则
 
-1. **OpenCode / followup_runner / Hub(经 jobs)** 只能自动调用 **business_scripts/** （core tier）脚本
+1. **OpenCode / followup_runner / 外部调用方（经授权 jobs）** 只能自动调用 **business_scripts/** （core tier）脚本
 2. 用户明确提到"预测""回测""释放曲线"等关键词时，可调用 **research_scripts/**
 3. **legacy_scripts/** 已退休删除，历史脚本已迁移到 business_scripts/research_scripts/utility_scripts
 4. **skills_order_observation_daily.py** 是 DataOps/SyncOps 脚本，涉及外部写操作，必须通过 dry-run/execute 安全开关

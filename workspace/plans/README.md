@@ -1,6 +1,6 @@
 # Plans · 固定流程与常驻任务
 
-DSH-superagent macOS App 的业务目录对接入口。机器读取 [catalog.json](catalog.json)，人工查阅本页；当前仅完成 Service 侧归类，尚未接入 App。
+Service 侧固定流程目录，供 **DSH-superagent + 自建飞书应用**按授权对接。机器读取 [catalog.json](catalog.json)，人工查阅本页；本目录只声明现有入口与参数/副作用边界，不实现外部任务调度、身份授权或审批。上述宿主职责及其安全规则由 DSH-superagent 维护，本文件不替代或放宽。
 
 此目录集中可执行入口，复用现有 Make target 和业务脚本。数据更新实现仍在 `dataset/updater/`，业务计算仍在 `business_scripts/`，调度和同步仍在 `utility_scripts/`；不复制实现，也不改变现有 Make 命令。脚本可从任意目录通过绝对路径调用，会自动切回仓库根目录，以 `make -j1` 保持上游依赖串行执行。
 
@@ -41,7 +41,7 @@ bash workspace/plans/presale_snapshot.sh SERIES=CM3 DRY=1
 - 时间为北京时间，现有 Scheduler 使用机器本地时间；部署机器需设置 `Asia/Shanghai`。
 - Scheduler 的 Make 入口默认 `SERIES=CM3`；传 `SERIES=` 才恢复全部 active 代际。阶段和关键日来自 `shared/schema/business_definition.json`。
 - App 托管 Scheduler 时保留子进程 stdout/stderr 并管理进程组停止；避免与已有 Scheduler 或 App 自己的同时间周期任务重复启动。现有脚本没有跨进程互斥和断电补跑保证。
-- Scheduler 日志为根 `logs/scheduler/YYYY-MM-DD.log`。单次任务输出和退出码沿用原入口；这份目录清单不是 Hub Job Result Contract，也不新增统一结果协议。
+- Scheduler 日志为根 `logs/scheduler/YYYY-MM-DD.log`。单次任务输出和退出码沿用原入口；这份目录清单是 Service 侧流程索引，不是 DSH-superagent 的授权机制或结果协议，也不新增统一结果协议。
 - 正式发送仍受新鲜度门控；仅显式授权时传 `ALLOW_STALE=1`，不要将其设为 App 默认值。
 
 更多数据范围与链路说明见 [每日数据管道](../../docs/数据获取/daily_data_pipeline.md)。
