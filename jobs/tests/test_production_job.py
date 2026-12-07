@@ -274,11 +274,27 @@ def test_config_job_runs_only_config_target_and_verifies_only_config(tmp_path, m
     assert [command["argv"][-1] for command in result["commands"]] == ["data-refresh-config-attribute", "data-status"]
 
 
+TABLEAU_ENV_VARS = (
+    "TABLEAU_SERVER_URL",
+    "TABLEAU_SERVER_URL_MOBILE",
+    "TABLEAU_SITE_CONTENT_URL",
+    "TABLEAU_TOKEN_NAME",
+    "TABLEAU_TOKEN_VALUE",
+)
+
+
 def managed_repo(tmp_path, monkeypatch, outcomes):
-    """Run the actual scoped updater dispatcher with local-only child processes."""
+    """Run the actual dispatcher with fixture-only data and child updater scripts.
+
+    The copied Tableau module is needed for imports only. No .env or Tableau
+    credentials are present; every refresh explicitly uses --mobile and the
+    generated leaf updaters never call Tableau.
+    """
+    for name in TABLEAU_ENV_VARS:
+        monkeypatch.delenv(name, raising=False)
     root = make_repo(tmp_path, "@true")
     updater = root / "dataset/updater"
-    for name in ("update_all_datasets.py", "dataset_registry.py"):
+    for name in ("update_all_datasets.py", "dataset_registry.py", "tableau_export.py"):
         (updater / name).write_bytes((_PRJ_ROOT / "dataset/updater" / name).read_bytes())
     date = "2026-11-05 10:00:00"
     for name, basename in (
@@ -296,8 +312,11 @@ def managed_repo(tmp_path, monkeypatch, outcomes):
         "data-refresh-daily:\n\t@.venv/bin/python dataset/updater/update_all_datasets.py --mobile --scope daily\n"
         "data-refresh-order-data:\n\t@.venv/bin/python dataset/updater/update_all_datasets.py --mobile --scope order_data\n"
         "data-refresh-lock-attribution:\n\t@.venv/bin/python dataset/updater/update_all_datasets.py --mobile --scope lock_attribution\n"
-        "data-status:\n\t@.venv/bin/python dataset/updater/update_all_datasets.py --status-only\n"
+        "data-status:\n\t@.venv/bin/python dataset/updater/update_all_datasets.py --mobile --status-only\n"
     )
+    assert root != _PRJ_ROOT
+    assert root.is_relative_to(tmp_path)
+    assert not (root / ".env").exists()
     monkeypatch.delenv("MASHANG_JOB_RUN_ID", raising=False)
     monkeypatch.setenv("STORE_INFO_CSV", str(root / "dataset/store_info.csv"))
     return root

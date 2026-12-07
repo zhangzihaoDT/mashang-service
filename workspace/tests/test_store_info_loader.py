@@ -90,6 +90,16 @@ def _has_csv():
     return sl.get_store_info_csv_path() is not None
 
 
+@pytest.fixture
+def fixed_store_info_csv(monkeypatch):
+    """Use version-controlled synthetic rows, never the machine's live store list."""
+    path = Path(__file__).parent / "fixtures" / "store_info_filter.csv"
+    monkeypatch.setattr(sl, "get_store_info_csv_path", lambda: path)
+    sl.load_store_info_raw.cache_clear()
+    yield
+    sl.load_store_info_raw.cache_clear()
+
+
 @pytest.mark.skipif(not _has_csv(), reason="本机 external store_info.csv 不存在")
 def test_load_store_info_summary():
     s = sl.summary()
@@ -137,11 +147,20 @@ def test_load_store_info_has_store_format():
     assert sl.UNKNOWN_STORE_FORMAT not in set(df["store_format"])
 
 
-@pytest.mark.skipif(not _has_csv(), reason="本机 external store_info.csv 不存在")
-def test_list_stores_by_format():
-    names = sl.list_stores_by_format("快闪/慢闪", statuses=["开业"])
-    assert isinstance(names, list) and len(names) > 0
-    assert "遵义吾悦广场城市展厅" in names
+def test_list_stores_by_format_uses_fixed_data(fixed_store_info_csv):
+    all_popup = sorted([
+        "杭州快闪门店",
+        "苏州慢闪门店",
+        "南京快闪暂停门店",
+        "无锡慢闪暂停门店",
+    ])
+    opened_popup = sorted(["杭州快闪门店", "苏州慢闪门店"])
+    paused_popup = sorted(["南京快闪暂停门店", "无锡慢闪暂停门店"])
+
+    assert sl.list_stores_by_format("快闪/慢闪") == all_popup
+    assert sl.list_stores_by_format("快闪/慢闪", statuses=["开业"]) == opened_popup
+    assert sl.list_stores_by_format("快闪/慢闪", statuses=["暂停"]) == paused_popup
+    assert sl.list_stores_by_format("授权经销商门店", statuses=["开业"]) == ["广州授权门店"]
     assert sl.list_stores_by_format("__不存在形态__") == []
 
 

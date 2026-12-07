@@ -81,6 +81,12 @@ python .opencode/verification/resolve_verification_scope.py --all --run
 - **worktree 模式**会纳入当前工作区全部未提交改动；只验证某次改动时用 `--changed` / `--range`。
 - **不重复执行**：计划阶段只解析范围；随后执行一次 `make verify`。不要在此前单独运行它包含的 pytest，再由 `make verify` 重跑。只有后续代码变化、检查失败或未解决的问题才需要重跑。
 
+## 测试资产有效性
+
+- **Fixture Dependency Closure**：隔离 fixture 应包含被测入口的完整本地依赖；依赖拆分后同步 fixture，并关闭真实外部副作用。
+- **Single Source of Truth**：业务事实以 canonical schema/contract 为准，测试和文档校验该来源，不复制出冲突定义。
+- **Deterministic Testing**：普通测试使用版本控制内的固定合成数据；本机路径或动态生产数据应隔离为明确 opt-in 的集成检查。
+
 ## 扩展
 
 新增验证维度时：
