@@ -33,6 +33,10 @@ Provider-specific authentication remains inside the adapter. The default identit
 - `publish` without dry-run: remote write. Access scope is managed by the provider; users inspect and configure it in the platform UI. The capability does not query or gate publication on access scope. Sensitive-data release requirements belong to each consuming business workflow.
 - `setup-provider`: writes an isolated lark-cli profile and requires explicit acknowledgement that App Secret was rotated.
 
+### mashang-service project registration
+
+Before publishing a project maintained in this repository, register it under `apps/<project>/` and add it to [`apps/README.md`](../../apps/README.md). Keep the project README, build entry point, and generated `static-dist/` together; run `check` against that project's `static-dist/` before `publish`. This is the repository's project organization and release workflow; the provider-neutral Capability continues to validate and publish the supplied static package without owning an app registry.
+
 ## Not for
 
 - Building source projects or deploying server-side apps, private APIs, databases, or runtime services.

@@ -1,0 +1,8 @@
+# Apps
+
+本目录收纳在 `mashang-service` 中维护的独立 Web App 和静态发布项目。新项目在发布前应有自己的 `apps/<project>/` 目录，并在本表登记。项目目录应说明用途、构建入口、本地发布包位置和线上地址；可重建且含业务数据的 `static-dist/` 不提交到 Git。
+
+| 项目 | 用途 | 本地发布包 | 线上状态 |
+|---|---|---|---|
+| [market_monitor](market_monitor/README.md) | 中国乘用车市场观察台 · China Automotive Market Monitor | `apps/market_monitor/static-dist/` | [飞书妙搭 · 乘用车市场观察](https://xfmkp6q7le.feishu.cn/page/FpZLmuefhdGRjCa7L2ic0ODYnh2) |
+| [user_profile_dashboard](user_profile_dashboard/README.md) | LS8 T1、LS8 M0、LS6 M3 用户画像看板 | `apps/user_profile_dashboard/static-dist/` | [已发布到飞书妙搭](https://xfmkp6q7le.feishu.cn/page/F1AgmOQHFdUiJ3asAjMcEzDKnuh?from=from_copylink) |

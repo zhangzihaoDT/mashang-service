@@ -10,7 +10,7 @@ REPO_ROOT = WORKSPACE.parent
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(WORKSPACE))
 
-from research_scripts.build_user_profile_dashboard import (  # noqa: E402
+from apps.user_profile_dashboard.build_dashboard import (  # noqa: E402
     build_payload,
     render_html,
 )

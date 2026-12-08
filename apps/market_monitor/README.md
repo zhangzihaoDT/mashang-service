@@ -1,6 +1,17 @@
 # 中国乘用车市场观察台 · China Automotive Market Monitor
 
-V1.0 是 `mashang-service` 内的独立 Web App，部署目标为 Sealos。上险数据按月展示；MIIT 页面展示上游 pilot 记录全集，不按公告月份拆分。
+**飞书妙搭正式入口** · [乘用车市场观察](https://xfmkp6q7le.feishu.cn/page/FpZLmuefhdGRjCa7L2ic0ODYnh2)（HTML 应用 `app_17kjkr61zr9`）
+
+Service 仓库维护看板源码和静态构建流程，飞书妙搭托管构建产物并管理访问权限。V1.0 也支持 [Sealos 部署](deploy/README.md)。上险数据按月展示，MIIT 页面展示上游 pilot 记录全集，不按公告月份拆分。
+
+## 妙搭发布记录
+
+2026-12-08，版本 `7716809654249540859`（`finished`）通过首次端到端验收。对应源码见 [`ac03cfa`](https://github.com/zhangzihaoDT/mashang-service/commit/ac03cfa852cf2166dc74e5c2ff29057e5e1a8c78)。该应用沿用原 POC 的页面地址，妙搭应用名为「乘用车市场观察」，看板内标题为「中国乘用车市场观察台」。
+
+- 发布包包含 242 个文件，覆盖 2020-01 至 2026-10 共 82 个月的上险数据、159 条 MIIT 申报记录、67 个车型和 154 张去重照片。
+- 看板通过相对路径加载样式、脚本、数据和照片，适配妙搭的应用子目录。已用授权账号在线核对关键词筛选、动力分组展开、图片加载和上险月份切换。
+
+## 数据来源
 
 | 来源 | 数据接口及覆盖口径 | 界面 |
 | --- | --- | --- |
@@ -24,13 +35,21 @@ TP&MIX-ways 的业务计算复用 `workspace/research_scripts/market_report/gene
 
 ## 静态站点构建
 
+通过 [Static Web Publishing 的妙搭适配器](../../docs/数据获取/miaoda_static_deployment_adapter.md) 更新同一应用时，使用 `--target-id app_17kjkr61zr9` 和 `--path apps/market_monitor/static-dist`。页面链接用于访问看板。
+
 发布静态站点时，先刷新正式快照，再从同一快照目录构建：
 
 ```sh
 .venv/bin/python -m apps.market_monitor.backend refresh
 .venv/bin/python -m apps.market_monitor.backend static-build
-python -m capabilities.static_web_publishing.cli --provider miaoda check \
+.venv/bin/python -m capabilities.static_web_publishing.cli --provider miaoda check \
   --path apps/market_monitor/static-dist
+```
+
+预览构建包时，从仓库根目录运行以下命令，再打开 [静态预览](http://127.0.0.1:8766/)。直接双击 HTML 使用的 `file://` 协议会触发浏览器对模块脚本和 JSON 请求的跨域限制。
+
+```sh
+.venv/bin/python -m http.server 8766 --bind 127.0.0.1 --directory apps/market_monitor/static-dist
 ```
 
 `static-build` 将已校验的上险月度快照、完整 MIIT pilot 快照和引用的 WebP 图片打包到 `apps/market_monitor/static-dist/`。API 预览和静态包共用同一 `frontend/app.js`，只由 HTML 的数据模式标记切换 API 路径与相对静态文件路径，因此筛选及交互逻辑相同。构建遇到缺源快照、月份/记录数不一致或图片缺失/哈希不符时会失败，不生成可发布包。输出的 `static-site-manifest.json` 记录所有文件哈希，并声明每个数据数组的精确条数；发布 capability 校验 manifest、文件集合、哈希及数组条数。

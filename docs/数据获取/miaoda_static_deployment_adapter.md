@@ -63,6 +63,8 @@ Profile 初始化后，需由用户完成 lark-cli OAuth 登录。发布使用 `
 
 先在妙搭准备 HTML 类型应用。访问范围由妙搭 Provider 管理，用户可通过平台页面自行检查和配置；发布适配器不查询访问范围，也不以访问权限核验作为技术发布门禁。Provider 不支持访问范围查询不影响发布。
 
+在 mashang-service 中发布静态项目时，先将项目整理到 `apps/<project>/` 并登记到 [`apps/README.md`](../../apps/README.md)，将构建包放在该项目的 `static-dist/`，通过本地完整性校验后再执行发布。Capability 保持通用，只校验并发布传入的静态包，不额外维护应用注册表。
+
 ```sh
 python -m capabilities.static_web_publishing.cli \
   --provider miaoda \
@@ -79,7 +81,7 @@ python -m capabilities.static_web_publishing.cli \
 
 | 消费方 | 用途 | 状态 |
 |---|---|---|
-| `mashang-service` 市场监测静态看板 POC | 验证独立静态产物通过飞书妙搭托管 | POC；非生产集成 |
+| `mashang-service` China Automotive Market Monitor | 正式静态站点发布到飞书妙搭；项目源码、快照构建及发布包由 `apps/market_monitor/` 维护 | 已正式发布；线上应用沿用妙搭既有访问策略 |
 | 其他本地 Coding Agent 项目 | 将构建后的静态站点复用同一发布契约 | 可接入；需逐应用配置目标 ID，访问范围由用户在 Provider 平台管理 |
 
 ## 官方参考

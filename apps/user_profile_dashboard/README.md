@@ -1,0 +1,23 @@
+# 用户画像看板
+
+这是 LS8 T1、LS8 M0（LS8 NEO）和 LS6 M3 的上市以来用户车锁单画像看板。
+
+- 妙搭应用：`app_17kjxfr52hh`
+- 已发布页面：[飞书妙搭用户画像看板](https://xfmkp6q7le.feishu.cn/page/F1AgmOQHFdUiJ3asAjMcEzDKnuh?from=from_copylink)
+- 本地页面：`static-dist/index.html`
+- 构建源：`build_dashboard.py`
+
+从仓库根目录重新构建：
+
+```sh
+.venv/bin/python -m apps.user_profile_dashboard.build_dashboard
+```
+
+构建读取共享的 `dataset/order_data.parquet` 和 `shared/schema/business_definition.json`，输出自包含 HTML 与 `static-site-manifest.json`。发布前可校验：
+
+```sh
+.venv/bin/python -m capabilities.static_web_publishing.cli check \
+  --path apps/user_profile_dashboard/static-dist
+```
+
+页面数据是聚合画像，不含订单号或直接个人标识。`static-dist/` 是可重建的本地发布包，不提交到 Git。
