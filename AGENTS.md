@@ -38,7 +38,7 @@ mashang-service 是一个**汽车业务数据分析项目**，包含以下分支
 | **Jobs** | `jobs/` | 确定性执行契约层：声明式 job + 参数白名单 + 固定执行入口 + 状态/摘要/artifact 契约（供 DSH-superagent 等明确授权的调用方使用） |
 | **Workspace** | `workspace/` | **Daily Business Analytics Workspace** —— 日常业务分析工具箱（research → business → eval） |
 | **Shared** | `shared/` | Semantic Foundation —— 共享 operator/schema 层（非默认工作区） |
-| **Base Capabilities** | `capabilities/` | 领域无关基础能力层（OCR/Search/Notify 等），与日常业务分析能力平级，供 workspace / jobs / 独立研究仓库复用 |
+| **Base Capabilities** | `capabilities/` | 领域无关基础能力层（OCR/Search/Notify/Static Web Publishing 等），与日常业务分析能力平级，供 workspace / jobs / 独立研究仓库复用 |
 
 > `mashang_runtime/`（legacy frozen Runtime）、`mashang_runtime_v2/`（NL 问数 Runtime）及 mashang-Hub 均已退役。
 > 当前外部业务任务由 **DSH-superagent + 自建飞书应用**承接；OpenCode 独立用于开发、维护及研究。
@@ -334,7 +334,7 @@ mashang-service/
 ├── jobs/                  ← 确定性执行契约层（供 DSH-superagent 等授权调用方使用）
 │   └── README.md          ← jobs 说明
 │
-├── capabilities/          ← Base Capabilities（领域无关原语：OCR/Search/Notify/Diagram/Feishu）
+├── capabilities/          ← Base Capabilities（领域无关原语：OCR/Search/Notify/Diagram/Feishu/Static Web Publishing）
 │
 └── workspace/     ← Daily Business Analytics Workspace（日常业务分析工具箱）
     ├── AGENTS.md          ← Workspace Agent 指南

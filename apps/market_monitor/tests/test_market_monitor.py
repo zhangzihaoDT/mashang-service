@@ -10,6 +10,7 @@ from PIL import Image
 
 from apps.market_monitor.backend import __main__ as cli
 from apps.market_monitor.backend.snapshot import (
+    APP,
     MIIT_FIELDS,
     MIIT_SOURCE_FIELDS,
     build_miit,
@@ -19,6 +20,7 @@ from apps.market_monitor.backend.snapshot import (
     import_snapshot,
     publish,
 )
+from apps.market_monitor.backend.static_site import build_static_site
 from apps.market_monitor.backend.web import create_app
 from workspace.research_scripts.market_report.generate_monthly_brief import (
     ReportData,
@@ -190,6 +192,54 @@ def test_webp_photo_assets_are_content_addressed_and_incremental(tmp_path):
     assert content == thumbnail.read_bytes()
 
     assert build_miit_photo_bundle(snapshot, asset_dir, bundle, [photo_id]) == 0
+
+
+def test_static_build_packages_same_snapshots_frontend_and_miit_records(tmp_path, monkeypatch):
+    runtime = tmp_path / "runtime"
+    runtime.mkdir()
+    monkeypatch.setenv("MARKET_MONITOR_SNAPSHOT_DIR", str(runtime))
+    insurance = {
+        "schema_version": 1, "source": "insurance",
+        "refreshed_at": "2026-12-08T00:00:00+00:00", "upstream_updated_at": None,
+        "latest_month": "2026-10", "months": {"2026-10": {
+            "metrics": {"total_sales": 10},
+            "energy": [{"type": "纯电动", "sales": 10, "share_pct": 100}],
+            "brands": [{"brand": "测试品牌", "sales": 10, "share_pct": 100}],
+        }},
+    }
+    records = [pilot_record("414", "MODEL-1"), pilot_record("414", "MODEL-2")]
+    publish(runtime, "insurance", insurance)
+    publish(runtime, "miit", miit_snapshot(records))
+
+    output = build_static_site(tmp_path / "static")
+
+    assert (output / "index.html").read_text(encoding="utf-8").count('data-data-mode="static"') == 1
+    static_html = (output / "index.html").read_text(encoding="utf-8")
+    assert 'href="./app.css"' in static_html
+    assert 'src="./app.js"' in static_html
+    assert (output / "app.js").read_bytes() == (APP / "frontend/app.js").read_bytes()
+    assert json.loads((output / "data/miit.json").read_text(encoding="utf-8"))["data"] == records
+    assert json.loads((output / "data/status.json").read_text(encoding="utf-8"))["sources"]["miit"]["record_count"] == 2
+    assert json.loads((output / "data/insurance/2026-10.json").read_text(encoding="utf-8"))["data"] == insurance["months"]["2026-10"]
+    assert json.loads((output / "static-site-manifest.json").read_text(encoding="utf-8"))["source_summary"][0]["record_count"] == 2
+
+
+def test_static_build_fails_closed_when_miit_snapshot_is_missing(tmp_path, monkeypatch):
+    runtime = tmp_path / "runtime"
+    runtime.mkdir()
+    monkeypatch.setenv("MARKET_MONITOR_SNAPSHOT_DIR", str(runtime))
+    publish(runtime, "insurance", {
+        "schema_version": 1, "source": "insurance",
+        "refreshed_at": "2026-12-08T00:00:00+00:00", "upstream_updated_at": None,
+        "latest_month": "2026-10", "months": {"2026-10": {
+            "metrics": {"total_sales": 10}, "energy": [{"type": "纯电动"}],
+            "brands": [{"brand": "测试品牌"}],
+        }},
+    })
+
+    with pytest.raises(ValueError, match="上险与 MIIT 快照都必须存在"):
+        build_static_site(tmp_path / "static")
+    assert not (tmp_path / "static").exists()
 
 
 def test_reused_report_builders_handle_missing_comparison_baselines():

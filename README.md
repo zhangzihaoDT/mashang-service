@@ -396,6 +396,7 @@ ELOE = Σ P(最终开票 | 当前仍悬置)
 2. Base Capabilities          3. Daily Business Analytics Workspace
    capabilities/                 workspace/
    OCR / Search / Notify         日常业务分析工具箱
+   Static Web Publishing
    Browser / Parse / Render      research → business → eval
         │                             │
         └──────────────┬──────────────┘
@@ -416,7 +417,8 @@ mashang-service/
 │   ├── README.md
 │   ├── ocr/               # OCR 原语（火山 general_ocr + document_parse，缓存/QPS/retry）
 │   ├── notify/            # 飞书 Webhook 通知推送
-│   └── search/            # 豆包 Global Search 检索原语
+│   ├── search/            # 豆包 Global Search 检索原语
+│   └── static_web_publishing/ # 静态数据产品发布（Provider 可替换；当前 Feishu Miaoda）
 │
 ├── workspace/     # 3. Daily Business Analytics Workspace（日常业务分析工具箱）
 │   ├── business_scripts/   #    高频确定业务分析，成熟后可经 jobs/ 按授权调用

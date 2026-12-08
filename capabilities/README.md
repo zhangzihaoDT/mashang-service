@@ -11,8 +11,9 @@ dataset/ + shared/          Semantic Foundation（数据与业务语义底座）
         │                             │
         ▼                             ▼
 capabilities/                 workspace/
-Base Capabilities             Daily Business Analytics Workspace
-OCR / Search / Notify         日常业务分析工具箱
+        Base Capabilities             Daily Business Analytics Workspace
+        OCR / Search / Notify         日常业务分析工具箱
+        Static Web Publishing         research → business → eval
 Browser / Parse / Render      research → business → eval
         │                             │
         └──────────────┬──────────────┘
@@ -65,6 +66,7 @@ Base Capabilities 是**被消费方**。
 | Search | `capabilities/search/` | `capabilities.search` | 网页搜索原语（豆包 Global Search），重试 + 本地缓存 + multi-query + mock |
 | Diagram | `capabilities/diagram/` | `capabilities.diagram` | 图表数据契约 + 确定性渲染原语（Milestone Temporal Dumbbell / Comparison Line），自包含 HTML/SVG |
 | Feishu（docx） | `capabilities/feishu/docx/` | `capabilities.feishu.docx` | Markdown/HTML → 飞书云文档（tenant token + 服务端 block convert + descendant；dry-run） |
+| Static Web Publishing | `capabilities/static_web_publishing/` | `capabilities.static_web_publishing` | 已构建静态站点 → 发布目标；Feishu Miaoda Deployment Adapter 是当前 `miaoda` provider，mock 可离线运行 |
 
 ### Candidate（已存在但散落，待按需收敛）
 

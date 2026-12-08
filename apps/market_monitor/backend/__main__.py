@@ -13,6 +13,7 @@ from .snapshot import (
     miit_file, miit_photo_dir, publish, read_snapshot, snapshot_dir,
     snapshot_lock,
 )
+from .static_site import build_static_site
 from .web import create_app
 
 
@@ -63,11 +64,13 @@ def main():
     commands.add_parser("export-photo-index", help="输出已安装的 MIIT WebP 内容哈希")
     package = commands.add_parser("package-photos", help="按已安装哈希生成 MIIT 照片增量包")
     package.add_argument("--installed-index", required=True)
+    static_build = commands.add_parser("static-build", help="从当前正式快照构建自包含静态站点")
+    static_build.add_argument("--output", type=Path)
     serve = commands.add_parser("serve", help="在本机 127.0.0.1 预览")
     serve.add_argument("--port", type=int, default=8765)
     serve.add_argument("--local", action="store_true", help="仅本机预览，关闭认证")
     args = parser.parse_args()
-    if args.command in {"refresh", "import-snapshot", "import-photos",
+    if args.command in {"refresh", "import-snapshot", "import-photos", "static-build",
                         "export-photo-index", "package-photos"}:
         try:
             if args.command == "refresh":
@@ -93,6 +96,10 @@ def main():
                     directory / "miit-photos.tar", installed,
                 )
                 print(f"miit: 增量照片包 {count} 张")
+                return 0
+            if args.command == "static-build":
+                output = build_static_site(args.output)
+                print(f"静态站点已构建：{output}")
                 return 0
             snapshot = json.load(sys.stdin)
             import_snapshot(snapshot_dir(), args.source, snapshot)

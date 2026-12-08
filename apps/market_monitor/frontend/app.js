@@ -35,9 +35,25 @@ function option(label, value) {
 }
 
 async function get(path, signal) {
-  const response = await fetch(path, { signal });
+  const staticMode = document.documentElement.dataset.dataMode === "static";
+  let requestPath = path;
+  if (staticMode) {
+    if (path === "/api/v1/status") requestPath = "./data/status.json";
+    else if (path === "/api/v1/miit") requestPath = "./data/miit.json";
+    else {
+      const month = path.match(/^\/api\/v1\/insurance\/([0-9]{4}-[0-9]{2})$/)?.[1];
+      if (month) requestPath = `./data/insurance/${month}.json`;
+    }
+  }
+  const response = await fetch(requestPath, { signal });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();
+}
+
+function miitPhotoUrl(photoId) {
+  return document.documentElement.dataset.dataMode === "static"
+    ? `./data/miit_photos/${photoId}.webp`
+    : `/api/v1/miit/photos/${photoId}`;
 }
 
 function makeTable(headers, rows, numericColumns = []) {
@@ -350,7 +366,7 @@ function renderMiit({ data }) {
           const model = node("div", null, "miit-model-cell");
           if (row.left_right_photo_id) {
             const photo = node("a", null, "miit-model-photo-link");
-            photo.href = `/api/v1/miit/photos/${row.left_right_photo_id}`;
+            photo.href = miitPhotoUrl(row.left_right_photo_id);
             photo.target = "_blank";
             photo.rel = "noopener noreferrer";
             photo.setAttribute("aria-label", `${row.vehicle_name} ${row.model_code} 左-右部照片`);

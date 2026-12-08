@@ -30,7 +30,7 @@
 | 用途 | 文档 |
 |---|---|
 | 运行维护 | [Service 架构基线](共享规范/architecture_baseline.md) |
-| 能力管理 | [能力注册表](共享规范/capability_registry.md) · [能力总览生成](共享规范/workspace_capability_inventory.md) · [脚本分层](共享规范/script_tiers.md) · [脚本晋级](共享规范/promotion_rules.md) |
+| 能力管理 | [能力注册表](共享规范/capability_registry.md) · [能力总览生成](共享规范/workspace_capability_inventory.md) · [Base Capabilities](../capabilities/README.md) · [Static Web Publishing / Miaoda Adapter](数据获取/miaoda_static_deployment_adapter.md) · [脚本分层](共享规范/script_tiers.md) · [脚本晋级](共享规范/promotion_rules.md) |
 | Agent 执行 | [Result Contract](共享规范/result_contract.md) · [追问规则](共享规范/followup_rules.md) |
 
 报告交付参照 [视觉与 HTML 渲染规范](共享规范/report_visual_system.md)。

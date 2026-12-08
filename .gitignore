@@ -36,6 +36,7 @@ node_modules/
 /logs/
 
 /test/
+/apps/market_monitor/static-dist/
 
 /HTML/工信部新车/images/
 

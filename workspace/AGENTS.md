@@ -28,7 +28,7 @@ mashang-service/                   # 总项目根目录
 ├── jobs/                         # 确定性执行契约层：供 DSH-superagent 等授权调用方使用
 │   └── README.md
 │
-├── capabilities/                 # Base Capabilities（领域无关原语：OCR/Search/Notify…）
+├── capabilities/                 # Base Capabilities（领域无关原语：OCR/Search/Notify/Static Web Publishing…）
 │
 └── workspace/             # ← Daily Business Analytics Workspace（日常业务分析工具箱；当前所在目录）
 │   ├── AGENTS.md                  # 本文件

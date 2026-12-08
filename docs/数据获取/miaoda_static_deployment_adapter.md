@@ -1,0 +1,90 @@
+# Static Web Publishing：飞书妙搭发布适配器
+
+本发布通道在 `mashang-service` 中作为公共 Base Capability 维护，Capability、Adapter 和 Provider 分层如下：
+
+| 层 | 名称 | Service 位置 | 职责 |
+|---|---|---|---|
+| Capability | 静态数据产品发布能力（Static Web Publishing） | `capabilities/static_web_publishing/` | 定义与发布平台无关的静态站点校验、发布请求和结果契约 |
+| Adapter | 飞书妙搭发布适配器（Miaoda Deployment Adapter） | `capabilities/static_web_publishing/providers/miaoda_deployment_adapter.py` | 将通用发布契约转换为 Feishu CLI 命令并归一化结果 |
+| Provider | 飞书妙搭（Miaoda） | provider key `miaoda` | 接收静态目录并托管为妙搭 HTML 应用 |
+
+妙搭是当前 provider 实现，不是 Capability 本身。后续可为同一 Capability 增加其他静态托管 provider，而不改变调用方接口。
+
+## 接口与 CLI
+
+```python
+from capabilities.static_web_publishing import (
+    StaticPublishRequest,
+    publish_static_site,
+)
+
+result = publish_static_site(
+    StaticPublishRequest(
+        site_dir="/absolute/path/to/dist",
+        target_id="app_xxxxxxxxxxxx",
+        dry_run=True,
+    ),
+    provider_name="miaoda",
+)
+```
+
+统一 CLI：
+
+```sh
+python -m capabilities.static_web_publishing.cli check \
+  --path /absolute/path/to/dist
+
+python -m capabilities.static_web_publishing.cli \
+  --provider miaoda \
+  --identity-file ../mashang-data/.env \
+  publish --target-id app_xxxxxxxxxxxx \
+  --path /absolute/path/to/dist --dry-run
+```
+
+`check` 本地检查入口 `index.html`、符号链接和常见凭证文件。所有 provider 都通过同一请求/结果契约；`mock` provider 用于离线调用和测试。
+
+## 飞书妙搭 Provider 配置
+
+默认身份文件是相邻仓库 `/Users/zihao_/Documents/github/mashang-data/.env`；可用 `--identity-file` 或 `MIAODA_IDENTITY_FILE` 覆盖。支持 `App ID: ...` / `App Secret: ...` 和 `FEISHU_APP_ID=...` / `FEISHU_APP_SECRET=...` 格式。凭证只用于配置 lark-cli 独立 profile，App Secret 通过 stdin 传递，不写入项目源码或命令行参数。
+
+此前身份文件检查时，App Secret 曾意外出现在终端工具结果中。**使用前先在飞书开放平台轮换 App Secret 并更新身份文件。** 完成轮换后可初始化独立配置档：
+
+```sh
+python -m capabilities.static_web_publishing.cli \
+  --provider miaoda \
+  --profile miaoda-deployment \
+  --identity-file ../mashang-data/.env \
+  setup-provider --acknowledge-rotated-secret
+```
+
+Profile 初始化后，需由用户完成 lark-cli OAuth 登录。发布使用 `lark-cli --profile miaoda-deployment ... --as user`，不会自动切换全局 profile。
+
+## 发布边界
+
+先在妙搭准备 HTML 类型应用，并在妙搭后台核实其访问范围适用于本次静态数据。正式发布命令要求显式确认该检查：
+
+```sh
+python -m capabilities.static_web_publishing.cli \
+  --provider miaoda \
+  --profile miaoda-deployment \
+  publish --target-id app_xxxxxxxxxxxx \
+  --path /absolute/path/to/dist \
+  --confirm-access-scope-reviewed
+```
+
+发布是远端写操作，只有显式运行 `publish` 才会调用平台。预览时增加 `--dry-run`；正式发布不可跳过 lark-cli 默认凭证扫描，适配器不提供 `--allow-sensitive`。以 CLI 返回的 URL / release 状态为准，发布后再检查线上页面与交互。
+
+适用于能构建成静态网站的交互式看板、数据分析工具、车型生命周期监测系统等。该 Capability 只发布已构建的静态目录，不负责构建项目、复制业务源码、处理私有运行时 API 或配置访问范围；不自动创建妙搭应用、不自动打开公开访问。
+
+## 消费方记录
+
+| 消费方 | 用途 | 状态 |
+|---|---|---|
+| `mashang-service` 市场监测静态看板 POC | 验证独立静态产物通过飞书妙搭托管 | POC；非生产集成 |
+| 其他本地 Coding Agent 项目 | 将构建后的静态站点复用同一发布契约 | 可接入；需逐应用配置目标 ID 并复核访问范围 |
+
+## 官方参考
+
+- [飞书妙搭 Lark Apps Skill](https://github.com/larksuite/cli/blob/main/skills/lark-apps/SKILL.md)
+- [飞书妙搭本地开发与发布规范](https://github.com/larksuite/cli/blob/main/skills/lark-apps/references/lark-apps-local-dev.md)
+- [Service 静态托管 POC 记录](../../../mashang-data/docs/miaoda-static-hosting-poc.md)

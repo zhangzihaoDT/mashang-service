@@ -36,7 +36,7 @@ research-eval:
 
 ## 完整测试
 test:
-	$(PYTHON) -m pytest workspace/tests capabilities/ocr/tests capabilities/notify/tests capabilities/search/tests capabilities/diagram/tests capabilities/feishu/tests .opencode/verification/tests jobs/tests -q
+	$(PYTHON) -m pytest workspace/tests capabilities/ocr/tests capabilities/notify/tests capabilities/search/tests capabilities/diagram/tests capabilities/feishu/tests capabilities/static_web_publishing/tests .opencode/verification/tests jobs/tests -q
 
 ## CI 门禁 = 复用 eval(CI-safe) + 数据无关测试
 ci:
@@ -55,6 +55,7 @@ ci:
 		capabilities/search/tests \
 		capabilities/diagram/tests \
 		capabilities/feishu/tests \
+		capabilities/static_web_publishing/tests \
 		.opencode/verification/tests \
 		jobs/tests \
 		-q

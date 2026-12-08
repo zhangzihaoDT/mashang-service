@@ -22,6 +22,21 @@ TP&MIX-ways 的业务计算复用 `workspace/research_scripts/market_report/gene
 
 预览地址为 `http://127.0.0.1:8765`。默认从平级 `mashang-data/MIIT` 读取车型参数、`data/cross_source_matches/miit_tipmix/vehicle_energy_match.csv` 和同仓库的车型照片；可分别用 `MARKET_MONITOR_MIIT_FILE`、`MARKET_MONITOR_MIIT_MATCH_FILE`、`MARKET_MONITOR_MIIT_PHOTO_DIR` 指定绝对路径。`MARKET_MONITOR_SNAPSHOT_DIR` 可替换默认快照目录 `apps/market_monitor/var`。预览监听回环地址，`--local` 仅用于本机调试。生产门禁、独立 URL 配置与数据同步见 [Sealos 部署](deploy/README.md)。
 
+## 静态站点构建
+
+发布静态站点时，先刷新正式快照，再从同一快照目录构建：
+
+```sh
+.venv/bin/python -m apps.market_monitor.backend refresh
+.venv/bin/python -m apps.market_monitor.backend static-build
+python -m capabilities.static_web_publishing.cli --provider miaoda check \
+  --path apps/market_monitor/static-dist
+```
+
+`static-build` 将已校验的上险月度快照、完整 MIIT pilot 快照和引用的 WebP 图片打包到 `apps/market_monitor/static-dist/`。API 预览和静态包共用同一 `frontend/app.js`，只由 HTML 的数据模式标记切换 API 路径与相对静态文件路径，因此筛选及交互逻辑相同。构建遇到缺源快照、月份/记录数不一致或图片缺失/哈希不符时会失败，不生成可发布包。输出的 `static-site-manifest.json` 记录所有文件哈希，并声明每个数据数组的精确条数；发布 capability 校验 manifest、文件集合、哈希及数组条数。
+
+静态站点会沿用快照中的来源状态说明。静态包不包含后端认证/API 服务；访问范围仍按该妙搭应用既有权限策略配置。
+
 ## 数据快照与 API
 
 每个来源生成一个 `schema_version=1` 的 JSON 快照，携带来源、源资产时间和快照生成时间。上险快照按月保存；MIIT 快照保存 pilot 全量记录、动力形式、记录数及左-右部照片的内容哈希。照片转换为最长边 960px 的 WebP 缩略图，存放于独立的 `miit_photos/` 目录，按内容哈希命名并增量同步，不嵌入 JSON 快照。
