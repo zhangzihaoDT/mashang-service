@@ -39,7 +39,6 @@ def _parser() -> argparse.ArgumentParser:
     publish.add_argument("--path", required=True)
     publish.add_argument("--target-id", required=True, help="Provider-specific application identifier.")
     publish.add_argument("--dry-run", action="store_true")
-    publish.add_argument("--confirm-access-scope-reviewed", action="store_true")
     return parser
 
 
@@ -77,7 +76,6 @@ def main(argv: list[str] | None = None) -> int:
                 site_dir=args.path,
                 target_id=args.target_id,
                 dry_run=args.dry_run,
-                access_scope_reviewed=args.confirm_access_scope_reviewed,
             )
             result = publish_static_site(
                 request,

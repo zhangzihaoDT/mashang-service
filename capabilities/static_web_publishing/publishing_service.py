@@ -164,16 +164,4 @@ def publish_static_site(
     if not request.target_id.strip():
         raise ValueError("target_id 不能为空。")
     provider: StaticPublishingProvider = get_provider(provider_name, profile=profile)
-    if provider_name != "mock" and not request.dry_run and not request.access_scope_reviewed:
-        return StaticPublishResult(
-            capability="static_web_publishing",
-            adapter=provider.adapter_name,
-            provider=provider.name,
-            status="blocked",
-            ok=False,
-            target_id=request.target_id,
-            site_dir=str(root),
-            file_count=len(files),
-            message="请先在 Provider 后台核实目标应用访问范围，再显式确认。",
-        )
     return provider.publish(request, root, len(files))

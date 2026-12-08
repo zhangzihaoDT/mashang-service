@@ -107,16 +107,22 @@ def test_mock_provider_returns_provider_neutral_contract(tmp_path):
     assert result.status == "simulated"
 
 
-def test_miaoda_requires_access_scope_confirmation_for_real_publish(tmp_path):
+def test_miaoda_publish_is_not_gated_on_access_scope_query(tmp_path):
     root = make_site(tmp_path / "site")
+    completed = SimpleNamespace(returncode=0, stdout='{"data":{"status":"accepted"}}')
 
-    result = publish_static_site(
-        StaticPublishRequest(site_dir=str(root), target_id="app_abc123"),
-        provider_name="miaoda",
-    )
+    with patch(
+        "capabilities.static_web_publishing.providers.miaoda_deployment_adapter.subprocess.run",
+        return_value=completed,
+    ) as run:
+        result = publish_static_site(
+            StaticPublishRequest(site_dir=str(root), target_id="app_abc123"),
+            provider_name="miaoda",
+        )
 
-    assert result.status == "blocked"
-    assert result.ok is False
+    assert run.called
+    assert result.status == "accepted"
+    assert result.ok is True
     assert result.adapter == "feishu_miaoda_deployment_adapter"
     assert result.provider == "miaoda"
 

@@ -61,18 +61,17 @@ Profile 初始化后，需由用户完成 lark-cli OAuth 登录。发布使用 `
 
 ## 发布边界
 
-先在妙搭准备 HTML 类型应用，并在妙搭后台核实其访问范围适用于本次静态数据。正式发布命令要求显式确认该检查：
+先在妙搭准备 HTML 类型应用。访问范围由妙搭 Provider 管理，用户可通过平台页面自行检查和配置；发布适配器不查询访问范围，也不以访问权限核验作为技术发布门禁。Provider 不支持访问范围查询不影响发布。
 
 ```sh
 python -m capabilities.static_web_publishing.cli \
   --provider miaoda \
   --profile miaoda-deployment \
   publish --target-id app_xxxxxxxxxxxx \
-  --path /absolute/path/to/dist \
-  --confirm-access-scope-reviewed
+  --path /absolute/path/to/dist
 ```
 
-发布是远端写操作，只有显式运行 `publish` 才会调用平台。预览时增加 `--dry-run`；正式发布不可跳过 lark-cli 默认凭证扫描，适配器不提供 `--allow-sensitive`。以 CLI 返回的 URL / release 状态为准，发布后再检查线上页面与交互。
+发布是远端写操作，只有显式运行 `publish` 才会调用平台。预览时增加 `--dry-run`。公共 Capability 负责静态包校验、发布契约、dry-run、发布执行及结果返回；涉及敏感数据的发布要求由消费该能力的业务侧独立治理，不耦合到公共发布门禁。以 CLI 返回的 URL / release 状态为准，发布后再检查线上页面与交互。
 
 适用于能构建成静态网站的交互式看板、数据分析工具、车型生命周期监测系统等。该 Capability 只发布已构建的静态目录，不负责构建项目、复制业务源码、处理私有运行时 API 或配置访问范围；不自动创建妙搭应用、不自动打开公开访问。
 
@@ -81,7 +80,7 @@ python -m capabilities.static_web_publishing.cli \
 | 消费方 | 用途 | 状态 |
 |---|---|---|
 | `mashang-service` 市场监测静态看板 POC | 验证独立静态产物通过飞书妙搭托管 | POC；非生产集成 |
-| 其他本地 Coding Agent 项目 | 将构建后的静态站点复用同一发布契约 | 可接入；需逐应用配置目标 ID 并复核访问范围 |
+| 其他本地 Coding Agent 项目 | 将构建后的静态站点复用同一发布契约 | 可接入；需逐应用配置目标 ID，访问范围由用户在 Provider 平台管理 |
 
 ## 官方参考
 

@@ -11,7 +11,6 @@ class StaticPublishRequest:
     site_dir: str
     target_id: str
     dry_run: bool = False
-    access_scope_reviewed: bool = False
 
 
 @dataclass

@@ -14,7 +14,7 @@
 
 - Python: `publish_static_site(StaticPublishRequest(...), provider_name="miaoda")`
 - CLI: `python -m capabilities.static_web_publishing.cli [--provider miaoda|mock] check|publish|setup-provider ...`
-- Request: built `site_dir`, provider-specific `target_id`, `dry_run`, and access-scope review acknowledgement.
+- Request: built `site_dir`, provider-specific `target_id`, and `dry_run`.
 - Result: common `capability`, `adapter`, `provider`, `status`, `ok`, target, site path, file count, optional URL/release ID and safe message.
 
 `check` requires `index.html` and a versioned `static-site-manifest.json`; it verifies the exact file set, file sizes and SHA-256 digests, plus generic JSON array-count contracts declared by the build. It also rejects symlinks and common credential files/directories. The provider-neutral manifest lets each project declare its own data requirements without adding project-specific rules to the publishing capability. The Miaoda adapter calls `lark-cli apps +html-publish` as the user identity and returns a normalized result without echoing raw CLI output.
@@ -30,7 +30,7 @@ Provider-specific authentication remains inside the adapter. The default identit
 
 - `check`: local read-only validation.
 - `publish --dry-run`: invokes the provider CLI's dry-run mode.
-- `publish` without dry-run: remote write. For Miaoda it requires an explicit acknowledgement that the target app's access scope was checked in the platform console. It never changes access scope or skips the CLI credential-file scan.
+- `publish` without dry-run: remote write. Access scope is managed by the provider; users inspect and configure it in the platform UI. The capability does not query or gate publication on access scope. Sensitive-data release requirements belong to each consuming business workflow.
 - `setup-provider`: writes an isolated lark-cli profile and requires explicit acknowledgement that App Secret was rotated.
 
 ## Not for
@@ -48,4 +48,4 @@ Offline contract tests live in `capabilities/static_web_publishing/tests/` and a
 | Consumer | Purpose | State |
 |---|---|---|
 | mashang-service market monitor static-hosting POC | Validate static output can be hosted by Feishu Miaoda | POC; no production integration |
-| Other local Coding Agent projects | Reuse static publishing contract for dashboards, analysis tools and lifecycle monitors | Available; target app and access scope are per-project |
+| Other local Coding Agent projects | Reuse static publishing contract for dashboards, analysis tools and lifecycle monitors | Available; target app and business-side release requirements are per-project |
