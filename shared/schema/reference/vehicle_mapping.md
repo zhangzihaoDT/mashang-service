@@ -65,14 +65,15 @@ LS9 → [LS9, LS9M1]
 
 | 代际 | 业务术语 | 说明 |
 |------|----------|------|
-| LS8Neo | 小F M1 | 小F 系（LS8 车系）M1 代 = LS8 NEO 纯电版 |
-| LS8 | 小F M0 | 小F 系（LS8 车系）M0 代 = LS8 普通版（不含 NEO） |
+| LS8Neo | LS8 M0 | LS8 NEO 纯电版（不含普通版 LS8） |
+| LS8 | LS8 T1 | LS8 普通版（增程，不含 NEO） |
 | LS9M1 | 大F M1 | 大F 系（LS9 车系）M1 代 = 全新 LS9（52 Ultra / 66 Ultra） |
 | LS9 | 大F M0 | 大F 系 M0 代 = 智己 LS9（不含全新 LS9） |
 
 **注意**：
-- 小F / 大F 各指向一个车系（小F = LS8 车系，大F = LS9 车系），M0 / M1 是该车系内的代际档位；匹配前术语去全部空白字符，`小FM1` 与 `小F M1` 等价。
-- 「小F」「大F」单独出现（不带 M0/M1）时对应车系总称 = `model_series_mapping` 的 LS8 / LS9 族，不得默认落到任一具体代际。
+- 代际术语按车系登记：LS8 车系为 `LS8 T1`（普通版）/ `LS8 M0`（NEO 纯电版），LS9 车系为 `大F M1` / `大F M0`；匹配前术语去全部空白字符，`LS8T1` 与 `LS8 T1` 等价。
+- 旧「小F M0 / 小F M1」口径已废止，统一使用 `LS8 T1` / `LS8 M0`。
+- 小F / 大F 各指向一个车系（小F = LS8 车系，大F = LS9 车系）；「小F」「大F」单独出现（不带具体代际术语）时对应车系总称 = `model_series_mapping` 的 LS8 / LS9 族，不得默认落到任一具体代际。
 - 术语解析出代际键后，仍按既有口径执行：筛选走 `series_group_logic`，时间窗走 `time_periods`，版本 / 动力走 `product_version_series`。
 - 消费者不得自建术语映射；新增术语先在 `business_definition.json` 登记，再同步本表。
 

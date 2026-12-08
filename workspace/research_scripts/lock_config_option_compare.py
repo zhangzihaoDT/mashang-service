@@ -3,7 +3,7 @@
 """多代际用户车锁单的配置选装比例横向对比。
 
 被比较的 5 个车型（业务术语经 generation_terminology_mapping 解析，避免硬编码）：
-  大F M0 → LS9；小F M0 → LS8；CM3 → CM3（纯电）；CM2 纯电 → CM2 按动力拆分；DM2 → DM2
+  大F M0 → LS9；LS8 T1 → LS8；CM3 → CM3（纯电）；CM2 纯电 → CM2 按动力拆分；DM2 → DM2
 
 口径：
   - 锁单：order_data.parquet，series_group_logic 命中目标代际、lock_time 非空，order_number 去重；
@@ -65,7 +65,7 @@ _DEFAULT_OUT = _WS / "outputs" / "tables"
 # (展示名, 解析 token)；token 依次支持 代际键 / series_labels / 业务术语
 DEFAULT_CELLS: list[tuple[str, str]] = [
     ("大F M0", "大F M0"),
-    ("小F M0", "小F M0"),
+    ("LS8 T1", "LS8 T1"),
     ("CM3", "CM3"),
     ("CM2 纯电", "CM2"),
     ("DM2", "DM2"),
@@ -90,7 +90,7 @@ SUBSERIES: dict[str, list[tuple[str, str, str]]] = {
 }
 # 默认在 5 个主车型之外，额外输出这些拆分
 DEFAULT_SPLITS = ["LS9", "DM2", "CM2"]
-CN2GEN = {"大F M0": "LS9", "小F M0": "LS8", "CM3": "CM3", "CM2 纯电": "CM2", "DM2": "DM2"}
+CN2GEN = {"大F M0": "LS9", "LS8 T1": "LS8", "CM3": "CM3", "CM2 纯电": "CM2", "DM2": "DM2"}
 # 默认排除：内饰 / 外饰 / 方向盘（按归一化后的属性名包含判断，覆盖「内饰风格」「YAT巡航型…方向盘」等变体）
 DEFAULT_EXCLUDE_NAMES = ["内饰", "外饰", "方向盘", "座椅"]
 # 多值单项超过该数量时，其余取值归入「其它（合计）」
@@ -611,7 +611,7 @@ def compute(cells_arg: list[tuple[str, str]] | None = None,
 # 判定原则：异常 = 该订单走了另一套配置录入模板，而不是消费者选择差异。
 #
 # 已确认剔除的真实案例：
-#   1) 小F M0 的 70 单：同批订单带着主模板里不存在的「舒适包 / 顶探照灯 /
+#   1) LS8 T1 的 70 单：同批订单带着主模板里不存在的「舒适包 / 顶探照灯 /
 #      超远距高精度双激光雷达」，且这些属性全代际仅此 70-77 单出现；
 #   2) CM3 的 2 张非标单：一张把「激光雷达」写成「超远距高精度激光雷达」，
 #      另一张整单携带 ISC尾灯/副驾副屏/冰箱（全代际各仅 1 单）。

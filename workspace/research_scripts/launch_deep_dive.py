@@ -95,7 +95,7 @@ def _terminology_aliases(bd: dict) -> dict:
     """business_definition.generation_terminology_mapping 的归一化索引：术语 → 代际键。
 
     键必须是 series_group_logic 中已登记的代际；归一化规则与既有匹配口径一致
-    （去全部空白字符 + 忽略大小写），故「小F M1」「小fm1」等价。同一术语指向多个
+    （去全部空白字符 + 忽略大小写），故「LS8 M0」「ls8m0」等价。同一术语指向多个
     代际视为配置错误，直接抛错而不是任选其一。
     """
     raw = bd.get("generation_terminology_mapping") or {}
@@ -126,7 +126,7 @@ def resolve_gen(bd: dict, token: str) -> str:
     """把用户输入的代际 token（LS8NEO / ls8neo / 显示名 / 业务术语）解析成 series_group_logic 键。
 
     只认业务配置：先精确匹配 key，再忽略大小写匹配 key，然后匹配 monitor.series_labels
-    显示名，最后匹配 generation_terminology_mapping 的业务术语（如「小F M1」→ LS8Neo）。
+    显示名，最后匹配 generation_terminology_mapping 的业务术语（如「LS8 M0」→ LS8Neo）。
     不做前缀/子串猜测。
     """
     token = str(token).strip()
