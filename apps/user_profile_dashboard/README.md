@@ -2,6 +2,8 @@
 
 这是 LS8 T1、LS8 M0（LS8 NEO）和 LS6 M3 的上市以来用户车锁单画像看板。
 
+页面采用“智己报告”版企业发布视觉主题：陶土橙与暖灰配色，品牌区为“IM”字标 + “IMM Research”。默认 Raccoon 报告主题不受影响。
+
 - 妙搭应用：`app_17kjxfr52hh`
 - 已发布页面：[飞书妙搭用户画像看板](https://xfmkp6q7le.feishu.cn/page/F1AgmOQHFdUiJ3asAjMcEzDKnuh?from=from_copylink)
 - 本地页面：`static-dist/index.html`
