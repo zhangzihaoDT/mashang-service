@@ -88,7 +88,7 @@ export KUBECONFIG="$PWD/.local/market-monitor/kubeconfig.yaml"
 sh apps/market_monitor/deploy/sync-sealos.sh
 ```
 
-通过原 HTTPS 入口确认匿名请求 `/`、`/app.js`、`/api/v1/status`、`/api/v1/insurance/<month>` 和 `/api/v1/miit/<month>` 返回 401。使用独立 Web 账号验证页面与数据接口返回 200，并核对两路最新覆盖月及数据。查看 Service 的 EndpointSlice，确认就绪端点指向新 Pod。
+通过原 HTTPS 入口确认匿名请求 `/`、`/app.js`、`/api/v1/status`、`/api/v1/insurance/<month>`、`/api/v1/miit` 和 `/api/v1/miit/photos/<sha256>` 返回 401。使用独立 Web 账号验证页面与数据接口返回 200，并核对上险覆盖月、MIIT pilot 记录数及缩略图。查看 Service 的 EndpointSlice，确认就绪端点指向新 Pod。
 
 ## 4. 回滚
 

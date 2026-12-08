@@ -1,6 +1,6 @@
 # Sealos 部署
 
-应用独立部署在 Sealos。镜像只有 Web、API 和快照安装入口。月度生成任务在有权读取两路资产的数据宿主运行，部署通过 Kubernetes API 把看板投影交给写入容器。Sealos Web 容器只读挂载快照卷；两端都复用 `schema_version=1`。数据刷新无需重新构建镜像或重启看板。
+应用独立部署在 Sealos。镜像只有 Web、API 和快照安装入口。数据投影和 WebP 缩略图生成在有权读取上游资产的数据宿主运行，部署通过 Kubernetes API 把快照及图片增量交给写入容器。Sealos Web 容器只读挂载快照卷；两端都复用 `schema_version=1`。数据刷新无需重新构建镜像或重启看板。
 
 ## 1. 构建独立镜像
 
@@ -60,9 +60,9 @@ kubectl --context "$MARKET_MONITOR_KUBE_CONTEXT" -n "$MARKET_MONITOR_NAMESPACE" 
   rollout status deployment/market-monitor
 ```
 
-## 4. 填充和月度更新
+## 4. 填充和数据更新
 
-在有 TP&MIX Parquet、registry 和 MIIT canonical 产物的数据宿主上执行：
+在有 TP&MIX Parquet、registry 和 MIIT `pilot_parameters.csv` 的数据宿主上执行：
 
 ```sh
 sh apps/market_monitor/deploy/sync-sealos.sh
@@ -70,6 +70,6 @@ sh apps/market_monitor/deploy/sync-sealos.sh
 
 脚本默认面向 `deployment/market-monitor`。复用已有工作负载时，将 `MARKET_MONITOR_WORKLOAD` 设为实际对象，例如 `statefulset/market-monitor`。
 
-两路数据以月度交付为触发点。将上面的命令接在每月上游产物已发布且可读之后，也可以为两路各自调用 `sync-sealos.sh insurance` 或 `sync-sealos.sh miit`。调度用户需要目标应用的 Kubernetes exec 权限。刷新或上传单路失败即返回非零，其他成功来源可照常更新；线上保留该路上一份成功快照。重试会重新读取上游并原子替换通过验证的投影。
+上险数据在月度交付后刷新；MIIT 在 `pilot_parameters.csv` 或对应照片更新后刷新，也可以为两路各自调用 `sync-sealos.sh insurance` 或 `sync-sealos.sh miit`。MIIT 流程先由 Pillow 生成左-右部 WebP 缩略图，再读取目标端已安装的内容哈希，只打包缺失图片；写入容器验证 WebP 内容哈希后安装图片，最后安装引用这些哈希的新快照。图片位于独立的 `miit_photos/` 目录，不进入 JSON 快照。调度用户需要目标应用的 Kubernetes exec 权限。刷新或上传单路失败即返回非零，其他成功来源可照常更新；线上保留该路上一份成功快照。切换 MIIT 快照结构后，首次部署新版本需运行一次 MIIT 同步。
 
-验收时打开 `https://$MARKET_MONITOR_HOST/`，验证无凭据的页面及 API 返回 401，账号可登录，`/api/v1/status` 两路显示各自的覆盖时间。对一次快照刷新验证 URL 无变化且看板读取到更新后的覆盖。Web 用户只具备 HTTP 只读权限，快照写入走目标 namespace 的 Kubernetes 权限。
+验收时打开 `https://$MARKET_MONITOR_HOST/`，验证无凭据的页面及 API 返回 401，账号可登录，`/api/v1/status` 显示上险覆盖月和 MIIT pilot 记录数。验证 `/api/v1/insurance/<month>`、`/api/v1/miit` 与至少一个 `/api/v1/miit/photos/<sha256>` 返回 200；MIIT 表格仅有五列，动力形式计数、批次/阶段筛选、车型/型号/车系搜索和原始公告链接可用。Web 用户只具备 HTTP 只读权限，快照及图片写入走目标 namespace 的 Kubernetes 权限。

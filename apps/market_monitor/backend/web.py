@@ -65,7 +65,21 @@ def source_status(directory, source):
         LOG.exception("读取 %s 快照失败", source)
         snapshot = None
     if snapshot is None:
-        return {**metadata, "state": "unavailable", "months": [], "latest_month": None}
+        unavailable = {**metadata, "state": "unavailable"}
+        if source == "insurance":
+            unavailable.update(months=[], latest_month=None)
+        else:
+            unavailable.update(record_count=0, photo_count=0)
+        return unavailable
+    if source == "miit":
+        return {
+            **metadata,
+            "state": "available",
+            "record_count": snapshot["record_count"],
+            "photo_count": snapshot["photo_count"],
+            "refreshed_at": snapshot["refreshed_at"],
+            "upstream_updated_at": snapshot["upstream_updated_at"],
+        }
     return {
         **metadata,
         "state": "available",
@@ -102,7 +116,9 @@ def create_app(directory=None, *, local=False):
 
         def respond(status, data, mime="application/json; charset=utf-8", extra=()):
             body = data if isinstance(data, bytes) else encode(data)
-            headers = HEADERS + list(extra) + [
+            extra = list(extra)
+            replaced = {name.lower() for name, _ in extra}
+            headers = [header for header in HEADERS if header[0].lower() not in replaced] + extra + [
                 ("Content-Type", mime), ("Content-Length", str(len(body))),
             ]
             start_response(f"{status} {HTTPStatus(status).phrase}", headers)
@@ -118,9 +134,29 @@ def create_app(directory=None, *, local=False):
             return respond(200, *assets[path])
         if path == "/api/v1/status":
             return respond(200, {"sources": {key: source_status(directory, key) for key in SOURCES}})
-        match = re.fullmatch(r"/api/v1/(insurance|miit)/([0-9]{4}-(?:0[1-9]|1[0-2]))", path)
+        photo_match = re.fullmatch(r"/api/v1/miit/photos/([0-9a-f]{64})", path)
+        if photo_match:
+            photo_path = directory / "miit_photos" / f"{photo_match.group(1)}.webp"
+            try:
+                photo = photo_path.read_bytes()
+            except FileNotFoundError:
+                return respond(404, {"error": "photo_unavailable"})
+            return respond(200, photo, "image/webp", extra=[
+                ("Cache-Control", "private, max-age=31536000, immutable"),
+            ])
+        if path == "/api/v1/miit":
+            try:
+                snapshot = read_snapshot(directory, "miit")
+            except (OSError, ValueError):
+                LOG.exception("读取 MIIT 快照失败")
+                snapshot = None
+            if snapshot is None:
+                return respond(503, {"error": "source_unavailable", "source": "miit"})
+            return respond(200, {"data": snapshot["records"]})
+        match = re.fullmatch(r"/api/v1/insurance/([0-9]{4}-(?:0[1-9]|1[0-2]))", path)
         if match:
-            source, month = match.groups()
+            source = "insurance"
+            month = match.group(1)
             try:
                 snapshot = read_snapshot(directory, source)
             except (OSError, ValueError):

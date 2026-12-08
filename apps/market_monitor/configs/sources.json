@@ -8,9 +8,9 @@
   },
   "miit": {
     "name": "MIIT 工信部公告",
-    "cadence": "monthly",
-    "artifact": "mashang-miit/data/vehicle_parameters/product_master.json",
-    "month_basis": "上游 publish_date 归属月",
-    "scope": "上游已归档的乘用车型号，身份为批次号和申报型号。公示与正式公告沿用上游状态；归档覆盖随批次和来源变化。"
+    "cadence": "随上游身份数据刷新",
+    "artifact": "mashang-data/MIIT/data/vehicle_parameters/pilot_parameters.csv",
+    "photo_artifact": "mashang-data/MIIT/data/vehicle_photos",
+    "scope": "完整展示上游 pilot_parameters.csv 记录。车型、车系与申报型号沿用上游身份映射；阶段沿用 proposed/confirmed 定义，保留批次及原始公告链接。"
   }
 }

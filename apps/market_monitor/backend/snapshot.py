@@ -1,14 +1,18 @@
-"""Project upstream assets into the app's versioned monthly read models."""
+"""Project upstream assets into the app's versioned read models."""
 
 from __future__ import annotations
 
+import csv
 import fcntl
 import json
 import os
 import re
+import tarfile
 import tempfile
+from hashlib import sha256
 from contextlib import contextmanager
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
+from io import BytesIO
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1]
@@ -18,9 +22,16 @@ VERSION = 1
 MONTH_PATTERN = re.compile(r"[0-9]{4}-(?:0[1-9]|1[0-2])")
 INSURANCE_TABLES = ("market_energy_monthly", "brand_monthly")
 MIIT_FIELDS = (
-    "vehicle_record_id", "batch_no", "model_code", "brand", "manufacturer",
-    "product_name", "common_name", "publish_date", "source", "stage", "detail_url",
+    "vehicle_record_id", "vehicle_name", "model_code", "vehicle_family_name",
+    "batch_no", "stage", "detail_url", "energy_type",
+    "left_right_photo_id",
 )
+MIIT_SOURCE_FIELDS = (
+    "vehicle_record_id", "vehicle_name", "model_code", "vehicle_family_name",
+    "batch_no", "stage", "detail_url", "energy_type",
+)
+MIIT_PHOTO_NAME = "左-右部照片.jpg"
+PHOTO_ID_PATTERN = re.compile(r"[0-9a-f]{64}")
 
 
 def encode(value):
@@ -38,6 +49,12 @@ def snapshot_dir():
 def miit_file():
     return Path(os.environ.get(
         "MARKET_MONITOR_MIIT_FILE", ROOT.parent / SOURCES["miit"]["artifact"],
+    ))
+
+
+def miit_photo_dir():
+    return Path(os.environ.get(
+        "MARKET_MONITOR_MIIT_PHOTO_DIR", ROOT.parent / SOURCES["miit"]["photo_artifact"],
     ))
 
 
@@ -102,33 +119,197 @@ def build_insurance():
     return envelope("insurance", months, registry.get("build_timestamp"))
 
 
-def build_miit(path: Path):
-    with path.open("rb") as upstream:
-        records = json.load(upstream)
+def build_miit(path: Path, *, photo_dir: Path | None = None, asset_dir: Path | None = None):
+    with path.open("r", encoding="utf-8-sig", newline="") as upstream:
+        reader = csv.DictReader(upstream)
+        if not reader.fieldnames or not set(MIIT_SOURCE_FIELDS).issubset(reader.fieldnames):
+            raise ValueError("MIIT pilot_parameters.csv 缺少必需字段")
+        records = list(reader)
         modified_at = datetime.fromtimestamp(os.fstat(upstream.fileno()).st_mtime, timezone.utc)
-    if not isinstance(records, list) or not records:
-        raise ValueError("MIIT product_master 应为非空记录数组")
-    months = {}
+    if not records:
+        raise ValueError("MIIT pilot_parameters.csv 应包含记录")
+    photo_dir = miit_photo_dir() if photo_dir is None else Path(photo_dir)
+    if not photo_dir.is_dir():
+        raise ValueError(f"MIIT 公告照片目录不存在：{photo_dir}")
+    if asset_dir is not None:
+        asset_dir = Path(asset_dir)
     seen = set()
+    projected = []
     for record in records:
-        if not isinstance(record, dict) or record.get("vehicle_category") != "passenger_vehicle":
-            raise ValueError("MIIT product_master 乘用车契约不符")
-        batch, code, identity = (record[key] for key in ("batch_no", "model_code", "vehicle_record_id"))
-        if not isinstance(batch, str) or not re.fullmatch(r"[0-9]+", batch) or not isinstance(code, str) or not code:
-            raise ValueError("MIIT 记录缺少批次号或型号")
+        batch, code, identity = (
+            (record.get(key) or "").strip()
+            for key in ("batch_no", "model_code", "vehicle_record_id")
+        )
+        if (not re.fullmatch(r"[0-9]+", batch) or not code
+                or not (record.get("vehicle_name") or "").strip()):
+            raise ValueError("MIIT pilot 记录缺少车型、批次号或型号")
         if identity != f"{batch}:{code}" or identity in seen:
-            raise ValueError("MIIT 批次与型号的 canonical 身份不唯一或不匹配")
-        if record["stage"] not in {"proposed", "confirmed"} or record["source"] not in {"eidc", "miit_gov"}:
-            raise ValueError("MIIT 发布阶段或来源不符合契约")
+            raise ValueError("MIIT pilot 记录身份不唯一或与批次、型号不匹配")
+        if record.get("stage") not in {"proposed", "confirmed"}:
+            raise ValueError("MIIT pilot 阶段必须为 proposed 或 confirmed")
         seen.add(identity)
-        published = date.fromisoformat(record["publish_date"]).isoformat()
-        if published != record["publish_date"]:
-            raise ValueError("MIIT 发布日期应为 YYYY-MM-DD")
-        row = {key: record.get(key, "") for key in MIIT_FIELDS}
-        months.setdefault(published[:7], []).append(row)
-    for rows in months.values():
-        rows.sort(key=lambda row: (row["publish_date"], int(row["batch_no"]), row["model_code"]), reverse=True)
-    return envelope("miit", months, modified_at.isoformat(timespec="seconds"))
+        row = {
+            key: (record.get(key) or "").strip()
+            for key in MIIT_SOURCE_FIELDS
+        }
+        source_photo = photo_dir / f"{batch}_{code}" / MIIT_PHOTO_NAME
+        photo_id = ""
+        if source_photo.is_file():
+            thumbnail = webp_thumbnail(source_photo)
+            photo_id = sha256(thumbnail).hexdigest()
+            if asset_dir is not None:
+                store_photo_asset(asset_dir, photo_id, thumbnail)
+        row["left_right_photo_id"] = photo_id
+        projected.append(row)
+    projected.sort(key=lambda row: (-int(row["batch_no"]), row["vehicle_name"], row["model_code"]))
+    return {
+        "schema_version": VERSION,
+        "source": "miit",
+        "refreshed_at": stamp(),
+        "upstream_updated_at": modified_at.isoformat(timespec="seconds"),
+        "record_count": len(projected),
+        "photo_count": sum(bool(row["left_right_photo_id"]) for row in projected),
+        "records": projected,
+    }
+
+
+def webp_thumbnail(path: Path) -> bytes:
+    from PIL import Image, ImageOps
+
+    with Image.open(path) as source:
+        image = ImageOps.exif_transpose(source)
+        image.thumbnail((960, 600), Image.Resampling.LANCZOS)
+        output = BytesIO()
+        image.convert("RGB").save(output, format="WEBP", quality=78, method=5)
+    return output.getvalue()
+
+
+def store_photo_asset(asset_dir: Path, photo_id: str, content: bytes):
+    path = asset_dir / f"{photo_id}.webp"
+    if path.is_file() and sha256(path.read_bytes()).hexdigest() == photo_id:
+        return
+    asset_dir.mkdir(parents=True, exist_ok=True)
+    temporary_name = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=asset_dir, delete=False) as temporary:
+            temporary_name = temporary.name
+            temporary.write(content)
+            temporary.flush()
+            os.fsync(temporary.fileno())
+        os.replace(temporary_name, path)
+        temporary_name = None
+    finally:
+        if temporary_name:
+            Path(temporary_name).unlink(missing_ok=True)
+
+
+def build_miit_photo_bundle(snapshot, asset_dir: Path, output: Path, installed_ids=()):
+    """Create a delta tar archive of content-addressed WebP thumbnails."""
+    installed = set(installed_ids)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    temporary_name = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as temporary:
+            temporary_name = temporary.name
+        with tarfile.open(temporary_name, mode="w") as archive:
+            photo_ids = {
+                row["left_right_photo_id"] for row in snapshot["records"]
+                if row["left_right_photo_id"] and row["left_right_photo_id"] not in installed
+            }
+            for photo_id in sorted(photo_ids):
+                if not PHOTO_ID_PATTERN.fullmatch(photo_id):
+                    raise ValueError("MIIT 照片标识不符合格式")
+                source_photo = asset_dir / f"{photo_id}.webp"
+                if not source_photo.is_file():
+                    raise ValueError(f"MIIT WebP 缩略图缺失或哈希不匹配：{source_photo}")
+                content = source_photo.read_bytes()
+                if (len(content) > 2 * 1024 * 1024
+                        or sha256(content).hexdigest() != photo_id):
+                    raise ValueError(f"MIIT WebP 缩略图缺失或哈希不匹配：{source_photo}")
+                member = tarfile.TarInfo(f"{photo_id}.webp")
+                member.size = len(content)
+                member.mode = 0o444
+                archive.addfile(member, BytesIO(content))
+            packaged_count = len(photo_ids)
+        os.replace(temporary_name, output)
+        temporary_name = None
+    finally:
+        if temporary_name:
+            Path(temporary_name).unlink(missing_ok=True)
+    return packaged_count
+
+
+def import_miit_photo_bundle(directory: Path, stream):
+    """Install validated content-addressed WebP members without arbitrary extraction."""
+    photo_dir = directory / "miit_photos"
+    photo_dir.mkdir(parents=True, exist_ok=True)
+    installed = 0
+    with tarfile.open(fileobj=stream, mode="r|") as archive:
+        for member in archive:
+            if (not member.isfile() or not re.fullmatch(r"[0-9a-f]{64}\.webp", member.name)
+                    or member.size <= 0 or member.size > 2 * 1024 * 1024):
+                raise ValueError("MIIT 照片包成员不符合契约")
+            source = archive.extractfile(member)
+            if source is None:
+                raise ValueError("MIIT 照片包成员不可读取")
+            content = source.read(member.size + 1)
+            photo_id = member.name.removesuffix(".webp")
+            if (len(content) != member.size or content[:4] != b"RIFF"
+                    or content[8:12] != b"WEBP"
+                    or sha256(content).hexdigest() != photo_id):
+                raise ValueError("MIIT WebP 缩略图与内容哈希不匹配")
+            target = photo_dir / member.name
+            if target.is_file() and sha256(target.read_bytes()).hexdigest() == photo_id:
+                continue
+            temporary_name = None
+            try:
+                with tempfile.NamedTemporaryFile(dir=photo_dir, delete=False) as temporary:
+                    temporary_name = temporary.name
+                    temporary.write(content)
+                    temporary.flush()
+                    os.fsync(temporary.fileno())
+                os.replace(temporary_name, target)
+                temporary_name = None
+                installed += 1
+            finally:
+                if temporary_name:
+                    Path(temporary_name).unlink(missing_ok=True)
+    return installed
+
+
+def installed_photo_ids(directory: Path):
+    photo_dir = directory / "miit_photos"
+    if not photo_dir.is_dir():
+        return []
+    return sorted(
+        path.stem for path in photo_dir.glob("*.webp")
+        if PHOTO_ID_PATTERN.fullmatch(path.stem)
+        and sha256(path.read_bytes()).hexdigest() == path.stem
+    )
+
+
+def valid_miit_records(records):
+    if not isinstance(records, list) or not records:
+        return False
+    seen = set()
+    for row in records:
+        if not isinstance(row, dict) or not set(MIIT_FIELDS).issubset(row):
+            return False
+        if any(not isinstance(row.get(key), str) for key in MIIT_FIELDS):
+            return False
+        if row["left_right_photo_id"] and not PHOTO_ID_PATTERN.fullmatch(row["left_right_photo_id"]):
+            return False
+        batch = row.get("batch_no")
+        code = row.get("model_code")
+        identity = row.get("vehicle_record_id")
+        if (not isinstance(batch, str) or not re.fullmatch(r"[0-9]+", batch)
+                or not isinstance(code, str) or not code
+                or not isinstance(row.get("vehicle_name"), str) or not row["vehicle_name"]
+                or identity != f"{batch}:{code}" or identity in seen
+                or row.get("stage") not in {"proposed", "confirmed"}):
+            return False
+        seen.add(identity)
+    return True
 
 
 def envelope(source, months, upstream_updated_at):
@@ -149,13 +330,43 @@ def read_snapshot(directory: Path, source: str):
     except FileNotFoundError:
         return None
     if (not isinstance(snapshot, dict) or snapshot.get("schema_version") != VERSION
-            or snapshot.get("source") != source or not isinstance(snapshot.get("months"), dict)
-            or not isinstance(snapshot.get("latest_month"), str)
-            or snapshot["latest_month"] not in snapshot["months"]
-            or not isinstance(snapshot.get("refreshed_at"), str)
+            or snapshot.get("source") != source or not isinstance(snapshot.get("refreshed_at"), str)
             or "upstream_updated_at" not in snapshot):
         raise ValueError(f"{source} 快照格式不符")
+    if source == "insurance":
+        if (not isinstance(snapshot.get("months"), dict)
+                or not isinstance(snapshot.get("latest_month"), str)
+                or snapshot["latest_month"] not in snapshot["months"]):
+            raise ValueError(f"{source} 快照格式不符")
+    elif source == "miit":
+        records = snapshot.get("records")
+        if (not isinstance(records, list) or not records
+                or snapshot.get("record_count") != len(records)
+                or snapshot.get("photo_count") != sum(
+                    bool(row.get("left_right_photo_id")) for row in records if isinstance(row, dict)
+                )
+                or not valid_miit_records(records)):
+            raise ValueError(f"{source} 快照格式不符")
     return snapshot
+
+
+def is_legacy_miit_snapshot(snapshot):
+    if (not isinstance(snapshot, dict) or snapshot.get("schema_version") != VERSION
+            or snapshot.get("source") != "miit"):
+        return False
+    if (isinstance(snapshot.get("months"), dict)
+            and snapshot.get("latest_month") in snapshot["months"]):
+        return True
+    old_fields = {
+        "vehicle_record_id", "vehicle_name", "model_code", "vehicle_family_name",
+        "batch_no", "stage", "detail_url",
+    }
+    records = snapshot.get("records")
+    return (
+        isinstance(records, list) and bool(records)
+        and snapshot.get("record_count") == len(records)
+        and all(isinstance(row, dict) and old_fields.issubset(row) for row in records)
+    )
 
 
 def publish(directory: Path, source: str, snapshot):
@@ -183,31 +394,47 @@ def snapshot_lock(directory: Path):
 
 def import_snapshot(directory: Path, source: str, snapshot):
     """Accept the versioned app projection from a trusted deployment operator."""
-    if not isinstance(snapshot, dict) or snapshot.get("schema_version") != VERSION or snapshot.get("source") != source:
+    if (not isinstance(snapshot, dict) or snapshot.get("schema_version") != VERSION
+            or snapshot.get("source") != source or "upstream_updated_at" not in snapshot):
         raise ValueError("快照版本或来源不符")
-    months = snapshot.get("months")
-    if (not isinstance(months, dict) or not months
-            or any(not MONTH_PATTERN.fullmatch(key) or key.startswith("0000") for key in months)
-            or snapshot.get("latest_month") != max(months) or "upstream_updated_at" not in snapshot):
-        raise ValueError("快照月份或来源元数据不符")
     refreshed_at = datetime.fromisoformat(snapshot["refreshed_at"])
     if refreshed_at.tzinfo is None:
         raise ValueError("快照生成时间缺少时区")
-    for data in months.values():
-        if source == "insurance":
+    if source == "insurance":
+        months = snapshot.get("months")
+        if (not isinstance(months, dict) or not months
+                or any(not MONTH_PATTERN.fullmatch(key) or key.startswith("0000") for key in months)
+                or snapshot.get("latest_month") != max(months)):
+            raise ValueError("快照月份或来源元数据不符")
+        for data in months.values():
             if (not isinstance(data, dict) or not isinstance(data.get("metrics"), dict)
                     or not isinstance(data.get("energy"), list) or not isinstance(data.get("brands"), list)
                     or "total_sales" not in data["metrics"]):
                 raise ValueError("上险快照缺少所需字段")
-        elif not isinstance(data, list) or not data or any(
-            not isinstance(row, dict) or not set(MIIT_FIELDS).issubset(row) for row in data
-        ):
+    elif source == "miit":
+        records = snapshot.get("records")
+        if (not isinstance(records, list) or not records
+                or snapshot.get("record_count") != len(records)
+                or snapshot.get("photo_count") != sum(
+                    bool(row.get("left_right_photo_id")) for row in records if isinstance(row, dict)
+                )
+                or not valid_miit_records(records)):
             raise ValueError("MIIT 快照缺少所需字段")
+    else:
+        raise ValueError("未知快照来源")
     with snapshot_lock(directory):
-        previous = read_snapshot(directory, source)
-        if previous and (
-            refreshed_at < datetime.fromisoformat(previous["refreshed_at"])
-            or snapshot["latest_month"] < previous["latest_month"]
-        ):
+        try:
+            previous = read_snapshot(directory, source)
+        except ValueError:
+            old_path = directory / f"{source}.json"
+            legacy = json.loads(old_path.read_bytes()) if source == "miit" else None
+            if source == "miit" and is_legacy_miit_snapshot(legacy):
+                previous = None
+            else:
+                raise
+        if previous and refreshed_at < datetime.fromisoformat(previous["refreshed_at"]):
+            raise ValueError("快照时间或最新覆盖月早于线上版本")
+        if (source == "insurance" and previous
+                and snapshot["latest_month"] < previous["latest_month"]):
             raise ValueError("快照时间或最新覆盖月早于线上版本")
         publish(directory, source, snapshot)

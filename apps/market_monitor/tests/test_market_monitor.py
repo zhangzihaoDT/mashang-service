@@ -1,16 +1,21 @@
 import base64
+import csv
 import hashlib
 import json
 from wsgiref.util import setup_testing_defaults
 
 import pandas as pd
 import pytest
+from PIL import Image
 
 from apps.market_monitor.backend import __main__ as cli
 from apps.market_monitor.backend.snapshot import (
     MIIT_FIELDS,
+    MIIT_SOURCE_FIELDS,
     build_miit,
+    build_miit_photo_bundle,
     envelope,
+    import_miit_photo_bundle,
     import_snapshot,
     publish,
 )
@@ -22,40 +27,104 @@ from workspace.research_scripts.market_report.generate_monthly_brief import (
 )
 
 
-def passenger(batch, published, stage="confirmed"):
+def pilot_record(batch, code="MODEL", *, name="测试车型", family="测试车系",
+                 stage="confirmed", energy="纯电动",
+                 detail_url="https://www.miit.gov.cn/notice"):
     return {
-        **{key: "" for key in MIIT_FIELDS},
-        "vehicle_record_id": f"{batch}:MODEL",
+        "vehicle_record_id": f"{batch}:{code}",
+        "vehicle_name": name,
+        "model_code": code,
+        "vehicle_family_name": family,
         "batch_no": batch,
-        "model_code": "MODEL",
-        "publish_date": published,
-        "source": "miit_gov",
         "stage": stage,
-        "vehicle_category": "passenger_vehicle",
+        "detail_url": detail_url,
+        "energy_type": energy,
+        "left_right_photo_id": "",
     }
 
 
-def test_canonical_identity_follows_batch_not_model(tmp_path):
-    path = tmp_path / "product_master.json"
+def write_pilot(path, records):
+    with path.open("w", encoding="utf-8", newline="") as output:
+        writer = csv.DictWriter(output, fieldnames=MIIT_SOURCE_FIELDS)
+        writer.writeheader()
+        writer.writerows({key: record.get(key, "") for key in MIIT_SOURCE_FIELDS}
+                         for record in records)
+
+
+def miit_snapshot(records):
+    return {
+        "schema_version": 1,
+        "source": "miit",
+        "refreshed_at": "2026-12-08T00:00:00+00:00",
+        "upstream_updated_at": "2026-12-08T00:00:00+00:00",
+        "record_count": len(records),
+        "photo_count": sum(bool(row["left_right_photo_id"]) for row in records),
+        "records": records,
+    }
+
+
+def test_pilot_csv_projects_all_records_and_validates_identity(tmp_path):
+    path = tmp_path / "pilot_parameters.csv"
+    photo_dir = tmp_path / "photos"
+    photo_dir.mkdir()
     records = [
-        passenger("410", "2026-08-07"),
-        passenger("411", "2026-09-08", "proposed"),
-        passenger("412", "2026-09-30"),
+        pilot_record("410"),
+        pilot_record("411", stage="proposed"),
+        pilot_record("409", "TRUCK", name="方程豹 鲨鱼", family="方程豹 鲨鱼"),
     ]
-    path.write_text(json.dumps(records))
-    result = build_miit(path)
-    assert result["latest_month"] == "2026-09"
-    assert [row["vehicle_record_id"] for row in result["months"]["2026-09"]] == [
-        "412:MODEL", "411:MODEL",
-    ]
-    assert result["months"]["2026-09"][1]["stage"] == "proposed"
-    assert "vehicle_category" not in result["months"]["2026-08"][0]
-    path.write_text(json.dumps([*records, records[0]]))
-    with pytest.raises(ValueError, match="canonical"):
-        build_miit(path)
-    path.write_text(json.dumps([dict(records[0], vehicle_category="commercial_vehicle")]))
-    with pytest.raises(ValueError, match="乘用车契约"):
-        build_miit(path)
+    write_pilot(path, records)
+    result = build_miit(path, photo_dir=photo_dir)
+    assert result["record_count"] == 3
+    assert {row["vehicle_record_id"] for row in result["records"]} == {
+        "409:TRUCK", "410:MODEL", "411:MODEL",
+    }
+    assert {row["stage"] for row in result["records"]} == {"confirmed", "proposed"}
+    assert set(result["records"][0]) == set(MIIT_FIELDS)
+
+    write_pilot(path, [*records, records[0]])
+    with pytest.raises(ValueError, match="身份不唯一"):
+        build_miit(path, photo_dir=photo_dir)
+    write_pilot(path, [dict(records[0], stage="invalid")])
+    with pytest.raises(ValueError, match="阶段"):
+        build_miit(path, photo_dir=photo_dir)
+
+
+def test_webp_photo_assets_are_content_addressed_and_incremental(tmp_path):
+    photo_dir = tmp_path / "source_photos"
+    model_dir = photo_dir / "414_MODEL"
+    model_dir.mkdir(parents=True)
+    source_photo = model_dir / "左-右部照片.jpg"
+    Image.new("RGB", (1800, 1000), (50, 110, 160)).save(source_photo, format="JPEG")
+
+    csv_path = tmp_path / "pilot_parameters.csv"
+    write_pilot(csv_path, [pilot_record("414", energy="插电式混合动力")])
+    asset_dir = tmp_path / "photo_assets"
+    snapshot = build_miit(csv_path, photo_dir=photo_dir, asset_dir=asset_dir)
+    row = snapshot["records"][0]
+    photo_id = row["left_right_photo_id"]
+    thumbnail = asset_dir / f"{photo_id}.webp"
+    assert snapshot["photo_count"] == 1
+    assert len(photo_id) == 64
+    assert thumbnail.is_file()
+    with Image.open(thumbnail) as image:
+        assert image.format == "WEBP"
+        assert image.width <= 960 and image.height <= 600
+
+    bundle = tmp_path / "miit-photos.tar"
+    assert build_miit_photo_bundle(snapshot, asset_dir, bundle) == 1
+    deployment_dir = tmp_path / "deployment"
+    with bundle.open("rb") as stream:
+        assert import_miit_photo_bundle(deployment_dir, stream) == 1
+    with bundle.open("rb") as stream:
+        assert import_miit_photo_bundle(deployment_dir, stream) == 0
+
+    publish(deployment_dir, "miit", snapshot)
+    app = create_app(deployment_dir, local=True)
+    status, headers, content = request(app, f"/api/v1/miit/photos/{photo_id}")
+    assert status == 200 and headers["Content-Type"] == "image/webp"
+    assert content == thumbnail.read_bytes()
+
+    assert build_miit_photo_bundle(snapshot, asset_dir, bundle, [photo_id]) == 0
 
 
 def test_reused_report_builders_handle_missing_comparison_baselines():
@@ -104,20 +173,23 @@ def insurance_month(total):
     return {"metrics": {"total_sales": total}, "energy": [], "brands": []}
 
 
-def test_api_reports_independent_coverage_and_preserves_missing_months(tmp_path):
+def test_api_keeps_insurance_monthly_and_serves_full_miit_pilot(tmp_path):
     publish(tmp_path, "insurance", envelope(
         "insurance", {"2026-07": insurance_month(42), "2026-09": insurance_month(53)}, None,
     ))
-    publish(tmp_path, "miit", envelope("miit", {"2026-10": []}, None))
+    records = [pilot_record("410"), pilot_record("409", "TRUCK", stage="proposed")]
+    publish(tmp_path, "miit", miit_snapshot(records))
     app = create_app(tmp_path, local=True)
     status, _, content = request(app, "/api/v1/status")
     assert status == 200
     sources = json.loads(content)["sources"]
     assert sources["insurance"]["latest_month"] == "2026-09"
-    assert sources["miit"]["latest_month"] == "2026-10"
-    assert {source["cadence"] for source in sources.values()} == {"monthly"}
+    assert sources["miit"]["record_count"] == 2
+    assert "latest_month" not in sources["miit"]
+    assert sources["insurance"]["cadence"] == "monthly"
     assert request(app, "/api/v1/insurance/2026-08")[0] == 404
     assert request(app, "/api/v1/miit/2026-09")[0] == 404
+    assert request(app, f"/api/v1/miit/photos/{'0' * 64}")[0] == 404
 
     status, headers, content = request(app, "/api/v1/insurance/2026-09")
     assert status == 200 and headers["Cache-Control"] == "no-store"
@@ -129,8 +201,11 @@ def test_api_reports_independent_coverage_and_preserves_missing_months(tmp_path)
         {"month": "2026-08", "total_sales": None},
         {"month": "2026-09", "total_sales": 53},
     ]
+    status, _, content = request(app, "/api/v1/miit")
+    assert status == 200
+    assert json.loads(content)["data"] == records
     (tmp_path / "miit.json").write_text("[]")
-    assert request(app, "/api/v1/miit/2026-10")[0] == 503
+    assert request(app, "/api/v1/miit")[0] == 503
     assert request(app, "/api/v1/insurance/2026-09")[0] == 200
 
 
@@ -144,7 +219,10 @@ def test_deployment_auth_gates_web_and_api(tmp_path, monkeypatch):
     auth_file.write_text(json.dumps({"reader": hashlib.sha256(token.encode()).hexdigest()}))
     monkeypatch.setenv("MARKET_MONITOR_AUTH_FILE", str(auth_file))
     app = create_app(tmp_path)
-    for path in ("/", "/app.js", "/api/v1/status", "/api/v1/insurance/2026-10"):
+    for path in (
+        "/", "/app.js", "/api/v1/status", "/api/v1/insurance/2026-10", "/api/v1/miit",
+        f"/api/v1/miit/photos/{'0' * 64}",
+    ):
         for invalid in (None, "Basic !!", "Basic cmVhZGVyOmJhZA=="):
             status, headers, body = request(app, path, invalid)
             assert status == 401 and headers["WWW-Authenticate"].startswith("Basic ")
@@ -155,6 +233,7 @@ def test_deployment_auth_gates_web_and_api(tmp_path, monkeypatch):
     assert request(app, "/app.js", credentials, method="HEAD")[2] == b""
     assert request(app, "/api/v1/status", credentials, method="POST")[0] == 405
     assert request(app, "/api/v1/insurance/2026-10", credentials)[0] == 503
+    assert request(app, "/api/v1/miit", credentials)[0] == 503
 
 
 def test_import_rejects_regressed_or_wrong_source_snapshot(tmp_path):
@@ -169,12 +248,45 @@ def test_import_rejects_regressed_or_wrong_source_snapshot(tmp_path):
     assert path.read_bytes() == previous_bytes
 
 
+def test_import_miit_snapshot_replaces_legacy_monthly_projection(tmp_path):
+    records = [pilot_record("414", stage="proposed")]
+    current = miit_snapshot(records)
+    old_fields = (
+        "vehicle_record_id", "vehicle_name", "model_code", "vehicle_family_name",
+        "batch_no", "stage", "detail_url",
+    )
+    legacy_full = {
+        "schema_version": 1,
+        "source": "miit",
+        "refreshed_at": "2026-12-07T00:00:00+00:00",
+        "upstream_updated_at": None,
+        "record_count": 1,
+        "records": [{key: pilot_record("410")[key] for key in old_fields}],
+    }
+    for legacy in (
+        envelope("miit", {"2026-10": [pilot_record("410")]}, None),
+        legacy_full,
+    ):
+        (tmp_path / "miit.json").write_text(json.dumps(legacy))
+        import_snapshot(tmp_path, "miit", current)
+        installed = json.loads((tmp_path / "miit.json").read_bytes())
+        assert installed["records"] == records
+        assert installed["record_count"] == 1
+        assert "months" not in installed
+
+
 def test_partial_refresh_keeps_failed_source_and_updates_other(tmp_path, monkeypatch):
     original = envelope("insurance", {"2026-09": insurance_month(53)}, None)
     publish(tmp_path, "insurance", original)
     monkeypatch.setenv("MARKET_MONITOR_SNAPSHOT_DIR", str(tmp_path))
-    monkeypatch.setenv("MARKET_MONITOR_MIIT_FILE", str(tmp_path / "product_master.json"))
-    (tmp_path / "product_master.json").write_text(json.dumps([passenger("413", "2026-11-03")]))
+    monkeypatch.setenv("MARKET_MONITOR_MIIT_FILE", str(tmp_path / "pilot_parameters.csv"))
+    photo_dir = tmp_path / "photos"
+    (photo_dir / "413_MODEL").mkdir(parents=True)
+    Image.new("RGB", (800, 450), (40, 120, 180)).save(
+        photo_dir / "413_MODEL" / "左-右部照片.jpg", format="JPEG",
+    )
+    monkeypatch.setenv("MARKET_MONITOR_MIIT_PHOTO_DIR", str(photo_dir))
+    write_pilot(tmp_path / "pilot_parameters.csv", [pilot_record("413", stage="proposed")])
 
     def unavailable():
         raise ValueError("registry 缺失")
@@ -182,4 +294,8 @@ def test_partial_refresh_keeps_failed_source_and_updates_other(tmp_path, monkeyp
     monkeypatch.setattr(cli, "build_insurance", unavailable)
     assert cli.refresh("all") == 1
     assert json.loads((tmp_path / "insurance.json").read_bytes()) == original
-    assert json.loads((tmp_path / "miit.json").read_bytes())["latest_month"] == "2026-11"
+    miit = json.loads((tmp_path / "miit.json").read_bytes())
+    row = miit["records"][0]
+    assert row["vehicle_record_id"] == "413:MODEL"
+    assert miit["photo_count"] == 1
+    assert (tmp_path / "miit_photos" / f"{row['left_right_photo_id']}.webp").is_file()

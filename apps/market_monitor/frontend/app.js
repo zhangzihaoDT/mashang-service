@@ -2,13 +2,17 @@ const $ = (selector) => document.querySelector(selector);
 const view = $("#view");
 const notice = $("#notice");
 const monthSelect = $("#month");
+const monthControl = $(".month-control");
 const sourceNote = $("#source-note");
 const sourceButtons = [...document.querySelectorAll("[data-source]")];
 const number = new Intl.NumberFormat("zh-CN");
 const timeFormat = new Intl.DateTimeFormat("zh-CN", {
   timeZone: "Asia/Shanghai", dateStyle: "medium", timeStyle: "short",
 });
-const stages = { proposed: "公示中", confirmed: "正式公告" };
+const stages = { proposed: "公示", confirmed: "正式" };
+const ENERGY_TYPES = [
+  "纯电动", "插电式混合动力", "插电式增程混合动力", "混合动力(HEV)", "汽油",
+];
 const percent = (value) => value == null ? "—" : `${value.toFixed(1)}%`;
 const signed = (value) => value == null ? "—" : `${value > 0 ? "+" : ""}${percent(value)}`;
 const showNumber = (value) => value == null ? "—" : number.format(value);
@@ -266,17 +270,17 @@ function detailLink(raw, code) {
 }
 
 function renderMiit({ data }) {
-  const { section } = panel("乘用车公告记录", "按上游发布日期归月，保留批次、型号和发布阶段");
+  const { section } = panel("MIIT 公告记录", "按车型归组，查看动力形式申报数、公告图片和型号记录");
   const filters = node("div", null, "filters");
   const search = node("input");
   search.type = "search";
-  search.placeholder = "品牌、车型、型号或企业";
+  search.placeholder = "车型、型号或车系";
   const stage = node("select");
   stage.append(option("全部阶段", ""), ...Object.entries(stages).map(([key, value]) => option(value, key)));
   const batch = node("select");
   batch.append(option("全部批次", ""), ...[...new Set(data.map(row => row.batch_no))]
     .sort((a, b) => Number(b) - Number(a)).map(value => option(`第 ${value} 批`, value)));
-  [["搜索", search], ["发布阶段", stage], ["批次", batch]].forEach(([label, input]) => {
+  [["关键词", search], ["阶段", stage], ["批次", batch]].forEach(([label, input]) => {
     const field = node("label", label);
     field.append(input);
     filters.append(field);
@@ -285,34 +289,100 @@ function renderMiit({ data }) {
   const tally = node("p", null, "hint");
   tally.setAttribute("role", "status");
   section.append(filters, tally, results);
+
+  function renderVehicle(group) {
+    const card = node("article", null, "miit-vehicle-card");
+    const header = node("div", null, "miit-vehicle-head");
+    const title = node("div");
+    title.append(node("h3", group.name));
+    title.append(node("p", `车系 · ${group.family || "—"} · ${group.records.length} 个申报条目`, "hint"));
+    header.append(title);
+
+    const counts = new Map();
+    group.records.forEach((row) => {
+      const energy = row.energy_type || "未标注";
+      if (!counts.has(energy)) counts.set(energy, new Set());
+      counts.get(energy).add(row.vehicle_record_id);
+    });
+    const summary = node("div", null, "miit-energy-summary");
+    const energyTypes = [...ENERGY_TYPES, ...[...counts.keys()].filter(type => !ENERGY_TYPES.includes(type)).sort()];
+    energyTypes.forEach((type) => {
+      const count = counts.get(type)?.size ?? 0;
+      const badge = node("span", `${type} ${count}`, count ? "energy-badge" : "energy-badge empty");
+      summary.append(badge);
+    });
+    header.append(summary);
+    card.append(header);
+
+    const groups = [...counts.keys()].sort((a, b) => {
+      const ai = ENERGY_TYPES.indexOf(a);
+      const bi = ENERGY_TYPES.indexOf(b);
+      return (ai < 0 ? ENERGY_TYPES.length : ai) - (bi < 0 ? ENERGY_TYPES.length : bi)
+        || a.localeCompare(b, "zh-CN");
+    });
+    groups.forEach((energy, index) => {
+      const records = group.records.filter(row => (row.energy_type || "未标注") === energy);
+      const details = node("details", null, "miit-energy-group");
+      details.open = index === 0;
+      details.append(node("summary", `${energy} · ${counts.get(energy).size} 个申报条目`));
+
+      const table = makeTable(
+        ["车型", "型号", "车系", "来源公告批次", "阶段"],
+        records.map((row) => {
+          const model = node("div", null, "miit-model-cell");
+          if (row.left_right_photo_id) {
+            const photo = node("a", null, "miit-model-photo-link");
+            photo.href = `/api/v1/miit/photos/${row.left_right_photo_id}`;
+            photo.target = "_blank";
+            photo.rel = "noopener noreferrer";
+            photo.setAttribute("aria-label", `${row.vehicle_name} ${row.model_code} 左-右部照片`);
+            const image = node("img");
+            image.src = photo.href;
+            image.alt = "";
+            image.loading = "lazy";
+            image.decoding = "async";
+            photo.append(image);
+            model.append(photo);
+          }
+          model.append(detailLink(row.detail_url, row.model_code || "—"));
+          return [
+            row.vehicle_name || "—",
+            model,
+            row.vehicle_family_name || "—",
+            node("span", `第 ${row.batch_no} 批`, "batch"),
+            node("span", stages[row.stage] ?? "—", `stage ${row.stage}`),
+          ];
+        }),
+      );
+      table.querySelector("table").className = "miit-table";
+      details.append(table);
+      card.append(details);
+    });
+    return card;
+  }
+
   function update() {
     const query = search.value.trim().toLowerCase();
     const matching = data.filter(row =>
       (!stage.value || row.stage === stage.value) &&
       (!batch.value || row.batch_no === batch.value) &&
-      [row.brand, row.common_name, row.model_code, row.product_name, row.manufacturer]
+      [row.vehicle_name, row.model_code, row.vehicle_family_name]
         .some(value => String(value ?? "").toLowerCase().includes(query)));
-    tally.textContent = `显示 ${matching.length} / ${data.length} 条归档记录`;
     results.replaceChildren();
     if (!matching.length) {
+      tally.textContent = "显示 0 条申报记录 · 0 个车型";
       results.append(node("p", "没有匹配的公告记录。"));
       return;
     }
-    const table = makeTable(["品牌 / 企业", "车型 / 申报型号", "批次", "发布日期", "阶段 / 来源"],
-      matching.map(row => {
-        const brand = node("div", row.brand || "—");
-        brand.append(node("span", row.manufacturer, "secondary"));
-        const model = node("div", row.common_name || row.product_name || "—");
-        const code = node("span", null, "secondary");
-        code.append(detailLink(row.detail_url, row.model_code));
-        model.append(code);
-        const status = node("div");
-        status.append(node("span", stages[row.stage], `stage ${row.stage}`),
-          node("span", row.source === "eidc" ? "EIDC" : "MIIT Gov", "secondary"));
-        return [brand, model, node("span", `第 ${row.batch_no} 批`, "batch"), row.publish_date, status];
-      }));
-    table.querySelector("table").className = "miit-table";
-    results.append(table);
+    const vehicles = new Map();
+    matching.forEach((row) => {
+      const name = row.vehicle_name || "未命名车型";
+      if (!vehicles.has(name)) vehicles.set(name, { name, family: row.vehicle_family_name, records: [] });
+      vehicles.get(name).records.push(row);
+    });
+    const groups = [...vehicles.values()].sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
+    tally.textContent = `显示 ${matching.length} 条申报记录 · ${groups.length} 个车型`;
+    groups.forEach(group => results.append(renderVehicle(group)));
   }
   search.addEventListener("input", update);
   stage.addEventListener("change", update);
@@ -324,9 +394,13 @@ function renderMiit({ data }) {
 function displaySources() {
   const coverage = $("#coverage");
   coverage.replaceChildren();
-  for (const [key, label] of [["insurance", "上险覆盖至"], ["miit", "MIIT 覆盖至"]]) {
+  for (const [key, label] of [["insurance", "上险覆盖至"], ["miit", "MIIT 试点记录"]]) {
     const item = node("span", label);
-    item.append(node("b", sources[key]?.latest_month ?? "暂无快照"));
+    const metadata = sources[key];
+    const value = key === "miit"
+      ? (metadata?.state === "available" ? `${number.format(metadata.record_count)} 条` : "暂无快照")
+      : (metadata?.latest_month ?? "暂无快照");
+    item.append(node("b", value));
     coverage.append(item);
   }
 }
@@ -339,38 +413,45 @@ async function openView() {
   pending = controller;
   const source = active;
   const metadata = sources[source];
-  const month = selected[source] ?? metadata?.latest_month;
+  const month = source === "insurance" ? (selected[source] ?? metadata?.latest_month) : null;
+  monthControl.hidden = source !== "insurance";
   sourceButtons.forEach((button) => {
     if (button.dataset.source === source) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   });
-  monthSelect.replaceChildren(...(metadata?.months ?? []).map(value => option(value, value)));
-  if (!month) monthSelect.append(option("暂无月份", ""));
-  monthSelect.value = month ?? "";
-  monthSelect.disabled = !month;
+  if (source === "insurance") {
+    monthSelect.replaceChildren(...(metadata?.months ?? []).map(value => option(value, value)));
+    if (!month) monthSelect.append(option("暂无月份", ""));
+    monthSelect.value = month ?? "";
+    monthSelect.disabled = !month;
+  }
   view.replaceChildren();
   sourceNote.hidden = true;
-  if (!month) {
+  if (metadata?.state !== "available" || (source === "insurance" && !month)) {
     notice.textContent = `${metadata?.name ?? "该来源"}暂无可用快照。`;
     return;
   }
-  notice.textContent = "正在读取月度快照…";
+  notice.textContent = source === "insurance" ? "正在读取月度快照…" : "正在读取 MIIT 记录…";
   try {
-    const payload = await get(`/api/v1/${source}/${month}`, controller.signal);
+    const endpoint = source === "insurance" ? `/api/v1/insurance/${month}` : "/api/v1/miit";
+    const payload = await get(endpoint, controller.signal);
     if (controller.signal.aborted) return;
     if (source === "insurance") renderInsurance(payload);
     else renderMiit(payload);
     notice.textContent = "";
     const detail = node("details");
     const refreshed = timeFormat.format(new Date(metadata.refreshed_at));
+    const cadence = [metadata.cadence, metadata.month_basis].filter(Boolean).join(" · ");
     detail.append(node("summary", "数据来源与口径"),
-      node("p", `${metadata.name} · 月度更新 · ${metadata.month_basis} · 快照生成于 ${refreshed}（北京时间）`),
+      node("p", `${metadata.name} · ${cadence} · 快照生成于 ${refreshed}（北京时间）`),
       node("p", metadata.scope), node("p", metadata.artifact));
     sourceNote.replaceChildren(detail);
     sourceNote.hidden = false;
   } catch (error) {
     if (controller.signal.aborted) return;
-    notice.textContent = "该月份快照读取失败，请重新选择月份或刷新页面。";
+    notice.textContent = source === "insurance"
+      ? "该月份快照读取失败，请重新选择月份或刷新页面。"
+      : "MIIT 快照读取失败，请刷新页面重试。";
   }
 }
 
