@@ -40,6 +40,9 @@ def pilot_record(batch, code="MODEL", *, name="测试车型", family="测试车�
         "detail_url": detail_url,
         "energy_type": energy,
         "left_right_photo_id": "",
+        "tipmix_cumulative_sales": "",
+        "tipmix_latest_month_sales": "",
+        "tipmix_sales_through_month": "",
     }
 
 
@@ -49,6 +52,18 @@ def write_pilot(path, records):
         writer.writeheader()
         writer.writerows({key: record.get(key, "") for key in MIIT_SOURCE_FIELDS}
                          for record in records)
+
+
+def write_matches(path, rows):
+    fields = [
+        "vehicle_id", "vehicle_name", "miit_brand", "miit_model_name", "miit_energy_type",
+        "tipmix_expected_fuel_type", "match_status", "tipmix_cumulative_sales",
+        "tipmix_latest_month_sales", "tipmix_sales_through_month",
+    ]
+    with path.open("w", encoding="utf-8", newline="") as output:
+        writer = csv.DictWriter(output, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def miit_snapshot(records):
@@ -87,6 +102,56 @@ def test_pilot_csv_projects_all_records_and_validates_identity(tmp_path):
     write_pilot(path, [dict(records[0], stage="invalid")])
     with pytest.raises(ValueError, match="阶段"):
         build_miit(path, photo_dir=photo_dir)
+
+
+def test_pilot_projection_joins_exact_insurance_match_by_identity_and_energy(tmp_path):
+    pilot_path = tmp_path / "pilot.csv"
+    match_path = tmp_path / "matches.csv"
+    photo_dir = tmp_path / "photos"
+    photo_dir.mkdir()
+    record = pilot_record("414", "MODEL", name="测试品牌 测试车型", family="测试车型", energy="纯电动")
+    write_pilot(pilot_path, [record])
+    write_matches(match_path, [{
+        "vehicle_id": "V001", "vehicle_name": "测试车型", "miit_brand": "测试品牌",
+        "miit_model_name": "测试车型", "miit_energy_type": "纯电动",
+        "tipmix_expected_fuel_type": "纯电动", "match_status": "exact",
+        "tipmix_cumulative_sales": "1200.0", "tipmix_latest_month_sales": "80.0",
+        "tipmix_sales_through_month": "2026-10",
+    }])
+    result = build_miit(pilot_path, photo_dir=photo_dir, match_path=match_path)
+    assert result["records"][0]["tipmix_cumulative_sales"] == "1200.0"
+    assert result["records"][0]["tipmix_latest_month_sales"] == "80.0"
+    assert result["records"][0]["tipmix_sales_through_month"] == "2026-10"
+
+    write_matches(match_path, [{
+        "vehicle_id": "V001", "vehicle_name": "测试车型", "miit_brand": "测试品牌",
+        "miit_model_name": "测试车型", "miit_energy_type": "纯电动",
+        "tipmix_expected_fuel_type": "纯电动", "match_status": "review",
+        "tipmix_cumulative_sales": "1200.0", "tipmix_latest_month_sales": "80.0",
+        "tipmix_sales_through_month": "2026-10",
+    }])
+    result = build_miit(pilot_path, photo_dir=photo_dir, match_path=match_path)
+    assert result["records"][0]["tipmix_cumulative_sales"] == ""
+
+
+def test_pilot_projection_does_not_fallback_to_vehicle_family_sales(tmp_path):
+    pilot_path = tmp_path / "pilot.csv"
+    match_path = tmp_path / "matches.csv"
+    photo_dir = tmp_path / "photos"
+    photo_dir.mkdir()
+    record = pilot_record("414", "MODEL8", name="岚图 梦想家8", family="岚图 梦想家", energy="纯电动")
+    write_pilot(pilot_path, [record])
+    write_matches(match_path, [{
+        "vehicle_id": "V001", "vehicle_name": "岚图 梦想家", "miit_brand": "岚图",
+        "miit_model_name": "梦想家", "miit_energy_type": "纯电动",
+        "tipmix_expected_fuel_type": "纯电动", "match_status": "exact",
+        "tipmix_cumulative_sales": "23428.0", "tipmix_latest_month_sales": "516.0",
+        "tipmix_sales_through_month": "2026-10",
+    }])
+    result = build_miit(pilot_path, photo_dir=photo_dir, match_path=match_path)
+    assert result["records"][0]["tipmix_cumulative_sales"] == ""
+    assert result["records"][0]["tipmix_latest_month_sales"] == ""
+    assert result["records"][0]["tipmix_sales_through_month"] == ""
 
 
 def test_webp_photo_assets_are_content_addressed_and_incremental(tmp_path):

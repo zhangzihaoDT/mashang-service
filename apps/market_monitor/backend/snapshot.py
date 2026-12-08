@@ -24,7 +24,8 @@ INSURANCE_TABLES = ("market_energy_monthly", "brand_monthly")
 MIIT_FIELDS = (
     "vehicle_record_id", "vehicle_name", "model_code", "vehicle_family_name",
     "batch_no", "stage", "detail_url", "energy_type",
-    "left_right_photo_id",
+    "left_right_photo_id", "tipmix_cumulative_sales",
+    "tipmix_latest_month_sales", "tipmix_sales_through_month",
 )
 MIIT_SOURCE_FIELDS = (
     "vehicle_record_id", "vehicle_name", "model_code", "vehicle_family_name",
@@ -32,6 +33,13 @@ MIIT_SOURCE_FIELDS = (
 )
 MIIT_PHOTO_NAME = "左-右部照片.jpg"
 PHOTO_ID_PATTERN = re.compile(r"[0-9a-f]{64}")
+ENERGY_TO_TIPMIX_FUEL = {
+    "纯电动": "纯电动",
+    "插电式混合动力": "插电式混合动力",
+    "插电式增程混合动力": "增程型电动",
+    "混合动力(HEV)": "非插电式混合动力",
+    "汽油": "汽油",
+}
 
 
 def encode(value):
@@ -55,6 +63,13 @@ def miit_file():
 def miit_photo_dir():
     return Path(os.environ.get(
         "MARKET_MONITOR_MIIT_PHOTO_DIR", ROOT.parent / SOURCES["miit"]["photo_artifact"],
+    ))
+
+
+def miit_match_file():
+    return Path(os.environ.get(
+        "MARKET_MONITOR_MIIT_MATCH_FILE",
+        ROOT.parent / "mashang-data/MIIT/data/cross_source_matches/miit_tipmix/vehicle_energy_match.csv",
     ))
 
 
@@ -119,7 +134,8 @@ def build_insurance():
     return envelope("insurance", months, registry.get("build_timestamp"))
 
 
-def build_miit(path: Path, *, photo_dir: Path | None = None, asset_dir: Path | None = None):
+def build_miit(path: Path, *, photo_dir: Path | None = None, asset_dir: Path | None = None,
+               match_path: Path | None = None):
     with path.open("r", encoding="utf-8-sig", newline="") as upstream:
         reader = csv.DictReader(upstream)
         if not reader.fieldnames or not set(MIIT_SOURCE_FIELDS).issubset(reader.fieldnames):
@@ -128,6 +144,22 @@ def build_miit(path: Path, *, photo_dir: Path | None = None, asset_dir: Path | N
         modified_at = datetime.fromtimestamp(os.fstat(upstream.fileno()).st_mtime, timezone.utc)
     if not records:
         raise ValueError("MIIT pilot_parameters.csv 应包含记录")
+    match_path = miit_match_file() if match_path is None else Path(match_path)
+    matches = {}
+    with match_path.open("r", encoding="utf-8-sig", newline="") as upstream:
+        reader = csv.DictReader(upstream)
+        required = {
+            "vehicle_id", "miit_brand", "miit_model_name", "miit_energy_type", "tipmix_expected_fuel_type",
+            "match_status", "tipmix_cumulative_sales", "tipmix_latest_month_sales",
+            "tipmix_sales_through_month",
+        }
+        if not reader.fieldnames or not required.issubset(reader.fieldnames):
+            raise ValueError("vehicle_energy_match.csv 缺少必需字段")
+        for match in reader:
+            key = (match["miit_brand"].strip(), match["miit_model_name"].strip(), match["miit_energy_type"].strip())
+            if key in matches:
+                raise ValueError("vehicle_energy_match.csv 存在重复车型动力类型")
+            matches[key] = match
     photo_dir = miit_photo_dir() if photo_dir is None else Path(photo_dir)
     if not photo_dir.is_dir():
         raise ValueError(f"MIIT 公告照片目录不存在：{photo_dir}")
@@ -160,6 +192,22 @@ def build_miit(path: Path, *, photo_dir: Path | None = None, asset_dir: Path | N
             if asset_dir is not None:
                 store_photo_asset(asset_dir, photo_id, thumbnail)
         row["left_right_photo_id"] = photo_id
+        vehicle_label = record["vehicle_name"].strip()
+        miit_brand = vehicle_label.split(maxsplit=1)[0] if " " in vehicle_label else vehicle_label
+        miit_model_name = vehicle_label.removeprefix(miit_brand).strip()
+        match = matches.get((miit_brand, miit_model_name, record["energy_type"].strip()))
+        if match and match.get("match_status") == "exact":
+            if match.get("tipmix_expected_fuel_type") != ENERGY_TO_TIPMIX_FUEL.get(record["energy_type"]):
+                raise ValueError("MIIT 动力类型与上险匹配表不一致")
+            for field in ("tipmix_cumulative_sales", "tipmix_latest_month_sales", "tipmix_sales_through_month"):
+                value = (match.get(field) or "").strip()
+                if field != "tipmix_sales_through_month" and value and not re.fullmatch(r"[0-9]+(?:\.0+)?", value):
+                    raise ValueError("vehicle_energy_match.csv 上险量字段格式异常")
+                row[field] = value
+        else:
+            row["tipmix_cumulative_sales"] = ""
+            row["tipmix_latest_month_sales"] = ""
+            row["tipmix_sales_through_month"] = ""
         projected.append(row)
     projected.sort(key=lambda row: (-int(row["batch_no"]), row["vehicle_name"], row["model_code"]))
     return {
@@ -296,6 +344,11 @@ def valid_miit_records(records):
         if not isinstance(row, dict) or not set(MIIT_FIELDS).issubset(row):
             return False
         if any(not isinstance(row.get(key), str) for key in MIIT_FIELDS):
+            return False
+        if any(row.get(key) and not re.fullmatch(r"[0-9]+(?:\.0+)?", row[key]) for key in (
+                "tipmix_cumulative_sales", "tipmix_latest_month_sales")):
+            return False
+        if row.get("tipmix_sales_through_month") and not MONTH_PATTERN.fullmatch(row["tipmix_sales_through_month"]):
             return False
         if row["left_right_photo_id"] and not PHOTO_ID_PATTERN.fullmatch(row["left_right_photo_id"]):
             return False

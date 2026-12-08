@@ -18,7 +18,7 @@ const signed = (value) => value == null ? "—" : `${value > 0 ? "+" : ""}${perc
 const showNumber = (value) => value == null ? "—" : number.format(value);
 
 let sources = {};
-let active = "insurance";
+let active = "miit";
 let selected = {};
 let pending;
 let stopChart;
@@ -280,7 +280,9 @@ function renderMiit({ data }) {
   const batch = node("select");
   batch.append(option("全部批次", ""), ...[...new Set(data.map(row => row.batch_no))]
     .sort((a, b) => Number(b) - Number(a)).map(value => option(`第 ${value} 批`, value)));
-  [["关键词", search], ["阶段", stage], ["批次", batch]].forEach(([label, input]) => {
+  const tipmix = node("select");
+  tipmix.append(option("全部 TIPMIX 状态", ""), option("已匹配", "matched"), option("未匹配", "unmatched"));
+  [["关键词", search], ["阶段", stage], ["批次", batch], ["TIPMIX 匹配", tipmix]].forEach(([label, input]) => {
     const field = node("label", label);
     field.append(input);
     filters.append(field);
@@ -324,7 +326,23 @@ function renderMiit({ data }) {
       const records = group.records.filter(row => (row.energy_type || "未标注") === energy);
       const details = node("details", null, "miit-energy-group");
       details.open = index === 0;
-      details.append(node("summary", `${energy} · ${counts.get(energy).size} 个申报条目`));
+      const summary = node("summary", `${energy} · ${counts.get(energy).size} 个申报条目`);
+      details.append(summary);
+
+      const insurance = records.find(row => row.tipmix_cumulative_sales);
+      if (insurance) {
+        const metrics = node("dl", null, "miit-insurance-metrics");
+        [
+          ["累计上险量", `${number.format(Number(insurance.tipmix_cumulative_sales))} 辆`],
+          ["最新月上险量", `${number.format(Number(insurance.tipmix_latest_month_sales))} 辆`],
+          ["数据截止月份", insurance.tipmix_sales_through_month],
+        ].forEach(([label, value]) => {
+          const item = node("div");
+          item.append(node("dt", label), node("dd", value));
+          metrics.append(item);
+        });
+        details.append(metrics);
+      }
 
       const table = makeTable(
         ["车型", "型号", "车系", "来源公告批次", "阶段"],
@@ -366,6 +384,7 @@ function renderMiit({ data }) {
     const matching = data.filter(row =>
       (!stage.value || row.stage === stage.value) &&
       (!batch.value || row.batch_no === batch.value) &&
+      (!tipmix.value || (tipmix.value === "matched" ? Boolean(row.tipmix_cumulative_sales) : !row.tipmix_cumulative_sales)) &&
       [row.vehicle_name, row.model_code, row.vehicle_family_name]
         .some(value => String(value ?? "").toLowerCase().includes(query)));
     results.replaceChildren();
@@ -387,6 +406,7 @@ function renderMiit({ data }) {
   search.addEventListener("input", update);
   stage.addEventListener("change", update);
   batch.addEventListener("change", update);
+  tipmix.addEventListener("change", update);
   update();
   view.append(section);
 }

@@ -10,7 +10,8 @@
     "name": "MIIT 工信部公告",
     "cadence": "随上游身份数据刷新",
     "artifact": "mashang-data/MIIT/data/vehicle_parameters/pilot_parameters.csv",
+    "match_artifact": "mashang-data/MIIT/data/cross_source_matches/miit_tipmix/vehicle_energy_match.csv",
     "photo_artifact": "mashang-data/MIIT/data/vehicle_photos",
-    "scope": "完整展示上游 pilot_parameters.csv 记录。车型、车系与申报型号沿用上游身份映射；阶段沿用 proposed/confirmed 定义，保留批次及原始公告链接。"
+    "scope": "完整展示上游 pilot_parameters.csv 记录。车型、车系与申报型号沿用上游身份映射；阶段沿用 proposed/confirmed 定义，保留批次及原始公告链接。累计上险量、最新月上险量和数据截止月份仅展示 cross_source_matches/miit_tipmix/vehicle_energy_match.csv 中 exact 匹配记录，按车型与动力类型关联；其余记录为空。"
   }
 }
