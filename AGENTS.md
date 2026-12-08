@@ -19,6 +19,8 @@ mashang-service 根目录是 **Agent Harness / service 宿主层**，承载以�
 
 Agent 工作边界：**启动在根目录，工作在 `workspace/`**。
 
+**目录创建与清理**：不要为占位、预想用途或尚未生成的产物创建空目录；写文件前先确认目标目录已存在，或在确认确有需要后创建最小必要目录。临时输出优先使用现有 `workspace/scratch/` / `workspace/outputs/` 子目录。任务结束时删除本次创建且已空的临时目录；盘点清理时保留 `.venv/`、缓存、原始数据管线及其约定目录等运行所需结构，不递归清理它们。
+
 ## 当前架构与任务授权边界
 
 - **mashang-Hub 已于 2026-12-02 退役**；Hub Worker 已停止，相关 LaunchAgent 已禁用并归档。Hub → Worker → OpenCode 不再是有效运行链路。`mashang_runtime/` 与 `mashang_runtime_v2/` 也继续保持退役状态。
