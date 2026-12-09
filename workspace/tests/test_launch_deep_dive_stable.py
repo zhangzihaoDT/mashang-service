@@ -196,8 +196,8 @@ def _term_bd():
     return {'series_group_logic':{'LS8Neo':{},'LS8':{},'LS9':{},'其他':{}},
             'model_series_mapping':{'LS8':['LS8','LS8Neo']},
             'monitor':{'series_labels':{'CM3':'全新一代 LS6'}},
-            'generation_terminology_mapping':{'LS8Neo':['LS8 M0','LS8M0'],
-                                              'LS8':['LS8 T1','LS8T1'],'LS9':['大F M0']}}
+            'generation_terminology_mapping':{'LS8':['LS8 M0','LS8M0'],
+                                              'LS8Neo':['LS8 T1','LS8T1'],'LS9':['大F M0']}}
 
 
 def _real_bd():
@@ -205,8 +205,8 @@ def _real_bd():
 
 
 @pytest.mark.parametrize('token,expected',[
-    ('LS8 M0','LS8Neo'),('LS8M0','LS8Neo'),(' ls8  m0 ','LS8Neo'),('ls8m0','LS8Neo'),
-    ('LS8 T1','LS8'),('LS8T1','LS8'),('  ls8  t1  ','LS8'),('大F M0','LS9'),('大fm0','LS9')])
+    ('LS8 M0','LS8'),('LS8M0','LS8'),(' ls8  m0 ','LS8'),('ls8m0','LS8'),
+    ('LS8 T1','LS8Neo'),('LS8T1','LS8Neo'),('  ls8  t1  ','LS8Neo'),('大F M0','LS9'),('大fm0','LS9')])
 def test_resolve_gen_accepts_business_terminology(token,expected):
     assert engine.resolve_gen(_term_bd(),token)==expected
 
@@ -219,7 +219,7 @@ def test_resolve_gen_precedence_and_unknown():
     assert engine.resolve_gen(bd,'LS9')=='LS9'
     assert engine.resolve_gen(bd,'全新一代 LS6')=='CM3'
     # 旧口径、未登记术语、或车系级代称，必须报错而不是猜具体代际
-    for bad in ('小F','大F','小F M0','小F M1','LS8 T2','LS8 NEO'):
+    for bad in ('小F','大F','小F M0','小F M1','LS8 T2','LS8 NEO','LS6 M2','LS6 T1'):
         with pytest.raises(SystemExit):
             engine.resolve_gen(bd,bad)
 
@@ -234,10 +234,10 @@ def test_resolve_gen_rejects_inconsistent_terminology_config():
 
 
 def test_real_business_definition_terminology_mapping():
-    """真实配置守护：术语键合法、无冲突，且 launch_deep_dive 能把三条术语解析成代际。"""
+    """真实配置守护：LS8 路线别名映射到各自上市分组，其他术语保持稳定。"""
     bd=_real_bd()
     index=engine._terminology_aliases(bd)
-    assert index['LS8M0']=='LS8Neo' and index['LS8T1']=='LS8' and index['大FM0']=='LS9'
+    assert index['LS8M0']=='LS8' and index['LS8T1']=='LS8Neo' and index['大FM0']=='LS9'
     assert '小FM0' not in index and '小FM1' not in index
     for gen,names in bd['generation_terminology_mapping'].items():
         assert gen in bd['series_group_logic']
@@ -245,6 +245,6 @@ def test_real_business_definition_terminology_mapping():
         for name in names:
             assert engine.resolve_gen(bd,name)==gen
     # 报告标题/标签取主术语
-    assert engine._terminology_label(bd,'LS8Neo')=='LS8 M0'
+    assert engine._terminology_label(bd,'LS8Neo')=='LS8 T1'
     assert engine._terminology_label(bd,'未知代际')=='未知代际'
 

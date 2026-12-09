@@ -253,3 +253,57 @@ def test_terminology_matches_docs():
             problems.append(f"business_glossary.md 缺术语「{primary}」")
     assert not problems, "业务术语文档与 JSON 不一致:\n" + "\n".join(problems)
 
+
+def test_product_route_terminology_matches_docs_and_registered_groups():
+    """路线别名必须绑定合法车系/代际/动力，并与车辆映射表同步。"""
+    routes = _BUSINESS_DEF.get("product_route_terminology_mapping") or {}
+    rows = _markdown_rows(4, set(routes))
+    missing = sorted(set(routes) - set(rows))
+    assert not missing, f"vehicle_mapping.md 缺产品路线别名: {missing}"
+
+    families = _BUSINESS_DEF["model_series_mapping"]
+    generations = _BUSINESS_DEF["series_group_logic"]
+    periods = _BUSINESS_DEF["time_periods"]
+    generation_aliases = {
+        _norm(str(name)).upper(): gen
+        for gen, names in (_BUSINESS_DEF.get("generation_terminology_mapping") or {}).items()
+        for name in (names if isinstance(names, list) else [names])
+    }
+    seen: dict[str, str] = {}
+    problems = []
+    for alias, selector in routes.items():
+        series, generation, power_type = (
+            selector.get("series"), selector.get("generation"), selector.get("power_type")
+        )
+        if series not in families or generation not in generations:
+            problems.append(f"{alias}: series / generation 未登记")
+        elif generation not in families[series]:
+            problems.append(f"{alias}: {generation} 不属于 {series}")
+        if generation not in periods:
+            problems.append(f"{alias}: {generation} 缺 time_periods")
+        if power_type not in {"纯电", "增程"}:
+            problems.append(f"{alias}: 动力类型无效 {power_type}")
+        normalized = _norm(alias).upper()
+        mapped_generation = generation_aliases.get(normalized)
+        if mapped_generation is not None and mapped_generation != generation:
+            problems.append(
+                f"{alias}: 代际别名映射到 {mapped_generation}，路线映射到 {generation}"
+            )
+        if series == "LS6" and mapped_generation is not None:
+            problems.append(f"{alias}: LS6 路线别名必须保留动力条件，不能登记为纯代际别名")
+        if normalized in seen:
+            problems.append(f"{alias}: 与 {seen[normalized]} 归一化后冲突")
+        seen[normalized] = alias
+
+        cells = rows.get(alias, [])
+        if cells and cells[1:] != [series, generation, power_type]:
+            problems.append(
+                f"{alias}: doc={cells[1:]} json={[series, generation, power_type]}"
+            )
+
+    glossary = _norm((_REFERENCE / "business_glossary.md").read_text(encoding="utf-8"))
+    missing_glossary = [alias for alias in routes if _norm(alias) not in glossary]
+    if missing_glossary:
+        problems.append(f"business_glossary.md 缺路线术语: {missing_glossary}")
+    assert not problems, "产品路线别名定义错误或文档未同步:\n" + "\n".join(problems)
+

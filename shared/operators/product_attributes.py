@@ -37,6 +37,70 @@ def _strip_ws(value) -> str:
     return "".join(str(value).split())
 
 
+def resolve_product_route_terminology(bdef: dict, token: str) -> dict | None:
+    """Resolve an exact business product-route alias to generation + power filters.
+
+    Unlike a generation alias, a route alias can narrow a lifecycle generation to
+    one powertrain (for example LS6 M2/T1 both resolve to CM2, but to different
+    power types). Matching is whitespace-insensitive and case-insensitive; no
+    substring or prefix guessing is performed.
+
+    Returns a copy of the configured selector, or ``None`` for an unknown token.
+    Invalid or conflicting configuration raises ``ValueError``.
+    """
+    raw = (bdef or {}).get("product_route_terminology_mapping") or {}
+    if not isinstance(raw, dict):
+        raise ValueError("product_route_terminology_mapping 必须是对象")
+
+    generations = set(((bdef or {}).get("series_group_logic") or {}).keys())
+    periods = set(((bdef or {}).get("time_periods") or {}).keys())
+    family_generations = (bdef or {}).get("model_series_mapping") or {}
+    known_series = set(family_generations)
+    valid_power_types = {"纯电", "增程"}
+    index: dict[str, dict] = {}
+
+    for alias, selector in raw.items():
+        if not isinstance(selector, dict):
+            raise ValueError(f"product_route_terminology_mapping.{alias} 必须是对象")
+        series = selector.get("series")
+        generation = selector.get("generation")
+        power_type = selector.get("power_type")
+        if series not in known_series:
+            raise ValueError(
+                f"product_route_terminology_mapping.{alias}.series 未登记: {series}"
+            )
+        if generation not in generations:
+            raise ValueError(
+                f"product_route_terminology_mapping.{alias}.generation 未登记: {generation}"
+            )
+        if generation not in periods:
+            raise ValueError(
+                f"product_route_terminology_mapping.{alias}.generation 缺 time_periods: "
+                f"{generation}"
+            )
+        if generation not in family_generations.get(series, []):
+            raise ValueError(
+                f"product_route_terminology_mapping.{alias}: "
+                f"{generation} 不属于车系 {series}"
+            )
+        if power_type not in valid_power_types:
+            raise ValueError(
+                f"product_route_terminology_mapping.{alias}.power_type 无效: {power_type}"
+            )
+
+        normalized = _strip_ws(alias).upper()
+        if not normalized:
+            raise ValueError("product_route_terminology_mapping 存在空别名")
+        current = {"series": series, "generation": generation, "power_type": power_type}
+        prior = index.get(normalized)
+        if prior is not None:
+            raise ValueError(f"产品路线别名归一化后重复: {alias} → {prior} / {current}")
+        index[normalized] = current
+
+    selector = index.get(_strip_ws(token).upper())
+    return dict(selector) if selector is not None else None
+
+
 def _rule_condition(rule) -> str:
     if isinstance(rule, dict):
         return str(rule.get("condition", ""))

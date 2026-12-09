@@ -327,12 +327,35 @@
   },
   "model_series_mapping_semantics": "车系 → 代际分组（族）。用途：series_group_logic 重叠审计的族内判定、PK/集团映射缺省回退。同一族内的规则重叠由 priority 裁决属预期；命中不同族视为规则治理问题。LS8Neo（智己 LS8 NEO 纯电版）是 LS8 车系下的独立代际分组，与 LS8 共享 product_name 前缀（LS8 ⊂ LS8Neo 的重叠是刻意的父子关系），故登记为同一族。LS9M1（全新 LS9，52 Ultra / 66 Ultra）同理是 LS9 车系下的 M1 代际分组：LS9M1 规则（含「全新」且含「LS9」）⊂ LS9 宽规则，用 priority 2>1 裁决，同族登记，不构成跨车系重叠。",
   "generation_terminology_mapping": {
-    "LS8Neo": ["LS8 M0", "LS8M0"],
-    "LS8": ["LS8 T1", "LS8T1"],
+    "LS8": ["LS8 M0", "LS8M0"],
+    "LS8Neo": ["LS8 T1", "LS8T1"],
     "LS9M1": ["大F M1", "大FM1"],
     "LS9": ["大F M0", "大FM0"]
   },
-  "generation_terminology_mapping_semantics": "业务术语 → 代际（series_group_logic 键）的别名映射，用于把业务口语/内部代称解析为代际，而不是另立一套分组。方向单向：键必须是 series_group_logic 中已登记的代际，值是该代际的业务术语写法（含去空格变体：匹配前术语去全部空白字符，故「LS8T1」与「LS8 T1」等价）。当前四条：LS8 T1 = LS8 普通版（增程，2026-04 上市，代际 LS8，不含 NEO）；LS8 M0 = LS8 NEO 纯电版（2026-11 上市，代际 LS8Neo）；大F M1（大F 系 M1 代）= 全新 LS9（LS9M1）；大F M0 = 大F 系（LS9）= LS9。LS8 车系以 LS8 T1 / LS8 M0 为准，旧「小F M0 / 小F M1」不再作为有效术语。小F / 大F 各指向一个车系（小F=LS8 车系、大F=LS9 车系）；「小F」「大F」单独出现（不带具体代际术语）时对应系列总称 = model_series_mapping 的 LS8 / LS9 族，不得默认落到任一具体代际；未登记的其他术语同理不推定。术语只作展示与解析别名，不进入 series_group_logic 的 product_name 匹配，也不改变 model_series_mapping 的族归属；使用方须先按本表解析出代际键，再用代际键走既有口径（筛选用 series_group_logic，时间窗用 time_periods）。新增术语在此登记，消费者不得自建术语映射；冲突（同一术语指向多个代际）视为配置错误。",
+  "generation_terminology_mapping_semantics": "业务术语 → 代际（series_group_logic 键）的别名映射，用于把业务口语/内部代称解析为代际，而不是另立一套分组。方向单向：键必须是 series_group_logic 中已登记的代际，值是该代际的业务术语写法；匹配前术语去全部空白字符并忽略大小写（故「LS8T1」与「LS8 T1」等价）。当前 LS8 术语为 M0→LS8（增程主车型）与 T1→LS8Neo（纯电技术路线衍生车型）；大F M1→LS9M1（全新 LS9）、大F M0→LS9。旧「小F M0 / 小F M1」口径已废止。小F / 大F 各指向一个车系（小F=LS8 车系、大F=LS9 车系）；单独出现时对应系列总称，不得默认落到任一具体代际；未登记的其他术语同理不推定。术语只作展示与解析别名，不进入 series_group_logic 的 product_name 匹配，也不改变 model_series_mapping 的族归属。新增术语在此登记，消费者不得自建映射；冲突（同一术语指向多个代际）视为配置错误。",
+  "product_route_terminology_mapping": {
+    "LS6 M2": {
+      "series": "LS6",
+      "generation": "CM2",
+      "power_type": "纯电"
+    },
+    "LS6 T1": {
+      "series": "LS6",
+      "generation": "CM2",
+      "power_type": "增程"
+    },
+    "LS8 M0": {
+      "series": "LS8",
+      "generation": "LS8",
+      "power_type": "增程"
+    },
+    "LS8 T1": {
+      "series": "LS8",
+      "generation": "LS8Neo",
+      "power_type": "纯电"
+    }
+  },
+  "product_route_terminology_mapping_semantics": "车系限定的产品路线别名 → {series, generation, power_type}。M/T 是车系内的产品生命周期/技术路线命名，不是可跨车系套用的动力规则。LS6 M2 与 LS6 T1 同属 CM2 生命周期，但动力分别为纯电与增程；LS8 M0 对应 LS8 增程，LS8 T1 对应 LS8Neo 纯电。解析产品路线别名必须保留 generation 与 power_type 两个过滤条件；若消费者只接收代际，LS6 M2/T1 不能被解析成 CM2 后丢弃动力条件。该映射只用于用户术语解析，不用于从原始 product_name 推断动力；原始订单动力继续依据版本字典/已登记产品属性规则判定。别名去空白并忽略大小写后必须唯一，series/generation 必须已登记，动力只允许「纯电」或「增程」。",
   "monitor": {
     "description": "预售/上市监控配置：open_hour_by_series = 预售开放时刻（按代际，默认 20:00；CM0=10:00、CM1=11:00 为数据校准的白天开放）；open_minute_by_series = 预售开放分钟（默认 0，用于非整点开放，如 CM2=20:55、CM3=19:45）；launch_open_hour_by_series = 上市开放时刻（历史对标用，默认 20:00）；launch_open_minute_by_series = 上市开放分钟（历史对标用，默认 0；数据校准的各代际上市日 20:00 后首笔锁单分钟，用于等时长历史对比对齐真实开放时刻）；series_labels 展示名、compare_by_series 历史对标代际、launch_window_days 上市窗口、monitor_until_by_series 按代际显式监控截止日、freshness 数据新鲜度 gate。",
     "default_open_hour": 20,

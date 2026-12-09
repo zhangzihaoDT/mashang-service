@@ -65,16 +65,18 @@ LS9 → [LS9, LS9M1]
 
 | 代际 | 业务术语 | 说明 |
 |------|----------|------|
-| LS8Neo | LS8 M0 | LS8 NEO 纯电版（不含普通版 LS8） |
-| LS8 | LS8 T1 | LS8 普通版（增程，不含 NEO） |
+| LS8 | LS8 M0 | LS8 主车型（增程，不含 T1 纯电衍生车型） |
+| LS8Neo | LS8 T1 | LS8 纯电技术路线衍生车型（LS8 NEO） |
 | LS9M1 | 大F M1 | 大F 系（LS9 车系）M1 代 = 全新 LS9（52 Ultra / 66 Ultra） |
 | LS9 | 大F M0 | 大F 系 M0 代 = 智己 LS9（不含全新 LS9） |
 
 **注意**：
-- 代际术语按车系登记：LS8 车系为 `LS8 T1`（普通版）/ `LS8 M0`（NEO 纯电版），LS9 车系为 `大F M1` / `大F M0`；匹配前术语去全部空白字符，`LS8T1` 与 `LS8 T1` 等价。
+- LS8 车系：`LS8 M0` → `LS8`（增程）；`LS8 T1` → `LS8Neo`（纯电衍生车型）。LS9 车系为 `大F M1` / `大F M0`；匹配前术语去全部空白字符，`LS8T1` 与 `LS8 T1` 等价。
+- LS6 的 `LS6 M2`（纯电）与 `LS6 T1`（增程）都属于生命周期分组 `CM2`，因此只用 `CM2` 会混合两种动力。按产品路线查询时必须同时应用 `generation=CM2` 与对应 `power_type`。
+- M/T 是车系内的生命周期 / 技术路线称谓，不具备跨车系通用的动力含义：LS8 T1 是纯电，而 LS6 T1 是增程。具体映射见 `business_definition.json → product_route_terminology_mapping`。
 - 旧「小F M0 / 小F M1」口径已废止，统一使用 `LS8 T1` / `LS8 M0`。
 - 小F / 大F 各指向一个车系（小F = LS8 车系，大F = LS9 车系）；「小F」「大F」单独出现（不带具体代际术语）时对应车系总称 = `model_series_mapping` 的 LS8 / LS9 族，不得默认落到任一具体代际。
-- 术语解析出代际键后，仍按既有口径执行：筛选走 `series_group_logic`，时间窗走 `time_periods`，版本 / 动力走 `product_version_series`。
+- 代际解析后，筛选走 `series_group_logic`，时间窗走 `time_periods`；产品路线别名必须保留映射中的动力过滤。原始订单动力仍按登记的版本 / 产品属性规则判断，不由 M/T 字母推断。
 - 消费者不得自建术语映射；新增术语先在 `business_definition.json` 登记，再同步本表。
 
 ## 能源类型 (product_type_logic)
@@ -158,6 +160,19 @@ classified = classify_product_names(orders, "LS8")
 - **裸名 `智己LS8` 订单**：2026-10-29 审计时点，`product_name` 去空格等于 `智己LS8` 的订单全部未锁单，属预售占位定金单，不能回填具体版本；做版本/动力占比时需显式排除并标注，不得默认归入任一版本。
 - **LS8 66 Ultra 占比**：分子按 `product_version == '66 Ultra'`，不能用 `product_name` 包含 "66" 判断（例如「66周年纪念版」会误计）；分母为 LS8 代际组（`series_group_logic == 'LS8'`），不含 `LS8Neo`；窗口起点为 `time_periods.LS8.end`（上市日），不是预售 `start`。
 - **动力未知**：版本字典未登记的 LS8/LS8Neo 版本返回「未知」并告警，不得默认归为纯电或增程。
+
+### 产品路线术语 (product_route_terminology_mapping)
+
+该映射用于将业务别名解析为完整选择器，不用于从原始 `product_name` 推断动力。
+
+| 别名 | 车系 | 生命周期分组 | 动力 |
+|------|------|--------------|------|
+| LS6 M2 | LS6 | CM2 | 纯电 |
+| LS6 T1 | LS6 | CM2 | 增程 |
+| LS8 M0 | LS8 | LS8 | 增程 |
+| LS8 T1 | LS8 | LS8Neo | 纯电 |
+
+LS6 M2/T1 共用 CM2 上市生命周期，但查询某一路线必须附加动力过滤；LS8 M0/T1 对应不同上市分组，分别沿用各自 `time_periods`。不得仅凭 M/T 后缀跨车系推断动力。
 
 ## 电池容量 (battery_capacity_logic)
 

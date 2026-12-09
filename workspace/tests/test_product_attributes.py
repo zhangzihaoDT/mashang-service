@@ -26,6 +26,7 @@ from operators.product_attributes import (  # noqa: E402
     UNCLASSIFIED,
     UNKNOWN,
     resolve_product_attributes,
+    resolve_product_route_terminology,
 )
 from operators.series_group_logic import apply_series_group_logic  # noqa: E402
 
@@ -142,6 +143,35 @@ def test_product_type_logic_bev_rule_covers_93_103():
     bev = bdef["product_type_logic"]["纯电"]
     assert "%93%" in bev.replace(" ", "")
     assert "%103%" in bev.replace(" ", "")
+
+
+@pytest.mark.parametrize(
+    "token,expected",
+    [
+        ("LS6 M2", {"series": "LS6", "generation": "CM2", "power_type": "纯电"}),
+        ("ls6m2", {"series": "LS6", "generation": "CM2", "power_type": "纯电"}),
+        ("LS6 T1", {"series": "LS6", "generation": "CM2", "power_type": "增程"}),
+        ("LS8 M0", {"series": "LS8", "generation": "LS8", "power_type": "增程"}),
+        ("LS8 T1", {"series": "LS8", "generation": "LS8Neo", "power_type": "纯电"}),
+    ],
+)
+def test_product_route_terminology_returns_generation_and_power_filter(token, expected):
+    assert resolve_product_route_terminology(_bdef(), token) == expected
+
+
+def test_product_route_terminology_is_exact_and_rejects_bad_configuration():
+    bdef = _bdef()
+    assert resolve_product_route_terminology(bdef, "LS6") is None
+    assert resolve_product_route_terminology(bdef, "LS6 T10") is None
+
+    conflict = json.loads(json.dumps(bdef))
+    conflict["product_route_terminology_mapping"]["LS6T1"] = {
+        "series": "LS6",
+        "generation": "CM2",
+        "power_type": "纯电",
+    }
+    with pytest.raises(ValueError, match="别名归一化后重复"):
+        resolve_product_route_terminology(conflict, "LS6 T1")
 
 
 def test_quick_lock_ratio_uses_shared_resolver():

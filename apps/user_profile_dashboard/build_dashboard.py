@@ -39,8 +39,8 @@ DEFAULT_OUTPUT = (
 )
 
 MODEL_SPECS = [
-    {"name": "LS8 T1", "key": "LS8", "subtitle": "LS8 普通版 · 增程"},
-    {"name": "LS8 M0", "key": "LS8Neo", "subtitle": "LS8 NEO · 纯电"},
+    {"name": "LS8 M0", "key": "LS8", "subtitle": "LS8 主车型 · 增程"},
+    {"name": "LS8 T1", "key": "LS8Neo", "subtitle": "LS8 NEO · 纯电"},
     {"name": "LS6 M3", "key": "CM3", "subtitle": "全新一代 LS6"},
 ]
 
@@ -181,8 +181,8 @@ HTML_TEMPLATE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="LS8 T1、LS8 M0、LS6 M3上市以来用户车锁单画像动态看板">
-<title>LS8 T1 / LS8 M0 / LS6 M3 用户画像看板</title>
+<meta name="description" content="LS8 M0、LS8 T1、LS6 M3上市以来用户车锁单画像动态看板">
+<title>LS8 M0 / LS8 T1 / LS6 M3 用户画像看板</title>
 <style>
 :root {
   /* 智己报告版：企业级发布主题，独立于默认 Raccoon 蓝金主题。 */
@@ -261,7 +261,7 @@ footer { color:var(--im-muted);text-align:center;padding:0 0 24px;font-size:12px
 <header><div class="header-inner"><div class="brand"><span class="brand-mark" aria-hidden="true">IM</span><span>IMM Research</span></div><span class="header-meta">智己报告版 · 用户画像</span></div></header>
 <main>
   <section class="hero">
-    <h1>LS8 T1 / LS8 M0 / LS6 M3 用户画像</h1>
+    <h1>LS8 M0 / LS8 T1 / LS6 M3 用户画像</h1>
     <p>按各车型正式上市日起，筛选至指定锁单截止日；调整日期后，浏览器即时重算画像。</p>
   </section>
   <section class="filter-card" aria-label="统计日期筛选">
@@ -276,7 +276,7 @@ footer { color:var(--im-muted);text-align:center;padding:0 0 24px;font-size:12px
   <section class="summary-grid" id="summary"></section>
   <section class="card">
     <h2>当前筛选下的横向观察</h2>
-    <p class="card-intro">三款车型分别自上市日累计。比较仅为描述性统计；LS8 M0 的可选窗口较短时，不应将比例差异直接视为稳定偏好差异。</p>
+    <p class="card-intro">三款车型分别自上市日累计。比较仅为描述性统计；LS8 T1 的可选窗口较短时，不应将比例差异直接视为稳定偏好差异。</p>
     <ul class="observation-list" id="observations"></ul>
   </section>
   <section class="models" id="models"></section>
@@ -284,7 +284,7 @@ footer { color:var(--im-muted);text-align:center;padding:0 0 24px;font-size:12px
     <h2>数据与口径</h2>
     <div class="method-grid">
       <p><strong>数据源</strong><br>dataset/order_data.parquet；本页面包含截至构建时的三车型用户车锁单最小字段快照。</p>
-      <p><strong>车型定义</strong><br>LS8 T1 → LS8；LS8 M0 → LS8Neo；LS6 M3 → CM3。车型与上市日期均读取业务定义。</p>
+      <p><strong>车型定义</strong><br>LS8 M0 → LS8；LS8 T1 → LS8Neo；LS6 M3 → CM3。车型与上市日期均读取业务定义。</p>
       <p><strong>样本与时间</strong><br>仅 order_type = 用户车；按 series_group_logic 分组；每车型从正式上市日到所选截止日（含当天），订单按原始锁单记录计数。</p>
       <p><strong>性别与年龄</strong><br>性别取 owner_gender，男/女占比以已知性别为分母；年龄取 owner_age。平均/中位年龄只用有效年龄。年龄代际按 2026 − owner_age 还原出生年；原画像脚本的分组缺少 1960–1964，本看板把该段计入“未映射年龄段”单列。</p>
       <p><strong>城市与省份</strong><br>按 license_city 清理市/地区等后缀，再使用 user_profile.py 的固定线级和省份映射。未映射省份单列；当前脚本沿用未列入线级清单即“三线及以下”的回退规则。</p>

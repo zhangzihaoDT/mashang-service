@@ -5,4 +5,4 @@
 | 项目 | 用途 | 本地发布包 | 线上状态 |
 |---|---|---|---|
 | [market_monitor](market_monitor/README.md) | 中国乘用车市场观察台 · China Automotive Market Monitor | `apps/market_monitor/static-dist/` | [飞书妙搭 · 乘用车市场观察](https://xfmkp6q7le.feishu.cn/page/FpZLmuefhdGRjCa7L2ic0ODYnh2) |
-| [user_profile_dashboard](user_profile_dashboard/README.md) | LS8 T1、LS8 M0、LS6 M3 用户画像看板 | `apps/user_profile_dashboard/static-dist/` | [已发布到飞书妙搭](https://xfmkp6q7le.feishu.cn/page/F1AgmOQHFdUiJ3asAjMcEzDKnuh?from=from_copylink) |
+| [user_profile_dashboard](user_profile_dashboard/README.md) | LS8 M0、LS8 T1、LS6 M3 用户画像看板 | `apps/user_profile_dashboard/static-dist/` | [已发布到飞书妙搭](https://xfmkp6q7le.feishu.cn/page/F1AgmOQHFdUiJ3asAjMcEzDKnuh?from=from_copylink) |
