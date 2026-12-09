@@ -7,12 +7,14 @@
 从仓库根目录运行：
     python workspace/research_scripts/CDGMiX.py --month 2026-11
     python workspace/research_scripts/CDGMiX.py --month 2026-08 --series CM2 DM1
+
+取数口径位于 utils/orders/monthly_lock.py，与本仓库的交互式专题页
+apps/vehicle_analytics/ 共用同一实现。
 """
 
 import argparse
 import html
 import json
-import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -25,10 +27,9 @@ for path in (REPO, WS):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from utils.monitors.series_group import apply_series_group_logic
-from utils.orders.filters import flag_test_orders
-from utils.paths import BUSINESS_DEFINITION_PATH
-from operators.product_attributes import UNKNOWN, resolve_product_attributes
+from utils.orders.monthly_lock import load_month_scope  # noqa: E402
+from utils.paths import BUSINESS_DEFINITION_PATH  # noqa: E402
+from operators.product_attributes import UNKNOWN  # noqa: E402
 
 ORDER_PARQUET = REPO / "dataset" / "order_data.parquet"
 DEFAULT_FAMILIES = ["LS6", "L6"]
@@ -130,58 +131,6 @@ def parse_args(bd: dict | None = None):
         help="保留零单的动力分支卡片（零单代际始终显示）",
     )
     return parser.parse_args()
-
-
-def validate_month(month: str) -> tuple[pd.Timestamp, pd.Timestamp, str]:
-    if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month):
-        raise SystemExit(f"❌ 月份格式无效: {month!r}，请使用 YYYY-MM")
-    start = pd.Timestamp(f"{month}-01")
-    end = start + pd.offsets.MonthBegin(1)
-    year, month_number = month.split("-")
-    return start, end, f"{year}年{int(month_number)}月"
-
-
-def select_monthly_locked_orders(
-    order: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp
-) -> pd.DataFrame:
-    """按 schema 锁单定义取统计窗口内的订单：lock_time 非空、左闭右开。"""
-    return order[
-        order["lock_time"].notna()
-        & (order["lock_time"] >= start)
-        & (order["lock_time"] < end)
-    ].copy()
-
-
-def prepare_locked_orders(
-    locked_month: pd.DataFrame, bd: dict, series_list: list[str]
-) -> pd.DataFrame:
-    """对月度锁单应用业务分组，并检查订单在分组维度上的唯一归属。"""
-    locked = locked_month.copy()
-    locked = apply_series_group_logic(locked, bd)
-    locked = locked[locked["series_group_logic"].isin(series_list)].copy()
-
-    missing_order_numbers = int(locked["order_number"].isna().sum())
-    if missing_order_numbers:
-        print(
-            f"⚠️ 目标代际有 {missing_order_numbers:,} 行缺少 order_number；"
-            "按 COUNTD 口径不计入锁单数。"
-        )
-    locked = locked[locked["order_number"].notna()].copy()
-
-    # 同一订单重复行可去重；若其车型/代际/动力属性冲突，则不能安全拆分。
-    locked["power_type"] = resolve_product_attributes(locked, bd).power_type
-    for dimension in ("series_group_logic", "product_name", "power_type"):
-        conflicts = locked.groupby("order_number", dropna=False)[dimension].nunique(
-            dropna=False
-        )
-        conflict_count = int((conflicts > 1).sum())
-        if conflict_count:
-            raise SystemExit(
-                f"❌ {conflict_count:,} 个订单号对应多个 {dimension} 值；"
-                "请先审计订单维度冲突，未生成报告。"
-            )
-
-    return locked.drop_duplicates(subset="order_number").copy()
 
 
 def percentage(value: int, denominator: int) -> float:
@@ -338,23 +287,12 @@ def main():
         raise SystemExit(f"❌ 未在 series_group_logic 登记的代际: {unknown_series}")
 
     family_groups, series_list = order_by_family(bd, series_list, requested_families)
-    start, end, month_cn = validate_month(args.month)
-
-    order = pd.read_parquet(ORDER_PARQUET)
-    monthly_locked = select_monthly_locked_orders(order, start, end)
-    test_mask = flag_test_orders(monthly_locked, bd)
-    excluded_test_order_numbers = set(
-        monthly_locked.loc[test_mask, "order_number"].dropna().unique()
-    )
-    excluded_test_count = len(excluded_test_order_numbers)
-    # 按订单号剔除，避免同一订单存在多行时只过滤命中的那一行。
-    if excluded_test_order_numbers:
-        monthly_locked = monthly_locked[
-            ~monthly_locked["order_number"].isin(excluded_test_order_numbers)
-        ].copy()
-    monthly_total = int(monthly_locked["order_number"].nunique())
-    df = prepare_locked_orders(monthly_locked, bd, series_list)
-    grand_total = int(df["order_number"].nunique())
+    scope = load_month_scope(args.month, bd, series_list, order_path=ORDER_PARQUET)
+    start, end, month_cn = scope.start, scope.end, scope.month_label
+    df = scope.locked
+    monthly_total = scope.monthly_total
+    excluded_test_count = scope.excluded_test_count
+    grand_total = scope.in_scope_total
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     title_short = " / ".join(series_list)
 
