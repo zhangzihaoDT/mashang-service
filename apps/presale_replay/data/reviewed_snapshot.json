@@ -1,0 +1,2073 @@
+{
+  "title": "新车型预售对标",
+  "generatedAt": "2026-12-09T08:57:05+08:00",
+  "status": "ready",
+  "queries": {
+    "daily": {
+      "rows": [
+        {
+          "model": "LS8 NEO",
+          "day": 1,
+          "date": "2026-10-29",
+          "opening": "2026-10-29 20:00:00",
+          "launch": "2026-11-05",
+          "total": 3662,
+          "kept": 3662,
+          "net": 3662
+        },
+        {
+          "model": "LS8 NEO",
+          "day": 2,
+          "date": "2026-10-30",
+          "opening": "2026-10-29 20:00:00",
+          "launch": "2026-11-05",
+          "total": 4102,
+          "kept": 3974,
+          "net": 312
+        },
+        {
+          "model": "LS8 NEO",
+          "day": 3,
+          "date": "2026-10-31",
+          "opening": "2026-10-29 20:00:00",
+          "launch": "2026-11-05",
+          "total": 4567,
+          "kept": 4408,
+          "net": 434
+        },
+        {
+          "model": "LS8 NEO",
+          "day": 4,
+          "date": "2026-11-01",
+          "opening": "2026-10-29 20:00:00",
+          "launch": "2026-11-05",
+          "total": 4984,
+          "kept": 4825,
+          "net": 417
+        },
+        {
+          "model": "LS8 NEO",
+          "day": 5,
+          "date": "2026-11-02",
+          "opening": "2026-10-29 20:00:00",
+          "launch": "2026-11-05",
+          "total": 5244,
+          "kept": 5084,
+          "net": 259
+        },
+        {
+          "model": "LS8 NEO",
+          "day": 6,
+          "date": "2026-11-03",
+          "opening": "2026-10-29 20:00:00",
+          "launch": "2026-11-05",
+          "total": 5569,
+          "kept": 5409,
+          "net": 325
+        },
+        {
+          "model": "LS8 NEO",
+          "day": 7,
+          "date": "2026-11-04",
+          "opening": "2026-10-29 20:00:00",
+          "launch": "2026-11-05",
+          "total": 6104,
+          "kept": 5944,
+          "net": 535
+        },
+        {
+          "model": "CM3",
+          "day": 1,
+          "date": "2026-09-10",
+          "opening": "2026-09-10 19:45:00",
+          "launch": "2026-09-23",
+          "total": 4687,
+          "kept": 4687,
+          "net": 4687
+        },
+        {
+          "model": "CM3",
+          "day": 2,
+          "date": "2026-09-11",
+          "opening": "2026-09-10 19:45:00",
+          "launch": "2026-09-23",
+          "total": 5014,
+          "kept": 4805,
+          "net": 118
+        },
+        {
+          "model": "CM3",
+          "day": 3,
+          "date": "2026-09-12",
+          "opening": "2026-09-10 19:45:00",
+          "launch": "2026-09-23",
+          "total": 5485,
+          "kept": 5276,
+          "net": 471
+        },
+        {
+          "model": "CM3",
+          "day": 4,
+          "date": "2026-09-13",
+          "opening": "2026-09-10 19:45:00",
+          "launch": "2026-09-23",
+          "total": 5959,
+          "kept": 5750,
+          "net": 474
+        },
+        {
+          "model": "CM3",
+          "day": 5,
+          "date": "2026-09-14",
+          "opening": "2026-09-10 19:45:00",
+          "launch": "2026-09-23",
+          "total": 6136,
+          "kept": 5927,
+          "net": 177
+        },
+        {
+          "model": "CM3",
+          "day": 6,
+          "date": "2026-09-15",
+          "opening": "2026-09-10 19:45:00",
+          "launch": "2026-09-23",
+          "total": 6347,
+          "kept": 6138,
+          "net": 211
+        },
+        {
+          "model": "CM3",
+          "day": 7,
+          "date": "2026-09-16",
+          "opening": "2026-09-10 19:45:00",
+          "launch": "2026-09-23",
+          "total": 6544,
+          "kept": 6325,
+          "net": 187
+        },
+        {
+          "model": "CM3",
+          "day": 8,
+          "date": "2026-09-17",
+          "opening": "2026-09-10 19:45:00",
+          "launch": "2026-09-23",
+          "total": 6736,
+          "kept": 6517,
+          "net": 192
+        },
+        {
+          "model": "CM3",
+          "day": 9,
+          "date": "2026-09-18",
+          "opening": "2026-09-10 19:45:00",
+          "launch": "2026-09-23",
+          "total": 6985,
+          "kept": 6766,
+          "net": 249
+        },
+        {
+          "model": "CM3",
+          "day": 10,
+          "date": "2026-09-19",
+          "opening": "2026-09-10 19:45:00",
+          "launch": "2026-09-23",
+          "total": 7530,
+          "kept": 7311,
+          "net": 545
+        },
+        {
+          "model": "CM3",
+          "day": 11,
+          "date": "2026-09-20",
+          "opening": "2026-09-10 19:45:00",
+          "launch": "2026-09-23",
+          "total": 7971,
+          "kept": 7752,
+          "net": 441
+        },
+        {
+          "model": "CM3",
+          "day": 12,
+          "date": "2026-09-21",
+          "opening": "2026-09-10 19:45:00",
+          "launch": "2026-09-23",
+          "total": 8364,
+          "kept": 8145,
+          "net": 393
+        },
+        {
+          "model": "CM3",
+          "day": 13,
+          "date": "2026-09-22",
+          "opening": "2026-09-10 19:45:00",
+          "launch": "2026-09-23",
+          "total": 9646,
+          "kept": 9426,
+          "net": 1281
+        }
+      ],
+      "source": {
+        "label": "预售每日小订与留存",
+        "tables": [
+          "dataset/order_data.parquet",
+          "shared/schema/business_definition.json"
+        ],
+        "metricDefinitions": [
+          {
+            "label": "累计小订",
+            "definition": "截至各日结束，累计支付意向金的订单。"
+          },
+          {
+            "label": "累计留存",
+            "definition": "截至各日结束，尚未退意向金的小订。"
+          },
+          {
+            "label": "每日净增",
+            "definition": "当日结束时的累计留存减前一日结束时的累计留存。"
+          }
+        ],
+        "evidenceFlow": [
+          {
+            "title": "本地数据汇总",
+            "detail": "北京时间。由官方开放时刻起至上市日零点前，从订单表筛选支付时间，按代际归类，剔除测试单并按订单号去重。"
+          }
+        ]
+      },
+      "methods": [
+        {
+          "language": "text",
+          "code": "北京时间。由官方开放时刻起至上市日零点前，从订单表筛选支付时间，按代际归类，剔除测试单并按订单号去重。"
+        }
+      ]
+    },
+    "leads": {
+      "rows": [
+        {
+          "date": "2026-09-10",
+          "leads": 21705,
+          "comparisonDate": "2026-09-03",
+          "comparisonLeads": 10895,
+          "delta7d": 99.21982560807709
+        },
+        {
+          "date": "2026-09-11",
+          "leads": 18748,
+          "comparisonDate": "2026-09-04",
+          "comparisonLeads": 12206,
+          "delta7d": 53.59659184007866
+        },
+        {
+          "date": "2026-09-12",
+          "leads": 17860,
+          "comparisonDate": "2026-09-05",
+          "comparisonLeads": 14338,
+          "delta7d": 24.564095410796494
+        },
+        {
+          "date": "2026-09-13",
+          "leads": 16832,
+          "comparisonDate": "2026-09-06",
+          "comparisonLeads": 15017,
+          "delta7d": 12.086302190850361
+        },
+        {
+          "date": "2026-09-14",
+          "leads": 14661,
+          "comparisonDate": "2026-09-07",
+          "comparisonLeads": 11104,
+          "delta7d": 32.03350144092219
+        },
+        {
+          "date": "2026-09-15",
+          "leads": 12346,
+          "comparisonDate": "2026-09-08",
+          "comparisonLeads": 11339,
+          "delta7d": 8.880853690801649
+        },
+        {
+          "date": "2026-09-16",
+          "leads": 13386,
+          "comparisonDate": "2026-09-09",
+          "comparisonLeads": 11978,
+          "delta7d": 11.754883953915506
+        },
+        {
+          "date": "2026-09-17",
+          "leads": 12787,
+          "comparisonDate": "2026-09-10",
+          "comparisonLeads": 21705,
+          "delta7d": -41.08730707210321
+        },
+        {
+          "date": "2026-09-18",
+          "leads": 13612,
+          "comparisonDate": "2026-09-11",
+          "comparisonLeads": 18748,
+          "delta7d": -27.394922125026667
+        },
+        {
+          "date": "2026-09-19",
+          "leads": 14487,
+          "comparisonDate": "2026-09-12",
+          "comparisonLeads": 17860,
+          "delta7d": -18.88577827547593
+        },
+        {
+          "date": "2026-09-20",
+          "leads": 13628,
+          "comparisonDate": "2026-09-13",
+          "comparisonLeads": 16832,
+          "delta7d": -19.035171102661597
+        },
+        {
+          "date": "2026-09-21",
+          "leads": 12290,
+          "comparisonDate": "2026-09-14",
+          "comparisonLeads": 14661,
+          "delta7d": -16.172157424459456
+        },
+        {
+          "date": "2026-09-22",
+          "leads": 11985,
+          "comparisonDate": "2026-09-15",
+          "comparisonLeads": 12346,
+          "delta7d": -2.924023975376644
+        },
+        {
+          "date": "2026-10-29",
+          "leads": 26362,
+          "comparisonDate": "2026-10-22",
+          "comparisonLeads": 19035,
+          "delta7d": 38.492251116364585
+        },
+        {
+          "date": "2026-10-30",
+          "leads": 17798,
+          "comparisonDate": "2026-10-23",
+          "comparisonLeads": 13346,
+          "delta7d": 33.358309605874425
+        },
+        {
+          "date": "2026-10-31",
+          "leads": 17183,
+          "comparisonDate": "2026-10-24",
+          "comparisonLeads": 14482,
+          "delta7d": 18.65073884822539
+        },
+        {
+          "date": "2026-11-01",
+          "leads": 15347,
+          "comparisonDate": "2026-10-25",
+          "comparisonLeads": 13517,
+          "delta7d": 13.538507065177185
+        },
+        {
+          "date": "2026-11-02",
+          "leads": 13302,
+          "comparisonDate": "2026-10-26",
+          "comparisonLeads": 11448,
+          "delta7d": 16.19496855345912
+        },
+        {
+          "date": "2026-11-03",
+          "leads": 13531,
+          "comparisonDate": "2026-10-27",
+          "comparisonLeads": 11939,
+          "delta7d": 13.334450121450715
+        },
+        {
+          "date": "2026-11-04",
+          "leads": 13706,
+          "comparisonDate": "2026-10-28",
+          "comparisonLeads": 12502,
+          "delta7d": 9.630459126539748
+        },
+        {
+          "date": "2026-11-05",
+          "leads": 24215,
+          "comparisonDate": "2026-10-29",
+          "comparisonLeads": 26362,
+          "delta7d": -8.144298611637968
+        },
+        {
+          "date": "2026-11-06",
+          "leads": 16207,
+          "comparisonDate": "2026-10-30",
+          "comparisonLeads": 17798,
+          "delta7d": -8.939206652432862
+        },
+        {
+          "date": "2026-11-07",
+          "leads": 15549,
+          "comparisonDate": "2026-10-31",
+          "comparisonLeads": 17183,
+          "delta7d": -9.50939882441948
+        },
+        {
+          "date": "2026-11-08",
+          "leads": 15429,
+          "comparisonDate": "2026-11-01",
+          "comparisonLeads": 15347,
+          "delta7d": 0.5343063790968827
+        },
+        {
+          "date": "2026-11-09",
+          "leads": 13142,
+          "comparisonDate": "2026-11-02",
+          "comparisonLeads": 13302,
+          "delta7d": -1.202826642610133
+        },
+        {
+          "date": "2026-11-10",
+          "leads": 13700,
+          "comparisonDate": "2026-11-03",
+          "comparisonLeads": 13531,
+          "delta7d": 1.2489838149434718
+        }
+      ],
+      "source": {
+        "label": "品牌全渠道下发线索",
+        "tables": [
+          "dataset/assign_data.csv"
+        ],
+        "metricDefinitions": [
+          {
+            "label": "品牌下发线索数",
+            "definition": "品牌全渠道每日下发线索。指标卡按主车型实际预售期汇总，趋势图按对标日序展示。首日含开放前的线索。"
+          },
+          {
+            "label": "较 7 天前变化（%）",
+            "definition": "（当日下发线索数 ÷ 7 天前同日的下发线索数 − 1）× 100。缺失或分母为零时留空。"
+          }
+        ],
+        "evidenceFlow": [
+          {
+            "title": "本地数据汇总",
+            "detail": "按自然日读取品牌总量，用同一数据源中 7 天前的值作比较。"
+          }
+        ]
+      },
+      "methods": [
+        {
+          "language": "text",
+          "code": "按自然日读取品牌总量，用同一数据源中 7 天前的值作比较。"
+        }
+      ]
+    },
+    "versions": {
+      "rows": [
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+",
+          "kept": 2778
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO",
+          "kept": 2543
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 103 Max+",
+          "kept": 622
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+ 旗舰大五座",
+          "kept": 1
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6",
+          "kept": 3696
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Pro Max",
+          "kept": 3527
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Max",
+          "kept": 1986
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Ultra",
+          "kept": 217
+        }
+      ],
+      "source": {
+        "label": "产品版本分布",
+        "tables": [
+          "dataset/order_data.parquet",
+          "shared/schema/business_definition.json"
+        ],
+        "metricDefinitions": [],
+        "evidenceFlow": [
+          {
+            "title": "本地数据汇总",
+            "detail": "北京时间。由官方开放时刻起至上市日零点前，从订单表筛选支付时间，按代际归类，剔除测试单并按订单号去重。上市前留存按订单快照产品名分组。"
+          }
+        ]
+      },
+      "methods": [
+        {
+          "language": "text",
+          "code": "北京时间。由官方开放时刻起至上市日零点前，从订单表筛选支付时间，按代际归类，剔除测试单并按订单号去重。上市前留存按订单快照产品名分组。"
+        }
+      ]
+    },
+    "regions": {
+      "rows": [
+        {
+          "model": "LS8 NEO",
+          "product": null,
+          "region": "上海区",
+          "kept": 571,
+          "share": 0.0962413618742626,
+          "baselineCount": 2125,
+          "baselineTotal": 19393,
+          "baselineShare": 0.1095756200690971,
+          "lq": 0.8783099909776821,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": null,
+          "region": "东区-江苏",
+          "kept": 746,
+          "share": 0.125737400977583,
+          "baselineCount": 2699,
+          "baselineTotal": 19393,
+          "baselineShare": 0.1391739287371732,
+          "lq": 0.9034551378874647,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": null,
+          "region": "北区-京津东北",
+          "kept": 556,
+          "share": 0.09371312995112085,
+          "baselineCount": 1559,
+          "baselineTotal": 19393,
+          "baselineShare": 0.08038983138245759,
+          "lq": 1.1657336299820955,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": null,
+          "region": "北区-山河",
+          "kept": 237,
+          "share": 0.03994606438563964,
+          "baselineCount": 767,
+          "baselineTotal": 19393,
+          "baselineShare": 0.039550353220234105,
+          "lq": 1.0100052498444714,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": null,
+          "region": "北区-西北",
+          "kept": 314,
+          "share": 0.05292432159110062,
+          "baselineCount": 1328,
+          "baselineTotal": 19393,
+          "baselineShare": 0.06847831691847574,
+          "lq": 0.7728624763676313,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": null,
+          "region": "华中区",
+          "kept": 506,
+          "share": 0.08528569020731502,
+          "baselineCount": 1590,
+          "baselineTotal": 19393,
+          "baselineShare": 0.08198834631052442,
+          "lq": 1.0402172265348806,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": null,
+          "region": "华南特区",
+          "kept": 601,
+          "share": 0.1012978257205461,
+          "baselineCount": 1757,
+          "baselineTotal": 19393,
+          "baselineShare": 0.09059970092301346,
+          "lq": 1.1180812374493743,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": null,
+          "region": "浙闽赣",
+          "kept": 1146,
+          "share": 0.19315691892802966,
+          "baselineCount": 3564,
+          "baselineTotal": 19393,
+          "baselineShare": 0.18377765173000568,
+          "lq": 1.0510359508336922,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": null,
+          "region": "虚拟大区",
+          "kept": 11,
+          "share": null,
+          "baselineCount": null,
+          "baselineTotal": 19393,
+          "baselineShare": null,
+          "lq": null,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": null,
+          "region": "西区-川云",
+          "kept": 406,
+          "share": 0.06843081071970336,
+          "baselineCount": 1201,
+          "baselineTotal": 19393,
+          "baselineShare": 0.0619295622131697,
+          "lq": 1.1049781118128288,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": null,
+          "region": "西区-贵渝",
+          "kept": 241,
+          "share": 0.04062025956514411,
+          "baselineCount": 693,
+          "baselineTotal": 19393,
+          "baselineShare": 0.035734543391945546,
+          "lq": 1.1367225017991915,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": null,
+          "region": "鲁豫",
+          "kept": 609,
+          "share": 0.10264621607955503,
+          "baselineCount": 2110,
+          "baselineTotal": 19393,
+          "baselineShare": 0.10880214510390347,
+          "lq": 0.9434208855122326,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO",
+          "region": "上海区",
+          "kept": 214,
+          "share": 0.08438485804416404,
+          "baselineCount": 2125,
+          "baselineTotal": 19393,
+          "baselineShare": 0.1095756200690971,
+          "lq": 0.7701061421413992,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO",
+          "region": "东区-江苏",
+          "kept": 288,
+          "share": 0.11356466876971609,
+          "baselineCount": 2699,
+          "baselineTotal": 19393,
+          "baselineShare": 0.1391739287371732,
+          "lq": 0.815990967562469,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO",
+          "region": "北区-京津东北",
+          "kept": 251,
+          "share": 0.09897476340694006,
+          "baselineCount": 1559,
+          "baselineTotal": 19393,
+          "baselineShare": 0.08038983138245759,
+          "lq": 1.2311851101672793,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO",
+          "region": "北区-山河",
+          "kept": 114,
+          "share": 0.044952681388012616,
+          "baselineCount": 767,
+          "baselineTotal": 19393,
+          "baselineShare": 0.039550353220234105,
+          "lq": 1.1365936768679643,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO",
+          "region": "北区-西北",
+          "kept": 140,
+          "share": 0.055205047318611984,
+          "baselineCount": 1328,
+          "baselineTotal": 19393,
+          "baselineShare": 0.06847831691847574,
+          "lq": 0.8061682851278933,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO",
+          "region": "华中区",
+          "kept": 218,
+          "share": 0.0859621451104101,
+          "baselineCount": 1590,
+          "baselineTotal": 19393,
+          "baselineShare": 0.08198834631052442,
+          "lq": 1.0484678491359642,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO",
+          "region": "华南特区",
+          "kept": 283,
+          "share": 0.11159305993690852,
+          "baselineCount": 1757,
+          "baselineTotal": 19393,
+          "baselineShare": 0.09059970092301346,
+          "lq": 1.231715544312161,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO",
+          "region": "浙闽赣",
+          "kept": 466,
+          "share": 0.1837539432176656,
+          "baselineCount": 3564,
+          "baselineTotal": 19393,
+          "baselineShare": 0.18377765173000568,
+          "lq": 0.9998709934961248,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO",
+          "region": "虚拟大区",
+          "kept": 7,
+          "share": null,
+          "baselineCount": null,
+          "baselineTotal": 19393,
+          "baselineShare": null,
+          "lq": null,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO",
+          "region": "西区-川云",
+          "kept": 179,
+          "share": 0.07058359621451105,
+          "baselineCount": 1201,
+          "baselineTotal": 19393,
+          "baselineShare": 0.0619295622131697,
+          "lq": 1.1397399511973463,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO",
+          "region": "西区-贵渝",
+          "kept": 111,
+          "share": 0.043769716088328074,
+          "baselineCount": 693,
+          "baselineTotal": 19393,
+          "baselineShare": 0.035734543391945546,
+          "lq": 1.2248572930749586,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO",
+          "region": "鲁豫",
+          "kept": 272,
+          "share": 0.10725552050473186,
+          "baselineCount": 2110,
+          "baselineTotal": 19393,
+          "baselineShare": 0.10880214510390347,
+          "lq": 0.9857849806389881,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 103 Max+",
+          "region": "上海区",
+          "kept": 72,
+          "share": 0.11650485436893204,
+          "baselineCount": 2125,
+          "baselineTotal": 19393,
+          "baselineShare": 0.1095756200690971,
+          "lq": 1.063237007424329,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 103 Max+",
+          "region": "东区-江苏",
+          "kept": 72,
+          "share": 0.11650485436893204,
+          "baselineCount": 2699,
+          "baselineTotal": 19393,
+          "baselineShare": 0.1391739287371732,
+          "lq": 0.8371169473051867,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 103 Max+",
+          "region": "北区-京津东北",
+          "kept": 89,
+          "share": 0.14401294498381878,
+          "baselineCount": 1559,
+          "baselineTotal": 19393,
+          "baselineShare": 0.08038983138245759,
+          "lq": 1.7914323554016662,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 103 Max+",
+          "region": "北区-山河",
+          "kept": 26,
+          "share": 0.042071197411003236,
+          "baselineCount": 767,
+          "baselineTotal": 19393,
+          "baselineShare": 0.039550353220234105,
+          "lq": 1.0637375898195383,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 103 Max+",
+          "region": "北区-西北",
+          "kept": 38,
+          "share": 0.061488673139158574,
+          "baselineCount": 1328,
+          "baselineTotal": 19393,
+          "baselineShare": 0.06847831691847574,
+          "lq": 0.8979290950208602,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 103 Max+",
+          "region": "华中区",
+          "kept": 45,
+          "share": 0.07281553398058252,
+          "baselineCount": 1590,
+          "baselineTotal": 19393,
+          "baselineShare": 0.08198834631052442,
+          "lq": 0.8881205348965011,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 103 Max+",
+          "region": "华南特区",
+          "kept": 58,
+          "share": 0.09385113268608414,
+          "baselineCount": 1757,
+          "baselineTotal": 19393,
+          "baselineShare": 0.09059970092301346,
+          "lq": 1.0358878862727545,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 103 Max+",
+          "region": "浙闽赣",
+          "kept": 88,
+          "share": 0.1423948220064725,
+          "baselineCount": 3564,
+          "baselineTotal": 19393,
+          "baselineShare": 0.18377765173000568,
+          "lq": 0.7748212073994166,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 103 Max+",
+          "region": "虚拟大区",
+          "kept": 4,
+          "share": null,
+          "baselineCount": null,
+          "baselineTotal": 19393,
+          "baselineShare": null,
+          "lq": null,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 103 Max+",
+          "region": "西区-川云",
+          "kept": 41,
+          "share": 0.06634304207119741,
+          "baselineCount": 1201,
+          "baselineTotal": 19393,
+          "baselineShare": 0.0619295622131697,
+          "lq": 1.0712661239689687,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 103 Max+",
+          "region": "西区-贵渝",
+          "kept": 21,
+          "share": 0.03398058252427184,
+          "baselineCount": 693,
+          "baselineTotal": 19393,
+          "baselineShare": 0.035734543391945546,
+          "lq": 0.9509169363538296,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 103 Max+",
+          "region": "鲁豫",
+          "kept": 68,
+          "share": 0.11003236245954692,
+          "baselineCount": 2110,
+          "baselineTotal": 19393,
+          "baselineShare": 0.10880214510390347,
+          "lq": 1.011306921885305,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+",
+          "region": "上海区",
+          "kept": 285,
+          "share": 0.10259179265658748,
+          "baselineCount": 2125,
+          "baselineTotal": 19393,
+          "baselineShare": 0.1095756200690971,
+          "lq": 0.9362647694066828,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+",
+          "region": "东区-江苏",
+          "kept": 385,
+          "share": 0.13858891288696903,
+          "baselineCount": 2699,
+          "baselineTotal": 19393,
+          "baselineShare": 0.1391739287371732,
+          "lq": 0.9957965126406041,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+",
+          "region": "北区-京津东北",
+          "kept": 216,
+          "share": 0.07775377969762419,
+          "baselineCount": 1559,
+          "baselineTotal": 19393,
+          "baselineShare": 0.08038983138245759,
+          "lq": 0.9672091402668543,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+",
+          "region": "北区-山河",
+          "kept": 97,
+          "share": 0.03491720662347012,
+          "baselineCount": 767,
+          "baselineTotal": 19393,
+          "baselineShare": 0.039550353220234105,
+          "lq": 0.882854482462785,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+",
+          "region": "北区-西北",
+          "kept": 136,
+          "share": 0.04895608351331893,
+          "baselineCount": 1328,
+          "baselineTotal": 19393,
+          "baselineShare": 0.06847831691847574,
+          "lq": 0.7149136502814715,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+",
+          "region": "华中区",
+          "kept": 243,
+          "share": 0.08747300215982722,
+          "baselineCount": 1590,
+          "baselineTotal": 19393,
+          "baselineShare": 0.08198834631052442,
+          "lq": 1.066895554016056,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+",
+          "region": "华南特区",
+          "kept": 260,
+          "share": 0.09359251259899208,
+          "baselineCount": 1757,
+          "baselineTotal": 19393,
+          "baselineShare": 0.09059970092301346,
+          "lq": 1.0330333505021363,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+",
+          "region": "浙闽赣",
+          "kept": 592,
+          "share": 0.21310295176385888,
+          "baselineCount": 3564,
+          "baselineTotal": 19393,
+          "baselineShare": 0.18377765173000568,
+          "lq": 1.159569456665689,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+",
+          "region": "西区-川云",
+          "kept": 186,
+          "share": 0.06695464362850972,
+          "baselineCount": 1201,
+          "baselineTotal": 19393,
+          "baselineShare": 0.0619295622131697,
+          "lq": 1.0811418850022392,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+",
+          "region": "西区-贵渝",
+          "kept": 109,
+          "share": 0.03923686105111591,
+          "baselineCount": 693,
+          "baselineTotal": 19393,
+          "baselineShare": 0.035734543391945546,
+          "lq": 1.0980093021129738,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+",
+          "region": "鲁豫",
+          "kept": 269,
+          "share": 0.09683225341972643,
+          "baselineCount": 2110,
+          "baselineTotal": 19393,
+          "baselineShare": 0.10880214510390347,
+          "lq": 0.8899847822600733,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+ 旗舰大五座",
+          "region": "上海区",
+          "kept": 0,
+          "share": 0.0,
+          "baselineCount": 2125,
+          "baselineTotal": 19393,
+          "baselineShare": 0.1095756200690971,
+          "lq": 0.0,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+ 旗舰大五座",
+          "region": "东区-江苏",
+          "kept": 1,
+          "share": 1.0,
+          "baselineCount": 2699,
+          "baselineTotal": 19393,
+          "baselineShare": 0.1391739287371732,
+          "lq": 7.1852537977028526,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+ 旗舰大五座",
+          "region": "北区-京津东北",
+          "kept": 0,
+          "share": 0.0,
+          "baselineCount": 1559,
+          "baselineTotal": 19393,
+          "baselineShare": 0.08038983138245759,
+          "lq": 0.0,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+ 旗舰大五座",
+          "region": "北区-山河",
+          "kept": 0,
+          "share": 0.0,
+          "baselineCount": 767,
+          "baselineTotal": 19393,
+          "baselineShare": 0.039550353220234105,
+          "lq": 0.0,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+ 旗舰大五座",
+          "region": "北区-西北",
+          "kept": 0,
+          "share": 0.0,
+          "baselineCount": 1328,
+          "baselineTotal": 19393,
+          "baselineShare": 0.06847831691847574,
+          "lq": 0.0,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+ 旗舰大五座",
+          "region": "华中区",
+          "kept": 0,
+          "share": 0.0,
+          "baselineCount": 1590,
+          "baselineTotal": 19393,
+          "baselineShare": 0.08198834631052442,
+          "lq": 0.0,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+ 旗舰大五座",
+          "region": "华南特区",
+          "kept": 0,
+          "share": 0.0,
+          "baselineCount": 1757,
+          "baselineTotal": 19393,
+          "baselineShare": 0.09059970092301346,
+          "lq": 0.0,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+ 旗舰大五座",
+          "region": "浙闽赣",
+          "kept": 0,
+          "share": 0.0,
+          "baselineCount": 3564,
+          "baselineTotal": 19393,
+          "baselineShare": 0.18377765173000568,
+          "lq": 0.0,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+ 旗舰大五座",
+          "region": "西区-川云",
+          "kept": 0,
+          "share": 0.0,
+          "baselineCount": 1201,
+          "baselineTotal": 19393,
+          "baselineShare": 0.0619295622131697,
+          "lq": 0.0,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+ 旗舰大五座",
+          "region": "西区-贵渝",
+          "kept": 0,
+          "share": 0.0,
+          "baselineCount": 693,
+          "baselineTotal": 19393,
+          "baselineShare": 0.035734543391945546,
+          "lq": 0.0,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "LS8 NEO",
+          "product": "智己LS8 NEO 93 Max+ 旗舰大五座",
+          "region": "鲁豫",
+          "kept": 0,
+          "share": 0.0,
+          "baselineCount": 2110,
+          "baselineTotal": 19393,
+          "baselineShare": 0.10880214510390347,
+          "lq": 0.0,
+          "baselineStart": "2026-07-31",
+          "baselineEnd": "2026-10-28"
+        },
+        {
+          "model": "CM3",
+          "product": null,
+          "region": "上海区",
+          "kept": 1031,
+          "share": 0.1095875850340136,
+          "baselineCount": 1857,
+          "baselineTotal": 15599,
+          "baselineShare": 0.1190460926982499,
+          "lq": 0.9205475169335369,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": null,
+          "region": "东区-江苏",
+          "kept": 1197,
+          "share": 0.12723214285714285,
+          "baselineCount": 2341,
+          "baselineTotal": 15599,
+          "baselineShare": 0.15007372267453042,
+          "lq": 0.8477976063342892,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": null,
+          "region": "北区-京津东北",
+          "kept": 780,
+          "share": 0.08290816326530612,
+          "baselineCount": 1297,
+          "baselineTotal": 15599,
+          "baselineShare": 0.08314635553561125,
+          "lq": 0.997135265054364,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": null,
+          "region": "北区-山河",
+          "kept": 277,
+          "share": 0.029443027210884355,
+          "baselineCount": 615,
+          "baselineTotal": 15599,
+          "baselineShare": 0.039425604205397785,
+          "lq": 0.7467996446546098,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": null,
+          "region": "北区-西北",
+          "kept": 516,
+          "share": 0.0548469387755102,
+          "baselineCount": 1025,
+          "baselineTotal": 15599,
+          "baselineShare": 0.06570934034232964,
+          "lq": 0.834690144350423,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": null,
+          "region": "华中区",
+          "kept": 851,
+          "share": 0.09045493197278912,
+          "baselineCount": 1081,
+          "baselineTotal": 15599,
+          "baselineShare": 0.0692993140585935,
+          "lq": 1.3052788934722823,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": null,
+          "region": "华南特区",
+          "kept": 925,
+          "share": 0.09832057823129252,
+          "baselineCount": 1240,
+          "baselineTotal": 15599,
+          "baselineShare": 0.07949227514584269,
+          "lq": 1.2368570159918806,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": null,
+          "region": "浙闽赣",
+          "kept": 1817,
+          "share": 0.19313350340136054,
+          "baselineCount": 2873,
+          "baselineTotal": 15599,
+          "baselineShare": 0.1841784729790371,
+          "lq": 1.0486214826167153,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": null,
+          "region": "虚拟大区",
+          "kept": 18,
+          "share": null,
+          "baselineCount": null,
+          "baselineTotal": 15599,
+          "baselineShare": null,
+          "lq": null,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": null,
+          "region": "西区-川云",
+          "kept": 681,
+          "share": 0.07238520408163265,
+          "baselineCount": 1018,
+          "baselineTotal": 15599,
+          "baselineShare": 0.06526059362779665,
+          "lq": 1.1091717077302434,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": null,
+          "region": "西区-贵渝",
+          "kept": 452,
+          "share": 0.04804421768707483,
+          "baselineCount": 575,
+          "baselineTotal": 15599,
+          "baselineShare": 0.03686133726520931,
+          "lq": 1.303376959479444,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": null,
+          "region": "鲁豫",
+          "kept": 881,
+          "share": 0.0936437074829932,
+          "baselineCount": 1677,
+          "baselineTotal": 15599,
+          "baselineShare": 0.10750689146740176,
+          "lq": 0.8710484156393624,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6",
+          "region": "上海区",
+          "kept": 339,
+          "share": 0.09206952743074416,
+          "baselineCount": 1857,
+          "baselineTotal": 15599,
+          "baselineShare": 0.1190460926982499,
+          "lq": 0.7733939463608929,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6",
+          "region": "东区-江苏",
+          "kept": 440,
+          "share": 0.11950027159152635,
+          "baselineCount": 2341,
+          "baselineTotal": 15599,
+          "baselineShare": 0.15007372267453042,
+          "lq": 0.7962771194174367,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6",
+          "region": "北区-京津东北",
+          "kept": 294,
+          "share": 0.07984790874524715,
+          "baselineCount": 1297,
+          "baselineTotal": 15599,
+          "baselineShare": 0.08314635553561125,
+          "lq": 0.9603296287718661,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6",
+          "region": "北区-山河",
+          "kept": 117,
+          "share": 0.031776208582292235,
+          "baselineCount": 615,
+          "baselineTotal": 15599,
+          "baselineShare": 0.039425604205397785,
+          "lq": 0.8059789880897179,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6",
+          "region": "北区-西北",
+          "kept": 183,
+          "share": 0.049701249321021185,
+          "baselineCount": 1025,
+          "baselineTotal": 15599,
+          "baselineShare": 0.06570934034232964,
+          "lq": 0.7563802811303506,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6",
+          "region": "华中区",
+          "kept": 378,
+          "share": 0.10266159695817491,
+          "baselineCount": 1081,
+          "baselineTotal": 15599,
+          "baselineShare": 0.0692993140585935,
+          "lq": 1.4814229888534416,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6",
+          "region": "华南特区",
+          "kept": 373,
+          "share": 0.10130363932645302,
+          "baselineCount": 1240,
+          "baselineTotal": 15599,
+          "baselineShare": 0.07949227514584269,
+          "lq": 1.2743834434301133,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6",
+          "region": "浙闽赣",
+          "kept": 774,
+          "share": 0.2102118413905486,
+          "baselineCount": 2873,
+          "baselineTotal": 15599,
+          "baselineShare": 0.1841784729790371,
+          "lq": 1.1413485951448548,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6",
+          "region": "虚拟大区",
+          "kept": 14,
+          "share": null,
+          "baselineCount": null,
+          "baselineTotal": 15599,
+          "baselineShare": null,
+          "lq": null,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6",
+          "region": "西区-川云",
+          "kept": 274,
+          "share": 0.07441607821835959,
+          "baselineCount": 1018,
+          "baselineTotal": 15599,
+          "baselineShare": 0.06526059362779665,
+          "lq": 1.1402911631907575,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6",
+          "region": "西区-贵渝",
+          "kept": 179,
+          "share": 0.048614883215643674,
+          "baselineCount": 575,
+          "baselineTotal": 15599,
+          "baselineShare": 0.03686133726520931,
+          "lq": 1.3188583709231751,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6",
+          "region": "鲁豫",
+          "kept": 331,
+          "share": 0.08989679521998914,
+          "baselineCount": 1677,
+          "baselineTotal": 15599,
+          "baselineShare": 0.10750689146740176,
+          "lq": 0.8361956521387063,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Max",
+          "region": "上海区",
+          "kept": 202,
+          "share": 0.10181451612903226,
+          "baselineCount": 1857,
+          "baselineTotal": 15599,
+          "baselineShare": 0.1190460926982499,
+          "lq": 0.8552529009675682,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Max",
+          "region": "东区-江苏",
+          "kept": 272,
+          "share": 0.13709677419354838,
+          "baselineCount": 2341,
+          "baselineTotal": 15599,
+          "baselineShare": 0.15007372267453042,
+          "lq": 0.9135295090325336,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Max",
+          "region": "北区-京津东北",
+          "kept": 105,
+          "share": 0.052923387096774195,
+          "baselineCount": 1297,
+          "baselineTotal": 15599,
+          "baselineShare": 0.08314635553561125,
+          "lq": 0.6365088013281269,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Max",
+          "region": "北区-山河",
+          "kept": 54,
+          "share": 0.02721774193548387,
+          "baselineCount": 615,
+          "baselineTotal": 15599,
+          "baselineShare": 0.039425604205397785,
+          "lq": 0.6903570023603461,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Max",
+          "region": "北区-西北",
+          "kept": 116,
+          "share": 0.05846774193548387,
+          "baselineCount": 1025,
+          "baselineTotal": 15599,
+          "baselineShare": 0.06570934034232964,
+          "lq": 0.8897934697088905,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Max",
+          "region": "华中区",
+          "kept": 158,
+          "share": 0.07963709677419355,
+          "baselineCount": 1081,
+          "baselineTotal": 15599,
+          "baselineShare": 0.0692993140585935,
+          "lq": 1.1491758303243709,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Max",
+          "region": "华南特区",
+          "kept": 178,
+          "share": 0.08971774193548387,
+          "baselineCount": 1240,
+          "baselineTotal": 15599,
+          "baselineShare": 0.07949227514584269,
+          "lq": 1.128634722944849,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Max",
+          "region": "浙闽赣",
+          "kept": 439,
+          "share": 0.2212701612903226,
+          "baselineCount": 2873,
+          "baselineTotal": 15599,
+          "baselineShare": 0.1841784729790371,
+          "lq": 1.2013899220214905,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Max",
+          "region": "虚拟大区",
+          "kept": 2,
+          "share": null,
+          "baselineCount": null,
+          "baselineTotal": 15599,
+          "baselineShare": null,
+          "lq": null,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Max",
+          "region": "西区-川云",
+          "kept": 123,
+          "share": 0.061995967741935484,
+          "baselineCount": 1018,
+          "baselineTotal": 15599,
+          "baselineShare": 0.06526059362779665,
+          "lq": 0.9499755410672412,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Max",
+          "region": "西区-贵渝",
+          "kept": 114,
+          "share": 0.057459677419354836,
+          "baselineCount": 575,
+          "baselineTotal": 15599,
+          "baselineShare": 0.03686133726520931,
+          "lq": 1.558806100981767,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Max",
+          "region": "鲁豫",
+          "kept": 223,
+          "share": 0.1123991935483871,
+          "baselineCount": 1677,
+          "baselineTotal": 15599,
+          "baselineShare": 0.10750689146740176,
+          "lq": 1.0455068695058378,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Pro Max",
+          "region": "上海区",
+          "kept": 459,
+          "share": 0.1302127659574468,
+          "baselineCount": 1857,
+          "baselineTotal": 15599,
+          "baselineShare": 0.1190460926982499,
+          "lq": 1.0938012580345786,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Pro Max",
+          "region": "东区-江苏",
+          "kept": 465,
+          "share": 0.13191489361702127,
+          "baselineCount": 2341,
+          "baselineTotal": 15599,
+          "baselineShare": 0.15007372267453042,
+          "lq": 0.8790006089414416,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Pro Max",
+          "region": "北区-京津东北",
+          "kept": 350,
+          "share": 0.09929078014184398,
+          "baselineCount": 1297,
+          "baselineTotal": 15599,
+          "baselineShare": 0.08314635553561125,
+          "lq": 1.1941687582364104,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Pro Max",
+          "region": "北区-山河",
+          "kept": 98,
+          "share": 0.027801418439716313,
+          "baselineCount": 615,
+          "baselineTotal": 15599,
+          "baselineShare": 0.039425604205397785,
+          "lq": 0.7051615060831459,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Pro Max",
+          "region": "北区-西北",
+          "kept": 196,
+          "share": 0.05560283687943263,
+          "baselineCount": 1025,
+          "baselineTotal": 15599,
+          "baselineShare": 0.06570934034232964,
+          "lq": 0.8461938072997751,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Pro Max",
+          "region": "华中区",
+          "kept": 298,
+          "share": 0.08453900709219858,
+          "baselineCount": 1081,
+          "baselineTotal": 15599,
+          "baselineShare": 0.0692993140585935,
+          "lq": 1.2199111670963974,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Pro Max",
+          "region": "华南特区",
+          "kept": 348,
+          "share": 0.09872340425531916,
+          "baselineCount": 1240,
+          "baselineTotal": 15599,
+          "baselineShare": 0.07949227514584269,
+          "lq": 1.2419245024021963,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Pro Max",
+          "region": "浙闽赣",
+          "kept": 572,
+          "share": 0.1622695035460993,
+          "baselineCount": 2873,
+          "baselineTotal": 15599,
+          "baselineShare": 0.1841784729790371,
+          "lq": 0.881044895863419,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Pro Max",
+          "region": "虚拟大区",
+          "kept": 2,
+          "share": null,
+          "baselineCount": null,
+          "baselineTotal": 15599,
+          "baselineShare": null,
+          "lq": null,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Pro Max",
+          "region": "西区-川云",
+          "kept": 272,
+          "share": 0.07716312056737588,
+          "baselineCount": 1018,
+          "baselineTotal": 15599,
+          "baselineShare": 0.06526059362779665,
+          "lq": 1.182384595020134,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Pro Max",
+          "region": "西区-贵渝",
+          "kept": 152,
+          "share": 0.04312056737588652,
+          "baselineCount": 575,
+          "baselineTotal": 15599,
+          "baselineShare": 0.03686133726520931,
+          "lq": 1.169804748689485,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Pro Max",
+          "region": "鲁豫",
+          "kept": 315,
+          "share": 0.08936170212765958,
+          "baselineCount": 1677,
+          "baselineTotal": 15599,
+          "baselineShare": 0.10750689146740176,
+          "lq": 0.8312183610550755,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Ultra",
+          "region": "上海区",
+          "kept": 31,
+          "share": 0.14285714285714285,
+          "baselineCount": 1857,
+          "baselineTotal": 15599,
+          "baselineShare": 0.1190460926982499,
+          "lq": 1.2000153857989075,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Ultra",
+          "region": "东区-江苏",
+          "kept": 20,
+          "share": 0.09216589861751152,
+          "baselineCount": 2341,
+          "baselineTotal": 15599,
+          "baselineShare": 0.15007372267453042,
+          "lq": 0.6141374850638882,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Ultra",
+          "region": "北区-京津东北",
+          "kept": 31,
+          "share": 0.14285714285714285,
+          "baselineCount": 1297,
+          "baselineTotal": 15599,
+          "baselineShare": 0.08314635553561125,
+          "lq": 1.7181407644013658,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Ultra",
+          "region": "北区-山河",
+          "kept": 8,
+          "share": 0.03686635944700461,
+          "baselineCount": 615,
+          "baselineTotal": 15599,
+          "baselineShare": 0.039425604205397785,
+          "lq": 0.9350867333558127,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Ultra",
+          "region": "北区-西北",
+          "kept": 21,
+          "share": 0.0967741935483871,
+          "baselineCount": 1025,
+          "baselineTotal": 15599,
+          "baselineShare": 0.06570934034232964,
+          "lq": 1.472761605035405,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Ultra",
+          "region": "华中区",
+          "kept": 17,
+          "share": 0.07834101382488479,
+          "baselineCount": 1081,
+          "baselineTotal": 15599,
+          "baselineShare": 0.0692993140585935,
+          "lq": 1.130473149541515,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Ultra",
+          "region": "华南特区",
+          "kept": 26,
+          "share": 0.11981566820276497,
+          "baselineCount": 1240,
+          "baselineTotal": 15599,
+          "baselineShare": 0.07949227514584269,
+          "lq": 1.5072617808830087,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Ultra",
+          "region": "浙闽赣",
+          "kept": 32,
+          "share": 0.14746543778801843,
+          "baselineCount": 2873,
+          "baselineTotal": 15599,
+          "baselineShare": 0.1841784729790371,
+          "lq": 0.8006659812235641,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Ultra",
+          "region": "西区-川云",
+          "kept": 12,
+          "share": 0.055299539170506916,
+          "baselineCount": 1018,
+          "baselineTotal": 15599,
+          "baselineShare": 0.06526059362779665,
+          "lq": 0.8473649425547518,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Ultra",
+          "region": "西区-贵渝",
+          "kept": 7,
+          "share": 0.03225806451612903,
+          "baselineCount": 575,
+          "baselineTotal": 15599,
+          "baselineShare": 0.03686133726520931,
+          "lq": 0.8751192145862553,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        },
+        {
+          "model": "CM3",
+          "product": "全新一代智己LS6 Ultra",
+          "region": "鲁豫",
+          "kept": 12,
+          "share": 0.055299539170506916,
+          "baselineCount": 1677,
+          "baselineTotal": 15599,
+          "baselineShare": 0.10750689146740176,
+          "lq": 0.5143813425883943,
+          "baselineStart": "2026-06-12",
+          "baselineEnd": "2026-09-09"
+        }
+      ],
+      "source": {
+        "label": "大区分布与区域偏好指数",
+        "tables": [
+          "dataset/order_data.parquet",
+          "shared/schema/business_definition.json",
+          "workspace/utils/regions.py"
+        ],
+        "metricDefinitions": [
+          {
+            "label": "区域偏好指数（LQ）",
+            "definition": "所选车型或版本的留存大区占比 ÷ 预售前90天品牌锁单的同大区占比。"
+          }
+        ],
+        "evidenceFlow": [
+          {
+            "title": "本地数据汇总",
+            "detail": "北京时间。由官方开放时刻起至上市日零点前，从订单表筛选支付时间，按代际归类，剔除测试单并按订单号去重。对订单地区应用 norm_region，再合并表中的浙闽赣、鲁豫、华中、华南同类标签。基准为预售日前 90 个自然日的品牌锁单，按 lock_time 和去重订单号计。两侧 LQ 分母均剔除未知和虚拟大区。"
+          }
+        ]
+      },
+      "methods": [
+        {
+          "language": "text",
+          "code": "北京时间。由官方开放时刻起至上市日零点前，从订单表筛选支付时间，按代际归类，剔除测试单并按订单号去重。对订单地区应用 norm_region，再合并表中的浙闽赣、鲁豫、华中、华南同类标签。基准为预售日前 90 个自然日的品牌锁单，按 lock_time 和去重订单号计。两侧 LQ 分母均剔除未知和虚拟大区。"
+        }
+      ]
+    }
+  }
+}

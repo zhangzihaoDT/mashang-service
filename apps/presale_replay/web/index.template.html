@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="新车型预售对标：累计留存、品牌线索趋势、产品版本与区域分布">
+  <link rel="icon" href="data:,">
+  <title>新车型预售对标 · IMM Research</title>
+  <style>__STYLES__</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">IM</span>
+        <strong>IMM Research</strong>
+      </div>
+      <span class="header-meta">智己报告版 · 新车型预售对标</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">上市前表现 · 历史车型对标</p>
+      <h1>新车型预售对标</h1>
+      <p id="hero-subtitle"></p>
+    </section>
+
+    <section class="filter-card" aria-label="车型对标设置">
+      <label class="filter-field" for="primary-select">
+        <span>主车型</span>
+        <select id="primary-select"></select>
+      </label>
+      <fieldset class="compare-field">
+        <legend>历史对标</legend>
+        <div id="compare-options" class="compare-options"></div>
+      </fieldset>
+      <div class="window-meta" id="window-meta"></div>
+    </section>
+
+    <section class="summary-grid" id="summary" aria-label="预售核心指标"></section>
+
+    <section class="card chart-card" aria-labelledby="order-title">
+      <div class="card-heading">
+        <div>
+          <h2 id="order-title">累计留存与每日净增</h2>
+          <p class="card-intro">按各车型开放日对齐。折线为累计留存，柱形为主车型每日净增；各车型走势截至各自上市前一日。</p>
+        </div>
+        <span class="badge">订单（单）</span>
+      </div>
+      <div class="chart-scroll" id="order-chart"></div>
+      <div class="chart-legend" id="order-legend"></div>
+    </section>
+
+    <section class="card chart-card" aria-labelledby="leads-title">
+      <div class="card-heading">
+        <div>
+          <h2 id="leads-title">品牌下发线索趋势</h2>
+          <p class="card-intro" id="leads-subtitle"></p>
+        </div>
+        <span class="badge">全品牌 · 全渠道</span>
+      </div>
+      <div class="chart-scroll" id="leads-chart"></div>
+      <div class="chart-legend" id="leads-legend"></div>
+      <p class="note" id="leads-note"></p>
+    </section>
+
+    <div class="detail-grid">
+      <section class="card" aria-labelledby="versions-title">
+        <div class="card-heading">
+          <div>
+            <h2 id="versions-title">产品版本分布</h2>
+            <p class="card-intro">按已标注版本的留存订单计算占比。点击版本查看对应大区。</p>
+          </div>
+          <span class="badge" id="version-total"></span>
+        </div>
+        <div class="product-list" id="products"></div>
+        <p class="note" id="version-note"></p>
+      </section>
+
+      <section class="card" aria-labelledby="regions-title">
+        <div class="card-heading">
+          <div>
+            <h2 id="regions-title">大区分布与区域偏好</h2>
+            <p class="card-intro" id="regions-subtitle"></p>
+          </div>
+          <span class="badge" id="region-count"></span>
+        </div>
+        <div class="table-wrap" id="regions"></div>
+        <p class="note" id="region-note"></p>
+      </section>
+    </div>
+
+    <details class="card provenance">
+      <summary>数据来源与口径</summary>
+      <div id="provenance-content" class="provenance-content"></div>
+    </details>
+  </main>
+
+  <footer>
+    <span class="footer-rule" aria-hidden="true"></span>
+    IMM Research · 以数据呈现预售节奏，不延伸为经营归因
+  </footer>
+
+  <script type="application/json" id="reviewed-snapshot">__SNAPSHOT__</script>
+  <script>__APP_SCRIPT__</script>
+</body>
+</html>
