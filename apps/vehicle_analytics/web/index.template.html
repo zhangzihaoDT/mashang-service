@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Vehicle Analytics · 车型分析：月度范围筛选下的在售车型数、销量冠军、按代际堆叠的车系对比与分车型结构">
+<title>Vehicle Analytics · 车型分析</title>
+<style>
+__STYLES__
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">RR</span>
+      <span class="brand-name">Raccoon Research</span>
+      <span class="brand-divider" aria-hidden="true">/</span>
+      <span class="brand-product">Vehicle Analytics</span>
+    </div>
+    <span class="header-meta" id="header-meta">mashang</span>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">Vehicle Analytics · 月度专题</p>
+    <h1>车型分析</h1>
+    <p class="hero-sub" id="hero-sub"></p>
+  </section>
+
+  <section class="filter-bar" aria-label="统计窗口筛选">
+    <div class="filter-field">
+      <span class="filter-label">统计窗口</span>
+      <span class="range-inputs">
+        <input type="month" id="range-start" aria-label="起始月">
+        <span class="filter-sep" aria-hidden="true">~</span>
+        <input type="month" id="range-end" aria-label="结束月">
+      </span>
+      <span class="filter-hint" id="range-hint"></span>
+    </div>
+    <div class="preset-group" id="preset-group" role="group" aria-label="快捷区间">
+      <button type="button" data-preset="3m">近 3 月</button>
+      <button type="button" data-preset="6m">近 6 月</button>
+      <button type="button" data-preset="ytd">今年以来</button>
+      <button type="button" data-preset="all">2025 年以来</button>
+    </div>
+  </section>
+
+  <section class="meta-strip" id="meta-strip" aria-label="取数信息"></section>
+
+  <section class="kpi-grid" id="kpi-grid" aria-label="核心指标"></section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div class="panel-title">
+        <h2>车型分析</h2>
+        <p class="panel-sub">统计窗口内按车系堆叠代际；车系按锁单量降序，代际由新到旧。点击任意色块查看该代际的分车型结构。</p>
+      </div>
+      <div class="chart-controls">
+        <div class="control">
+          <span class="control-label">范围</span>
+          <div class="scope-toggle" id="series-toggle" role="group" aria-label="统计范围"></div>
+        </div>
+        <div class="control">
+          <span class="control-label">口径</span>
+          <div class="scope-toggle" id="order-toggle" role="group" aria-label="订单类型口径"></div>
+        </div>
+      </div>
+    </div>
+    <div class="chart-wrap" id="chart-wrap">
+      <svg id="stack-chart" class="chart" role="group" aria-label="在售车型按代际堆叠的锁单对比图"></svg>
+      <div class="tooltip" id="tooltip" hidden></div>
+    </div>
+    <p class="chart-note" id="chart-note"></p>
+  </section>
+
+  <section class="panel" id="products-panel">
+    <div class="panel-head">
+      <div class="panel-title">
+        <h2 id="products-title">分车型结构</h2>
+        <p class="panel-sub" id="products-sub"></p>
+      </div>
+      <span class="badge" id="products-badge">锁单口径</span>
+    </div>
+    <div class="product-list" id="product-list" aria-live="polite"></div>
+  </section>
+
+  <section class="scope-card" id="scope-card"></section>
+</main>
+
+<footer class="site-footer">用数据、AI 和一点点常识，研究复杂世界。</footer>
+
+<script>window.__VEHICLE_ANALYTICS__ = __DATA__;</script>
+<script>
+__SCRIPTS__
+</script>
+</body>
+</html>
