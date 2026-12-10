@@ -330,7 +330,17 @@ table.content-table tbody tr:hover {
 }
 .report-table tbody tr:nth-child(even) { background: var(--zh-row-alt); }
 .report-table tbody tr:hover { background: var(--zh-row-hover); }
+.report-table .generation-label {
+  padding-left: 28px;
+  color: var(--zh-blue);
+}
+.report-table .route-label {
+  padding-left: 52px;
+  color: var(--zh-muted);
+  font-weight: 500;
+}
 .report-table .num {
+  text-align: right;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }

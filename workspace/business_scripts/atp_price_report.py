@@ -183,6 +183,74 @@ def _build_legacy_segments(df_wl: pd.DataFrame, bdef: dict, target_year: int):
     ]
 
 
+def _build_monthly_model_details(
+    df_wl: pd.DataFrame, start: str, end: str, bdef: dict
+) -> list:
+    """按业务定义中的车系→代际映射计算重点代际当月销量与 ATP。"""
+    family_mapping = bdef.get("model_series_mapping", {})
+    time_periods = bdef.get("time_periods", {})
+    terminology_mapping = bdef.get("generation_terminology_mapping", {})
+    route_mapping = bdef.get("product_route_terminology_mapping", {})
+    families = ("LS8", "LS6", "LS9")
+    details = []
+    for family in families:
+        generations = family_mapping.get(family, [])
+        # 便于阅读：按业务定义上市日期由近及远；无上市日的代际排在最后。
+        def _launch_date(generation):
+            date = pd.to_datetime(time_periods.get(generation, {}).get("end"), errors="coerce")
+            return date if pd.notna(date) else pd.Timestamp.min
+
+        generations = sorted(
+            generations,
+            key=_launch_date,
+            reverse=True,
+        )
+        for generation in generations:
+            generation_df = df_wl[df_wl["series_group_logic"] == generation]
+            routes = [
+                (name, value)
+                for name, value in route_mapping.items()
+                if value.get("series") == family and value.get("generation") == generation
+            ]
+            if family == "LS6" and generation == "CM2" and routes:
+                # CM2 生命周期同时包含 M2 纯电与 T1 增程，保留 CM2 合计行并嵌套路线明细。
+                aliases = terminology_mapping.get(generation, [])
+                generation_label = next(
+                    (str(alias).replace(" ", "") for alias in aliases
+                     if str(alias).replace(" ", "").upper().startswith(family.upper())),
+                    generation,
+                )
+                route_selections = [(generation_label, generation_df, 0)]
+                route_selections.extend(
+                    (
+                        f"{name.removeprefix(family).strip()}（{route['power_type']}）",
+                        generation_df[generation_df["product_type"] == route["power_type"]],
+                        1,
+                    )
+                    for name, route in routes
+                )
+            else:
+                aliases = terminology_mapping.get(generation, [])
+                display_generation = next(
+                    (str(alias).replace(" ", "") for alias in aliases
+                     if str(alias).replace(" ", "").upper().startswith(family.upper())),
+                    generation,
+                )
+                route_selections = [(display_generation, generation_df, 0)]
+
+            for display_generation, segment_df, depth in route_selections:
+                metric = run_atp_operator(segment_df, start, end)
+                details.append({
+                    "series": family,
+                    "generation": generation,
+                    "display_generation": display_generation,
+                    "depth": depth,
+                    "vehicle_count": int(metric.get("total_orders", 0)),
+                    "avg_atp": metric.get("avg_price"),
+                })
+    return details
+
+
 def _ms(v) -> str:
     return str(int(v)) if v is not None and not pd.isna(v) else "—"
 
@@ -706,6 +774,9 @@ def main():
     p_end_excl = (period_end + timedelta(days=1)).strftime("%Y-%m-%d")
     c_start = cmp_start.strftime("%Y-%m-%d")
     c_end_excl = (cmp_end + timedelta(days=1)).strftime("%Y-%m-%d")
+    monthly_model_details = (
+        _build_monthly_model_details(df_wl, p_start, p_end_excl, bdef) if not is_annual else []
+    )
 
     base_year = period_end.year - 1  # 报告年-1 为已有车型基线（2026 报告 → 2025 已有车型）
     series_info = None
@@ -906,7 +977,7 @@ def main():
                 _render_html_annual(html_path, period_label, p_start, cutoff, dim_items, cmp_label,
                                     series_info or [], base_year, avg_atp, vehicle_count)
             else:
-                _render_html(html_path, t_label, t_start, t_end, dim_items)
+                _render_html(html_path, t_label, t_start, t_end, dim_items, monthly_model_details)
         except Exception as e:
             print(f"  HTML render failed: {e}", file=sys.stderr)
 
@@ -1041,45 +1112,95 @@ def _atp_delta_cls(cur, prev) -> str:
     return "delta-positive" if cur >= prev else "delta-negative"
 
 
-def _render_html(html_path: Path, t_label: str, t_start: datetime, t_end: datetime, items: list):
+def _render_html(
+    html_path: Path,
+    t_label: str,
+    t_start: datetime,
+    t_end: datetime,
+    items: list,
+    monthly_model_details: list,
+):
     start_display = t_start.strftime("%Y-%m-%d")
     end_display = t_end.strftime("%Y-%m-%d")
-    bg_map = {"all": "#ffffff", "suv": "#f0f7ff", "sedan": "#fff8f0"}
     tbody = ""
     for item in items:
-        bg = bg_map.get(item.get("group", "all"), "#ffffff")
         m = item["metrics"]
         m_ps = f"¥{m['avg_atp']:>,.0f}" if m["avg_atp"] is not None else "N/A"
         y_ps = f"¥{m['ytd_avg_atp']:>,.0f}" if m["ytd_avg_atp"] is not None else "N/A"
         tbody += (
-            f"        <tr>"
-            f"<td style=\"text-align:left;padding:6px 12px;border:1px solid #d0d5dd;background:{bg};\">{item['value']}</td>"
-            f"<td style=\"text-align:right;padding:6px 12px;border:1px solid #d0d5dd;background:{bg};color:#888;\">{m['vehicle_count']:,}</td>"
-            f"<td style=\"text-align:right;padding:6px 12px;border:1px solid #d0d5dd;background:{bg};\">{m_ps}</td>"
-            f"<td style=\"text-align:right;padding:6px 12px;border:1px solid #d0d5dd;background:{bg};color:#888;\">{m['ytd_vehicle_count']:,}</td>"
-            f"<td style=\"text-align:right;padding:6px 12px;border:1px solid #d0d5dd;background:{bg};\">{y_ps}</td>"
-            f"</tr>\n"
+            f"<tr><td>{item['value']}</td>"
+            f"<td class=\"num\">{m['vehicle_count']:,}</td>"
+            f"<td class=\"num\">{m_ps}</td>"
+            f"<td class=\"num\">{m['ytd_vehicle_count']:,}</td>"
+            f"<td class=\"num\">{y_ps}</td></tr>\n"
+        )
+
+    grouped_model_tbody = ""
+    current_family = None
+    for item in monthly_model_details:
+        if item["series"] != current_family:
+            current_family = item["series"]
+            grouped_model_tbody += (
+                f"<tr class=\"section-row\"><td colspan=\"3\">{current_family}</td></tr>\n"
+            )
+        atp = f"¥{item['avg_atp']:,.0f}" if item["avg_atp"] is not None else "—"
+        nested = item.get("depth", 0) > 0
+        label_class = "generation-label route-label" if nested else "generation-label"
+        arrow = "↳" if nested else "↪"
+        grouped_model_tbody += (
+            f"<tr class=\"generation-row\"><td class=\"{label_class}\">{arrow} {item['display_generation']}</td>"
+            f"<td class=\"num\">{item['vehicle_count']:,}</td>"
+            f"<td class=\"num\">{atp}</td></tr>\n"
         )
 
     html = f"""<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>ATP 月报 {t_label}</title></head>
-<body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin:24px;">
-<h2 style="margin:0 0 8px 0;">ATP 月报 — {t_label}</h2>
-<p style="margin:0 0 4px 0;color:#555;font-size:14px;">月份窗口: {start_display} ~ {end_display}</p>
-<p style="margin:0 0 16px 0;color:#555;font-size:14px;">累计窗口: {t_start.year}年1月~{t_start.month}月（{t_start.year}-01-01 ~ {end_display}）</p>
-<table style="border-collapse:collapse;font-size:14px;width:auto;">
-<thead>
-<tr style="background:#1f2a3a;color:#fff;">
-<th style="text-align:left;padding:8px 12px;border:1px solid #1f2a3a;">系别</th>
-<th style="text-align:right;padding:8px 12px;border:1px solid #1f2a3a;color:#ccc;">用户车锁单</th>
-<th style="text-align:right;padding:8px 12px;border:1px solid #1f2a3a;">ATP</th>
-<th style="text-align:right;padding:8px 12px;border:1px solid #1f2a3a;color:#ccc;">累计用户车锁单</th>
-<th style="text-align:right;padding:8px 12px;border:1px solid #1f2a3a;">累计ATP</th>
-</tr>
-</thead>
-<tbody>
-{tbody}</tbody>
-</table>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATP 月报 {t_label}</title>
+<link rel="stylesheet" href="../../templates/report_style.css">
+</head>
+<body>
+<header><div class="container">
+  <div class="brand">
+    <img class="brand-avatar" src="../../assets/brand/raccoon_avatar_light.png" alt="">
+    <span class="brand-name">Raccoon Research</span>
+  </div>
+  <span class="header-meta">月度经营 monitor</span>
+</div></header>
+<main class="container">
+  <section class="hero">
+    <h1>ATP 月报 — {t_label}</h1>
+    <p>月份窗口：{start_display} ~ {end_display}</p>
+    <p>累计窗口：{t_start.year}年1月~{t_start.month}月（{t_start.year}-01-01 ~ {end_display}）</p>
+  </section>
+  <section class="card">
+    <h2>车型分组</h2>
+    <div class="table-wrap"><table class="report-table">
+      <thead><tr>
+        <th>系别</th><th class="num">用户车锁单</th><th class="num">ATP</th>
+        <th class="num">累计用户车锁单</th><th class="num">累计 ATP</th>
+      </tr></thead>
+      <tbody>{tbody}</tbody>
+    </table></div>
+  </section>
+  <section class="card">
+    <h2>重点车系代际当月销量与 ATP</h2>
+    <p class="section-note">统计月份：{t_label}；按业务定义的车系→代际映射分组，代际按上市日期由近及远排列。</p>
+    <div class="table-wrap"><table class="report-table">
+      <thead><tr><th>车系 / 代际</th><th class="num">当月销量</th><th class="num">当月 ATP</th></tr></thead>
+      <tbody>{grouped_model_tbody}</tbody>
+    </table></div>
+    <p class="section-note">车系名单独成行，第一层箭头展示代际，二级缩进展示子路线；LS8 使用业务别名 LS8T1 / LS8M0，LS6 的 CM2 行为合计，其下拆分 M2 纯电 / T1 增程。销量为符合 ATP 报告口径的用户车锁单开票订单数；ATP 为平均开票金额，按开票时间归入月份。</p>
+  </section>
+  <section class="card">
+    <h2>口径说明</h2>
+    <p>数据源：dataset/order_data.parquet。ATP 以用户车且已锁单的开票订单计算；月度窗口按 invoice_upload_time 统计，累计为当年 1 月至报告月末。</p>
+  </section>
+</main>
+<footer>
+  <img class="brand-sig" src="../../assets/brand/zihao_signature_transparent.png" alt="Raccoon Research">
+  <div class="brand-sentence">用数据、AI 和一点点常识，研究复杂世界。</div>
+</footer>
 </body></html>"""
     html_path.write_text(html, encoding="utf-8")
     print(f"  HTML: {html_path.resolve()}")
