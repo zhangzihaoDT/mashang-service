@@ -28,14 +28,15 @@
     </section>
 
     <section class="filter-card" aria-label="车型对标设置">
-      <label class="filter-field" for="primary-select">
-        <span>主车型</span>
+      <div class="toolbar-group">
+        <label class="toolbar-label" for="primary-select">主车型</label>
         <select id="primary-select"></select>
-      </label>
-      <fieldset class="compare-field">
-        <legend>历史对标</legend>
+      </div>
+      <span class="toolbar-divider" aria-hidden="true"></span>
+      <div class="toolbar-group" role="group" aria-labelledby="compare-label">
+        <span class="toolbar-label" id="compare-label">历史对标</span>
         <div id="compare-options" class="compare-options"></div>
-      </fieldset>
+      </div>
       <div class="window-meta" id="window-meta"></div>
     </section>
 
@@ -45,7 +46,7 @@
       <div class="card-heading">
         <div>
           <h2 id="order-title">累计留存与每日净增</h2>
-          <p class="card-intro">按各车型开放日对齐。折线为累计留存，柱形为主车型每日净增；各车型走势截至各自上市前一日。</p>
+          <p class="card-intro">按各车型开放日对齐。折线为累计留存，柱形为主车型每日净增；走势截至上市前一日，虚线为主车型上市时点。</p>
         </div>
         <span class="badge">订单（单）</span>
       </div>
@@ -53,7 +54,7 @@
       <div class="chart-legend" id="order-legend"></div>
     </section>
 
-    <section class="card chart-card" aria-labelledby="leads-title">
+    <section class="card chart-card is-compact" aria-labelledby="leads-title">
       <div class="card-heading">
         <div>
           <h2 id="leads-title">品牌下发线索趋势</h2>
@@ -66,8 +67,8 @@
       <p class="note" id="leads-note"></p>
     </section>
 
-    <div class="detail-grid">
-      <section class="card" aria-labelledby="versions-title">
+    <div class="structure-grid">
+      <section class="card versions-card" aria-labelledby="versions-title">
         <div class="card-heading">
           <div>
             <h2 id="versions-title">产品版本分布</h2>
@@ -76,18 +77,19 @@
           <span class="badge" id="version-total"></span>
         </div>
         <div class="product-list" id="products"></div>
+        <div class="version-coverage" id="version-coverage"></div>
         <p class="note" id="version-note"></p>
       </section>
 
       <section class="card" aria-labelledby="regions-title">
         <div class="card-heading">
           <div>
-            <h2 id="regions-title">大区分布与区域偏好</h2>
+            <h2 id="regions-title">大区偏好指数（LQ）</h2>
             <p class="card-intro" id="regions-subtitle"></p>
           </div>
           <span class="badge" id="region-count"></span>
         </div>
-        <div class="table-wrap" id="regions"></div>
+        <div class="lq-columns" id="regions"></div>
         <p class="note" id="region-note"></p>
       </section>
     </div>

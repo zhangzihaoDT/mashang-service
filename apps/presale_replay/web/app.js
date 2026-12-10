@@ -9,6 +9,7 @@
   const REGIONS = QUERIES.regions.rows;
   const MODELS = [...new Set(DAILY.map(row => row.model))];
   const COLORS = { "LS8 NEO": "#D27048", CM3: "#919C9C" };
+  const LQ_DOMAIN = { min: 0.7, max: 1.3, minSample: 3 };
   const numberFormat = new Intl.NumberFormat("zh-CN");
   const $ = id => document.getElementById(id);
   const state = {
@@ -82,12 +83,11 @@
       $("window-meta").textContent = "";
       return;
     }
-    $("hero-subtitle").textContent =
-      `${state.primary} 预售开放 ${first.opening.slice(0, 16)} · 上市日 ${last.launch} · 对标按开放日序对齐`;
+    $("hero-subtitle").textContent = `${state.primary} · 与对标车型按预售开放日对齐`;
     $("window-meta").innerHTML =
-      `<span>预售开放 <b>${escapeHtml(first.opening.slice(0, 16))}</b></span>` +
+      `<span>预售 <b>${escapeHtml(first.opening.slice(0, 16))}</b></span>` +
       `<span>上市 <b>${escapeHtml(last.launch)}</b></span>` +
-      `<span>数据快照 <b>${escapeHtml(SNAPSHOT.generatedAt.slice(0, 10))}</b></span>`;
+      `<span>快照 <b>${escapeHtml(SNAPSHOT.generatedAt.slice(0, 10))}</b></span>`;
   }
 
   function renderControls() {
@@ -102,25 +102,49 @@
 
   function renderSummary() {
     const primary = summaryFor(state.primary);
-    const compared = activeModels().filter(model => model !== state.primary).map(model => summaryFor(model)).filter(Boolean);
-    const leadRows = rowsForPrimary();
-    const leadByDate = new Map(LEADS.map(row => [row.date, row]));
-    const coveredLeads = leadRows.map(row => leadByDate.get(row.date));
-    const leadComplete = coveredLeads.length === leadRows.length && coveredLeads.every(row => row?.leads != null);
-    const leadTotal = leadComplete ? coveredLeads.reduce((sum, row) => sum + row.leads, 0) : null;
-    const leadPeriod = leadRows.length ? `${leadRows[0].date.slice(5)} 至 ${leadRows.at(-1).date.slice(5)}` : "—";
+    const primaryRows = rowsForPrimary();
+    const compareModel = activeModels().find(model => model !== state.primary) ?? null;
+    const compareRows = compareModel
+      ? DAILY.filter(row => row.model === compareModel).sort((a, b) => a.day - b.day)
+      : [];
+    const primaryLast = primaryRows.at(-1);
+    const compareLast = compareRows.at(-1);
+    const sameDay = primaryLast && compareLast ? Math.min(primaryLast.day, compareLast.day) : null;
+    const primaryAtSame = sameDay == null ? null : primaryRows.find(row => row.day === sameDay);
+    const compareAtSame = sameDay == null ? null : compareRows.find(row => row.day === sameDay);
+    const compareBlock = field => {
+      if (!primaryAtSame || !compareAtSame) {
+        return `<div class="summary-compare is-empty"><span>未选择对标</span></div>`;
+      }
+      const current = primaryAtSame[field];
+      const other = compareAtSame[field];
+      if (!Number.isFinite(current) || !Number.isFinite(other)) {
+        return `<div class="summary-compare is-empty"><span>暂无对标</span></div>`;
+      }
+      const delta = current - other;
+      const percent = other ? delta / other * 100 : null;
+      const tone = delta > 0 ? "up" : delta < 0 ? "down" : "flat";
+      return `<div class="summary-compare">` +
+        `<span class="compare-head">${escapeHtml(compareModel)} · 同日 D${sameDay}</span>` +
+        `<span class="compare-value">${number(other)}</span>` +
+        `<span class="compare-delta ${tone}">${delta > 0 ? "+" : ""}${number(delta)}` +
+        `${percent == null ? "" : `（${percent > 0 ? "+" : ""}${percent.toFixed(1)}%）`}</span>` +
+        `</div>`;
+    };
     const cards = [
-      { label: "累计小订", value: primary?.total, unit: "单", tone: false, note: compared.map(row => `${row.model} ${number(row.total)}`) },
-      { label: "累计留存", value: primary?.kept, unit: "单", tone: true, note: compared.map(row => `${row.model} ${number(row.kept)}`) },
-      { label: "品牌下发线索", value: leadTotal, unit: "条", tone: false, note: [leadTotal == null ? "线索数据不完整" : leadPeriod] },
+      { label: "累计小订", value: primary?.total, unit: "单", tone: false, field: "total" },
+      { label: "累计留存", value: primary?.kept, unit: "单", tone: true, field: "kept" },
     ];
-    $("summary").innerHTML = cards.map(card =>
-      `<article class="summary-card${card.tone ? " is-primary" : ""}">` +
-      `<div class="summary-label">${card.label}</div>` +
-      `<div class="summary-value">${number(card.value)}<small>${card.unit}</small></div>` +
-      `<div class="summary-sub">${card.note.map(note => `<span>${escapeHtml(note)}</span>`).join("")}</div>` +
-      `</article>`
-    ).join("");
+    $("summary").innerHTML = cards.map(card => {
+      const sameNote = primaryLast && sameDay != null && primaryLast.day !== sameDay && primaryAtSame
+        ? `<div class="summary-same">同日 D${sameDay} · ${number(primaryAtSame[card.field])} ${card.unit}</div>`
+        : "";
+      return `<article class="summary-card${card.tone ? " is-primary" : ""}">` +
+        `<div class="summary-main"><div class="summary-label">${card.label}</div>` +
+        `<div class="summary-value">${number(card.value)}<small>${card.unit}</small></div>${sameNote}</div>` +
+        compareBlock(card.field) +
+        `</article>`;
+    }).join("");
   }
 
   function renderOrderChart() {
@@ -150,6 +174,14 @@
     let markup = `<svg class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="累计留存折线与每日净增柱形组合图，左右轴分别表示累计和日增订单数">`;
     markup += `<text class="chart-caption" x="${left}" y="17">累计留存 · 左轴（单）</text>`;
     markup += `<text class="chart-caption" x="${width - right}" y="17" text-anchor="end">每日净增 · 右轴（单）</text>`;
+    const lastPrimaryRow = primaryRows.at(-1);
+    const lastPrimaryIndex = lastPrimaryRow ? dayNumbers.indexOf(lastPrimaryRow.day) : -1;
+    const dayStep = dayNumbers.length > 1 ? plotWidth / (dayNumbers.length - 1) : 0;
+    const launchX = lastPrimaryIndex >= 0 ? x(lastPrimaryIndex) + dayStep / 2 : null;
+    const showLaunch = launchX != null && lastPrimaryRow.day + 1 <= maxDay;
+    if (showLaunch) {
+      markup += `<rect class="launch-band" x="${launchX}" y="${plotTop}" width="${Math.max(0, width - right - launchX)}" height="${plotHeight}"/>`;
+    }
     for (const tick of retainedScale.values) {
       const y = retainedY(tick);
       markup += `<g><line class="chart-grid" x1="${left}" y1="${y}" x2="${width - right}" y2="${y}"/>` +
@@ -160,24 +192,63 @@
       markup += `<g><line class="${tick === 0 ? "chart-zero" : "chart-axis-tick"}" x1="${width - right}" y1="${y}" x2="${width - right + 5}" y2="${y}"/>` +
         `<text class="chart-axis" x="${width - right + 11}" y="${y + 4}">${number(tick)}</text></g>`;
     }
+    if (showLaunch) {
+      markup += `<line class="launch-line" x1="${launchX}" y1="${plotTop}" x2="${launchX}" y2="${plotBottom}"/>`;
+      markup += `<text class="launch-label" x="${launchX + 6}" y="${plotTop - 6}">上市 ${escapeHtml(lastPrimaryRow.launch)}</text>`;
+    }
     for (const row of primaryRows) {
       const y = netY(row.net ?? 0);
       const index = dayNumbers.indexOf(row.day);
       markup += `<rect class="net-bar" x="${x(index) - barWidth / 2}" y="${y}" width="${barWidth}" ` +
         `height="${Math.max(0, plotBottom - y)}" rx="3"><title>${escapeHtml(`第 ${row.day} 天 · ${row.date} · 每日净增 ${number(row.net)} 单`)}</title></rect>`;
     }
+    const endPoints = [];
     for (const model of models) {
       const points = dayNumbers.map((day, index) => {
         const row = byModelDay.get(`${model}:${day}`);
         return row ? { row, x: x(index), y: retainedY(row.kept) } : null;
       }).filter(Boolean);
       if (!points.length) continue;
+      const lastPoint = points.at(-1);
       const path = points.map((point, index) => `${index ? "L" : "M"}${point.x},${point.y}`).join(" ");
       const color = COLORS[model] ?? "#919C9C";
       markup += `<path class="line-series" d="${path}" stroke="${color}"/>`;
       for (const point of points) {
-        markup += `<circle class="line-dot" cx="${point.x}" cy="${point.y}" r="3.5" fill="${color}">` +
+        const radius = point === lastPoint ? 4.5 : 3.5;
+        markup += `<circle class="line-dot" cx="${point.x}" cy="${point.y}" r="${radius}" fill="${color}">` +
           `<title>${escapeHtml(`${model} · 第 ${point.row.day} 天 · 累计留存 ${number(point.row.kept)} 单`)}</title></circle>`;
+      }
+      endPoints.push({ model, row: lastPoint.row, x: lastPoint.x, y: lastPoint.y, color });
+    }
+    const endLabels = endPoints.map(point => {
+      const nearRight = point.x > width - right - 74;
+      const otherYs = models
+        .filter(other => other !== point.model)
+        .map(other => byModelDay.get(`${other}:${point.row.day}`))
+        .filter(Boolean)
+        .map(row => retainedY(row.kept));
+      const anchor = nearRight ? "end" : "start";
+      const textX = point.x + (nearRight ? -10 : 10);
+      const above = point.y - 10;
+      const collides = otherYs.some(otherY => Math.abs(otherY - above) < 15);
+      const textY = above < plotTop + 12 || collides ? point.y + 24 : above;
+      return { ...point, anchor, textX, textY };
+    });
+    for (const label of endLabels) {
+      markup += `<text class="chart-end-label" x="${label.textX}" y="${label.textY}" text-anchor="${label.anchor}" fill="${label.color}">${number(label.row.kept)}</text>`;
+    }
+    const lastPrimary = primaryRows.at(-1);
+    if (lastPrimary) {
+      const barTop = netY(lastPrimary.net ?? 0);
+      const barHeight = Math.max(0, plotBottom - barTop);
+      const barX = x(dayNumbers.indexOf(lastPrimary.day));
+      const labelY = barTop - 7;
+      const collides = endLabels.some(label => Math.abs(label.textX - barX) < 42 && Math.abs(label.textY - labelY) < 15);
+      if (collides && barHeight >= 46) {
+        markup += `<text class="chart-end-label inside" x="${barX}" y="${barTop + 14}" text-anchor="middle" fill="#fff">${number(lastPrimary.net)}</text>`;
+      } else {
+        const nearRight = barX > width - right - 26;
+        markup += `<text class="chart-end-label" x="${nearRight ? barX - barWidth / 2 - 2 : barX}" y="${labelY}" text-anchor="${nearRight ? "end" : "middle"}" fill="#B25B38">${number(lastPrimary.net)}</text>`;
       }
     }
     for (const index of labelIndexes) {
@@ -219,11 +290,11 @@
     const bottomSteps = Math.ceil(Math.max(0, ...changes.map(value => -value)) / deltaStep);
     const tickSteps = Array.from({ length: topSteps + bottomSteps + 1 }, (_, index) => topSteps - index);
     const width = 1000;
-    const height = 330;
+    const height = 236;
     const left = 78;
     const right = 78;
-    const top = 31;
-    const bottom = 265;
+    const top = 28;
+    const bottom = 186;
     const plotWidth = width - left - right;
     const plotHeight = bottom - top;
     const y = steps => top + (topSteps - steps) / (topSteps + bottomSteps) * plotHeight;
@@ -305,14 +376,23 @@
         `<strong class="product-count">${number(row.kept)}</strong><span class="product-share">${percent(share)}</span>` +
         `</div>`;
     }).join("") : '<div class="empty">当前主车型没有已标注的产品版本。</div>';
-    $("version-note").textContent = `已标注合计 ${number(total)} 单${total ? "（100%）" : ""}，未标注 ${number(unmarked)} 单。`;
+    $("version-note").textContent = namedRows.length
+      ? "占比按已标注版本的留存订单计算；未标注订单不参与版本结构。"
+      : "";
+    const covered = total + unmarked;
+    const namedShare = covered ? total / covered : 0;
+    $("version-coverage").innerHTML = covered
+      ? `<div class="coverage-head"><span>留存订单版本标注覆盖</span><strong>${percent(namedShare)}</strong></div>` +
+        `<div class="coverage-bar"><i class="named" style="width:${(namedShare * 100).toFixed(2)}%"></i>` +
+        `<i class="unnamed" style="width:${((1 - namedShare) * 100).toFixed(2)}%"></i></div>` +
+        `<div class="coverage-legend"><span><i class="dot named"></i>已标注 ${number(total)} 单</span>` +
+        `<span><i class="dot unnamed"></i>未标注 ${number(unmarked)} 单</span></div>`
+      : "";
   }
 
   function renderRegions() {
-    const rows = REGIONS.filter(row => row.model === state.primary && row.product === state.product)
-      .sort((a, b) => b.kept - a.kept || a.region.localeCompare(b.region, "zh-CN"));
-    const maxShare = Math.max(0.01, ...rows.map(row => Math.max(row.share ?? 0, row.baselineShare ?? 0)));
-    const maxLqDistance = Math.max(1, ...rows.map(row => Math.abs((row.lq ?? 1) - 1)));
+    const rows = REGIONS.filter(row => row.model === state.primary && row.product === state.product && row.lq != null)
+      .sort((a, b) => b.lq - a.lq || (b.kept ?? 0) - (a.kept ?? 0));
     $("region-count").textContent = `${rows.length} 个大区`;
     $("regions-subtitle").innerHTML = state.product
       ? `<button class="text-button" type="button" id="clear-product">返回全部版本</button>　·　${escapeHtml(shortProduct(state.product))}　·　LQ = 大区留存占比 ÷ 品牌基准占比。`
@@ -322,23 +402,42 @@
       $("region-note").textContent = "";
       return;
     }
-    const shareCell = (value, baseline = false) => value == null
-      ? "—"
-      : `<span class="meter-cell"><span>${percent(value)}</span><span class="meter-track"><i class="meter-fill${baseline ? " baseline" : ""}" style="width:${Math.min(100, value / maxShare * 100)}%"></i></span></span>`;
-    const lqCell = value => {
-      if (value == null) return "—";
-      const offset = Math.max(-50, Math.min(50, (value - 1) / maxLqDistance * 50));
-      const start = 50 + Math.min(0, offset);
-      const width = Math.abs(offset);
-      return `<span class="meter-cell"><span>${value.toFixed(2)}</span><span class="meter-track lq-track"><i class="lq-fill${offset < 0 ? " under" : ""}" style="left:${start}%;width:${width}%"></i></span></span>`;
+    const lqPercent = value =>
+      Math.max(0, Math.min(100, (value - LQ_DOMAIN.min) / (LQ_DOMAIN.max - LQ_DOMAIN.min) * 100));
+    const axis = `<div class="region-axis" aria-hidden="true"><span></span><span class="region-axis-track">` +
+      [0.8, 1, 1.2].map(tick => `<i style="left:${lqPercent(tick).toFixed(2)}%">${tick.toFixed(1)}</i>`).join("") +
+      `</span><span></span></div>`;
+    const rowMarkup = row => {
+      const sample = !row.kept ? "zero" : row.kept < LQ_DOMAIN.minSample ? "low" : "ok";
+      const usable = row.lq != null && row.kept > 0;
+      const position = usable ? lqPercent(row.lq) : 50;
+      const bar = usable
+        ? `<i class="lq-bar-fill${row.lq < 1 ? " under" : ""}${sample === "low" ? " low" : ""}" ` +
+          `style="left:${Math.min(50, position).toFixed(2)}%;width:${Math.abs(position - 50).toFixed(2)}%"></i>`
+        : "";
+      const overflow = usable && (row.lq < LQ_DOMAIN.min || row.lq > LQ_DOMAIN.max)
+        ? `<span class="region-overflow">${row.lq > LQ_DOMAIN.max ? "▲" : "▼"}</span>`
+        : "";
+      const value = usable ? `${row.lq.toFixed(2)}${overflow}` : "—";
+      const title = `${row.region} · 留存 ${number(row.kept)} 单 · LQ ${row.lq == null ? "—" : row.lq.toFixed(2)}` +
+        `${sample === "low" ? "（样本不足）" : ""}`;
+      return `<div class="region-row" data-sample="${sample}" title="${escapeHtml(title)}">` +
+        `<span class="region-name">${escapeHtml(row.region)}<span class="region-kept">${number(row.kept)} 单</span></span>` +
+        `<span class="lq-bar">${bar}</span>` +
+        `<span class="lq-value">${value}</span></div>`;
     };
-    $("regions").innerHTML = `<table><thead><tr><th>大区</th><th>留存</th><th>留存占比</th><th>品牌基准</th><th>LQ</th></tr></thead><tbody>` +
-      rows.map(row => `<tr><td>${escapeHtml(row.region)}</td><td>${number(row.kept)}</td><td>${shareCell(row.share)}</td>` +
-        `<td>${shareCell(row.baselineShare, true)}</td><td>${lqCell(row.lq)}</td></tr>`).join("") +
-      "</tbody></table>";
+    const columns = rows.length > 6
+      ? [rows.slice(0, Math.ceil(rows.length / 2)), rows.slice(Math.ceil(rows.length / 2))]
+      : [rows];
+    $("regions").classList.toggle("is-single", columns.length === 1);
+    $("regions").innerHTML = columns.map(column =>
+      `<div class="lq-column">${axis}<div class="region-list">${column.map(rowMarkup).join("")}</div></div>`
+    ).join("");
     const baseline = rows[0];
     $("region-note").textContent =
-      `占比两列共用刻度，LQ 条形中线为 1；高于 1 表示相较品牌基准更集中。基准期 ${baseline.baselineStart} 至 ${baseline.baselineEnd}；两侧占比均剔除虚拟及未知大区。`;
+      `条形以 1 为中点，刻度范围 ${LQ_DOMAIN.min.toFixed(1)}–${LQ_DOMAIN.max.toFixed(1)}；` +
+      `超出范围的数值以 ▲/▼ 标注并截断条形。留存少于 ${LQ_DOMAIN.minSample} 单的大区样本不足，以灰色显示。` +
+      `基准期 ${baseline.baselineStart} 至 ${baseline.baselineEnd}；虚拟及未知大区不计入 LQ。`;
   }
 
   function renderProvenance() {
