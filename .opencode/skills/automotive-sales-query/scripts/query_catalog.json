@@ -1,0 +1,191 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "folder_id": "KScufNbL5lvIzUdYholct2SlnEg",
+    "folder_url": "https://xfmkp6q7le.feishu.cn/drive/folder/KScufNbL5lvIzUdYholct2SlnEg"
+  },
+  "tables": {
+    "market_energy_monthly": {
+      "file_name": "market_energy_monthly.parquet",
+      "grain": ["date_month", "fuel_type_group", "fuel_type"],
+      "required_columns": ["date_month", "fuel_type_group", "fuel_type", "sales", "weighted_tp"],
+      "dimensions": ["fuel_type_group", "fuel_type"],
+      "metrics": ["sales", "weighted_tp"]
+    },
+    "brand_monthly": {
+      "file_name": "brand_monthly.parquet",
+      "grain": ["date_month", "brand", "ownership_type", "oem", "domestic_import"],
+      "required_columns": [
+        "date_month", "brand", "brand_group", "brand_luxury_group", "oem_group", "oem",
+        "brand_country", "ownership_type", "domestic_import", "sales", "weighted_tp"
+      ],
+      "dimensions": [
+        "brand", "brand_group", "brand_luxury_group", "oem_group", "oem", "brand_country",
+        "ownership_type", "domestic_import"
+      ],
+      "metrics": ["sales", "weighted_tp"]
+    },
+    "model_monthly": {
+      "file_name": "model_monthly.parquet",
+      "grain": [
+        "date_month", "brand", "model", "sub_model", "sub_model_id", "drive_type", "fuel_type"
+      ],
+      "required_columns": [
+        "date_month", "brand", "brand_series", "sub_model_id", "model", "sub_model",
+        "fuel_type", "fuel_type_group", "body_type", "vehicle_level", "vehicle_level_group",
+        "saic_segment", "drive_type", "drive_type_group", "sales", "weighted_tp"
+      ],
+      "dimensions": [
+        "brand", "brand_series", "model", "sub_model", "sub_model_id", "fuel_type",
+        "fuel_type_group", "body_type", "vehicle_level", "vehicle_level_group", "saic_segment",
+        "drive_type", "drive_type_group"
+      ],
+      "metrics": ["sales", "weighted_tp"]
+    },
+    "geo_monthly": {
+      "file_name": "geo_monthly.parquet",
+      "grain": ["date_month", "province", "city", "city_tier_group", "fuel_type_group"],
+      "required_columns": [
+        "date_month", "province", "city", "region_group", "fuel_type_group",
+        "city_tier_2025", "city_tier_group", "sales", "weighted_tp"
+      ],
+      "dimensions": [
+        "province", "city", "region_group", "fuel_type_group", "city_tier_2025", "city_tier_group"
+      ],
+      "metrics": ["sales", "weighted_tp"]
+    },
+    "price_segment_monthly": {
+      "file_name": "price_segment_monthly.parquet",
+      "grain": [
+        "date_month", "tp_bucket_5w", "tp_bucket_10w", "fuel_type_group", "body_type",
+        "vehicle_level_group"
+      ],
+      "required_columns": [
+        "date_month", "tp_bucket_5w", "tp_bucket_10w", "fuel_type_group", "body_type",
+        "vehicle_level_group", "sales", "weighted_tp"
+      ],
+      "dimensions": [
+        "tp_bucket_5w", "tp_bucket_10w", "fuel_type_group", "body_type", "vehicle_level_group"
+      ],
+      "metrics": ["sales", "weighted_tp"]
+    },
+    "product_segment_monthly": {
+      "file_name": "product_segment_monthly.parquet",
+      "grain": [
+        "date_month", "saic_segment", "body_type", "vehicle_level", "vehicle_level_group",
+        "fuel_type_group", "drive_type_group"
+      ],
+      "required_columns": [
+        "date_month", "saic_segment", "body_type", "vehicle_level", "vehicle_level_group",
+        "fuel_type_group", "drive_type_group", "sales", "weighted_tp", "weighted_length_mm",
+        "weighted_width_mm", "weighted_height_mm", "weighted_wheelbase_mm"
+      ],
+      "dimensions": [
+        "saic_segment", "body_type", "vehicle_level", "vehicle_level_group", "fuel_type_group",
+        "drive_type_group"
+      ],
+      "metrics": [
+        "sales", "weighted_tp", "weighted_length_mm", "weighted_width_mm",
+        "weighted_height_mm", "weighted_wheelbase_mm"
+      ]
+    }
+  },
+  "energy_aliases": {
+    "BEV": {"column": "fuel_type", "values": ["纯电动"]},
+    "PHEV": {"column": "fuel_type", "values": ["插电式混合动力"]},
+    "EREV": {"column": "fuel_type", "values": ["增程型电动"]},
+    "FCEV": {"column": "fuel_type", "values": ["燃料电池"]},
+    "NEV": {"column": "fuel_type_group", "values": ["新能源"]},
+    "OTHER": {"column": "fuel_type_group", "values": ["其他能源"]}
+  },
+  "brand_aliases": {
+    "小鹏汽车": "小鹏"
+  },
+  "queries": {
+    "market_overview": {
+      "description": "全国市场销量、同比、渗透率",
+      "table": "market_energy_monthly",
+      "required": ["month"],
+      "dimensions": ["fuel_type_group", "fuel_type"]
+    },
+    "brand_sales": {
+      "description": "指定品牌销量",
+      "table": "brand_monthly",
+      "required": ["brand", "month"],
+      "dimensions": ["brand"]
+    },
+    "brand_breakdown": {
+      "description": "品牌分车型销量组成",
+      "table": "model_monthly",
+      "required": ["brand", "month"],
+      "dimensions": ["model"]
+    },
+    "model_sales": {
+      "description": "指定车型销量",
+      "table": "model_monthly",
+      "required": ["model", "month"],
+      "dimensions": ["brand", "model"]
+    },
+    "model_energy_sales": {
+      "description": "指定车型分动力销量",
+      "table": "model_monthly",
+      "required": ["model", "energy", "month"],
+      "dimensions": ["brand", "model", "fuel_type"]
+    },
+    "model_ranking": {
+      "description": "车型销量排名",
+      "table": "model_monthly",
+      "required": ["month"],
+      "dimensions": ["brand", "model"]
+    },
+    "brand_ranking": {
+      "description": "品牌销量排名",
+      "table": "brand_monthly",
+      "required": ["month"],
+      "dimensions": ["brand"]
+    },
+    "geo_sales": {
+      "description": "区域市场销量",
+      "table": "geo_monthly",
+      "required": ["month"],
+      "dimensions": ["region_group"]
+    },
+    "price_segment": {
+      "description": "价格带市场结构",
+      "table": "price_segment_monthly",
+      "required": ["month"],
+      "dimensions": ["tp_bucket_5w"]
+    },
+    "product_segment": {
+      "description": "产品细分市场结构",
+      "table": "product_segment_monthly",
+      "required": ["month"],
+      "dimensions": ["saic_segment"]
+    },
+    "sales_trend": {
+      "description": "按主题查询月度销量趋势",
+      "required_any": [["month"], ["start_month", "end_month"]],
+      "topics": {
+        "market": "market_energy_monthly",
+        "brand": "brand_monthly",
+        "model": "model_monthly",
+        "geo": "geo_monthly",
+        "price": "price_segment_monthly",
+        "product": "product_segment_monthly"
+      },
+      "dimensions": {
+        "market": ["fuel_type_group", "fuel_type"],
+        "brand": ["brand"],
+        "model": ["brand", "model"],
+        "geo": ["region_group"],
+        "price": ["tp_bucket_5w"],
+        "product": ["saic_segment"]
+      }
+    },
+    "dataset_status": {
+      "description": "数据覆盖时间与可用性",
+      "required": [],
+      "dimensions": []
+    }
+  }
+}

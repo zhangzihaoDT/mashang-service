@@ -19,6 +19,7 @@ typing_extensions==4.15.0
 e2b-code-interpreter>=1.0.0
 pandas
 pyarrow
+-r .opencode/skills/automotive-sales-query/scripts/requirements.txt
 plotly
 kaleido
 statsmodels

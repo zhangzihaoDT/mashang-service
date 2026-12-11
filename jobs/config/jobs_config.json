@@ -1,5 +1,269 @@
 {
   "feature_jobs": {
+    "auto-market-overview": {
+      "module": "jobs",
+      "label": "全国市场销量、同比、渗透率",
+      "cwd": "{repo_root}",
+      "argv_template": [
+        "{python}",
+        "-B",
+        "-m",
+        "jobs.automotive_sales",
+        "--job",
+        "auto-market-overview",
+        "--request={request}"
+      ],
+      "params": {
+        "request": {
+          "type": "str",
+          "default": "{}"
+        }
+      },
+      "summary": "json",
+      "timeout_seconds": 120
+    },
+    "auto-brand-sales": {
+      "module": "jobs",
+      "label": "指定品牌销量",
+      "cwd": "{repo_root}",
+      "argv_template": [
+        "{python}",
+        "-B",
+        "-m",
+        "jobs.automotive_sales",
+        "--job",
+        "auto-brand-sales",
+        "--request={request}"
+      ],
+      "params": {
+        "request": {
+          "type": "str",
+          "default": "{}"
+        }
+      },
+      "summary": "json",
+      "timeout_seconds": 120
+    },
+    "auto-brand-breakdown": {
+      "module": "jobs",
+      "label": "品牌分车型销量组成",
+      "cwd": "{repo_root}",
+      "argv_template": [
+        "{python}",
+        "-B",
+        "-m",
+        "jobs.automotive_sales",
+        "--job",
+        "auto-brand-breakdown",
+        "--request={request}"
+      ],
+      "params": {
+        "request": {
+          "type": "str",
+          "default": "{}"
+        }
+      },
+      "summary": "json",
+      "timeout_seconds": 120
+    },
+    "auto-model-sales": {
+      "module": "jobs",
+      "label": "指定车型销量",
+      "cwd": "{repo_root}",
+      "argv_template": [
+        "{python}",
+        "-B",
+        "-m",
+        "jobs.automotive_sales",
+        "--job",
+        "auto-model-sales",
+        "--request={request}"
+      ],
+      "params": {
+        "request": {
+          "type": "str",
+          "default": "{}"
+        }
+      },
+      "summary": "json",
+      "timeout_seconds": 120
+    },
+    "auto-model-energy-sales": {
+      "module": "jobs",
+      "label": "指定车型分动力销量",
+      "cwd": "{repo_root}",
+      "argv_template": [
+        "{python}",
+        "-B",
+        "-m",
+        "jobs.automotive_sales",
+        "--job",
+        "auto-model-energy-sales",
+        "--request={request}"
+      ],
+      "params": {
+        "request": {
+          "type": "str",
+          "default": "{}"
+        }
+      },
+      "summary": "json",
+      "timeout_seconds": 120
+    },
+    "auto-model-ranking": {
+      "module": "jobs",
+      "label": "车型销量排名",
+      "cwd": "{repo_root}",
+      "argv_template": [
+        "{python}",
+        "-B",
+        "-m",
+        "jobs.automotive_sales",
+        "--job",
+        "auto-model-ranking",
+        "--request={request}"
+      ],
+      "params": {
+        "request": {
+          "type": "str",
+          "default": "{}"
+        }
+      },
+      "summary": "json",
+      "timeout_seconds": 120
+    },
+    "auto-brand-ranking": {
+      "module": "jobs",
+      "label": "品牌销量排名",
+      "cwd": "{repo_root}",
+      "argv_template": [
+        "{python}",
+        "-B",
+        "-m",
+        "jobs.automotive_sales",
+        "--job",
+        "auto-brand-ranking",
+        "--request={request}"
+      ],
+      "params": {
+        "request": {
+          "type": "str",
+          "default": "{}"
+        }
+      },
+      "summary": "json",
+      "timeout_seconds": 120
+    },
+    "auto-geo-sales": {
+      "module": "jobs",
+      "label": "区域市场销量",
+      "cwd": "{repo_root}",
+      "argv_template": [
+        "{python}",
+        "-B",
+        "-m",
+        "jobs.automotive_sales",
+        "--job",
+        "auto-geo-sales",
+        "--request={request}"
+      ],
+      "params": {
+        "request": {
+          "type": "str",
+          "default": "{}"
+        }
+      },
+      "summary": "json",
+      "timeout_seconds": 120
+    },
+    "auto-price-segment": {
+      "module": "jobs",
+      "label": "价格带市场结构",
+      "cwd": "{repo_root}",
+      "argv_template": [
+        "{python}",
+        "-B",
+        "-m",
+        "jobs.automotive_sales",
+        "--job",
+        "auto-price-segment",
+        "--request={request}"
+      ],
+      "params": {
+        "request": {
+          "type": "str",
+          "default": "{}"
+        }
+      },
+      "summary": "json",
+      "timeout_seconds": 120
+    },
+    "auto-product-segment": {
+      "module": "jobs",
+      "label": "产品细分市场结构",
+      "cwd": "{repo_root}",
+      "argv_template": [
+        "{python}",
+        "-B",
+        "-m",
+        "jobs.automotive_sales",
+        "--job",
+        "auto-product-segment",
+        "--request={request}"
+      ],
+      "params": {
+        "request": {
+          "type": "str",
+          "default": "{}"
+        }
+      },
+      "summary": "json",
+      "timeout_seconds": 120
+    },
+    "auto-sales-trend": {
+      "module": "jobs",
+      "label": "按主题查询月度销量趋势",
+      "cwd": "{repo_root}",
+      "argv_template": [
+        "{python}",
+        "-B",
+        "-m",
+        "jobs.automotive_sales",
+        "--job",
+        "auto-sales-trend",
+        "--request={request}"
+      ],
+      "params": {
+        "request": {
+          "type": "str",
+          "default": "{}"
+        }
+      },
+      "summary": "json",
+      "timeout_seconds": 120
+    },
+    "auto-dataset-status": {
+      "module": "jobs",
+      "label": "数据覆盖时间与可用性",
+      "cwd": "{repo_root}",
+      "argv_template": [
+        "{python}",
+        "-B",
+        "-m",
+        "jobs.automotive_sales",
+        "--job",
+        "auto-dataset-status",
+        "--request={request}"
+      ],
+      "params": {
+        "request": {
+          "type": "str",
+          "default": "{}"
+        }
+      },
+      "summary": "json",
+      "timeout_seconds": 120
+    },
     "cpca-market-retail-poster": {
       "module": "workspace",
       "label": "全国乘用车市场零售简报海报",
