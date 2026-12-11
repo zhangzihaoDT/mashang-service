@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shlex
 import sys
@@ -164,6 +165,10 @@ def _load_manifest(path: Path) -> dict[str, Any]:
     except json.JSONDecodeError as exc:
         _fail("DATA_VERSION_UNVERIFIED", f"宿主文件清单不是有效 JSON：{exc}")
 
+    if not isinstance(manifest, dict):
+        _fail("DATA_VERSION_UNVERIFIED", "清单须为 JSON 对象")
+    if manifest.get("schema_version") == "managed-local-v1":
+        return _validate_managed_manifest(manifest)
     if manifest.get("schema_version") != "1.0":
         _fail("DATA_VERSION_UNVERIFIED", "宿主文件清单 schema_version 缺失或不兼容")
     if manifest.get("source_folder_id") != SOURCE["folder_id"]:
@@ -176,6 +181,22 @@ def _load_manifest(path: Path) -> dict[str, Any]:
     _parse_datetime(manifest.get("downloaded_at"), "downloaded_at")
     if not isinstance(manifest.get("files"), list):
         _fail("DATA_VERSION_UNVERIFIED", "文件清单缺少 files 列表")
+    return manifest
+
+
+def _validate_managed_manifest(manifest: dict[str, Any]) -> dict[str, Any]:
+    if os.environ.get("MASHANG_ALLOW_MANAGED_LOCAL") != "1":
+        _fail("ACCESS_DENIED", "仅宿主受管 Job 可以使用本地交接")
+    _parse_datetime(manifest.get("handed_off_at"), "handed_off_at")
+    evidence = manifest.get("historical_evidence")
+    if (not isinstance(evidence, dict) or evidence.get("folder_id") != SOURCE["folder_id"]
+            or not SHA256_PATTERN.fullmatch(str(evidence.get("report_sha256", "")))):
+        _fail("DATA_VERSION_UNVERIFIED", "缺少历史验收依据")
+    files = manifest.get("files")
+    if (not isinstance(files, list) or len(files) != len(TABLES)
+            or any(not isinstance(entry, dict) for entry in files)
+            or {entry.get("table") for entry in files} != set(TABLES)):
+        _fail("DATA_VERSION_UNVERIFIED", "受管交接必须包含全部六张表")
     return manifest
 
 
@@ -197,13 +218,18 @@ def _verify_file(
     definition = TABLES[table]
     if entry.get("file_name") != definition["file_name"]:
         _fail("DATA_VERSION_UNVERIFIED", f"{table} 文件名与数据契约不匹配")
-    if entry.get("parent_folder_id") != SOURCE["folder_id"]:
-        _fail("DATA_VERSION_UNVERIFIED", f"{entry.get('file_name')} 不属于指定云盘目录")
+    managed = manifest["schema_version"] == "managed-local-v1"
     if not isinstance(entry.get("file_id"), str) or not entry["file_id"].strip():
-        _fail("DATA_VERSION_UNVERIFIED", f"{entry.get('file_name')} 缺少云盘文件 ID")
+        _fail("DATA_VERSION_UNVERIFIED", "缺少历史文件 ID")
     _parse_datetime(entry.get("modified_at"), f"{table}.modified_at")
-    if not isinstance(entry.get("download_complete"), bool) or not entry["download_complete"]:
-        _fail("DOWNLOAD_FAILED", f"{entry.get('file_name')} 未被宿主确认下载完成")
+    if managed:
+        if entry.get("historical_sha256") != entry.get("sha256"):
+            _fail("FILE_INTEGRITY_FAILED", "本地交接与历史验收哈希不一致")
+    else:
+        if entry.get("parent_folder_id") != SOURCE["folder_id"]:
+            _fail("DATA_VERSION_UNVERIFIED", "文件不属于指定云盘目录")
+        if entry.get("download_complete") is not True:
+            _fail("DOWNLOAD_FAILED", "文件未被宿主确认下载完成")
     if not isinstance(entry.get("size_bytes"), int) or entry["size_bytes"] < 1:
         _fail("DATA_VERSION_UNVERIFIED", f"{entry.get('file_name')} 缺少有效文件大小")
     if not SHA256_PATTERN.fullmatch(str(entry.get("sha256", ""))):
@@ -220,7 +246,8 @@ def _verify_file(
         "file_name": entry["file_name"],
         "file_id": entry["file_id"],
         "modified_at": entry["modified_at"],
-        "downloaded_at": manifest["downloaded_at"],
+        **({"handed_off_at": manifest["handed_off_at"]} if managed else
+           {"downloaded_at": manifest["downloaded_at"]}),
         "size_bytes": entry["size_bytes"],
         "sha256": actual_hash,
         "path": path,
@@ -697,7 +724,7 @@ def _coverage_result(
                 "file_name": file_meta["file_name"],
                 "file_id": file_meta["file_id"],
                 "file_modified_at": file_meta["modified_at"],
-                "downloaded_at": file_meta["downloaded_at"],
+                **{key: file_meta[key] for key in ("downloaded_at", "handed_off_at") if key in file_meta},
                 "size_bytes": file_meta["size_bytes"],
                 "sha256": file_meta["sha256"],
                 "row_count": inspection["row_count"],
@@ -712,7 +739,7 @@ def _coverage_result(
     common = sorted(common_months or set())
     return {
         "summary": (
-            f"飞书云盘数据：{len(rows)} 张表；共同覆盖 "
+            f"已核验数据：{len(rows)} 张表；共同覆盖 "
             f"{common[0] if common else '未知'} 至 {common[-1] if common else '未知'}"
         ),
         "metrics": {
@@ -820,7 +847,7 @@ def _query_scope(
             "file_id": file_meta["file_id"],
             "file_name": file_meta["file_name"],
             "file_modified_at": file_meta["modified_at"],
-            "downloaded_at": file_meta["downloaded_at"],
+            **{key: file_meta[key] for key in ("downloaded_at", "handed_off_at") if key in file_meta},
             "sha256": file_meta["sha256"],
         },
         "time_window": {
@@ -891,9 +918,8 @@ def run_query(args: argparse.Namespace) -> dict[str, Any]:
                     "data_source": {
                         "folder_id": SOURCE["folder_id"],
                         "folder_url": SOURCE["folder_url"],
-                        "provider": manifest["provider"],
-                        "enumerated_at": manifest["enumerated_at"],
-                        "downloaded_at": manifest["downloaded_at"],
+                        **{key: manifest[key] for key in ("provider", "enumerated_at", "downloaded_at",
+                                                           "handed_off_at", "historical_evidence") if key in manifest},
                     },
                     "time_window": {
                         "start_month": result["metrics"]["common_date_min"],

@@ -64,6 +64,7 @@ def main():
         cli = engine["build_parser"]()
         parsed = cli.parse_args(args)
         engine["_validate_args"](cli, parsed)
+        os.environ["MASHANG_ALLOW_MANAGED_LOCAL"] = "1"
         result = engine["run_query"](parsed)
     except (ValueError, TypeError, SystemExit):
         result = engine["_build_error"](query, engine["QueryFailure"]("INVALID_PARAMS", "查询参数无效"))

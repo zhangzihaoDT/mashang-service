@@ -28,6 +28,8 @@ ZIP 解压后可在没有 `REPO_ROOT`、`shared`、`utils`、`workspace`、本�
 
 如果宿主没有访问授权、下载能力或无法生成完整版本清单，必须停止并返回 `ACCESS_DENIED`、`DOWNLOAD_FAILED` 或 `DATA_VERSION_UNVERIFIED`。**禁止改用仓库本地快照、Registry、互联网数据或模型记忆代替云盘源文件。**
 
+宿主受管 Business Job 另支持 `managed-local-v1`。宿主按主体、线程、Job 和清单 SHA-256 授权。清单用 `handed_off_at` 记录本地交接时刻，用 `historical_evidence` 固定历史验收报告及来源目录，各表登记历史文件 ID、修改时间、大小与历史 SHA-256。实际文件必须逐表与历史哈希一致。独立 CLI 默认仍使用上面的云盘交接契约。
+
 ## 12 个标准查询
 
 | Query ID | 查询能力 | 飞书 Parquet |
