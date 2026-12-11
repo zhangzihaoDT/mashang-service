@@ -193,3 +193,101 @@ def test_setup_profile_requires_rotated_secret_acknowledgement(tmp_path):
 
     with pytest.raises(ValueError, match="先轮换 App Secret"):
         adapter.setup_profile()
+
+
+def test_miaoda_publish_polls_release_until_finished(tmp_path):
+    root = make_site(tmp_path / "site")
+    adapter = MiaodaDeploymentAdapter(profile="isolated", executable="lark-cli")
+    outputs = [
+        SimpleNamespace(returncode=0, stdout='{"data":{"release_id":"rel_1"}}'),
+        SimpleNamespace(
+            returncode=0,
+            stdout='{"data":{"release":{"status":"publishing"}}}',
+        ),
+        SimpleNamespace(
+            returncode=0,
+            stdout='{"data":{"release":{"status":"finished",'
+            '"online_url":"https://example.feishu.cn/page/demo"}}}',
+        ),
+    ]
+    with patch(
+        "capabilities.static_web_publishing.providers.miaoda_deployment_adapter.subprocess.run",
+        side_effect=outputs,
+    ) as run, patch(
+        "capabilities.static_web_publishing.providers.miaoda_deployment_adapter.time.sleep"
+    ) as sleep:
+        result = adapter.publish(
+            StaticPublishRequest(
+                site_dir=str(root),
+                target_id="app_abc123",
+                wait=True,
+                timeout_seconds=5,
+                poll_interval=0,
+            ),
+            root,
+            2,
+        )
+
+    assert result.ok is True
+    assert result.status == "published"
+    assert result.online_url == "https://example.feishu.cn/page/demo"
+    assert run.call_count == 3
+    assert sleep.call_count == 1
+    release_command = run.call_args_list[1].args[0]
+    assert "+release-get" in release_command
+    assert release_command[release_command.index("--release-id") + 1] == "rel_1"
+
+
+def test_miaoda_publish_reports_failed_release(tmp_path):
+    root = make_site(tmp_path / "site")
+    adapter = MiaodaDeploymentAdapter(profile="isolated", executable="lark-cli")
+    outputs = [
+        SimpleNamespace(returncode=0, stdout='{"data":{"release_id":"rel_2"}}'),
+        SimpleNamespace(
+            returncode=0,
+            stdout='{"data":{"release":{"status":"failed",'
+            '"error_logs":["upload failed"]}}}',
+        ),
+    ]
+    with patch(
+        "capabilities.static_web_publishing.providers.miaoda_deployment_adapter.subprocess.run",
+        side_effect=outputs,
+    ):
+        result = adapter.publish(
+            StaticPublishRequest(
+                site_dir=str(root),
+                target_id="app_abc123",
+                wait=True,
+                timeout_seconds=5,
+                poll_interval=0,
+            ),
+            root,
+            2,
+        )
+
+    assert result.ok is False
+    assert result.status == "failed"
+    assert "upload failed" in result.message
+
+
+def test_miaoda_publish_no_wait_skips_release_polling(tmp_path):
+    root = make_site(tmp_path / "site")
+    adapter = MiaodaDeploymentAdapter(profile="isolated", executable="lark-cli")
+    completed = SimpleNamespace(returncode=0, stdout='{"data":{"release_id":"rel_3"}}')
+    with patch(
+        "capabilities.static_web_publishing.providers.miaoda_deployment_adapter.subprocess.run",
+        return_value=completed,
+    ) as run:
+        result = adapter.publish(
+            StaticPublishRequest(
+                site_dir=str(root),
+                target_id="app_abc123",
+                wait=False,
+            ),
+            root,
+            2,
+        )
+
+    assert result.status == "submitted"
+    assert result.release_id == "rel_3"
+    assert run.call_count == 1

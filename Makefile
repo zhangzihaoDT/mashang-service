@@ -15,6 +15,7 @@ PYTHON ?= .venv/bin/python
 	render-official-doc render-official-doc-smoke \
 	cpca-weekly-early-signal cpca-weekly-early-signal-html cpca-weekly-early-signal-json cpca-weekly-data-capture \
 	tesla-report tesla-report-json \
+	app-check app-deploy \
 	build-workspace-skills-catalog build-workspace-capability-inventory clean-outputs help
 
 ## 生成 Eval 结果（显式产物 unified_eval_result.json）
@@ -70,6 +71,13 @@ verify:  ## 解析并执行 scope 内验证（哪些算本次回归，由契约�
 
 verify-all:  ## 显式扩大范围：解析并执行全部 target
 	$(PYTHON) .opencode/verification/resolve_verification_scope.py --worktree --all --run
+
+## 候选应用静态部署（APP=apps/xxx；DRY=1 预览）
+app-check:  ## 校验 apps/ 候选的静态包
+	$(PYTHON) -m capabilities.static_web_publishing.cli check --app $(APP)
+
+app-deploy:  ## 发布 apps/ 候选的静态包（轮询 release 完成）
+	$(PYTHON) -m capabilities.static_web_publishing.cli deploy --app $(APP) $(if $(strip $(DRY)),--dry-run,)
 
 ## 数据字典
 data-dict:

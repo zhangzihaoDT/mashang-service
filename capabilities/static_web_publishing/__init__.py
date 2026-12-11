@@ -5,6 +5,7 @@ from capabilities.static_web_publishing.schemas import (
     StaticPublishResult,
 )
 from capabilities.static_web_publishing.publishing_service import (
+    deploy_static_app,
     publish_static_site,
     validate_static_site,
 )
@@ -12,6 +13,7 @@ from capabilities.static_web_publishing.publishing_service import (
 __all__ = [
     "StaticPublishRequest",
     "StaticPublishResult",
+    "deploy_static_app",
     "publish_static_site",
     "validate_static_site",
 ]

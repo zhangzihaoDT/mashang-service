@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 from capabilities.static_web_publishing.schemas import (
@@ -19,6 +20,8 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_IDENTITY_FILE = REPO_ROOT.parent / "mashang-data" / ".env"
 DEFAULT_PROFILE = "miaoda-deployment"
 APP_ID_PATTERN = re.compile(r"^app_[A-Za-z0-9_-]+$")
+FINISHED_RELEASE_STATES = {"finished", "success", "succeeded", "published"}
+FAILED_RELEASE_STATES = {"failed", "error", "cancelled", "canceled"}
 
 
 class MiaodaDeploymentAdapter:
@@ -86,8 +89,19 @@ class MiaodaDeploymentAdapter:
         online_url = _first_string(payload, "url", "online_url", "onlineUrl")
         release_id = _first_string(payload, "release_id", "releaseId")
         state = _first_string(payload, "status")
+        message = "发布请求已完成；请以平台返回状态和 URL 为准。"
+        ok = True
         if request.dry_run:
             status = "dry_run"
+            message = "dry-run：仅生成发布请求，未上传。"
+        elif release_id and request.wait:
+            status, release_url, message, ok = self._wait_for_release(
+                request.target_id,
+                release_id,
+                timeout_seconds=request.timeout_seconds,
+                poll_interval=request.poll_interval,
+            )
+            online_url = release_url or online_url
         elif release_id:
             status = "submitted"
         elif online_url:
@@ -99,14 +113,75 @@ class MiaodaDeploymentAdapter:
             adapter=self.adapter_name,
             provider=self.name,
             status=status,
-            ok=True,
+            ok=ok,
             target_id=request.target_id,
             site_dir=str(site_dir),
             file_count=file_count,
             online_url=online_url,
             release_id=release_id,
-            message="发布请求已完成；请以平台返回状态和 URL 为准。",
+            message=message,
         )
+
+    def _wait_for_release(
+        self,
+        app_id: str,
+        release_id: str,
+        *,
+        timeout_seconds: int,
+        poll_interval: float,
+    ) -> tuple[str, str | None, str, bool]:
+        deadline = time.monotonic() + max(timeout_seconds, 0)
+        while True:
+            payload = self._release_status(app_id, release_id)
+            nested = _release_payload(payload)
+            state = _first_string(nested, "status", "state")
+            online_url = _first_string(nested, "online_url", "onlineUrl", "url")
+            if state in FINISHED_RELEASE_STATES:
+                return "published", online_url, "发布已完成。", True
+            if state in FAILED_RELEASE_STATES:
+                detail = _release_error_detail(nested)
+                suffix = f"；{detail}" if detail else ""
+                return "failed", None, f"发布失败（release {release_id}）{suffix}", False
+            if not state:
+                if not payload and time.monotonic() < deadline:
+                    time.sleep(max(poll_interval, 0))
+                    continue
+                return (
+                    "submitted",
+                    online_url,
+                    f"发布请求已提交（release {release_id}），但未返回可识别的发布状态。",
+                    True,
+                )
+            if time.monotonic() >= deadline:
+                return (
+                    "publishing",
+                    online_url,
+                    f"发布仍在进行（release {release_id}）；可稍后用 +release-get 查看状态。",
+                    True,
+                )
+            time.sleep(max(poll_interval, 0))
+
+    def _release_status(self, app_id: str, release_id: str) -> dict:
+        command = self._command(
+            "apps", "+release-get", "--as", "user",
+            "--app-id", app_id,
+            "--release-id", release_id,
+            "--format", "json",
+        )
+        try:
+            completed = subprocess.run(
+                command,
+                capture_output=True,
+                text=True,
+                check=False,
+                env=os.environ.copy(),
+                timeout=30,
+            )
+        except subprocess.TimeoutExpired:
+            return {}
+        if completed.returncode:
+            return {}
+        return _parse_json_output(completed.stdout)
 
     def setup_profile(self, *, acknowledge_rotated_secret: bool = False) -> None:
         if not acknowledge_rotated_secret:
@@ -190,15 +265,42 @@ def _safe_cli_error(stdout: str, stderr: str) -> str:
         parts = [str(error[key]) for key in ("type", "subtype", "message") if error.get(key)]
         if not parts:
             continue
-        detail = ": ".join(parts)
-        detail = re.sub(
-            r"(?i)(app[-_ ]?secret|access[-_ ]?token|refresh[-_ ]?token|authorization|cookie)"
-            r"\s*[:=]\s*[^\s,;]+",
-            r"\1=[REDACTED]",
-            detail,
-        )
-        return detail[:300]
+        return _redact(": ".join(parts))
     return ""
+
+
+def _release_payload(payload: dict) -> dict:
+    data = payload.get("data")
+    if isinstance(data, dict):
+        for key in ("release", "result"):
+            nested = data.get(key)
+            if isinstance(nested, dict):
+                return nested
+        return data
+    return payload
+
+
+def _release_error_detail(payload: dict) -> str:
+    error = payload.get("error_logs") or payload.get("errorLogs") or payload.get("error")
+    if isinstance(error, list):
+        text = "; ".join(str(item) for item in error[:3])
+    elif isinstance(error, dict):
+        text = ": ".join(str(error[key]) for key in ("type", "message", "detail") if error.get(key))
+    elif isinstance(error, str):
+        text = error
+    else:
+        text = ""
+    return _redact(text)
+
+
+def _redact(text: str) -> str:
+    redacted = re.sub(
+        r"(?i)(app[-_ ]?secret|access[-_ ]?token|refresh[-_ ]?token|authorization|cookie)"
+        r"\s*[:=]\s*[^\s,;]+",
+        r"\1=[REDACTED]",
+        text,
+    )
+    return redacted[:300]
 
 
 def _first_string(payload: dict, *keys: str) -> str | None:

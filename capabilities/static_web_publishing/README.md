@@ -13,11 +13,39 @@
 ## Interface
 
 - Python: `publish_static_site(StaticPublishRequest(...), provider_name="miaoda")`
-- CLI: `python -m capabilities.static_web_publishing.cli [--provider miaoda|mock] check|publish|setup-provider ...`
-- Request: built `site_dir`, provider-specific `target_id`, and `dry_run`.
+- App-level Python: `deploy_static_app("apps/<name>")`
+- CLI: `python -m capabilities.static_web_publishing.cli [--provider miaoda|mock] check|deploy|publish|setup-provider ...`
+- Request: built `site_dir`, provider-specific `target_id`, `dry_run`, and optional release polling.
 - Result: common `capability`, `adapter`, `provider`, `status`, `ok`, target, site path, file count, optional URL/release ID and safe message.
 
-`check` requires `index.html` and a versioned `static-site-manifest.json`; it verifies the exact file set, file sizes and SHA-256 digests, plus generic JSON array-count contracts declared by the build. It also rejects symlinks and common credential files/directories. The provider-neutral manifest lets each project declare its own data requirements without adding project-specific rules to the publishing capability. The Miaoda adapter calls `lark-cli apps +html-publish` as the user identity and returns a normalized result without echoing raw CLI output.
+`check` requires `index.html` and a versioned `static-site-manifest.json`; it verifies the exact file set, file sizes and SHA-256 digests, plus generic JSON array-count contracts declared by the build. It also rejects symlinks and common credential files/directories. The provider-neutral manifest lets each project declare its own data requirements without adding project-specific rules to the publishing capability. The Miaoda adapter calls `lark-cli apps +html-publish` as the user identity and returns a normalized result without echoing raw CLI output. When the platform returns a `release_id`, `deploy` polls `+release-get` until the release finishes, fails, or reaches the timeout.
+
+## App-level deployment
+
+Repository candidates under `apps/` can declare a small `deploy.json` next to their build output:
+
+```json
+{
+  "version": 1,
+  "app_id": "app_17kjkr61zr9",
+  "dist": "static-dist"
+}
+```
+
+`dist` is relative to the app directory and defaults to `static-dist`. Then one command validates and deploys the built site:
+
+```sh
+# Local validation only
+.venv/bin/python -m capabilities.static_web_publishing.cli check --app apps/MIIT_Monitor
+
+# Remote write: publish and wait for the release to finish
+.venv/bin/python -m capabilities.static_web_publishing.cli deploy --app apps/MIIT_Monitor
+
+# Preview the provider request without uploading
+.venv/bin/python -m capabilities.static_web_publishing.cli deploy --app apps/MIIT_Monitor --dry-run
+```
+
+`--app-id` and `--path` override the manifest. `--no-wait` returns immediately after the provider accepts the release. The capability remains **static HTML only**: it does not build projects, create apps, deploy full-stack or database applications, or configure access scope.
 
 ## Providers
 
@@ -29,17 +57,17 @@ Provider-specific authentication remains inside the adapter. The default identit
 ## Side effects and publication gate
 
 - `check`: local read-only validation.
-- `publish --dry-run`: invokes the provider CLI's dry-run mode.
-- `publish` without dry-run: remote write. Access scope is managed by the provider; users inspect and configure it in the platform UI. The capability does not query or gate publication on access scope. Sensitive-data release requirements belong to each consuming business workflow.
+- `deploy --dry-run` / `publish --dry-run`: invokes the provider CLI's dry-run mode; no upload.
+- `deploy` / `publish` without dry-run: remote write. `deploy` polls the release to a terminal state unless `--no-wait` is set. Access scope is managed by the provider; users inspect and configure it in the platform UI. The capability does not query or gate publication on access scope. Sensitive-data release requirements belong to each consuming business workflow.
 - `setup-provider`: writes an isolated lark-cli profile and requires explicit acknowledgement that App Secret was rotated.
 
 ### mashang-service project registration
 
-Before publishing a project maintained in this repository, register it under `apps/<project>/` and add it to [`apps/README.md`](../../apps/README.md). Keep the project README, build entry point, and generated `static-dist/` together; run `check` against that project's `static-dist/` before `publish`. This is the repository's project organization and release workflow; the provider-neutral Capability continues to validate and publish the supplied static package without owning an app registry.
+Before publishing a project maintained in this repository, register it under `apps/<project>/` and add it to [`apps/README.md`](../../apps/README.md). Keep the project README, build entry point, generated `static-dist/`, and optional `deploy.json` together. This is the repository's project organization and release workflow; the provider-neutral Capability continues to validate and publish the supplied static package without owning an app registry.
 
 ## Not for
 
-- Building source projects or deploying server-side apps, private APIs, databases, or runtime services.
+- Building source projects or deploying server-side apps, private APIs, databases, full-stack applications, or runtime services.
 - Application creation, access policy changes, public sharing configuration, or business-specific publication approval.
 - Packaging business logic or silently copying source repositories into static publish artifacts.
 

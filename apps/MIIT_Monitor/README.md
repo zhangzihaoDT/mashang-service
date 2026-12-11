@@ -29,13 +29,13 @@ MIIT canonical 数据资产由平级仓库 `mashang-miit` 维护。本应用只�
 
 ## 静态站点构建
 
-通过 [Static Web Publishing 的妙搭适配器](../../docs/数据获取/miaoda_static_deployment_adapter.md) 发布同一应用时，使用 `--target-id app_17kjkr61zr9` 和 `--path apps/MIIT_Monitor/static-dist`。
+通过 [Static Web Publishing 的妙搭适配器](../../docs/数据获取/miaoda_static_deployment_adapter.md) 发布同一应用。应用目录的 `deploy.json` 固定了 `app_id` 与发布目录，构建后用 `--app` 一键校验/发布：
 
 ```sh
 .venv/bin/python -m apps.MIIT_Monitor.backend refresh
 .venv/bin/python -m apps.MIIT_Monitor.backend static-build
-.venv/bin/python -m capabilities.static_web_publishing.cli --provider miaoda check \
-  --path apps/MIIT_Monitor/static-dist
+.venv/bin/python -m capabilities.static_web_publishing.cli check --app apps/MIIT_Monitor
+.venv/bin/python -m capabilities.static_web_publishing.cli deploy --app apps/MIIT_Monitor --dry-run
 ```
 
 本地静态预览：

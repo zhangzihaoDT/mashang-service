@@ -43,6 +43,35 @@ python -m capabilities.static_web_publishing.cli \
 
 `check` 本地检查入口 `index.html`、符号链接和常见凭证文件。所有 provider 都通过同一请求/结果契约；`mock` provider 用于离线调用和测试。
 
+## 候选应用一键部署
+
+`apps/` 下的静态 HTML 候选可以在应用目录放一个 `deploy.json`，避免每次重复 app_id 和发布路径：
+
+```json
+{
+  "version": 1,
+  "app_id": "app_17kjkr61zr9",
+  "dist": "static-dist"
+}
+```
+
+`dist` 相对应用目录，默认 `static-dist`。随后：
+
+```sh
+# 本地校验
+python -m capabilities.static_web_publishing.cli check --app apps/MIIT_Monitor
+
+# 远端发布，并轮询 release 直到完成
+python -m capabilities.static_web_publishing.cli deploy --app apps/MIIT_Monitor
+
+# 预览发布请求，不上传
+python -m capabilities.static_web_publishing.cli deploy --app apps/MIIT_Monitor --dry-run
+```
+
+`--app-id` / `--path` 可覆盖清单；`--no-wait` 表示提交后立即返回。平台返回 `release_id` 时，`deploy` 会调用 `+release-get` 轮询到 `finished` / `failed` / 超时。
+
+**边界**：本适配器只做静态 HTML 部署。它不构建项目、不创建妙搭应用、不部署全栈或数据库应用，也不配置访问范围。
+
 ## 飞书妙搭 Provider 配置
 
 默认身份文件是相邻仓库 `/Users/zihao_/Documents/github/mashang-data/.env`；可用 `--identity-file` 或 `MIAODA_IDENTITY_FILE` 覆盖。支持 `App ID: ...` / `App Secret: ...` 和 `FEISHU_APP_ID=...` / `FEISHU_APP_SECRET=...` 格式。凭证只用于配置 lark-cli 独立 profile，App Secret 通过 stdin 传递，不写入项目源码或命令行参数。

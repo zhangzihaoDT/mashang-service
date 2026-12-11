@@ -11,6 +11,9 @@ class StaticPublishRequest:
     site_dir: str
     target_id: str
     dry_run: bool = False
+    wait: bool = True
+    timeout_seconds: int = 300
+    poll_interval: float = 5.0
 
 
 @dataclass

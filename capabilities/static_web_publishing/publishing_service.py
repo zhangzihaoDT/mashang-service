@@ -7,6 +7,11 @@ import json
 from pathlib import Path
 import re
 
+from capabilities.static_web_publishing.app_manifest import (
+    MANIFEST_NAME,
+    load_app_manifest,
+    resolve_app_dir,
+)
 from capabilities.static_web_publishing.providers import (
     StaticPublishingProvider,
     get_provider,
@@ -165,3 +170,38 @@ def publish_static_site(
         raise ValueError("target_id 不能为空。")
     provider: StaticPublishingProvider = get_provider(provider_name, profile=profile)
     return provider.publish(request, root, len(files))
+
+
+def deploy_static_app(
+    app: str,
+    *,
+    app_id: str | None = None,
+    dist: str | None = None,
+    dry_run: bool = False,
+    wait: bool = True,
+    timeout_seconds: int = 300,
+    poll_interval: float = 5.0,
+    provider_name: str = "miaoda",
+    profile: str = "miaoda-deployment",
+) -> StaticPublishResult:
+    """Deploy one candidate under ``apps/`` using its ``deploy.json`` manifest."""
+    app_dir = resolve_app_dir(app)
+    manifest = load_app_manifest(app_dir)
+    target_id = (app_id or manifest.app_id or "").strip()
+    if not target_id:
+        raise ValueError(
+            f"应用 {app_dir.name} 未配置 app_id；请在 {app_dir / MANIFEST_NAME} 中填写，"
+            "或使用 --app-id 传入。"
+        )
+    site_dir = manifest.dist_dir(dist)
+    if not site_dir.is_dir():
+        raise ValueError(f"发布目录不存在：{site_dir}")
+    request = StaticPublishRequest(
+        site_dir=str(site_dir),
+        target_id=target_id,
+        dry_run=dry_run,
+        wait=wait,
+        timeout_seconds=timeout_seconds,
+        poll_interval=poll_interval,
+    )
+    return publish_static_site(request, provider_name, profile=profile)

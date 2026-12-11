@@ -2,6 +2,10 @@
 
 由 ChatGPT Data App `china-automotive-market-monitor` 迁移而来的独立静态报告页。页面不再依赖 ChatGPT 托管或 Data App 运行时，改为随项目保存审阅快照、由本地构建器生成自包含 HTML。视觉采用智己报告版（IMM Research）的陶土橙与暖灰主题。
 
+- 妙搭应用：`app_17ks867rmm0`（CPCA Weekly · 中国乘用车零售周报，HTML）
+- 部署清单：`deploy.json`
+- 线上页面：[飞书妙搭 · 中国乘用车零售周报](https://xfmkp6q7le.feishu.cn/page/PRuqm03UddMAzXaEZGXcFVRNnIe)
+
 ## 页面内容
 
 - **最新摘要**：最新区间的乘用车零售、新能源零售，以及当年累计与同比。
@@ -37,12 +41,14 @@
 .venv/bin/python -m apps.CPCA_weekly.build
 ```
 
-产物为自包含 HTML 和 `static-site-manifest.json`，位于 `apps/CPCA_weekly/static-dist/`。发布前校验：
+产物为自包含 HTML 和 `static-site-manifest.json`，位于 `apps/CPCA_weekly/static-dist/`。发布前校验并发布：
 
 ```sh
-.venv/bin/python -m capabilities.static_web_publishing.cli check \
-  --path apps/CPCA_weekly/static-dist
+.venv/bin/python -m capabilities.static_web_publishing.cli check --app apps/CPCA_weekly
+.venv/bin/python -m capabilities.static_web_publishing.cli deploy --app apps/CPCA_weekly
 ```
+
+等价的 Makefile 入口：`make app-check APP=CPCA_weekly` / `make app-deploy APP=CPCA_weekly`。
 
 `static-dist/` 可重建，不提交到 Git。
 
