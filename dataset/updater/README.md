@@ -4,6 +4,7 @@
 |---|---|
 | 统一编排 | `update_all_datasets.py` |
 | 单项更新 | 订单、选配、线索、试驾、归因、库存、门店、主理与上险 |
+| 飞书多维表格同步 | `competition_pk_to_csv.py`（竞争 PK 正反向排名；只读飞书，不参与统一编排） |
 | 历史重建 | `rebuild_order_data_parquet.py`、`rebuild_config_parquet.py` |
 | 公共组件 | `dataset_registry.py`、`tableau_export.py`、`tableau_views.json`、`tp_and_mix_ways_raw_guard.py` |
 

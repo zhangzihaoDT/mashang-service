@@ -127,6 +127,18 @@ DATASETS: tuple[DatasetSpec, ...] = (
         "6",
         date_columns=("日期",),
     ),
+    DatasetSpec(
+        "competition_pk_weekly",
+        "竞争 PK 正反向排名（周度）",
+        DATASET_DIR / "competition_pk_weekly.csv",
+        "manual",
+        key_fields=("series", "Week", "车系"),
+        date_columns=("Week",),
+        note="飞书多维表格手工维护（step_id=manual，不参与 data-refresh）；"
+        "同步 dataset/updater/competition_pk_to_csv.py（对飞书只读），"
+        "深检 workspace/utility_scripts/validate_competition_pk.py；"
+        "series=我方车系，车系=对比竞品，Week 为周区间标签",
+    ),
     *(
         DatasetSpec(
             f"tp_mix_{table}",
@@ -157,7 +169,8 @@ def _columns(path: Path) -> list[str]:
 
             return list(pq.ParquetFile(path).schema_arrow.names)
         if path.suffix == ".csv":
-            with open(path, newline="", encoding="utf-8", errors="ignore") as f:
+            # utf-8-sig：兼容 Tableau 等导出带的 BOM，避免首列名变成 "\ufeffWeek" 而匹配不到
+            with open(path, newline="", encoding="utf-8-sig", errors="ignore") as f:
                 return [c.strip() for c in next(csv.reader(f))]
     except Exception:
         return []
@@ -186,6 +199,13 @@ def _parse_dates(series):
         parsed = pd.to_datetime(series, errors="coerce")
         if parsed.notna().any():
             return parsed
+        # 兼容周区间标签（2026-10-26 ~ 2026-11-01 / 2026-10-06～10-12），取周起始日
+        text = series.astype(str)
+        if text.str.contains("[~～]", regex=True).any():
+            starts = text.str.replace("～", "~", regex=False).str.split("~").str[0].str.strip()
+            parsed = pd.to_datetime(starts, errors="coerce")
+            if parsed.notna().any():
+                return parsed
         # 兼容 Tableau 导出的中文日期（2026年9月25日）
         cleaned = (
             series.astype(str)
@@ -306,10 +326,14 @@ def format_report(
     lines.append("  ".join(_pad(h, w) for h, w in header))
     lines.append("-" * 96)
     updated = 0
+    managed = [d for d in descs if d.get("step_id") != "manual"]
     for d in descs:
         if not d["exists"]:
             refreshed = False
             status = "缺失"
+        elif d["step_id"] == "manual":
+            refreshed = False
+            status = "手工"
         elif status_only or run_started is None:
             refreshed = False
             status = "OK"
@@ -328,7 +352,10 @@ def format_report(
                 status = "未更新"
         if refreshed:
             updated += 1
-        this_run = "-" if status_only or run_started is None else ("已更新" if refreshed else "未更新")
+        if d["step_id"] == "manual":
+            this_run = "-"
+        else:
+            this_run = "-" if status_only or run_started is None else ("已更新" if refreshed else "未更新")
         rows = f"{d['rows']:,}" if d["rows"] is not None else "-"
         if d["data_asof"]:
             asof = f"{_fmt_ts(d['data_asof'])} ({d['data_asof_column']})"
@@ -349,7 +376,9 @@ def format_report(
     if status_only or run_started is None:
         lines.append("只读现状（未执行刷新）。")
     else:
-        lines.append(f"本次已更新 {updated}/{len(descs)} 个数据集。")
+        manual = len(descs) - len(managed)
+        suffix = f"（另有 {manual} 个手工登记，不参与自动刷新）" if manual else ""
+        lines.append(f"本次已更新 {updated}/{len(managed)} 个自动刷新数据集{suffix}。")
     return "\n".join(lines)
 
 

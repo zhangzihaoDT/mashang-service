@@ -4,7 +4,7 @@
 锁单归因：dataset/lock_attribution_data.parquet
 选配信息：dataset/config_attribute.parquet
 微信群聊：dataset/wechat/\*.parquet
-正反向对比：/Users/zihao\*/Documents/coding/dataset/original/业务数据记录\_竞争PK（正反向排名）.csv
+正反向对比：dataset/competition_pk_weekly.csv
 智己大区分布：/Users/zihao\_/Documents/coding/dataset/original/store_region_business_definition_data.csv
 门店信息（门店代码/名称/城市/大区/类型/开业时间/停业时间）：/Users/zihao\_/Documents/coding/dataset/original/store_info.csv
 门店信息备注（字段定义见 store_info_schema.json；读取统一用 shared/loaders/store_info_loader.py，data_path 匹配关键词『门店信息』）：/Users/zihao\_/Documents/coding/dataset/original/store_info.csv
