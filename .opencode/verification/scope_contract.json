@@ -93,6 +93,12 @@
       "data_dependency": false,
       "tier": "pytest",
       "description": "jobs 确定性执行契约单测"
+    },
+    "automotive-sales-query.tests": {
+      "command": ["{python}", "-m", "pytest", ".opencode/skills/automotive-sales-query/scripts/tests", "-q"],
+      "data_dependency": false,
+      "tier": "pytest",
+      "description": "汽车上险查询的本地资产读取与旧交接回归"
     }
   },
   "rules": [
@@ -228,6 +234,13 @@
       "targets": ["jobs.tests"],
       "dynamic": "pytest_file",
       "note": "jobs 执行契约改动跑契约单测"
+    },
+    {
+      "id": "automotive-sales-query",
+      "match": [".opencode/skills/automotive-sales-query/scripts/**", ".dsh/skills/automotive-sales-query"],
+      "targets": ["automotive-sales-query.tests"],
+      "dynamic": null,
+      "note": "汽车上险 Skill 查询契约与 DSH 发现入口"
     },
     {
       "id": "dataset-tp-and-mix",

@@ -1,9 +1,5 @@
 {
   "schema_version": "1.0",
-  "source": {
-    "folder_id": "KScufNbL5lvIzUdYholct2SlnEg",
-    "folder_url": "https://xfmkp6q7le.feishu.cn/drive/folder/KScufNbL5lvIzUdYholct2SlnEg"
-  },
   "tables": {
     "market_energy_monthly": {
       "file_name": "market_energy_monthly.parquet",

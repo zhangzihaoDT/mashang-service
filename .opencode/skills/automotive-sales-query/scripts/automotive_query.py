@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Portable, read-only automotive sales queries over host-downloaded Feishu Parquet files."""
+"""Read-only automotive sales queries over local TP&MIX-ways Parquet files."""
 
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
-import os
 import re
 import shlex
+import stat
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -21,11 +21,17 @@ SCRIPT = "scripts/automotive_query.py"
 SCRIPT_DIR = Path(__file__).resolve().parent
 CATALOG_PATH = SCRIPT_DIR / "query_catalog.json"
 CATALOG = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
-SOURCE = CATALOG["source"]
+LOCAL_ASSET = Path("dataset/TP&MIX-ways")
+LOCAL_REGISTRY = LOCAL_ASSET / "registry/tp_and_mix_ways_tables.json"
+SERVICE_ROOT = SCRIPT_DIR.joinpath("../../../..").resolve()
+LOCAL_SOURCE = {
+    "mode": "service-local",
+    "dataset": "tp_and_mix_ways",
+    "registry_path": LOCAL_REGISTRY.as_posix(),
+}
 TABLES: dict[str, dict[str, Any]] = CATALOG["tables"]
 QUERIES: dict[str, dict[str, Any]] = CATALOG["queries"]
 MONTH_PATTERN = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
-SHA256_PATTERN = re.compile(r"^[0-9a-fA-F]{64}$")
 NUMERIC_TYPES = ("INT", "UINT", "HUGEINT", "FLOAT", "DOUBLE", "DECIMAL")
 
 
@@ -39,17 +45,9 @@ class QueryFailure(Exception):
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="automotive-query",
-        description="独立只读查询引擎：读取宿主已授权下载并校验的飞书 Parquet 文件。",
+        description="只读查询 Service 本地 TP&MIX-ways 乘用车上险数据。",
     )
     parser.add_argument("--query", required=True, choices=QUERIES)
-    parser.add_argument("--manifest", required=True, help="宿主文件访问适配器生成的 JSON 清单")
-    parser.add_argument(
-        "--data-file",
-        action="append",
-        default=[],
-        metavar="TABLE=PATH",
-        help="本地下载文件；可重复传入。示例：model_monthly=$RUNTIME_DIR/model_monthly.parquet",
-    )
     parser.add_argument("--month", help="查询月份 YYYY-MM")
     parser.add_argument("--start-month", help="趋势起始月份 YYYY-MM（包含）")
     parser.add_argument("--end-month", help="趋势结束月份 YYYY-MM（包含）")
@@ -118,25 +116,9 @@ def _validate_args(parser: argparse.ArgumentParser, args: argparse.Namespace) ->
         parser.error("market_overview 返回完整动力结构，不接受 --energy 预过滤")
 
 
-def _parse_data_files(values: list[str]) -> dict[str, Path]:
-    result: dict[str, Path] = {}
-    for value in values:
-        if "=" not in value:
-            _fail("INVALID_PARAMETER", f"--data-file 格式应为 TABLE=PATH：{value}")
-        table, raw_path = value.split("=", 1)
-        if table not in TABLES:
-            _fail("INVALID_PARAMETER", f"未知数据表：{table}")
-        if not raw_path:
-            _fail("INVALID_PARAMETER", f"--data-file 缺少路径：{value}")
-        if table in result:
-            _fail("INVALID_PARAMETER", f"重复指定数据表文件：{table}")
-        result[table] = Path(raw_path).expanduser().resolve()
-    return result
-
-
 def _parse_datetime(value: Any, label: str) -> datetime:
     if not isinstance(value, str) or not value.strip():
-        _fail("DATA_VERSION_UNVERIFIED", f"文件清单缺少 {label}")
+        _fail("DATA_VERSION_UNVERIFIED", f"本地 registry 缺少 {label}")
     normalized = value.strip()
     if normalized.endswith("Z"):
         normalized = normalized[:-1] + "+00:00"
@@ -146,111 +128,78 @@ def _parse_datetime(value: Any, label: str) -> datetime:
         _fail("DATA_VERSION_UNVERIFIED", f"{label} 不是可识别的 ISO 日期时间：{value}")
 
 
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
+def _local_fingerprint(relative: Path, missing_code: str) -> tuple[int, int, int, int, int]:
+    path = SERVICE_ROOT / relative
     try:
-        with path.open("rb") as stream:
-            for block in iter(lambda: stream.read(1024 * 1024), b""):
-                digest.update(block)
-    except OSError as exc:
-        _fail("DOWNLOAD_FAILED", f"无法读取下载文件 {path.name}：{exc}")
-    return digest.hexdigest()
+        metadata = path.stat()
+        if path.resolve() != path or not stat.S_ISREG(metadata.st_mode):
+            _fail("DATA_VERSION_UNVERIFIED", f"本地资产路径不符合约定：{relative}")
+    except OSError:
+        _fail(missing_code, f"本地资产不可读：{relative}")
+    return (metadata.st_dev, metadata.st_ino, metadata.st_size,
+            metadata.st_mtime_ns, metadata.st_ctime_ns)
 
 
-def _load_manifest(path: Path) -> dict[str, Any]:
+def _check_local_update() -> None:
+    if (SERVICE_ROOT / LOCAL_ASSET / "staging/.update.lock").exists():
+        _fail("DATASET_BUSY", "TP&MIX-ways 正在更新，请在更新完成后重试")
+
+
+def _local_inputs(tables: list[str]) -> tuple[dict[str, Any], dict[str, dict[str, Any]], dict]:
+    _check_local_update()
+    fingerprints = {LOCAL_REGISTRY: _local_fingerprint(LOCAL_REGISTRY, "DATA_VERSION_UNVERIFIED")}
     try:
-        manifest = json.loads(path.read_text(encoding="utf-8"))
-    except OSError as exc:
-        _fail("DOWNLOAD_FAILED", f"宿主文件清单不可读：{exc}")
-    except json.JSONDecodeError as exc:
-        _fail("DATA_VERSION_UNVERIFIED", f"宿主文件清单不是有效 JSON：{exc}")
-
-    if not isinstance(manifest, dict):
-        _fail("DATA_VERSION_UNVERIFIED", "清单须为 JSON 对象")
-    if manifest.get("schema_version") == "managed-local-v1":
-        return _validate_managed_manifest(manifest)
-    if manifest.get("schema_version") != "1.0":
-        _fail("DATA_VERSION_UNVERIFIED", "宿主文件清单 schema_version 缺失或不兼容")
-    if manifest.get("source_folder_id") != SOURCE["folder_id"]:
-        _fail("DATA_VERSION_UNVERIFIED", "文件清单来源不是指定的 Automotive Market Data Store 文件夹")
-    if manifest.get("source_folder_url", "").split("?")[0].rstrip("/") != SOURCE["folder_url"]:
-        _fail("DATA_VERSION_UNVERIFIED", "文件清单中的云盘目录 URL 与指定数据源不一致")
-    if not isinstance(manifest.get("provider"), str) or not manifest["provider"].strip():
-        _fail("DATA_VERSION_UNVERIFIED", "文件清单未说明已授权的宿主文件访问能力")
-    _parse_datetime(manifest.get("enumerated_at"), "enumerated_at")
-    _parse_datetime(manifest.get("downloaded_at"), "downloaded_at")
-    if not isinstance(manifest.get("files"), list):
-        _fail("DATA_VERSION_UNVERIFIED", "文件清单缺少 files 列表")
-    return manifest
-
-
-def _validate_managed_manifest(manifest: dict[str, Any]) -> dict[str, Any]:
-    if os.environ.get("MASHANG_ALLOW_MANAGED_LOCAL") != "1":
-        _fail("ACCESS_DENIED", "仅宿主受管 Job 可以使用本地交接")
-    _parse_datetime(manifest.get("handed_off_at"), "handed_off_at")
-    evidence = manifest.get("historical_evidence")
-    if (not isinstance(evidence, dict) or evidence.get("folder_id") != SOURCE["folder_id"]
-            or not SHA256_PATTERN.fullmatch(str(evidence.get("report_sha256", "")))):
-        _fail("DATA_VERSION_UNVERIFIED", "缺少历史验收依据")
-    files = manifest.get("files")
-    if (not isinstance(files, list) or len(files) != len(TABLES)
-            or any(not isinstance(entry, dict) for entry in files)
-            or {entry.get("table") for entry in files} != set(TABLES)):
-        _fail("DATA_VERSION_UNVERIFIED", "受管交接必须包含全部六张表")
-    return manifest
+        registry_bytes = (SERVICE_ROOT / LOCAL_REGISTRY).read_bytes()
+        registry = json.loads(registry_bytes)
+    except (OSError, ValueError):
+        _fail("DATA_VERSION_UNVERIFIED", "TP&MIX-ways registry 不可读或不是有效 JSON")
+    if (not isinstance(registry, dict) or registry.get("dataset_name") != LOCAL_SOURCE["dataset"]
+            or not isinstance(registry.get("tables"), list)
+            or any(not isinstance(entry, dict) for entry in registry["tables"])):
+        _fail("DATA_VERSION_UNVERIFIED", "TP&MIX-ways registry 不符合数据契约")
+    build_timestamp = registry.get("build_timestamp")
+    _parse_datetime(build_timestamp, "registry.build_timestamp")
+    source = {
+        **LOCAL_SOURCE,
+        "registry_build_timestamp": build_timestamp,
+        "registry_sha256": hashlib.sha256(registry_bytes).hexdigest(),
+    }
+    files = {}
+    for table in tables:
+        entries = [entry for entry in registry["tables"] if entry.get("table_name") == table]
+        filename = TABLES[table]["file_name"]
+        if (len(entries) != 1 or entries[0].get("build_status") != "success"
+                or entries[0].get("parquet_path") != filename
+                or entries[0].get("grain") != TABLES[table]["grain"]):
+            _fail("DATA_VERSION_UNVERIFIED", f"{table} 在 registry 中缺少唯一且有效的版本")
+        relative = LOCAL_ASSET / "parquet" / filename
+        fingerprint = _local_fingerprint(relative, "LOCAL_DATA_UNAVAILABLE")
+        fingerprints[relative] = fingerprint
+        files[table] = {
+            "table": table,
+            "file_name": filename,
+            "parquet_path": relative.as_posix(),
+            "path": SERVICE_ROOT / relative,
+            "modified_at": datetime.fromtimestamp(fingerprint[3] / 1e9, timezone.utc).isoformat(),
+            "size_bytes": fingerprint[2],
+            "registry_entry": entries[0],
+            "source": source,
+        }
+    return source, files, fingerprints
 
 
-def _manifest_file_map(manifest: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    mapped: dict[str, dict[str, Any]] = {}
-    for entry in manifest["files"]:
-        table = entry.get("table")
-        if table not in TABLES:
-            continue
-        if table in mapped:
-            _fail("DATA_VERSION_UNVERIFIED", f"文件清单中 {table} 出现重复条目")
-        mapped[table] = entry
-    return mapped
+def _check_local_version(fingerprints: dict) -> None:
+    _check_local_update()
+    for path, before in fingerprints.items():
+        if _local_fingerprint(path, "DATA_VERSION_UNVERIFIED") != before:
+            _fail("DATA_VERSION_UNVERIFIED", f"查询期间本地资产发生变化：{path}")
 
 
-def _verify_file(
-    table: str, path: Path, entry: dict[str, Any], manifest: dict[str, Any]
-) -> dict[str, Any]:
-    definition = TABLES[table]
-    if entry.get("file_name") != definition["file_name"]:
-        _fail("DATA_VERSION_UNVERIFIED", f"{table} 文件名与数据契约不匹配")
-    managed = manifest["schema_version"] == "managed-local-v1"
-    if not isinstance(entry.get("file_id"), str) or not entry["file_id"].strip():
-        _fail("DATA_VERSION_UNVERIFIED", "缺少历史文件 ID")
-    _parse_datetime(entry.get("modified_at"), f"{table}.modified_at")
-    if managed:
-        if entry.get("historical_sha256") != entry.get("sha256"):
-            _fail("FILE_INTEGRITY_FAILED", "本地交接与历史验收哈希不一致")
-    else:
-        if entry.get("parent_folder_id") != SOURCE["folder_id"]:
-            _fail("DATA_VERSION_UNVERIFIED", "文件不属于指定云盘目录")
-        if entry.get("download_complete") is not True:
-            _fail("DOWNLOAD_FAILED", "文件未被宿主确认下载完成")
-    if not isinstance(entry.get("size_bytes"), int) or entry["size_bytes"] < 1:
-        _fail("DATA_VERSION_UNVERIFIED", f"{entry.get('file_name')} 缺少有效文件大小")
-    if not SHA256_PATTERN.fullmatch(str(entry.get("sha256", ""))):
-        _fail("DATA_VERSION_UNVERIFIED", f"{entry.get('file_name')} 缺少有效 SHA-256")
-    if not path.is_file():
-        _fail("DOWNLOAD_FAILED", f"指定下载文件不存在或不是普通文件：{path.name}")
-    if path.stat().st_size != entry["size_bytes"]:
-        _fail("FILE_INTEGRITY_FAILED", f"{entry['file_name']} 下载字节数与文件清单不一致")
-    actual_hash = _sha256(path)
-    if actual_hash.lower() != entry["sha256"].lower():
-        _fail("FILE_INTEGRITY_FAILED", f"{entry['file_name']} SHA-256 校验失败")
+def _file_provenance(file_meta: dict[str, Any]) -> dict[str, Any]:
     return {
-        "table": table,
-        "file_name": entry["file_name"],
-        "file_id": entry["file_id"],
-        "modified_at": entry["modified_at"],
-        **({"handed_off_at": manifest["handed_off_at"]} if managed else
-           {"downloaded_at": manifest["downloaded_at"]}),
-        "size_bytes": entry["size_bytes"],
-        "sha256": actual_hash,
-        "path": path,
+        "file_name": file_meta["file_name"],
+        "file_modified_at": file_meta["modified_at"],
+        "parquet_path": file_meta["parquet_path"],
     }
 
 
@@ -341,6 +290,11 @@ def _inspect_parquet(
         )
     if not row_count or not date_min or not date_max or not month_count:
         _fail("DATA_NOT_AVAILABLE", f"{table} 文件中没有可用月度记录")
+    entry = file_meta["registry_entry"]
+    if (entry.get("row_count"), entry.get("date_min"), entry.get("date_max")) != (
+        row_count, date_min.isoformat(), date_max.isoformat()
+    ):
+        _fail("DATA_VERSION_UNVERIFIED", f"{table} 实际行数或日期范围与 registry 不一致")
 
     extras = [column for column in schema if column not in expected]
     return {
@@ -668,7 +622,7 @@ def _build_error(command: str, failure: QueryFailure, scope: dict[str, Any] | No
         "command": command,
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "scope": scope or {
-            "data_source": SOURCE["folder_url"],
+            "data_source": LOCAL_SOURCE,
             "time_window": {},
             "filters": {},
             "metric_definition": None,
@@ -707,7 +661,6 @@ def _safe_command(args: argparse.Namespace) -> str:
 
 
 def _coverage_result(
-    connection: duckdb.DuckDBPyConnection,
     files: dict[str, dict[str, Any]],
     inspections: dict[str, dict[str, Any]],
 ) -> dict[str, Any]:
@@ -721,12 +674,8 @@ def _coverage_result(
         rows.append(
             {
                 "table_name": table,
-                "file_name": file_meta["file_name"],
-                "file_id": file_meta["file_id"],
-                "file_modified_at": file_meta["modified_at"],
-                **{key: file_meta[key] for key in ("downloaded_at", "handed_off_at") if key in file_meta},
+                **_file_provenance(file_meta),
                 "size_bytes": file_meta["size_bytes"],
-                "sha256": file_meta["sha256"],
                 "row_count": inspection["row_count"],
                 "date_min": inspection["date_min"],
                 "date_max": inspection["date_max"],
@@ -841,14 +790,9 @@ def _query_scope(
     )
     return {
         "data_source": {
-            "folder_id": SOURCE["folder_id"],
-            "folder_url": SOURCE["folder_url"],
+            **file_meta["source"],
             "table": table,
-            "file_id": file_meta["file_id"],
-            "file_name": file_meta["file_name"],
-            "file_modified_at": file_meta["modified_at"],
-            **{key: file_meta[key] for key in ("downloaded_at", "handed_off_at") if key in file_meta},
-            "sha256": file_meta["sha256"],
+            **_file_provenance(file_meta),
         },
         "time_window": {
             "start_month": start_month,
@@ -875,7 +819,7 @@ def _query_scope(
             if value is not None
         },
         "metric_definition": (
-            "sales 为飞书云盘 Parquet 中的预聚合销量；依表 grain 对 sales 求和"
+            "sales 为乘用车上险销量（辆）；按所用月度表的 grain 对 sales 求和"
             if args.query != "market_overview"
             else "总销量为互斥 fuel_type 类别求和；渗透率=新能源销量/总销量；同比=本月/去年同月-1"
         ),
@@ -892,42 +836,27 @@ def _required_tables(args: argparse.Namespace) -> list[str]:
 
 def run_query(args: argparse.Namespace) -> dict[str, Any]:
     command = _safe_command(args)
+    source = LOCAL_SOURCE
     try:
-        data_files = _parse_data_files(args.data_file)
-        manifest = _load_manifest(Path(args.manifest).expanduser().resolve())
-        manifest_files = _manifest_file_map(manifest)
         tables = _required_tables(args)
-        verified_files: dict[str, dict[str, Any]] = {}
-        inspections: dict[str, dict[str, Any]] = {}
-        connection = duckdb.connect(":memory:")
-        try:
-            for table in tables:
-                if table not in data_files:
-                    _fail("DOWNLOAD_FAILED", f"缺少 --data-file {table}=PATH")
-                if table not in manifest_files:
-                    _fail("DATA_VERSION_UNVERIFIED", f"宿主文件清单未枚举 {table}")
-                file_meta = _verify_file(
-                    table, data_files[table], manifest_files[table], manifest
-                )
-                verified_files[table] = file_meta
-                inspections[table] = _inspect_parquet(connection, file_meta)
-
+        source, verified_files, fingerprints = _local_inputs(tables)
+        with duckdb.connect(":memory:") as connection:
+            inspections = {
+                table: _inspect_parquet(connection, file_meta)
+                for table, file_meta in verified_files.items()
+            }
             if args.query == "dataset_status":
-                result = _coverage_result(connection, verified_files, inspections)
+                result = _coverage_result(verified_files, inspections)
                 scope = {
-                    "data_source": {
-                        "folder_id": SOURCE["folder_id"],
-                        "folder_url": SOURCE["folder_url"],
-                        **{key: manifest[key] for key in ("provider", "enumerated_at", "downloaded_at",
-                                                           "handed_off_at", "historical_evidence") if key in manifest},
-                    },
+                    "data_source": source,
                     "time_window": {
                         "start_month": result["metrics"]["common_date_min"],
                         "end_month": result["metrics"]["common_date_max"],
                     },
                     "filters": {},
-                    "metric_definition": "Parquet 实际 date_month 覆盖、行数、Schema 和下载版本校验",
+                    "metric_definition": "Parquet 实际 date_month 覆盖、行数、Schema 和版本校验",
                 }
+                _check_local_version(fingerprints)
                 return _build_success(command, scope, result)
 
             table = tables[0]
@@ -935,23 +864,23 @@ def run_query(args: argparse.Namespace) -> dict[str, Any]:
             inspection = inspections[table]
             try:
                 result, scope, warnings = _query_result(args, connection, file_meta, inspection)
-                return _build_success(command, scope, result, warnings)
             except QueryFailure as exc:
+                _check_local_version(fingerprints)
                 return _build_error(command, exc, _query_scope(args, file_meta, inspection))
-        finally:
-            connection.close()
+            _check_local_version(fingerprints)
+            return _build_success(command, scope, result, warnings)
     except QueryFailure as exc:
-        return _build_error(command, exc)
+        failure = exc
     except (OSError, ValueError, TypeError, KeyError) as exc:
-        return _build_error(
-            command,
-            QueryFailure("QUERY_FAILED", f"查询执行失败：{exc}"),
-        )
+        failure = QueryFailure("QUERY_FAILED", f"查询执行失败：{exc}")
     except duckdb.Error as exc:
-        return _build_error(
-            command,
-            QueryFailure("PARQUET_INVALID", f"DuckDB 读取失败：{exc}"),
-        )
+        failure = QueryFailure("PARQUET_INVALID", f"DuckDB 读取失败：{exc}")
+    return _build_error(command, failure, {
+        "data_source": source,
+        "time_window": {},
+        "filters": {},
+        "metric_definition": None,
+    })
 
 
 def _print_terminal(contract: dict[str, Any]) -> None:

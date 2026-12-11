@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import contextlib
-import hashlib
 import io
 import json
 import sys
@@ -9,6 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 import duckdb
 
@@ -29,16 +29,16 @@ def _literal(value: Any) -> str:
 class AutomotiveQueryTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory(prefix="automotive-query-test-")
-        self.root = Path(self.temp.name)
-        self.paths: dict[str, Path] = {}
-        self.manifest_path = self.root / "manifest.json"
-        self._create_cloud_fixture_files()
-        self._write_manifest()
+        self.root = Path(self.temp.name).resolve()
+        self.write_local_fixture(self.root)
 
     def tearDown(self) -> None:
         self.temp.cleanup()
 
-    def _create_cloud_fixture_files(self) -> None:
+    def write_local_fixture(self, service_root: Path) -> Path:
+        parquet_root = service_root / automotive_query.LOCAL_ASSET / "parquet"
+        parquet_root.mkdir(parents=True)
+        tables = []
         connection = duckdb.connect(":memory:")
         try:
             for table, definition in automotive_query.TABLES.items():
@@ -62,12 +62,29 @@ class AutomotiveQueryTests(unittest.TestCase):
                         )
                     selects.append("SELECT " + ", ".join(values))
                 query = " UNION ALL ".join(selects)
-                path = self.root / definition["file_name"]
+                path = parquet_root / definition["file_name"]
                 escaped_path = str(path).replace("'", "''")
                 connection.execute(f"COPY ({query}) TO '{escaped_path}' (FORMAT PARQUET)")
-                self.paths[table] = path
+                tables.append({
+                    "table_name": table,
+                    "parquet_path": path.name,
+                    "grain": definition["grain"],
+                    "build_status": "success",
+                    "row_count": len(rows),
+                    "date_min": "2026-10-01",
+                    "date_max": "2026-10-01",
+                })
         finally:
             connection.close()
+
+        registry = service_root / automotive_query.LOCAL_REGISTRY
+        registry.parent.mkdir()
+        registry.write_text(json.dumps({
+            "dataset_name": "tp_and_mix_ways",
+            "build_timestamp": "2026-11-28T06:46:16",
+            "tables": tables,
+        }), encoding="utf-8")
+        return registry
 
     @staticmethod
     def _rows_for(table: str, columns: list[str]) -> list[dict[str, Any]]:
@@ -105,84 +122,49 @@ class AutomotiveQueryTests(unittest.TestCase):
             ]
         return [base]
 
-    def _write_manifest(self) -> None:
-        files = []
-        for table, path in self.paths.items():
-            files.append(
-                {
-                    "table": table,
-                    "file_name": automotive_query.TABLES[table]["file_name"],
-                    "file_id": f"fixture-{table}",
-                    "parent_folder_id": automotive_query.SOURCE["folder_id"],
-                    "modified_at": "2026-12-10T11:39:19",
-                    "size_bytes": path.stat().st_size,
-                    "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-                    "download_complete": True,
-                }
-            )
-        self.manifest_path.write_text(
-            json.dumps(
-                {
-                    "schema_version": "1.0",
-                    "provider": "unit-test-host-adapter",
-                    "source_folder_id": automotive_query.SOURCE["folder_id"],
-                    "source_folder_url": automotive_query.SOURCE["folder_url"],
-                    "enumerated_at": "2026-12-10T11:39:25",
-                    "downloaded_at": "2026-12-10T11:40:00",
-                    "files": files,
-                },
-                ensure_ascii=False,
-            ),
-            encoding="utf-8",
-        )
-
-    def _args(self, *argv: str):
+    def _run(self, *argv: str):
         parser = automotive_query.build_parser()
         args = parser.parse_args(list(argv))
         automotive_query._validate_args(parser, args)
-        return args
+        with patch.object(automotive_query, "SERVICE_ROOT", self.root):
+            return automotive_query.run_query(args)
 
-    def _model_file_arg(self) -> str:
-        return f"--data-file=model_monthly={self.paths['model_monthly']}"
+    def test_local_default_uses_only_required_table_and_actual_coverage(self) -> None:
+        (self.root / automotive_query.LOCAL_ASSET / "parquet" / "brand_monthly.parquet").unlink()
+        args = ["--query", "brand_breakdown", "--brand", "小鹏汽车"]
+        result = self._run(*args, "--month", "2026-10")
+        uncovered = self._run(*args, "--month", "2026-11")
+        missing = self._run("--query", "dataset_status")
+        self.assertEqual(result["status"], "success", result["errors"])
+        self.assertEqual(result["result"]["tables"][0]["rows"], [
+            {"model": "P7", "sales": 12}, {"model": "P7+", "sales": 4},
+        ])
+        source = result["scope"]["data_source"]
+        self.assertEqual(source["mode"], "service-local")
+        self.assertEqual(source["parquet_path"], "dataset/TP&MIX-ways/parquet/model_monthly.parquet")
+        self.assertNotIn("folder_url", source)
+        self.assertEqual(uncovered["errors"][0]["code"], "DATA_NOT_AVAILABLE")
+        self.assertEqual(uncovered["scope"]["time_window"]["data_coverage"]["end_month"], "2026-10")
+        self.assertEqual(missing["errors"][0]["code"], "LOCAL_DATA_UNAVAILABLE")
 
-    def _status_file_args(self) -> list[str]:
-        return [
-            item
-            for table, path in self.paths.items()
-            for item in ("--data-file", f"{table}={path}")
-        ]
+    def test_local_registry_mismatch_is_rejected(self) -> None:
+        registry = self.root / automotive_query.LOCAL_REGISTRY
+        document = json.loads(registry.read_bytes())
+        document["tables"][0]["row_count"] += 1
+        registry.write_text(json.dumps(document), encoding="utf-8")
+        result = self._run("--query", "dataset_status")
+        self.assertEqual(result["errors"][0]["code"], "DATA_VERSION_UNVERIFIED")
 
-    def test_dataset_status_reads_all_cloud_fixture_tables(self) -> None:
-        contract = automotive_query.run_query(
-            self._args(
-                "--query", "dataset_status", "--manifest", str(self.manifest_path),
-                *self._status_file_args(),
-            )
-        )
+    def test_dataset_status_reads_all_tables(self) -> None:
+        contract = self._run("--query", "dataset_status")
         self.assertEqual(contract["status"], "success")
         self.assertEqual(contract["result"]["metrics"]["table_count"], 6)
         self.assertEqual(contract["result"]["metrics"]["common_available_months"], ["2026-10"])
 
-    def test_brand_breakdown_sums_model_subrows_and_resolves_alias(self) -> None:
-        contract = automotive_query.run_query(
-            self._args(
-                "--query", "brand_breakdown", "--brand", "小鹏汽车", "--month", "2026-10",
-                "--manifest", str(self.manifest_path), "--data-file", f"model_monthly={self.paths['model_monthly']}",
-            )
-        )
-        self.assertEqual(contract["status"], "success")
-        self.assertEqual(
-            contract["result"]["tables"][0]["rows"],
-            [{"model": "P7", "sales": 12}, {"model": "P7+", "sales": 4}],
-        )
-
     def test_model_energy_sales_resolves_unique_model_suffix_and_energy(self) -> None:
-        contract = automotive_query.run_query(
-            self._args(
-                "--query", "model_energy_sales", "--brand", "腾势", "--model", "N8",
-                "--energy", "BEV", "--month", "2026-10", "--manifest", str(self.manifest_path),
-                "--data-file", f"model_monthly={self.paths['model_monthly']}",
-            )
+        contract = self._run(
+            "--query", "model_energy_sales", "--brand", "腾势", "--model", "N8",
+            "--energy", "BEV", "--month", "2026-10",
         )
         self.assertEqual(contract["status"], "success")
         self.assertEqual(
@@ -191,53 +173,24 @@ class AutomotiveQueryTests(unittest.TestCase):
         )
 
     def test_missing_entity_returns_no_match(self) -> None:
-        contract = automotive_query.run_query(
-            self._args(
-                "--query", "model_sales", "--brand", "腾势", "--model", "不存在车型",
-                "--month", "2026-10", "--manifest", str(self.manifest_path),
-                "--data-file", f"model_monthly={self.paths['model_monthly']}",
-            )
+        contract = self._run(
+            "--query", "model_sales", "--brand", "腾势", "--model", "不存在车型",
+            "--month", "2026-10",
         )
         self.assertEqual(contract["errors"][0]["code"], "NO_MATCH")
 
-    def test_month_without_rows_returns_data_not_available(self) -> None:
-        contract = automotive_query.run_query(
-            self._args(
-                "--query", "brand_breakdown", "--brand", "小鹏汽车", "--month", "2026-11",
-                "--manifest", str(self.manifest_path), "--data-file", f"model_monthly={self.paths['model_monthly']}",
-            )
-        )
-        self.assertEqual(contract["errors"][0]["code"], "DATA_NOT_AVAILABLE")
-
     def test_out_of_coverage_month_returns_data_not_available(self) -> None:
-        contract = automotive_query.run_query(
-            self._args(
-                "--query", "brand_breakdown", "--brand", "小鹏汽车", "--month", "2027-01",
-                "--manifest", str(self.manifest_path), "--data-file", f"model_monthly={self.paths['model_monthly']}",
-            )
+        contract = self._run(
+            "--query", "brand_breakdown", "--brand", "小鹏汽车", "--month", "2027-01",
         )
         self.assertEqual(contract["errors"][0]["code"], "DATA_NOT_AVAILABLE")
 
-    def test_tampered_file_fails_hash_validation(self) -> None:
-        manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
-        manifest["files"][2]["sha256"] = "0" * 64
-        self.manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
-        contract = automotive_query.run_query(
-            self._args(
-                "--query", "brand_breakdown", "--brand", "小鹏汽车", "--month", "2026-10",
-                "--manifest", str(self.manifest_path), "--data-file", f"model_monthly={self.paths['model_monthly']}",
-            )
-        )
-        self.assertEqual(contract["errors"][0]["code"], "FILE_INTEGRITY_FAILED")
-
-    def test_json_contract_is_emitted_by_portable_entrypoint(self) -> None:
+    def test_json_contract_is_emitted_by_cli(self) -> None:
         output = io.StringIO()
-        with contextlib.redirect_stdout(output):
+        with contextlib.redirect_stdout(output), patch.object(automotive_query, "SERVICE_ROOT", self.root):
             exit_code = automotive_query.main(
                 [
                     "--query", "brand_breakdown", "--brand", "小鹏汽车", "--month", "2026-10",
-                    "--manifest", str(self.manifest_path),
-                    "--data-file", f"model_monthly={self.paths['model_monthly']}",
                     "--format", "json",
                 ]
             )
@@ -247,61 +200,6 @@ class AutomotiveQueryTests(unittest.TestCase):
         self.assertIn("scope", contract)
         self.assertIn("result", contract)
 
-    def test_all_twelve_query_ids_are_runnable(self) -> None:
-        cases = [
-            [
-                "--query", "market_overview", "--month", "2026-10",
-                "--data-file", f"market_energy_monthly={self.paths['market_energy_monthly']}",
-            ],
-            [
-                "--query", "brand_sales", "--brand", "sample", "--month", "2026-10",
-                "--data-file", f"brand_monthly={self.paths['brand_monthly']}",
-            ],
-            [
-                "--query", "brand_breakdown", "--brand", "小鹏汽车", "--month", "2026-10",
-                "--data-file", f"model_monthly={self.paths['model_monthly']}",
-            ],
-            [
-                "--query", "model_sales", "--brand", "腾势", "--model", "N8", "--month", "2026-10",
-                "--data-file", f"model_monthly={self.paths['model_monthly']}",
-            ],
-            [
-                "--query", "model_energy_sales", "--brand", "腾势", "--model", "N8",
-                "--energy", "BEV", "--month", "2026-10",
-                "--data-file", f"model_monthly={self.paths['model_monthly']}",
-            ],
-            [
-                "--query", "model_ranking", "--month", "2026-10",
-                "--data-file", f"model_monthly={self.paths['model_monthly']}",
-            ],
-            [
-                "--query", "brand_ranking", "--month", "2026-10",
-                "--data-file", f"brand_monthly={self.paths['brand_monthly']}",
-            ],
-            [
-                "--query", "geo_sales", "--month", "2026-10",
-                "--data-file", f"geo_monthly={self.paths['geo_monthly']}",
-            ],
-            [
-                "--query", "price_segment", "--month", "2026-10",
-                "--data-file", f"price_segment_monthly={self.paths['price_segment_monthly']}",
-            ],
-            [
-                "--query", "product_segment", "--month", "2026-10",
-                "--data-file", f"product_segment_monthly={self.paths['product_segment_monthly']}",
-            ],
-            [
-                "--query", "sales_trend", "--topic", "market", "--month", "2026-10",
-                "--data-file", f"market_energy_monthly={self.paths['market_energy_monthly']}",
-            ],
-            ["--query", "dataset_status", *self._status_file_args()],
-        ]
-        for case in cases:
-            with self.subTest(query=case[1]):
-                contract = automotive_query.run_query(
-                    self._args(*case, "--manifest", str(self.manifest_path))
-                )
-                self.assertEqual(contract["status"], "success", contract["errors"])
 
 
 if __name__ == "__main__":

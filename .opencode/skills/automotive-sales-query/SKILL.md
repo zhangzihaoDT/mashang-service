@@ -1,210 +1,60 @@
 ---
 name: automotive-sales-query
-version: "0.2"
-scope: standalone_feishu_parquet_query
-description: 通过宿主已授权的飞书文件访问能力获取六张 TP&MIX-ways Parquet，并由随包 DuckDB 引擎执行 12 类汽车市场查询。
+version: "0.4"
+scope: local_service_parquet_query
+description: 查询本地 TP&MIX-ways 月度乘用车上险数据，支持市场总量、新能源渗透率、品牌与车型销量和排名、区域、价格带、细分市场及趋势。
 ---
 
-# automotive-sales-query v0.2
+# 汽车上险销量查询
 
-## 能力与数据源契约
+## 数据源与授权
 
-本 Skill 是 **Standalone & Portable Connected Data Skill**。唯一正式查询数据源是指定飞书云盘目录：
+以 mashang-service 仓库的 `dataset/TP&MIX-ways/parquet/` 为默认权威数据源。查询引擎从固定路径读取本次所需的 Parquet 和 `dataset/TP&MIX-ways/registry/tp_and_mix_ways_tables.json`。Registry 提供构建版本和表元数据，实际可用月份以 Parquet 为准。
 
-<https://xfmkp6q7le.feishu.cn/drive/folder/KScufNbL5lvIzUdYholct2SlnEg>
+在 DSH SuperAgent 中，使用宿主登记并授权的 `auto-*` Business Job。宿主按请求主体、投递线程和 Job 核验授权。本地资产授权范围由宿主配置，文件可读性不构成授权。遇到拒绝或数据缺口即报告当前问题。查询权限和数据刷新由宿主分别管理。
 
-目录中的六张 Parquet：
+## 选择和执行查询
 
-- `market_energy_monthly.parquet`
-- `brand_monthly.parquet`
-- `model_monthly.parquet`
-- `geo_monthly.parquet`
-- `price_segment_monthly.parquet`
-- `product_segment_monthly.parquet`
-
-ZIP 解压后可在没有 `REPO_ROOT`、`shared`、`utils`、`workspace`、本地 Registry、项目数据快照或项目虚拟环境的情况下运行。支持 Python 3.11+；查询逻辑只依赖 Skill 自带模块、Python 标准库和 DuckDB。
-
-数据文件由**宿主环境已经授权的飞书文件访问能力**枚举和下载。宿主可以使用其可用的 MCP、CLI 或其他已授权适配器；Skill 不假设所有 Agent 安装相同工具，也不内置账号凭证或登录流程。宿主把 Parquet 下载到当前 Runtime 的临时目录/缓存目录，再将路径和版本清单显式交给 CLI。
-
-如果宿主没有访问授权、下载能力或无法生成完整版本清单，必须停止并返回 `ACCESS_DENIED`、`DOWNLOAD_FAILED` 或 `DATA_VERSION_UNVERIFIED`。**禁止改用仓库本地快照、Registry、互联网数据或模型记忆代替云盘源文件。**
-
-宿主受管 Business Job 另支持 `managed-local-v1`。宿主按主体、线程、Job 和清单 SHA-256 授权。清单用 `handed_off_at` 记录本地交接时刻，用 `historical_evidence` 固定历史验收报告及来源目录，各表登记历史文件 ID、修改时间、大小与历史 SHA-256。实际文件必须逐表与历史哈希一致。独立 CLI 默认仍使用上面的云盘交接契约。
-
-## 12 个标准查询
-
-| Query ID | 查询能力 | 飞书 Parquet |
+| Query ID | 查询 | 必填参数 |
 |---|---|---|
-| `market_overview` | 全国市场销量、同比、渗透率 | `market_energy_monthly` |
-| `brand_sales` | 指定品牌销量 | `brand_monthly` |
-| `brand_breakdown` | 品牌分车型销量组成 | `model_monthly` |
-| `model_sales` | 指定车型销量 | `model_monthly` |
-| `model_energy_sales` | 指定车型分动力销量 | `model_monthly` |
-| `model_ranking` | 车型销量排名 | `model_monthly` |
-| `brand_ranking` | 品牌销量排名 | `brand_monthly` |
-| `geo_sales` | 区域市场销量 | `geo_monthly` |
-| `price_segment` | 价格带市场结构 | `price_segment_monthly` |
-| `product_segment` | 产品细分市场结构 | `product_segment_monthly` |
-| `sales_trend` | 月度销量趋势 | 按主题选择对应表 |
-| `dataset_status` | 六表覆盖月份、版本、新鲜度与可用性 | 六张表全部 |
+| `market_overview` | 全国上险总量、同比及新能源渗透率 | `month` |
+| `brand_sales` | 品牌销量 | `brand`、`month` |
+| `brand_breakdown` | 品牌分车型销量组成 | `brand`、`month` |
+| `model_sales` | 车型销量 | `model`、`month` |
+| `model_energy_sales` | 车型指定动力销量 | `model`、`energy`、`month` |
+| `model_ranking` | 车型销量排名 | `month` |
+| `brand_ranking` | 品牌销量排名 | `month` |
+| `geo_sales` | 区域市场销量 | `month` |
+| `price_segment` | 价格带市场结构 | `month` |
+| `product_segment` | 产品细分市场结构 | `month` |
+| `sales_trend` | 按主题查询月度趋势 | `topic`，以及 `month` 或 `start_month` 与 `end_month` |
+| `dataset_status` | 六张表的实际覆盖月份及版本 | 无 |
 
-查询映射、必要字段、grain、维度、别名和动力映射统一由 `scripts/query_catalog.json` 定义。
+Job ID 由 Query ID 加 `auto-` 前缀并把下划线换成连字符。月份格式为 `YYYY-MM`，趋势含起止月。缺少必要参数时结合已有会话补齐，仍有歧义时再澄清。已知别名如“小鹏汽车”由引擎解析。车型优先精确匹配，其次仅接受唯一后缀匹配。查询映射、筛选字段和分组维度见 [query_catalog.json](scripts/query_catalog.json)。
 
-## 执行流程
+DSH 已授权会话示例：
 
-### 1. 解析用户问题
-
-Agent 只负责确定 Query ID 与参数，不自行拼 SQL 或重新实现计算。用户必须提供查询月份或趋势范围；缺少必要条件、品牌/车型歧义无法消解时，先澄清。
-
-品牌别名包含 `小鹏汽车` → `小鹏`。车型优先精确匹配；未精确匹配时，仅允许唯一后缀匹配，例如 `--brand 腾势 --model N8` 可匹配唯一的 `腾势N8`。多候选时返回 `AMBIGUOUS_MATCH`，不得猜测。
-
-动力代码：
-
-- `BEV` → `fuel_type=纯电动`
-- `PHEV` → `fuel_type=插电式混合动力`
-- `EREV` → `fuel_type=增程型电动`
-- `FCEV` → `fuel_type=燃料电池`
-- `NEV` / `OTHER` → 对相应表的 `fuel_type_group` 筛选
-
-### 2. 请求宿主读取指定目录
-
-调用宿主已有、已授权的文件访问能力：
-
-1. 枚举指定 folder ID `KScufNbL5lvIzUdYholct2SlnEg`。
-2. 只选择本次 Query ID 所需文件；`dataset_status` 需要六张表全部。
-3. 下载到 Runtime 临时目录，不写入仓库数据集目录。
-4. 宿主能力或 Agent 将其**实际返回/显示的元数据**序列化为符合 `scripts/host_adapter_contract.json` 的 JSON 清单。
-5. 清单必须标明源 folder ID、Provider、枚举/下载时间，以及每个文件的名称、file ID、parent folder ID、最后修改时间、文件大小、下载完整标记和 SHA-256。不得包含 Cookie、Token、App Secret 或其他凭证。
-6. CLI 校验清单、文件完整性、Parquet Schema 和数据月份。任一检查失败即停止查询。
-
-清单只是授权文件访问结果的交接记录；每个来源字段必须来自实际云盘枚举/文件详情，下载字节数和 SHA-256 必须从实际文件计算，不得凭空填写。`--data-file` 路径必须对应清单中同名表的完整下载文件。
-
-### 3. 执行独立 CLI
-
-在 Skill 解压目录安装依赖：
-
-```bash
-python -m pip install -r scripts/requirements.txt
+```text
+/job auto-brand-breakdown {"brand":"小鹏汽车","month":"2026-10"}
+/job auto-model-energy-sales {"brand":"腾势","model":"N8","energy":"BEV","month":"2026-10"}
+/job auto-dataset-status {}
 ```
 
-CLI 直接由 Skill 自带的 Python 文件执行；不要求安装全局 `automotive-query` 命令：
+独立维护或本地验收时，从 Service 仓库根目录运行：
 
 ```bash
-python scripts/automotive_query.py \
-  --query brand_breakdown \
-  --brand 小鹏汽车 \
-  --month 2026-11 \
-  --manifest "$RUNTIME_DIR/manifest.json" \
-  --data-file "model_monthly=$RUNTIME_DIR/model_monthly.parquet" \
-  --format json
+.venv/bin/python -m jobs.cli --job auto-brand-breakdown \
+  --job-param 'request={"brand":"小鹏汽车","month":"2026-10"}' --format json
+.venv/bin/python .opencode/skills/automotive-sales-query/scripts/automotive_query.py \
+  --query dataset_status --format json
 ```
 
-腾势 N8 纯电示例：
+查询过程只读。不向 Job 传文件路径、清单或 SQL。
 
-```bash
-python scripts/automotive_query.py \
-  --query model_energy_sales \
-  --brand 腾势 \
-  --model N8 \
-  --energy BEV \
-  --month 2026-11 \
-  --manifest "$RUNTIME_DIR/manifest.json" \
-  --data-file "model_monthly=$RUNTIME_DIR/model_monthly.parquet" \
-  --format json
-```
+## 解释结果
 
-数据集状态/覆盖范围需要提供全部六张表：
-
-```bash
-python scripts/automotive_query.py \
-  --query dataset_status \
-  --manifest "$RUNTIME_DIR/manifest.json" \
-  --data-file "market_energy_monthly=$RUNTIME_DIR/market_energy_monthly.parquet" \
-  --data-file "brand_monthly=$RUNTIME_DIR/brand_monthly.parquet" \
-  --data-file "model_monthly=$RUNTIME_DIR/model_monthly.parquet" \
-  --data-file "geo_monthly=$RUNTIME_DIR/geo_monthly.parquet" \
-  --data-file "price_segment_monthly=$RUNTIME_DIR/price_segment_monthly.parquet" \
-  --data-file "product_segment_monthly=$RUNTIME_DIR/product_segment_monthly.parquet" \
-  --format json
-```
-
-CLI 接收的主要查询参数：
-
-| 参数 | 含义 |
-|---|---|
-| `--query` | 上述 12 个 Query ID |
-| `--month` | 单月 `YYYY-MM` |
-| `--start-month` / `--end-month` | 趋势起止月，包含首尾 |
-| `--topic` | 趋势主题：`market/brand/model/geo/price/product` |
-| `--brand` / `--model` | 品牌、车型 |
-| `--energy` | 动力代码 |
-| `--region` / `--province` / `--city` | 区域筛选 |
-| `--price-band` / `--price-grain` | 价格带值及 `5w` / `10w` 档位 |
-| `--segment` | `saic_segment` 细分筛选 |
-| `--dimension` | 结果分组维度 |
-| `--limit` | 排名返回数量，默认 10 |
-| `--manifest` | 宿主访问能力生成的数据来源/版本清单 |
-| `--data-file TABLE=PATH` | 已下载 Parquet 的本地临时路径；可重复传入 |
-| `--format` | `json`（默认）或 `terminal` |
-
-`RUNTIME_DIR` 仅为示例变量，由宿主在当前 Runtime 中选择临时目录；Skill 不固定或假设任何宿主文件系统绝对路径。
-
-### 4. 解释结果
-
-CLI 输出标准 JSON Result Contract，包含 `status`、`scope`、`result`、`warnings`、`errors`。仅在 `status=success` 时报告销量；明确引用云盘目录、文件版本/更新时间、查询月份和销量口径。
-
-错误码语义：
-
-| 错误码 | 含义 |
-|---|---|
-| `ACCESS_DENIED` | 宿主访问云盘权限不足；由宿主能力报告 |
-| `DOWNLOAD_FAILED` | 指定文件未下载、文件缺失或宿主未确认下载完成 |
-| `DATA_VERSION_UNVERIFIED` | 来源目录、文件 ID/版本或修改时间无法确认 |
-| `FILE_INTEGRITY_FAILED` | 文件大小或 SHA-256 与宿主清单不一致 |
-| `PARQUET_INVALID` | 文件损坏或不是可读 Parquet |
-| `SCHEMA_INVALID` | 必要字段或关键类型不符合契约 |
-| `DATA_QUALITY_FAILED` | 日期无效、销量非数值或负销量 |
-| `DATA_NOT_AVAILABLE` | 请求月份在实际 Parquet 中不存在，或范围内有缺月；不是零销量 |
-| `NO_MATCH` | 该月有数据，但品牌、车型或筛选条件无匹配 |
-| `AMBIGUOUS_MATCH` | 品牌/车型名称匹配多个候选 |
-| `INVALID_FILTER` | 当前数据表不支持所请求筛选或分组维度 |
-
-不得把 `DATA_NOT_AVAILABLE` 或 `NO_MATCH` 改述成销量为 0。
-
-## 已确认的业务口径
-
-- `sales` 按表内 grain 聚合；`brand_monthly` 聚合品牌时保留同品牌不同 `ownership_type` / `oem` / `domestic_import` 行后再求和。
-- `model_monthly` 按车型汇总时合并子车型、驱动形式和燃料拆分行；车型排名以品牌+车型区分同名车型。
-- 加权指标不得求和或简单平均；本 CLI 现有 12 个 Query ID 只报告销量及市场概览派生值。
-- 同比为本月销量 / 去年同月销量 − 1；去年同期缺失/为零时同比返回 `null` 并说明原因。
-- 新能源渗透率的分子/分母从互斥 `fuel_type` 行计算，不混加燃料分组与燃料明细。
-- 价格段使用 `tp_bucket_5w` 或 `tp_bucket_10w`，不可混用。
-- 只消费本次宿主提供的文件路径；不访问 URL、不查询其他目录、不读取仓库 Parquet。
-
-## 安全边界
-
-- 只下载和读取指定目录内六张 Parquet；只在 Runtime 临时目录/缓存目录保存下载副本。
-- 不修改、上传、移动、删除或发布云盘源文件；不扩大飞书应用权限。
-- 不把 App ID/Secret、Cookie、访问令牌放进 Skill、manifest、日志、ZIP 或命令行参数。
-- 不实现浏览器登录，不要求某个固定 MCP、CLI、服务器或 Mac 连接器；宿主负责既有授权与文件访问。
-- 不包含业务 Parquet 数据，不从仓库旧快照或互联网补数。
-- DuckDB 仅用于 Skill 进程内存连接，查询语句固定为只读 `SELECT`；用户输入只作为绑定值，标识符只接受 catalog allowlist。
-
-## 本地独立验收与交付文件
-
-在仓库外临时目录解压后执行：
-
-```bash
-python -m pip install -r scripts/requirements.txt
-python -m unittest discover -s scripts/tests -p 'test_*.py' -v
-```
-
-真实云盘查询、月份覆盖、独立 SQL 对账及验收环境记录见 `reports/cloud_query_acceptance.md`。ZIP 中包含该报告和必要模块，但不含 Parquet、仓库绝对路径或任何凭证。
-
-## Skill 文件
-
-- `scripts/automotive_query.py` — 独立参数化 DuckDB 查询引擎
-- `scripts/query_catalog.json` — 12 个查询、Schema、grain、参数维度与别名
-- `scripts/host_adapter_contract.json` — 已授权宿主文件访问 handoff 契约
-- `scripts/requirements.txt` — 运行依赖
-- `scripts/tests/` — 独立运行测试
-- `reports/cloud_query_acceptance.md` — 实际云盘下载与查询验收记录
+- Job 封装的 Result Contract 位于 `summary_json`。仅在 `status=success` 时报告销量，注明 TP&MIX-ways 乘用车上险口径、查询月份、筛选条件和数据覆盖截止月。需要溯源时引用 `scope.data_source` 中的表名、registry 构建时间或摘要。
+- `sales` 按底表粒度求和，单位为辆。品牌聚合保留厂商、所有权、国产/进口拆分行，车型销量合并子车型、驱动和动力拆分行，排名以品牌和车型区分同名车型。价格带使用一套 5 万档或 10 万档。
+- 新能源渗透率用互斥燃料类别计算。同比以去年同月为基数，基数缺失或为零时返回 `null`。支持的动力代码为 `BEV/PHEV/EREV/FCEV/NEV/OTHER`，以表的实际维度为准。
+- `DATA_NOT_AVAILABLE` 表示请求月份或趋势区间有缺月。报告已核验截止月，销量保持缺失。`NO_MATCH` 表示该月有数据，但实体或筛选条件无匹配。`AMBIGUOUS_MATCH` 需要确认候选。
+- `ACCESS_DENIED` 来自宿主授权。遇到 `LOCAL_DATA_UNAVAILABLE`、`DATASET_BUSY`、`DATA_VERSION_UNVERIFIED`、`PARQUET_INVALID`、`SCHEMA_INVALID` 或 `DATA_QUALITY_FAILED` 时，报告受影响的表或查询范围及具体阻塞。

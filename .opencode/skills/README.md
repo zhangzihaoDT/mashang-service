@@ -6,6 +6,9 @@
 .opencode/skills/
 ├── README.md
 ├── branded_html_report/         # 品牌化业务报告
+├── automotive-sales-query/      # 本地 TP&MIX-ways 乘用车上险查询
+│   ├── SKILL.md
+│   └── scripts/                  # 查询目录与只读 CLI 引擎
 ├── monthly-market-report/        # 月度市场报告
 ├── vehicle-launch-deep-dive/     # 新车上市深度研究（等生命周期跨代际对比）
 │   ├── SKILL.md

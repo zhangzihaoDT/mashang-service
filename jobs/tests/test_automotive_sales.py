@@ -1,16 +1,18 @@
-"""Exercise the published Service Job IDs using the query engine's synthetic handoff."""
+"""Exercise the published Service Job IDs using the query engine's synthetic local asset."""
 
 import json
-import os
 import runpy
+import shutil
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
+from jobs import adapter
 from jobs.adapter import load_jobs, run_job
 
-SCRIPTS = Path(__file__).resolve().parents[2] / ".opencode/skills/automotive-sales-query/scripts"
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPTS = ROOT / ".opencode/skills/automotive-sales-query/scripts"
 MONTH = "2026-10"
 REQUESTS = {
     "market_overview": {"month": MONTH},
@@ -29,14 +31,17 @@ REQUESTS = {
 
 
 @pytest.fixture(scope="module")
-def handoff():
+def local_asset(tmp_path_factory):
+    root = tmp_path_factory.mktemp("automotive-service")
+    for source in (ROOT / "jobs/__init__.py", ROOT / "jobs/adapter.py", ROOT / "jobs/automotive_sales.py",
+                   SCRIPTS / "automotive_query.py", SCRIPTS / "query_catalog.json"):
+        destination = root / source.relative_to(ROOT)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, destination)
     fixture = runpy.run_path(str(SCRIPTS / "tests/test_automotive_query.py"))["AutomotiveQueryTests"]()
-    fixture.setUp()
-    try:
-        with patch.dict(os.environ, MASHANG_AUTOMOTIVE_HANDOFF=str(fixture.root)):
-            yield
-    finally:
-        fixture.tearDown()
+    fixture.write_local_fixture(root)
+    with patch.object(adapter, "_PRJ_ROOT", root):
+        yield
 
 
 def test_catalog_registration():
@@ -46,22 +51,23 @@ def test_catalog_registration():
 
 
 @pytest.mark.parametrize("query", REQUESTS)
-def test_registered_query(handoff, query):
+def test_registered_query(local_asset, query):
     job = "auto-" + query.replace("_", "-")
     result = run_job(job, {"request": json.dumps(REQUESTS[query])})
     assert result["status"] == "ok", result["error"]
     receipt = result["summary_json"]
     assert (receipt["job_id"], receipt["params"], receipt["status"]) == (job, REQUESTS[query], "success")
+    assert receipt["scope"]["data_source"]["mode"] == "service-local"
     assert receipt["result"]["tables"][0]["rows"]
 
 
-def test_missing_month(handoff):
+def test_missing_month(local_asset):
     params = {"brand": "小鹏汽车", "month": "2026-11"}
     receipt = run_job("auto-brand-breakdown", {"request": json.dumps(params)})["summary_json"]
     assert receipt["errors"][0]["code"] == "DATA_NOT_AVAILABLE"
     assert receipt["scope"]["time_window"]["data_coverage"]["end_month"].startswith("2026-10")
 
 
-def test_input_cannot_select_snapshot(handoff):
+def test_input_cannot_select_data_source(local_asset):
     receipt = run_job("auto-dataset-status", {"request": '{"manifest":"/some/file"}'})["summary_json"]
     assert receipt["errors"][0]["code"] == "INVALID_PARAMS"

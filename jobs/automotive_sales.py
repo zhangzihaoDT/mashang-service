@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import os
 import runpy
 from pathlib import Path
 
@@ -51,20 +50,9 @@ def main():
             elif not isinstance(value, str) or not value.strip():
                 raise ValueError("查询参数须为非空字符串")
             args.append("--" + key.replace("_", "-") + "=" + str(value))
-        directory = os.getenv("MASHANG_AUTOMOTIVE_HANDOFF")
-        if not directory:
-            raise engine["QueryFailure"]("ACCESS_DENIED", "当前请求未绑定授权文件交接目录")
-        root = Path(directory)
-        if not root.is_absolute():
-            raise ValueError("文件交接目录须为绝对路径")
-        args.extend(["--manifest", str(root / "manifest.json")])
-        for name in ([table] if table else engine["TABLES"]):
-            filename = engine["TABLES"][name]["file_name"]
-            args.extend(["--data-file", f"{name}={root / filename}"])
         cli = engine["build_parser"]()
         parsed = cli.parse_args(args)
         engine["_validate_args"](cli, parsed)
-        os.environ["MASHANG_ALLOW_MANAGED_LOCAL"] = "1"
         result = engine["run_query"](parsed)
     except (ValueError, TypeError, SystemExit):
         result = engine["_build_error"](query, engine["QueryFailure"]("INVALID_PARAMS", "查询参数无效"))
