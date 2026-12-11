@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="CPCA Weekly · 乘联会周度乘用车与新能源零售数据，包含零售日历与各期报告。">
+  <link rel="icon" href="data:,">
+  <title>CPCA Weekly · 中国乘用车零售周报 | IMM Research</title>
+  <style>__STYLES__</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">IM</span>
+        <strong>IMM Research</strong>
+      </div>
+      <span class="header-meta">CPCA Weekly · 中国乘用车零售</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">CPCA · 全国乘用车市场零售</p>
+      <h1>中国乘用车零售周报</h1>
+      <p id="hero-subtitle"></p>
+    </section>
+
+    <section class="filter-card" aria-label="数据窗口">
+      <div class="toolbar-group">
+        <span class="toolbar-label">最新报告</span>
+        <span class="toolbar-value" id="toolbar-latest">—</span>
+      </div>
+      <span class="toolbar-divider" aria-hidden="true"></span>
+      <div class="toolbar-group">
+        <span class="toolbar-label">数据截止</span>
+        <span class="toolbar-value" id="toolbar-through">—</span>
+      </div>
+      <span class="toolbar-divider" aria-hidden="true"></span>
+      <div class="toolbar-group">
+        <span class="toolbar-label">覆盖</span>
+        <span class="toolbar-value" id="toolbar-count">—</span>
+      </div>
+      <div class="window-meta">
+        <span>口径 <b>周度零售</b></span>
+        <span>来源 <b>乘联会（CPCA）</b></span>
+      </div>
+    </section>
+
+    <section class="summary-grid" id="summary" aria-label="最新核心指标"></section>
+
+    <section class="card calendar-card" aria-labelledby="calendar-title">
+      <div class="card-heading">
+        <div>
+          <h2 id="calendar-title">乘用车零售日历</h2>
+          <p class="card-intro">按周度报告区间总量着色（非日均）；白色基准为 20 万辆，高于基准越深，低于基准越灰。</p>
+        </div>
+        <span class="badge">万辆</span>
+      </div>
+      <div class="calendar-legend" id="calendar-legend"></div>
+      <div id="calendars"></div>
+    </section>
+
+    <section class="report-section" aria-labelledby="editions-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">WEEKLY EDITIONS</p>
+          <h2 id="editions-title">2026 年各期报告</h2>
+          <p>按统计截止日降序，展示最新区间、当月累计与当年累计。默认显示最新月份及前两个月。</p>
+        </div>
+        <span class="badge" id="editions-badge"></span>
+      </div>
+      <div class="editions-grid" id="editions"></div>
+      <button class="more-button" id="toggle-editions" type="button" aria-expanded="false"></button>
+    </section>
+
+    <details class="card provenance">
+      <summary>数据来源与口径</summary>
+      <div id="provenance-content" class="provenance-content"></div>
+    </details>
+  </main>
+
+  <footer>
+    <span class="footer-rule" aria-hidden="true"></span>
+    IMM Research · 数据来源：乘联会（CPCA）
+  </footer>
+
+  <script type="application/json" id="reviewed-snapshot">__SNAPSHOT__</script>
+  <script>__APP_SCRIPT__</script>
+</body>
+</html>

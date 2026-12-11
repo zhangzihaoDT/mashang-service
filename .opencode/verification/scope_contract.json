@@ -171,6 +171,13 @@
       "note": "Vehicle Analytics 专题页：跑该应用自带 tests/"
     },
     {
+      "id": "cpca-weekly",
+      "match": ["apps/CPCA_weekly/**"],
+      "targets": [],
+      "dynamic": "nearest_tests",
+      "note": "CPCA Weekly 独立静态页：跑该应用自带 tests/"
+    },
+    {
       "id": "business-script",
       "match": ["workspace/business_scripts/*.py"],
       "targets": ["pytest.scripts", "eval.core"],
