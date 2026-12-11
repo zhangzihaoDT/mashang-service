@@ -9,7 +9,7 @@
 | 通过 DSH-superagent 执行已授权固定任务 | [已发布 Job](jobs/config/jobs_config.json) · [调用方式与返回值](jobs/README.md) |
 | 让 dsh-superagent 查某代际上市以来锁单 | [LS9 查询示例与工单执行说明](workspace/README.md#dsh-launch-monitor) |
 | 开发业务脚本、维护共享算子或 OCR 等通用工具 | [工作区规则](workspace/AGENTS.md) · [共享层](shared/README.md) · [基础能力](capabilities/README.md) |
-| 查看月度乘用车上险与 MIIT 公告 | [中国乘用车市场观察台](apps/market_monitor/README.md) |
+| 观察工信部拟上市车型与 TIPMIX 匹配数据 | [MIIT Monitor](apps/MIIT_Monitor/README.md) |
 
 **统一资料入口**　[文档索引](docs/README.md) · [Agent Skills](.opencode/skills/README.md)。
 
@@ -17,7 +17,7 @@
 
 **当前架构**　mashang-Hub 已于 2026-12-02 退役，Hub Worker 已停止，Hub → Worker → OpenCode 链路不再有效。外部业务任务由 **DSH-superagent + 自建飞书应用**承接；DSH-superagent 负责其任务授权、触发、工单和只读工作副本，Service 提供确定性 Jobs 与业务能力。OpenCode 是独立的开发、维护及研究入口，不属于 Hub 运行链路。
 
-**仓库边界**　Service 维护业务数据、计算和查询入口。平级仓库 [mashang-miit](../mashang-miit) 维护 MIIT 公告采集、归档与 canonical 数据资产。[市场观察台](apps/market_monitor/README.md) 只读消费该数据资产。其他研究项目见下文「独立产品与研究仓库」。
+**仓库边界**　Service 维护业务数据、计算和查询入口。平级仓库 [mashang-miit](../mashang-miit) 维护 MIIT 公告采集、归档与 canonical 数据资产。[MIIT Monitor](apps/MIIT_Monitor/README.md) 只读消费该数据资产并呈现可精确匹配的 TIPMIX 车型数据。其他研究项目见下文「独立产品与研究仓库」。
 
 ## 项目定位与分层
 
@@ -28,7 +28,7 @@ mashang-service 专注汽车业务数据生产、指标与分析。Service 维�
 | 数据生产 | [dataset/](dataset/README.md) | 数据获取、更新、校验与资产索引。Tableau 导出、外部市场数据和研究样本分区存放 |
 | 指标与业务口径 | [shared/](shared/README.md) | 字段定义、业务口径、共享算子与数据读取 |
 | 业务分析 | [workspace/](workspace/README.md) | 稳定业务脚本、专题研究与分析产物 |
-| 产品应用 | [apps/market_monitor/](apps/market_monitor/README.md) | 月度市场快照、API、Web 和独立 Sealos 部署 |
+| 产品应用 | [apps/MIIT_Monitor/](apps/MIIT_Monitor/README.md) | MIIT 拟上市车型 × TIPMIX 联合观察、快照、API、Web 和独立 Sealos 部署 |
 | 对外执行接口 | [jobs/](jobs/README.md) | 确定性任务、参数白名单、执行状态与产物契约 |
 | 通用支撑 | [capabilities/](capabilities/README.md) | OCR、检索、飞书、通知与图表能力 |
 | 使用与维护说明 | [docs/](docs/README.md) | 业务专题、数据获取手册、共享规范和历史归档 |

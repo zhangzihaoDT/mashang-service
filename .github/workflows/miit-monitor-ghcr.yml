@@ -1,4 +1,4 @@
-name: Market Monitor GHCR
+name: MIIT Monitor GHCR
 
 on:
   workflow_dispatch:
@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: market-monitor-ghcr
+  group: miit-monitor-ghcr
   cancel-in-progress: false
 
 jobs:
@@ -61,7 +61,7 @@ jobs:
             [[ "$IMAGE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
             tag="$IMAGE_VERSION"
           fi
-          bash apps/market_monitor/deploy/verify-ghcr-access.sh access-bootstrap
+          bash apps/MIIT_Monitor/deploy/verify-ghcr-access.sh access-bootstrap
           if [[ "$OPERATION" == release ]]; then
             tags="$(gh api --paginate "${PACKAGE_API#https://api.github.com/}/versions" \
               --jq '.[].metadata.container.tags[]?')"
@@ -79,7 +79,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          context=apps/market_monitor
+          context=apps/MIIT_Monitor
           docker buildx build --platform "$TARGET_PLATFORM" --load \
             --label "org.opencontainers.image.source=$SOURCE" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
@@ -96,8 +96,8 @@ jobs:
           set -euo pipefail
           docker run --rm -i --platform "$TARGET_PLATFORM" --network none --entrypoint python "$IMAGE:$TAG" - <<'PY'
           from pathlib import Path
-          root = Path("/opt/market-monitor")
-          app = "apps/market_monitor/"
+          root = Path("/opt/miit-monitor")
+          app = "apps/MIIT_Monitor/"
           allowed = {
               app + "backend/" + name for name in ("__main__.py", "snapshot.py", "web.py")
           } | {
@@ -132,7 +132,7 @@ jobs:
           export PATH="$helper_dir:$PATH"
 
           if [[ "$OPERATION" == release ]]; then
-            bash apps/market_monitor/deploy/verify-ghcr-access.sh access-bootstrap
+            bash apps/MIIT_Monitor/deploy/verify-ghcr-access.sh access-bootstrap
             push_log="$(docker push "$IMAGE:$TAG")"
             printf '%s\n' "$push_log"
             digest="$(awk '/digest: sha256:/ {for (i=1; i<NF; i++) if ($i=="digest:") print $(i+1)}' <<< "$push_log")"
@@ -145,7 +145,7 @@ jobs:
           digest_ref="$IMAGE@$digest"
           docker pull --platform "$TARGET_PLATFORM" "$digest_ref"
           [[ "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$digest_ref")" == "$TARGET_PLATFORM" ]]
-          bash apps/market_monitor/deploy/verify-ghcr-access.sh "$TAG"
+          bash apps/MIIT_Monitor/deploy/verify-ghcr-access.sh "$TAG"
 
           printf '### GHCR verification\n\n- Tag: `%s:%s`\n- Digest: `%s`\n- Platform: `%s`\n- Package: private; anonymous pull denied.\n' \
             "$IMAGE" "$TAG" "$digest_ref" "$TARGET_PLATFORM" >> "$GITHUB_STEP_SUMMARY"

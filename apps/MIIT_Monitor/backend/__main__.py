@@ -8,7 +8,7 @@ from pathlib import Path
 from wsgiref.simple_server import make_server
 
 from .snapshot import (
-    SOURCES, build_insurance, build_miit, build_miit_photo_bundle,
+    SOURCES, build_miit, build_miit_photo_bundle,
     import_miit_photo_bundle, import_snapshot, installed_photo_ids,
     miit_file, miit_photo_dir, publish, read_snapshot, snapshot_dir,
     snapshot_lock,
@@ -22,7 +22,6 @@ def refresh(selected):
     failed = False
     with snapshot_lock(directory):
         builders = {
-            "insurance": build_insurance,
             "miit": lambda: build_miit(
                 miit_file(), photo_dir=miit_photo_dir(),
                 asset_dir=directory / "miit_photo_assets",
@@ -40,13 +39,10 @@ def refresh(selected):
                     with bundle.open("rb") as stream:
                         import_miit_photo_bundle(directory, stream)
                 publish(directory, source, snapshot)
-                if source == "miit":
-                    print(
-                        f"{source}: {snapshot['record_count']} 条 pilot 记录，"
-                        f"{snapshot['photo_count']} 张左-右部照片"
-                    )
-                else:
-                    print(f"{source}: {len(snapshot['months'])} 个月，最新 {snapshot['latest_month']}")
+                print(
+                    f"{source}: {snapshot['record_count']} 条 pilot 记录，"
+                    f"{snapshot['photo_count']} 张左-右部照片"
+                )
             except Exception as exc:
                 print(f"{source}: 刷新失败，保留原快照。{exc}", file=sys.stderr)
                 failed = True
@@ -54,7 +50,7 @@ def refresh(selected):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="中国乘用车市场观察台")
+    parser = argparse.ArgumentParser(description="工信部拟上市车型 × TIPMIX 联合观察")
     commands = parser.add_subparsers(dest="command", required=True)
     update = commands.add_parser("refresh", help="从现有上游数据生成看板快照")
     update.add_argument("--source", choices=("all", *SOURCES), default="all")
@@ -103,16 +99,13 @@ def main():
                 return 0
             snapshot = json.load(sys.stdin)
             import_snapshot(snapshot_dir(), args.source, snapshot)
-            if args.source == "miit":
-                print(f"{args.source}: 已安装 {snapshot['record_count']} 条 pilot 记录")
-            else:
-                print(f"{args.source}: 已安装 {snapshot['latest_month']} 快照")
+            print(f"{args.source}: 已安装 {snapshot['record_count']} 条 pilot 记录")
         except (OSError, ValueError, TypeError, KeyError, tarfile.TarError) as exc:
             print(f"快照操作失败：{exc}", file=sys.stderr)
             return 1
         return 0
     with make_server("127.0.0.1", args.port, create_app(local=args.local)) as server:
-        print(f"Market Monitor · http://127.0.0.1:{server.server_port}", flush=True)
+        print(f"MIIT Monitor · http://127.0.0.1:{server.server_port}", flush=True)
         server.serve_forever()
     return 0
 

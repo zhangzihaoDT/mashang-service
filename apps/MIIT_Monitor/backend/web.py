@@ -10,7 +10,6 @@ import json
 import logging
 import os
 import re
-from datetime import date
 from http import HTTPStatus
 from pathlib import Path
 
@@ -57,7 +56,7 @@ def load_accounts():
     return accounts
 
 
-def source_status(directory, source):
+def source_status(directory, source="miit"):
     metadata = SOURCES[source]
     try:
         snapshot = read_snapshot(directory, source)
@@ -66,40 +65,16 @@ def source_status(directory, source):
         snapshot = None
     if snapshot is None:
         unavailable = {**metadata, "state": "unavailable"}
-        if source == "insurance":
-            unavailable.update(months=[], latest_month=None)
-        else:
-            unavailable.update(record_count=0, photo_count=0)
+        unavailable.update(record_count=0, photo_count=0)
         return unavailable
-    if source == "miit":
-        return {
-            **metadata,
-            "state": "available",
-            "record_count": snapshot["record_count"],
-            "photo_count": snapshot["photo_count"],
-            "refreshed_at": snapshot["refreshed_at"],
-            "upstream_updated_at": snapshot["upstream_updated_at"],
-        }
     return {
         **metadata,
         "state": "available",
-        "latest_month": snapshot["latest_month"],
-        "months": sorted(snapshot["months"], reverse=True),
+        "record_count": snapshot["record_count"],
+        "photo_count": snapshot["photo_count"],
         "refreshed_at": snapshot["refreshed_at"],
         "upstream_updated_at": snapshot["upstream_updated_at"],
     }
-
-
-def trend_window(months, month):
-    end = date.fromisoformat(f"{month}-01")
-    index = end.year * 12 + end.month - 1
-    trend = []
-    for position in range(max(12, index - 11), index + 1):
-        year, offset = divmod(position, 12)
-        key = f"{year:04d}-{offset + 1:02d}"
-        metrics = months.get(key, {}).get("metrics", {})
-        trend.append({"month": key, "total_sales": metrics.get("total_sales")})
-    return trend
 
 
 def create_app(directory=None, *, local=False):
@@ -126,14 +101,14 @@ def create_app(directory=None, *, local=False):
 
         if accounts is not None and not verify_access(environ.get("HTTP_AUTHORIZATION", ""), accounts):
             return respond(401, {"error": "authentication_required"}, extra=[
-                ("WWW-Authenticate", 'Basic realm="China Automotive Market Monitor", charset="UTF-8"'),
+                ("WWW-Authenticate", 'Basic realm="MIIT Monitor", charset="UTF-8"'),
             ])
         if method not in {"GET", "HEAD"}:
             return respond(405, {"error": "method_not_allowed"}, extra=[("Allow", "GET, HEAD")])
         if path in assets:
             return respond(200, *assets[path])
         if path == "/api/v1/status":
-            return respond(200, {"sources": {key: source_status(directory, key) for key in SOURCES}})
+            return respond(200, {"sources": {"miit": source_status(directory)}})
         photo_match = re.fullmatch(r"/api/v1/miit/photos/([0-9a-f]{64})", path)
         if photo_match:
             photo_path = directory / "miit_photos" / f"{photo_match.group(1)}.webp"
@@ -153,24 +128,6 @@ def create_app(directory=None, *, local=False):
             if snapshot is None:
                 return respond(503, {"error": "source_unavailable", "source": "miit"})
             return respond(200, {"data": snapshot["records"]})
-        match = re.fullmatch(r"/api/v1/insurance/([0-9]{4}-(?:0[1-9]|1[0-2]))", path)
-        if match:
-            source = "insurance"
-            month = match.group(1)
-            try:
-                snapshot = read_snapshot(directory, source)
-            except (OSError, ValueError):
-                LOG.exception("读取 %s 快照失败", source)
-                snapshot = None
-            if snapshot is None:
-                return respond(503, {"error": "source_unavailable", "source": source})
-            months = snapshot["months"]
-            if month not in months:
-                return respond(404, {"error": "month_unavailable", "source": source, "month": month})
-            response = {"month": month, "data": months[month]}
-            if source == "insurance":
-                response["trend"] = trend_window(months, month)
-            return respond(200, response)
         return respond(404, {"error": "not_found"})
 
     return application

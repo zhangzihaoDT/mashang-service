@@ -4,7 +4,7 @@
 
 | 项目 | 用途 | 本地发布包 | 线上状态 |
 |---|---|---|---|
-| [market_monitor](market_monitor/README.md) | 中国乘用车市场观察台 · China Automotive Market Monitor | `apps/market_monitor/static-dist/` | [飞书妙搭 · 乘用车市场观察](https://xfmkp6q7le.feishu.cn/page/FpZLmuefhdGRjCa7L2ic0ODYnh2) |
+| [MIIT_Monitor](MIIT_Monitor/README.md) | MIIT Monitor · 工信部拟上市车型 × TIPMIX 联合观察 | `apps/MIIT_Monitor/static-dist/` | [飞书妙搭 · 乘用车市场观察（待更新名称与页面）](https://xfmkp6q7le.feishu.cn/page/FpZLmuefhdGRjCa7L2ic0ODYnh2) |
 | [user_profile_dashboard](user_profile_dashboard/README.md) | LS8 M0、LS8 T1、LS6 M3 用户画像看板 | `apps/user_profile_dashboard/static-dist/` | [已发布到飞书妙搭](https://xfmkp6q7le.feishu.cn/page/F1AgmOQHFdUiJ3asAjMcEzDKnuh?from=from_copylink) |
 | [vehicle_analytics](vehicle_analytics/README.md) | Vehicle Analytics · 车型分析专题（CDGMix 锁单口径，2025-01 起月度范围 + 零售/全量口径：指标卡 + 代际堆叠对比 + 分车型结构） | `apps/vehicle_analytics/static-dist/` | 本地可构建，未发布 |
 | [presale_replay](presale_replay/README.md) | 新车型预售对标（IMM Research 智己报告版；独立静态页） | `apps/presale_replay/static-dist/` | 本地构建，未发布 |

@@ -20,7 +20,6 @@ ROOT = APP.parents[1]
 SOURCES = json.loads((APP / "configs/sources.json").read_text(encoding="utf-8"))
 VERSION = 1
 MONTH_PATTERN = re.compile(r"[0-9]{4}-(?:0[1-9]|1[0-2])")
-INSURANCE_TABLES = ("market_energy_monthly", "brand_monthly")
 MIIT_FIELDS = (
     "vehicle_record_id", "vehicle_name", "model_code", "vehicle_family_name",
     "batch_no", "stage", "detail_url", "energy_type",
@@ -71,67 +70,6 @@ def miit_match_file():
         "MARKET_MONITOR_MIIT_MATCH_FILE",
         ROOT.parent / "mashang-data/MIIT/data/cross_source_matches/miit_tipmix/vehicle_energy_match.csv",
     ))
-
-
-def build_insurance():
-    import pandas as pd
-
-    from shared.loaders.tp_and_mix_ways_loader import (
-        load_tp_and_mix_ways_registry,
-        load_tp_and_mix_ways_table,
-    )
-    from workspace.research_scripts.market_report.generate_monthly_brief import (
-        ReportData,
-        build_brand_landscape,
-        build_overall_market,
-    )
-
-    registry = load_tp_and_mix_ways_registry()
-    entries = {row["table_name"]: row for row in registry["tables"]}
-    frames = {}
-    coverage = {}
-    for table in INSURANCE_TABLES:
-        entry = entries[table]
-        frame = load_tp_and_mix_ways_table(table)
-        if frame is None or frame.empty or len(frame) != entry["row_count"]:
-            raise ValueError(f"{table} 缺失或行数与 registry 不一致")
-        dates = pd.to_datetime(frame["date_month"], errors="raise")
-        if (dates.isna().any() or (dates.dt.day != 1).any()
-                or dates.min().date().isoformat() != entry["date_min"]
-                or dates.max().date().isoformat() != entry["date_max"]):
-            raise ValueError(f"{table} 月份与 registry 不一致")
-        if (frame.duplicated(entry["grain"]).any() or frame["sales"].isna().any()
-                or (frame["sales"] < 0).any() or frame["weighted_tp"].isna().any()):
-            raise ValueError(f"{table} 有重复粒度、缺失或异常数值")
-        frames[table] = frame.assign(date_month=dates)
-        coverage[table] = set(dates.dt.strftime("%Y-%m"))
-    if registry != load_tp_and_mix_ways_registry():
-        raise ValueError("上险 registry 在读取期间更新，请重试")
-    market_months, brand_months = (coverage[table] for table in INSURANCE_TABLES)
-    if market_months != brand_months:
-        raise ValueError("上险总量表和品牌表的月份覆盖不一致")
-
-    months = {}
-    for month in sorted(market_months):
-        report_data = ReportData(month, frames=frames)
-        overall = build_overall_market(report_data)
-        brands = build_brand_landscape(report_data)
-        if overall["total_sales"] != brands["total_sales"]:
-            raise ValueError(f"{month} 上险总量表与品牌表未对齐")
-        months[month] = {
-            "metrics": {key: overall[key] for key in (
-                "total_sales", "mom_pct", "yoy_pct", "nev_penetration", "weighted_tp",
-            )},
-            "energy": [
-                {key: row[key] for key in ("group", "type", "sales", "share_pct")}
-                for row in sorted(overall["energy_breakdown"], key=lambda row: -row["sales"])
-            ],
-            "brands": [
-                {key: row[key] for key in ("brand", "sales", "share_pct")}
-                for row in brands["top20"][:10]
-            ],
-        }
-    return envelope("insurance", months, registry.get("build_timestamp"))
 
 
 def build_miit(path: Path, *, photo_dir: Path | None = None, asset_dir: Path | None = None,
@@ -198,11 +136,11 @@ def build_miit(path: Path, *, photo_dir: Path | None = None, asset_dir: Path | N
         match = matches.get((miit_brand, miit_model_name, record["energy_type"].strip()))
         if match and match.get("match_status") == "exact":
             if match.get("tipmix_expected_fuel_type") != ENERGY_TO_TIPMIX_FUEL.get(record["energy_type"]):
-                raise ValueError("MIIT 动力类型与上险匹配表不一致")
+                raise ValueError("MIIT 动力类型与 TIPMIX 匹配表不一致")
             for field in ("tipmix_cumulative_sales", "tipmix_latest_month_sales", "tipmix_sales_through_month"):
                 value = (match.get(field) or "").strip()
                 if field != "tipmix_sales_through_month" and value and not re.fullmatch(r"[0-9]+(?:\.0+)?", value):
-                    raise ValueError("vehicle_energy_match.csv 上险量字段格式异常")
+                    raise ValueError("vehicle_energy_match.csv TIPMIX 销量字段格式异常")
                 row[field] = value
         else:
             row["tipmix_cumulative_sales"] = ""
@@ -365,18 +303,9 @@ def valid_miit_records(records):
     return True
 
 
-def envelope(source, months, upstream_updated_at):
-    return {
-        "schema_version": VERSION,
-        "source": source,
-        "refreshed_at": stamp(),
-        "upstream_updated_at": upstream_updated_at,
-        "latest_month": max(months),
-        "months": months,
-    }
-
-
 def read_snapshot(directory: Path, source: str):
+    if source != "miit":
+        raise ValueError(f"未知快照来源：{source}")
     path = directory / f"{source}.json"
     try:
         snapshot = json.loads(path.read_bytes())
@@ -386,20 +315,14 @@ def read_snapshot(directory: Path, source: str):
             or snapshot.get("source") != source or not isinstance(snapshot.get("refreshed_at"), str)
             or "upstream_updated_at" not in snapshot):
         raise ValueError(f"{source} 快照格式不符")
-    if source == "insurance":
-        if (not isinstance(snapshot.get("months"), dict)
-                or not isinstance(snapshot.get("latest_month"), str)
-                or snapshot["latest_month"] not in snapshot["months"]):
-            raise ValueError(f"{source} 快照格式不符")
-    elif source == "miit":
-        records = snapshot.get("records")
-        if (not isinstance(records, list) or not records
-                or snapshot.get("record_count") != len(records)
-                or snapshot.get("photo_count") != sum(
-                    bool(row.get("left_right_photo_id")) for row in records if isinstance(row, dict)
-                )
-                or not valid_miit_records(records)):
-            raise ValueError(f"{source} 快照格式不符")
+    records = snapshot.get("records")
+    if (not isinstance(records, list) or not records
+            or snapshot.get("record_count") != len(records)
+            or snapshot.get("photo_count") != sum(
+                bool(row.get("left_right_photo_id")) for row in records if isinstance(row, dict)
+            )
+            or not valid_miit_records(records)):
+        raise ValueError(f"{source} 快照格式不符")
     return snapshot
 
 
@@ -447,34 +370,20 @@ def snapshot_lock(directory: Path):
 
 def import_snapshot(directory: Path, source: str, snapshot):
     """Accept the versioned app projection from a trusted deployment operator."""
-    if (not isinstance(snapshot, dict) or snapshot.get("schema_version") != VERSION
+    if (source != "miit" or not isinstance(snapshot, dict) or snapshot.get("schema_version") != VERSION
             or snapshot.get("source") != source or "upstream_updated_at" not in snapshot):
         raise ValueError("快照版本或来源不符")
     refreshed_at = datetime.fromisoformat(snapshot["refreshed_at"])
     if refreshed_at.tzinfo is None:
         raise ValueError("快照生成时间缺少时区")
-    if source == "insurance":
-        months = snapshot.get("months")
-        if (not isinstance(months, dict) or not months
-                or any(not MONTH_PATTERN.fullmatch(key) or key.startswith("0000") for key in months)
-                or snapshot.get("latest_month") != max(months)):
-            raise ValueError("快照月份或来源元数据不符")
-        for data in months.values():
-            if (not isinstance(data, dict) or not isinstance(data.get("metrics"), dict)
-                    or not isinstance(data.get("energy"), list) or not isinstance(data.get("brands"), list)
-                    or "total_sales" not in data["metrics"]):
-                raise ValueError("上险快照缺少所需字段")
-    elif source == "miit":
-        records = snapshot.get("records")
-        if (not isinstance(records, list) or not records
-                or snapshot.get("record_count") != len(records)
-                or snapshot.get("photo_count") != sum(
-                    bool(row.get("left_right_photo_id")) for row in records if isinstance(row, dict)
-                )
-                or not valid_miit_records(records)):
-            raise ValueError("MIIT 快照缺少所需字段")
-    else:
-        raise ValueError("未知快照来源")
+    records = snapshot.get("records")
+    if (not isinstance(records, list) or not records
+            or snapshot.get("record_count") != len(records)
+            or snapshot.get("photo_count") != sum(
+                bool(row.get("left_right_photo_id")) for row in records if isinstance(row, dict)
+            )
+            or not valid_miit_records(records)):
+        raise ValueError("MIIT 快照缺少所需字段")
     with snapshot_lock(directory):
         try:
             previous = read_snapshot(directory, source)
@@ -486,8 +395,5 @@ def import_snapshot(directory: Path, source: str, snapshot):
             else:
                 raise
         if previous and refreshed_at < datetime.fromisoformat(previous["refreshed_at"]):
-            raise ValueError("快照时间或最新覆盖月早于线上版本")
-        if (source == "insurance" and previous
-                and snapshot["latest_month"] < previous["latest_month"]):
             raise ValueError("快照时间或最新覆盖月早于线上版本")
         publish(directory, source, snapshot)

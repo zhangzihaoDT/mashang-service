@@ -1,4 +1,4 @@
-# Market Monitor 私有 GHCR 发布
+# MIIT Monitor 私有 GHCR 发布
 
 | 项目 | 固定值 |
 | --- | --- |
@@ -15,7 +15,7 @@
 
 1. Package 管理员先使用临时 classic PAT 的 `write:packages` 权限直接在 GHCR 初始化同名包。第一次只推中性的 `access-bootstrap` 标记，镜像构建时省略源码关联标签。使用系统凭据帮助程序和隐藏输入的 `docker login ghcr.io --username <包管理员账号> --password-stdin`。完成初始化后撤销临时写入 PAT。生产拉取另用下一节的只读 PAT。
 2. 在 [Package Settings](https://github.com/users/zhangzihaoDT/packages/container/package/mashang-market-monitor/settings) 确认 **Private**，再手动关联 `zhangzihaoDT/mashang-service`。保持该公开仓库的访问权限继承关闭。通过 **Manage Actions access** 单独授予源仓库 Write，在 **Manage access** 仅给部署账号 Read。可见性与继承权限是单独的设置。[GitHub Package 可见性与权限](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility)
-3. 在源仓库的 **Actions → Market Monitor GHCR** 选择 `main`，运行 `operation=verify`。工作流核验 Private、匿名拒绝、固定平台以及 `GITHUB_TOKEN` 的实际拉取权限。另用部署账号的只读 PAT 拉取 `access-bootstrap`，用未获授权账号核对拉取拒绝。
+3. 在源仓库的 **Actions → MIIT Monitor GHCR** 选择 `main`，运行 `operation=verify`。工作流核验 Private、匿名拒绝、固定平台以及 `GITHUB_TOKEN` 的实际拉取权限。另用部署账号的只读 PAT 拉取 `access-bootstrap`，用未获授权账号核对拉取拒绝。
 4. 权限核验通过后运行 `operation=release`、`version=0.1.0`，勾选 `access_reviewed`。工作流用 `GITHUB_TOKEN` 发布正式镜像，并再次核验匿名拒绝。
 5. 保存运行摘要中的 **digest reference**。部署和回滚使用历史摘要。已有版本标签的发布会被拒绝。
 
@@ -30,7 +30,7 @@ docker buildx build --load --platform linux/amd64 \
 docker push ghcr.io/zhangzihaodt/mashang-market-monitor:access-bootstrap
 ```
 
-构建上下文限定为 `apps/market_monitor`。`.dockerignore` 只允许已列出的 Python、配置和静态文件。发布前再次检查镜像内的应用文件，TP&MIX、MIIT 快照、kubeconfig、认证文件和其他仓库文件通过部署端的独立通道提供。
+构建上下文限定为 `apps/MIIT_Monitor`。`.dockerignore` 只允许已列出的 Python、配置和静态文件。发布前再次检查镜像内的应用文件，TIPMIX、MIIT 快照、kubeconfig、认证文件和其他仓库文件通过部署端的独立通道提供。镜像 package 继续使用 `mashang-market-monitor` 标识以兼容现有部署。
 
 ## 2. 配置 Sealos 只读凭据
 
@@ -75,9 +75,9 @@ print(json.dumps({"auths": {"ghcr.io": {"auth": auth}}}))
 将 `MARKET_MONITOR_IMAGE` 设为发布工作流确认的摘要引用 `ghcr.io/zhangzihaodt/mashang-market-monitor@sha256:…`。默认执行服务端预检，增加 `--apply` 时替换现有 Deployment。命令复用 `MARKET_MONITOR_SERVICE` 指定的现有 Service，且只更新该应用的工作负载和快照 PVC。
 
 ```sh
-.venv/bin/python apps/market_monitor/deploy/existing-sealos.py \
+.venv/bin/python apps/MIIT_Monitor/deploy/existing-sealos.py \
   --kubeconfig .local/market-monitor/kubeconfig.yaml --image "${MARKET_MONITOR_IMAGE:?}"
-.venv/bin/python apps/market_monitor/deploy/existing-sealos.py \
+.venv/bin/python apps/MIIT_Monitor/deploy/existing-sealos.py \
   --kubeconfig .local/market-monitor/kubeconfig.yaml --image "${MARKET_MONITOR_IMAGE:?}" --apply
 ```
 
@@ -85,10 +85,10 @@ print(json.dumps({"auths": {"ghcr.io": {"auth": auth}}}))
 
 ```sh
 export KUBECONFIG="$PWD/.local/market-monitor/kubeconfig.yaml"
-sh apps/market_monitor/deploy/sync-sealos.sh
+sh apps/MIIT_Monitor/deploy/sync-sealos.sh
 ```
 
-通过原 HTTPS 入口确认匿名请求 `/`、`/app.js`、`/api/v1/status`、`/api/v1/insurance/<month>`、`/api/v1/miit` 和 `/api/v1/miit/photos/<sha256>` 返回 401。使用独立 Web 账号验证页面与数据接口返回 200，并核对上险覆盖月、MIIT pilot 记录数及缩略图。查看 Service 的 EndpointSlice，确认就绪端点指向新 Pod。
+通过原 HTTPS 入口确认匿名请求 `/`、`/app.js`、`/api/v1/status`、`/api/v1/miit` 和 `/api/v1/miit/photos/<sha256>` 返回 401。使用独立 Web 账号验证页面与数据接口返回 200，并核对 MIIT pilot 记录数、TIPMIX exact 匹配及缩略图。独立的上险市场页面和月度 API 已移除。查看 Service 的 EndpointSlice，确认就绪端点指向新 Pod。
 
 ## 4. 回滚
 

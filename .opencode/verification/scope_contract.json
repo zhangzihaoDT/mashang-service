@@ -42,11 +42,11 @@
       "tier": "pytest",
       "description": "workspace 脚本 smoke / Result Contract 单测"
     },
-    "pytest.market-monitor": {
-      "command": ["{python}", "-m", "pytest", "apps/market_monitor/tests", "-q"],
+    "pytest.miit-monitor": {
+      "command": ["{python}", "-m", "pytest", "apps/MIIT_Monitor/tests", "-q"],
       "data_dependency": false,
       "tier": "pytest",
-      "description": "市场观察台快照、月报算子适配及 API 权限"
+      "description": "MIIT Monitor 快照、TIPMIX 匹配、静态站点及 API 权限"
     },
     "pytest.workspace": {
       "command": ["{python}", "-m", "pytest", "workspace/tests", "-q"],
@@ -156,13 +156,12 @@
     {
       "id": "market-monitor",
       "match": [
-        ".github/workflows/market-monitor-ghcr*.yml",
-        "apps/market_monitor/**",
-        "workspace/research_scripts/market_report/generate_monthly_brief.py"
+        ".github/workflows/miit-monitor-ghcr*.yml",
+        "apps/MIIT_Monitor/**"
       ],
-      "targets": ["pytest.market-monitor"],
+      "targets": ["pytest.miit-monitor"],
       "dynamic": null,
-      "note": "独立应用及其复用的月报算子"
+      "note": "MIIT Monitor 应用及其部署契约"
     },
     {
       "id": "vehicle-analytics",

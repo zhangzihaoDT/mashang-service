@@ -9,8 +9,8 @@ from pathlib import Path
 import shutil
 import tempfile
 
-from .snapshot import APP, MONTH_PATTERN, encode, read_snapshot, snapshot_dir, snapshot_lock
-from .web import source_status, trend_window
+from .snapshot import APP, encode, read_snapshot, snapshot_dir, snapshot_lock
+from .web import source_status
 
 
 STATIC_DIR = APP / "static-dist"
@@ -39,54 +39,19 @@ def _json_array_contract(path: str, pointer: str, exact: int) -> dict:
 
 
 def _populate_data(stage: Path, directory: Path) -> tuple[list[dict], list[dict]]:
-    insurance = read_snapshot(directory, "insurance")
     miit = read_snapshot(directory, "miit")
-    if insurance is None or miit is None:
-        raise ValueError("上险与 MIIT 快照都必须存在，才能生成完整静态站点")
+    if miit is None:
+        raise ValueError("MIIT 快照必须存在，才能生成静态站点")
 
-    months = insurance.get("months")
-    if not isinstance(months, dict) or not months:
-        raise ValueError("上险快照没有可发布的月份")
-    if insurance.get("latest_month") != max(months):
-        raise ValueError("上险快照 latest_month 与月份覆盖不一致")
-    for month, payload in months.items():
-        if (not isinstance(month, str) or not MONTH_PATTERN.fullmatch(month)
-                or not isinstance(payload, dict)
-                or not isinstance(payload.get("metrics"), dict)
-                or not isinstance(payload.get("energy"), list) or not payload["energy"]
-                or not isinstance(payload.get("brands"), list) or not payload["brands"]
-                or "total_sales" not in payload["metrics"]):
-            raise ValueError(f"上险月份快照缺失或不完整：{month}")
-
-    status = {"sources": {
-        source: source_status(directory, source)
-        for source in ("insurance", "miit")
-    }}
-    if any(item.get("state") != "available" for item in status["sources"].values()):
-        raise ValueError("上险与 MIIT 来源状态必须都为 available")
+    status = {"sources": {"miit": source_status(directory)}}
+    if status["sources"]["miit"].get("state") != "available":
+        raise ValueError("MIIT 来源状态必须为 available")
     _write_json(stage / "data/status.json", status)
 
-    contracts = [_json_array_contract(
-        "data/status.json", "/sources/insurance/months", len(months)
-    )]
     if not isinstance(miit.get("record_count"), int) or miit["record_count"] < 1:
         raise ValueError("MIIT 快照记录数无效")
-    contracts.append(_json_array_contract("data/miit.json", "/data", miit["record_count"]))
+    contracts = [_json_array_contract("data/miit.json", "/data", miit["record_count"])]
     _write_json(stage / "data/miit.json", {"data": miit["records"]})
-
-    for month in sorted(months):
-        payload = {
-            "month": month,
-            "data": months[month],
-            "trend": trend_window(months, month),
-        }
-        name = f"data/insurance/{month}.json"
-        _write_json(stage / name, payload)
-        contracts.extend([
-            _json_array_contract(name, "/data/energy", len(payload["data"]["energy"])),
-            _json_array_contract(name, "/data/brands", len(payload["data"]["brands"])),
-            _json_array_contract(name, "/trend", len(payload["trend"])),
-        ])
 
     photo_ids = sorted({
         row["left_right_photo_id"] for row in miit["records"]
@@ -103,12 +68,9 @@ def _populate_data(stage: Path, directory: Path) -> tuple[list[dict], list[dict]
 
     if len(miit["records"]) != miit["record_count"]:
         raise ValueError("MIIT 实际记录数与快照元数据不一致")
-    status_months = status["sources"]["insurance"].get("months")
-    if set(status_months or []) != set(months):
-        raise ValueError("静态 status 月份覆盖与上险快照不一致")
     return contracts, [{"source": "miit", "record_count": miit["record_count"],
                         "record_photo_references": miit["photo_count"],
-                        "photo_assets": len(photo_ids), "months": sorted(months)}]
+                        "photo_assets": len(photo_ids)}]
 
 
 def _manifest(stage: Path, contracts: list[dict], sources: list[dict]) -> dict:
@@ -141,7 +103,7 @@ def build_static_site(output: str | Path | None = None) -> Path:
     if destination == snapshot_dir().resolve() or snapshot_dir().resolve() in destination.parents:
         raise ValueError("静态构建输出目录不能覆盖运行时快照目录")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="market-monitor-static-", dir=destination.parent) as temporary:
+    with tempfile.TemporaryDirectory(prefix="miit-monitor-static-", dir=destination.parent) as temporary:
         stage = Path(temporary) / "site"
         stage.mkdir()
         _write_frontend(stage)

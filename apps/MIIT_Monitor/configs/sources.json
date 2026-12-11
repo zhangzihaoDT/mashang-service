@@ -1,0 +1,10 @@
+{
+  "miit": {
+    "name": "工信部拟上市车型 × TIPMIX",
+    "cadence": "随上游身份数据刷新",
+    "artifact": "mashang-data/MIIT/data/vehicle_parameters/pilot_parameters.csv",
+    "match_artifact": "mashang-data/MIIT/data/cross_source_matches/miit_tipmix/vehicle_energy_match.csv",
+    "photo_artifact": "mashang-data/MIIT/data/vehicle_photos",
+    "scope": "联合观察工信部拟上市车型与 TIPMIX 车型数据。完整展示上游 pilot_parameters.csv 记录；车型身份、阶段、批次及原始公告链接沿用上游字段。TIPMIX 累计销量、最新月销量及数据截止月份仅展示车型和动力类型 exact 匹配记录，其余留空；不展示乘用车上险市场总量、结构或趋势。"
+  }
+}

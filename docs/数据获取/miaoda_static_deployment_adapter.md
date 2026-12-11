@@ -81,7 +81,7 @@ python -m capabilities.static_web_publishing.cli \
 
 | 消费方 | 用途 | 状态 |
 |---|---|---|
-| `mashang-service` China Automotive Market Monitor | 正式静态站点发布到飞书妙搭；项目源码、快照构建及发布包由 `apps/market_monitor/` 维护 | 已正式发布；线上应用沿用妙搭既有访问策略 |
+| `mashang-service` MIIT Monitor | 工信部拟上市车型 × TIPMIX 联合观察；源码、快照构建及发布包由 `apps/MIIT_Monitor/` 维护 | 已发布旧版，改名及页面范围更新待后续发布；线上应用沿用妙搭既有访问策略 |
 | 其他本地 Coding Agent 项目 | 将构建后的静态站点复用同一发布契约 | 可接入；需逐应用配置目标 ID，访问范围由用户在 Provider 平台管理 |
 
 ## 官方参考

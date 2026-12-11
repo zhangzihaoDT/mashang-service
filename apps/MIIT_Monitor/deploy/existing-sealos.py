@@ -16,7 +16,7 @@ AUTH_SECRET = "market-monitor-auth"
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Preflight or update the MIIT Monitor workload.")
     parser.add_argument("--kubeconfig", type=Path, required=True)
     parser.add_argument("--context", default=os.environ.get("MARKET_MONITOR_KUBE_CONTEXT"))
     parser.add_argument("--namespace", default=os.environ.get("MARKET_MONITOR_NAMESPACE"))
@@ -25,7 +25,7 @@ def main():
     parser.add_argument("--apply", action="store_true", help="Apply the validated update and wait for rollout")
     args = parser.parse_args()
     if not IMAGE.fullmatch(args.image):
-        parser.error("--image must be the Market Monitor GHCR digest reference")
+        parser.error("--image must be the MIIT Monitor GHCR digest reference")
     if not (args.context and args.namespace and args.service):
         parser.error("specify context, namespace and the existing Sealos Service")
     command = [
