@@ -2,6 +2,14 @@
 
 业务任务入口见 [Workspace](../workspace/README.md)，Agent Skills 见 [项目 Skills](../.opencode/skills/README.md)。
 
+## 架构规划
+
+[业务生产资料全量盘点 V1](architecture/inventory-v1/README.md)（六类资产、依赖证据与核查结果）
+
+[Service 生产资料关系图与六类资产对照](architecture/service-asset-map.md)（现状盘点）
+
+[2027 Agent-first 业务生产资料架构 V2](architecture/agent-first-business-asset-architecture-2027-v2.md)（规划归档）
+
 ## 业务能力
 
 | 业务问题 | 专题入口 |

@@ -43,6 +43,8 @@ class DatasetSpec:
     key_fields: tuple[str, ...] = ()
     date_columns: tuple[str, ...] = ()
     note: str = ""
+    grain: str = ""  # 业务粒度，不承诺唯一性。上险表从专用 schema 读取。
+    purpose: str = ""
 
     @property
     def display_path(self) -> str:
@@ -58,6 +60,8 @@ DATASETS: tuple[DatasetSpec, ...] = (
         "订单数据",
         DATASET_DIR / "order_data.parquet",
         "1",
+        grain="订单",
+        purpose="按事件日期分析创建、锁单、交付与开票。车系与代际需区分，上市日期使用业务定义。",
         required=True,
         key_fields=("order_number", "lock_time"),
         date_columns=(
@@ -72,6 +76,8 @@ DATASETS: tuple[DatasetSpec, ...] = (
         "选配信息",
         DATASET_DIR / "config_attribute.parquet",
         "2",
+        grain="订单 × 属性名",
+        purpose="选配结构与渗透率。Order Number 关联订单号，关联后不可直接按行计订单。",
         required=True,
         key_fields=("Order Number", "Attribute"),
         note="EAV 长表，一单多属性；构建按订单号与属性名去重，属性编码用于分析归并",
@@ -81,6 +87,8 @@ DATASETS: tuple[DatasetSpec, ...] = (
         "订单-手机号映射（哈希）",
         DATASET_DIR / "order_phone_map.parquet",
         "2",
+        grain="订单关联的手机号哈希",
+        purpose="授权范围内关联线索与订单，禁止输出个人标识。",
         key_fields=("order_number",),
         note="仅哈希无明文；md5(纯11位) 与 lock_attribution.lc_user_phone_md5 对齐",
     ),
@@ -89,6 +97,8 @@ DATASETS: tuple[DatasetSpec, ...] = (
         "下发线索",
         DATASET_DIR / "assign_data.csv",
         "3",
+        grain="下发日 × 全局汇总（渠道分列）",
+        purpose="渠道结构与同期转化。门店列表示渠道，单店排名请用 store_daily_leads。",
         required=True,
         key_fields=("Assign Time 年/月/日",),
         date_columns=("Assign Time 年/月/日",),
@@ -98,6 +108,8 @@ DATASETS: tuple[DatasetSpec, ...] = (
         "试驾数据",
         DATASET_DIR / "test_drive_data.csv",
         "3",
+        grain="创建日汇总",
+        purpose="试驾、有效试驾和试驾门店趋势，不用于用户级关联。",
         date_columns=("create_date 年/月/日",),
     ),
     DatasetSpec(
@@ -105,6 +117,8 @@ DATASETS: tuple[DatasetSpec, ...] = (
         "锁单归因",
         DATASET_DIR / "lock_attribution_data.parquet",
         "3",
+        grain="线索归因记录",
+        purpose="锁单来源分析。排除合计行，区分记录数、用户数与订单数。",
         date_columns=("lc_order_lock_time_min",),
     ),
     DatasetSpec(
@@ -112,6 +126,8 @@ DATASETS: tuple[DatasetSpec, ...] = (
         "交付-库存",
         DATASET_DIR / "delivery_inventory.parquet",
         "4",
+        grain="车辆（VIN）",
+        purpose="交付与库存状态。经销商归属时间不能替代交付时间。",
         date_columns=("attribute_dealer_date",),
     ),
     DatasetSpec(
@@ -119,12 +135,16 @@ DATASETS: tuple[DatasetSpec, ...] = (
         "门店主数据",
         STORE_INFO_CSV,
         "5",
+        grain="门店主数据记录",
+        purpose="门店、经销商主体与区域映射，按分析时点核对在营范围。",
     ),
     DatasetSpec(
         "store_daily_leads",
         "每日下发线索（by门店）",
         DATASET_DIR / "store_daily_leads.csv",
         "6",
+        grain="门店 × 日期",
+        purpose="单店线索趋势与排名，不含全局渠道拆分。",
         date_columns=("日期",),
     ),
     DatasetSpec(
@@ -132,6 +152,8 @@ DATASETS: tuple[DatasetSpec, ...] = (
         "竞争 PK 正反向排名（周度）",
         DATASET_DIR / "competition_pk_weekly.csv",
         "manual",
+        grain="周 × 我方车系 × 竞品车系",
+        purpose="竞品 PK 正反向排名与次数。",
         key_fields=("series", "Week", "车系"),
         date_columns=("Week",),
         note="飞书多维表格手工维护（step_id=manual，不参与 data-refresh）；"

@@ -167,3 +167,13 @@ def test_resolve_data_path_relative(tmp_path, monkeypatch):
     monkeypatch.setattr(paths, "SHARED_DATA_PATH_MD", md)
     monkeypatch.setattr(paths, "PROJECT_ROOT", tmp_path)
     assert paths.resolve_data_path("测试数据") == target
+
+
+def test_retained_operator_reads_authoritative_windows():
+    _ensure_shared_operators()
+    import pandas as pd
+    from operators.registry import _load_business_definition
+
+    expected = json.loads((_PRJ_DIR / "shared/schema/business_definition.json").read_text())
+    loaded = _load_business_definition(pd.DataFrame(columns=["series_group_logic"]), {})
+    assert loaded["time_periods"] == expected["time_periods"]

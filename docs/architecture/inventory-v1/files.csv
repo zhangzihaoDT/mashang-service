@@ -1,0 +1,786 @@
+﻿仓库路径,角色,归类说明或候选,模块说明,直接引用目标数,被引来源数
+.agents/plugins/marketplace.json,Plugin,封装与发现,,0,1
+.diagram-design,支持,工程与宿主,,0,0
+.dsh/skills/automotive-sales-query,别名,技能链接,,2,0
+.dsh/skills/cpca-market-retail-poster,别名,技能链接,,2,0
+.dsh/skills/vehicle-launch-deep-dive,别名,技能链接,,2,0
+.github/workflows/miit-monitor-ghcr.yml,治理,验证,,3,0
+.github/workflows/workspace-ci.yml,治理,验证,,10,0
+.gitignore,支持,工程与宿主,,0,0
+.opencode/README.md,支持,工程与宿主,,0,0
+.opencode/commands/cpca-market-retail-poster.md,支持,工程与宿主,,0,0
+.opencode/commands/diagram.md,支持,工程与宿主,,0,0
+.opencode/integrations/diagram-design.md,支持,工程与宿主,,0,0
+.opencode/skills/README.md,Skill,配套文件,,0,0
+.opencode/skills/automotive-sales-query/SKILL.md,Skill,技能定义,,2,1
+.opencode/skills/automotive-sales-query/scripts/automotive_query.py,Skill,配套文件,Read-only automotive sales queries over local TP&MIX-ways Parquet files.,1,3
+.opencode/skills/automotive-sales-query/scripts/query_catalog.json,Skill,配套文件,,6,3
+.opencode/skills/automotive-sales-query/scripts/requirements.txt,Skill,配套文件,,0,0
+.opencode/skills/automotive-sales-query/scripts/tests/test_automotive_query.py,治理,验证,,2,1
+.opencode/skills/branded_html_report/SKILL.md,Skill,技能定义,,4,0
+.opencode/skills/cpca-market-retail-poster/SKILL.md,Skill,技能定义,,1,1
+.opencode/skills/cpca-market-retail-poster/assets/reference-poster.png,Skill,配套文件,,0,0
+.opencode/skills/cpca-market-retail-poster/references/generation-and-review.md,Skill,配套文件,,0,0
+.opencode/skills/cpca-market-retail-poster/references/poster-prompt-v1.2.txt,Skill,配套文件,,0,0
+.opencode/skills/cpca-market-retail-poster/references/poster-prompt.txt,Skill,配套文件,,0,0
+.opencode/skills/cpca-market-retail-poster/references/production-baseline.json,Skill,配套文件,,0,2
+.opencode/skills/cpca-market-retail-poster/scripts/generation.py,Skill,配套文件,Single-request client for the pinned OpenCode Console image model.,0,1
+.opencode/skills/cpca-market-retail-poster/scripts/poster.py,Skill,配套文件,Render a candidate CPCA poster from a prepared Job briefing.,2,1
+.opencode/skills/cpca-weekly-data-capture/SKILL.md,Skill,技能定义,,0,0
+.opencode/skills/diagram-design,别名,技能链接,,1,0
+.opencode/skills/doubao-search/SKILL.md,Skill,技能定义,,1,0
+.opencode/skills/doubao-search/scripts/search.py,Skill,配套文件,doubao-search — 豆包 Global Search 的**底层搜索原语**入口（薄壳）。,1,2
+.opencode/skills/launch-user-profile-insights/SKILL.md,Skill,技能定义,,3,0
+.opencode/skills/launch-user-profile-insights/references/d1-d5-example.md,Skill,配套文件,,0,0
+.opencode/skills/mashang-diagram/SKILL.md,Skill,技能定义,,0,0
+.opencode/skills/mashang-diagram/references/type-milestone-dumbbell.md,Skill,配套文件,,1,0
+.opencode/skills/monthly-market-report/SKILL.md,Skill,技能定义,,6,0
+.opencode/skills/official_document_render/README.md,Skill,配套文件,,1,0
+.opencode/skills/official_document_render/SKILL.md,Skill,技能定义,,2,0
+.opencode/skills/official_document_render/examples/project_application_sample.md,Skill,配套文件,,0,0
+.opencode/skills/official_document_render/templates/official_print.css,Skill,配套文件,,0,0
+.opencode/skills/refresh-and-analyze/SKILL.md,Skill,技能定义,,1,0
+.opencode/skills/runtime-eval-diagnosis/SKILL.md,Skill,技能定义,,1,0
+.opencode/skills/vehicle-launch-deep-dive/SKILL.md,Skill,技能定义,,1,1
+.opencode/skills/vehicle-launch-deep-dive/references/evidence.md,Skill,配套文件,,1,0
+.opencode/skills/vehicle-launch-deep-dive/references/method.md,Skill,配套文件,,0,0
+.opencode/skills/vehicle-launch-deep-dive/references/metrics.md,Skill,配套文件,,0,0
+.opencode/skills/vehicle-launch-deep-dive/references/pitfalls.md,Skill,配套文件,,0,0
+.opencode/skills/vehicle-launch-deep-dive/references/verified-capabilities.md,Skill,配套文件,,3,0
+.opencode/skills/vehicle-launch-deep-dive/templates/method-doc-outline.md,Skill,配套文件,,0,0
+.opencode/skills/vehicle-launch-deep-dive/templates/report-outline.md,Skill,配套文件,,0,0
+.opencode/verification/README.md,治理,验证,,4,0
+.opencode/verification/resolve_verification_scope.py,治理,验证,Verification Scope Resolver — 按改动范围解析最小验证范围。,1,2
+.opencode/verification/scope_contract.json,治理,验证,,15,2
+.opencode/verification/tests/test_verification_scope.py,治理,验证,Verification Scope Contract — 自测。,7,1
+AGENTS.md,支持,工程与宿主,,47,0
+Makefile,支持,工程与宿主,,56,0
+README.md,支持,工程与宿主,,6,0
+apps/CPCA_weekly/.gitignore,消费,应用与附属文件,,0,0
+apps/CPCA_weekly/README.md,消费,应用与附属文件,,0,0
+apps/CPCA_weekly/build.py,消费,应用与附属文件,,0,0
+apps/CPCA_weekly/data/reviewed_snapshot.json,消费,应用与附属文件,,0,0
+apps/CPCA_weekly/deploy.json,消费,应用与附属文件,,0,0
+apps/CPCA_weekly/scripts/prepare_snapshot.py,消费,应用与附属文件,,0,0
+apps/CPCA_weekly/tests/test_cpca_weekly.py,消费,应用与附属文件,,0,0
+apps/CPCA_weekly/web/app.js,消费,应用与附属文件,,0,0
+apps/CPCA_weekly/web/index.template.html,消费,应用与附属文件,,0,0
+apps/CPCA_weekly/web/styles.css,消费,应用与附属文件,,0,0
+apps/MIIT_Monitor/.dockerignore,消费,应用与附属文件,,0,0
+apps/MIIT_Monitor/.gitignore,消费,应用与附属文件,,0,0
+apps/MIIT_Monitor/README.md,消费,应用与附属文件,,0,0
+apps/MIIT_Monitor/backend/__main__.py,消费,应用与附属文件,,0,1
+apps/MIIT_Monitor/backend/snapshot.py,消费,应用与附属文件,,0,0
+apps/MIIT_Monitor/backend/static_site.py,消费,应用与附属文件,,0,0
+apps/MIIT_Monitor/backend/web.py,消费,应用与附属文件,,0,1
+apps/MIIT_Monitor/configs/sources.json,消费,应用与附属文件,,0,1
+apps/MIIT_Monitor/deploy.json,消费,应用与附属文件,,0,0
+apps/MIIT_Monitor/deploy/Dockerfile,消费,应用与附属文件,,0,0
+apps/MIIT_Monitor/deploy/README.md,消费,应用与附属文件,,0,0
+apps/MIIT_Monitor/deploy/existing-sealos.py,消费,应用与附属文件,,0,0
+apps/MIIT_Monitor/deploy/ghcr.md,消费,应用与附属文件,,0,0
+apps/MIIT_Monitor/deploy/sealos.yaml,消费,应用与附属文件,,0,0
+apps/MIIT_Monitor/deploy/sync-sealos.sh,消费,应用与附属文件,,0,0
+apps/MIIT_Monitor/deploy/verify-ghcr-access.sh,消费,应用与附属文件,,0,0
+apps/MIIT_Monitor/frontend/app.css,消费,应用与附属文件,,0,0
+apps/MIIT_Monitor/frontend/app.js,消费,应用与附属文件,,0,0
+apps/MIIT_Monitor/frontend/index.html,消费,应用与附属文件,,0,0
+apps/MIIT_Monitor/tests/test_miit_monitor.py,消费,应用与附属文件,,0,0
+apps/README.md,消费,应用与附属文件,,0,0
+apps/presale_replay/.gitignore,消费,应用与附属文件,,0,0
+apps/presale_replay/README.md,消费,应用与附属文件,,0,0
+apps/presale_replay/build.py,消费,应用与附属文件,,0,0
+apps/presale_replay/data/reviewed_snapshot.json,消费,应用与附属文件,,0,0
+apps/presale_replay/tests/test_presale_replay.py,消费,应用与附属文件,,0,0
+apps/presale_replay/web/app.js,消费,应用与附属文件,,0,0
+apps/presale_replay/web/index.template.html,消费,应用与附属文件,,0,0
+apps/presale_replay/web/styles.css,消费,应用与附属文件,,0,0
+apps/user_profile_dashboard/.gitignore,消费,应用与附属文件,,0,0
+apps/user_profile_dashboard/README.md,消费,应用与附属文件,,0,0
+apps/user_profile_dashboard/build_dashboard.py,消费,应用与附属文件,,0,2
+apps/user_profile_dashboard/deploy.json,消费,应用与附属文件,,0,0
+apps/vehicle_analytics/.gitignore,消费,应用与附属文件,,0,0
+apps/vehicle_analytics/README.md,消费,应用与附属文件,,0,0
+apps/vehicle_analytics/build.py,消费,应用与附属文件,,0,0
+apps/vehicle_analytics/data.py,消费,应用与附属文件,,0,0
+apps/vehicle_analytics/tests/test_vehicle_analytics.py,消费,应用与附属文件,,0,0
+apps/vehicle_analytics/web/app.js,消费,应用与附属文件,,0,0
+apps/vehicle_analytics/web/index.template.html,消费,应用与附属文件,,0,0
+apps/vehicle_analytics/web/styles.css,消费,应用与附属文件,,0,0
+capabilities/README.md,治理,架构与导航,,1,0
+capabilities/__init__.py,支持,包入口,,0,0
+capabilities/dataset_publishing/README.md,支持,连接器配套,,0,0
+capabilities/dataset_publishing/__init__.py,支持,包入口,Publish Parquet files to a configured Feishu Drive folder.,2,0
+capabilities/dataset_publishing/cli.py,支持,连接器配套,CLI for publishing one Parquet file to a Feishu Drive folder.,3,1
+capabilities/dataset_publishing/providers/__init__.py,支持,包入口,Provider implementations for dataset publishing.,2,0
+capabilities/dataset_publishing/providers/base.py,支持,连接器配套,Provider interface for publishing a single dataset file.,1,0
+capabilities/dataset_publishing/providers/feishu_drive_provider.py,Connector,外部适配,Upload Parquet files to Feishu Drive using the application identity.,2,2
+capabilities/dataset_publishing/providers/mock_provider.py,治理,模拟实现,Offline provider for tests and dry-run workflows.,1,1
+capabilities/dataset_publishing/publishing_service.py,支持,连接器配套,Validation and provider dispatch for dataset publishing.,1,3
+capabilities/dataset_publishing/schemas.py,支持,连接器配套,Request and result contracts for Parquet dataset publishing.,0,7
+capabilities/dataset_publishing/tests/test_dataset_publishing.py,治理,验证,Offline contract tests for the Parquet-to-Feishu publishing capability.,5,0
+capabilities/diagram/README.md,支持,通用绘图,,3,0
+capabilities/diagram/__init__.py,支持,包入口,Diagram Base Capability — domain-agnostic chart primitives.,1,0
+capabilities/diagram/compare_line.py,支持,通用绘图,Comparison Line — Python API and CLI.,3,1
+capabilities/diagram/dumbbell.py,支持,通用绘图,Milestone Temporal Dumbbell — Python API and CLI.,4,1
+capabilities/diagram/examples/comparison_line_ls8neo.json,支持,通用绘图,,1,2
+capabilities/diagram/examples/milestone_dumbbell_tesla_huawei.json,支持,通用绘图,,0,3
+capabilities/diagram/renderers/__init__.py,支持,包入口,Renderers for the Diagram Base Capability.,1,0
+capabilities/diagram/renderers/html.py,支持,通用绘图,Self-contained HTML wrapper around the dumbbell SVG.,3,2
+capabilities/diagram/renderers/line.py,支持,通用绘图,Static inline-SVG renderers for a comparison line chart.,2,2
+capabilities/diagram/renderers/svg.py,支持,通用绘图,Static inline-SVG renderer for a milestone temporal dumbbell chart.,2,3
+capabilities/diagram/schemas.py,支持,通用绘图,Data contracts for the Diagram Base Capability.,0,9
+capabilities/diagram/tests/test_compare_line.py,治理,验证,"Tests for the comparison line primitive: contract, SVG rules, CLI.",4,0
+capabilities/diagram/tests/test_dumbbell.py,治理,验证,"Tests for dumbbell rendering, the CLI, and self-check integration.",4,1
+capabilities/diagram/tests/test_schemas.py,治理,验证,Tests for the milestone dumbbell data contract.,1,0
+capabilities/diagram/theme.py,支持,通用绘图,Visual tokens for the Diagram Base Capability.,0,5
+capabilities/feishu/README.md,支持,连接器配套,,1,0
+capabilities/feishu/__init__.py,支持,包入口,Feishu Base Capability — 领域无关原语集合（当前：docx 云文档写入）。,1,0
+capabilities/feishu/auth.py,Connector,外部适配,飞书应用身份鉴权 — tenant_access_token 获取与进程内缓存。,0,8
+capabilities/feishu/docs/image_upload_notes.md,支持,连接器配套,,3,0
+capabilities/feishu/docx/__init__.py,支持,包入口,飞书云文档（Docx）写入子能力。,2,0
+capabilities/feishu/docx/client.py,Connector,外部适配,飞书云文档（Docx）写入客户端 — Markdown/HTML → Block Convert 路线。,2,2
+capabilities/feishu/docx/converter.py,支持,连接器配套,内容转换：HTML → Markdown（Markdown 直通）。,0,2
+capabilities/feishu/tests/__init__.py,治理,验证,,0,0
+capabilities/feishu/tests/test_docx_client.py,治理,验证,离线测试：FeishuDocxClient（注入 fake HTTP，不触网）。,1,1
+capabilities/notify/README.md,支持,连接器配套,,5,0
+capabilities/notify/__init__.py,支持,包入口,,0,0
+capabilities/notify/notify_service.py,支持,连接器配套,Notify Service — CLI for sending notifications through a configured provider.,1,5
+capabilities/notify/providers/__init__.py,支持,包入口,,3,0
+capabilities/notify/providers/feishu_webhook_provider.py,Connector,外部适配,Feishu group webhook provider.,1,1
+capabilities/notify/providers/mock_provider.py,治理,模拟实现,"Mock notify provider — offline, no network, for tests and smoke runs.",1,2
+capabilities/notify/schemas.py,支持,连接器配套,"Notify base capability — schemas, envelope builders, and result contract.",0,5
+capabilities/notify/tests/test_notify_service.py,治理,验证,"Tests for Notify capability: schemas, envelope builders, providers, dry-run, CLI.",3,0
+capabilities/ocr/README.md,支持,连接器配套,,0,0
+capabilities/ocr/__init__.py,支持,包入口,,0,0
+capabilities/ocr/ocr_service.py,支持,连接器配套,"OCR Service — CLI interface for OCR processing with caching, QPS limiting, and output arch",1,1
+capabilities/ocr/providers/__init__.py,支持,包入口,,3,0
+capabilities/ocr/providers/mock_provider.py,治理,模拟实现,,1,2
+capabilities/ocr/providers/volcengine_ocr_provider.py,Connector,外部适配,Volcengine OCR provider.,1,1
+capabilities/ocr/schemas.py,支持,连接器配套,,0,5
+capabilities/ocr/tests/test_ocr_service.py,治理,验证,"Tests for OCR service: schemas, providers, caching, QPS limiter, CLI.",3,0
+capabilities/search/README.md,支持,连接器配套,,1,0
+capabilities/search/__init__.py,支持,包入口,,0,0
+capabilities/search/providers/__init__.py,支持,包入口,,3,0
+capabilities/search/providers/doubao_global_provider.py,Connector,外部适配,Doubao / Volc Global Search provider.,1,1
+capabilities/search/providers/mock_provider.py,治理,模拟实现,"Mock search provider — offline sample results, for tests and smoke runs.",1,2
+capabilities/search/schemas.py,支持,连接器配套,"Search base capability — schemas, document model, and result contract.",0,5
+capabilities/search/search_service.py,支持,连接器配套,Search Service — search queries through a configured provider.,1,2
+capabilities/search/tests/test_search_service.py,治理,验证,"Tests for Search capability: schemas, normalization, providers, cache, multi-query, CLI.",3,0
+capabilities/static_web_publishing/README.md,支持,连接器配套,,0,0
+capabilities/static_web_publishing/__init__.py,支持,包入口,Static Web Publishing capability: publish built static sites through providers.,2,0
+capabilities/static_web_publishing/app_manifest.py,支持,连接器配套,Resolve ``apps/<candidate>/deploy.json`` manifests for static HTML deployment.,0,3
+capabilities/static_web_publishing/cli.py,支持,连接器配套,CLI for the provider-neutral Static Web Publishing capability.,4,1
+capabilities/static_web_publishing/providers/__init__.py,支持,包入口,Provider implementations for Static Web Publishing.,3,0
+capabilities/static_web_publishing/providers/base.py,支持,连接器配套,Provider interface for Static Web Publishing.,1,1
+capabilities/static_web_publishing/providers/miaoda_deployment_adapter.py,Connector,外部适配,Feishu Miaoda adapter for the Static Web Publishing capability.,1,4
+capabilities/static_web_publishing/providers/mock_provider.py,治理,模拟实现,Offline provider for static publishing contract tests and dry-run workflows.,1,1
+capabilities/static_web_publishing/publishing_service.py,支持,连接器配套,Provider-neutral static site validation and publish dispatch.,2,4
+capabilities/static_web_publishing/schemas.py,支持,连接器配套,Provider-neutral request and result contracts for static site publication.,0,7
+capabilities/static_web_publishing/tests/test_app_deploy.py,治理,验证,,3,0
+capabilities/static_web_publishing/tests/test_static_web_publishing.py,治理,验证,,3,0
+dataset/README.md,治理,架构与导航,,0,0
+dataset/updater/README.md,Data,生产与校验入口，可能含外部访问,,8,0
+dataset/updater/assign_data_to_csv.py,Data,生产与校验入口，可能含外部访问,下发线索（全局渠道级）更新：Tableau → dataset/assign_data.csv,3,10
+dataset/updater/competition_pk_to_csv.py,Data,生产与校验入口，可能含外部访问,竞争 PK 正反向排名：飞书多维表格 → 本地 CSV 同步。,3,4
+dataset/updater/dataset_registry.py,治理,索引、计划或执行契约,dataset 数据集唯一清单（single source of truth）。,14,15
+dataset/updater/delivery_inventory_to_parquet.py,Data,生产与校验入口，可能含外部访问,从 Tableau 导出交付-库存（vin-table）视图数据，写入 delivery_inventory.parquet。,1,4
+dataset/updater/lock_attribution_data_to_parquet.py,Data,生产与校验入口，可能含外部访问,锁单归因数据自动更新流水线（只管锁单归因）,5,11
+dataset/updater/order_config_to_parquet.py,Data,生产与校验入口，可能含外部访问,,3,10
+dataset/updater/order_data_to_parquet.py,Data,生产与校验入口，可能含外部访问,增量更新模式：读取现有 order_data.parquet 为底座，导入 order_data_2026.csv（近 60 日）做 upsert。,2,13
+dataset/updater/order_phone_map_to_parquet.py,Data,生产与校验入口，可能含外部访问,订单-手机号映射更新流水线（order_phone_map）,4,2
+dataset/updater/rebuild_config_parquet.py,Data,生产与校验入口，可能含外部访问,用本地滚动导出及年度配置快照重建 dataset/config_attribute.parquet。,3,2
+dataset/updater/rebuild_order_data_parquet.py,Data,生产与校验入口，可能含外部访问,一次性重建 dataset/order_data.parquet 完整底座。,2,2
+dataset/updater/refresh_validation.py,Data,生产与校验入口，可能含外部访问,Validate managed refresh outputs before publishing and when reading a receipt.,4,6
+dataset/updater/store_daily_leads_to_csv.py,Data,生产与校验入口，可能含外部访问,每日下发线索（by门店）：增量更新,2,9
+dataset/updater/store_daily_zhuli_to_csv.py,Data,生产与校验入口，可能含外部访问,主理数据更新：从 Tableau 导出最新主理在岗统计 / 主理名册,1,6
+dataset/updater/store_info_to_csv.py,Data,生产与校验入口，可能含外部访问,门店信息主数据更新：从 Tableau 导出最新 store_info.csv,2,7
+dataset/updater/tableau_export.py,Connector,Tableau 适配,共享 Tableau REST 导出能力（dataset updater 通用底座）。,6,19
+dataset/updater/test_drive_data_to_csv.py,Data,生产与校验入口，可能含外部访问,试驾数据更新：Tableau → dataset/test_drive_data.csv,2,10
+dataset/updater/tp_and_mix_ways_raw_guard.py,Data,生产与校验入口，可能含外部访问,"Staging, validation and transaction publish for the TP&MIX-ways dataset.",1,5
+dataset/updater/update_all_datasets.py,Data,生产与校验入口，可能含外部访问,一键更新 dataset 目录下的核心数据集（dataset update-all）。,20,14
+dataset/updater/update_regional_registration.py,Data,生产与校验入口，可能含外部访问,Publish monthly Regional Registration exports from Tableau or a local CSV.,1,5
+dataset/updater/update_tp_and_mix_ways_tableau.py,Connector,Tableau 适配,增量更新 TP&MIX-ways 数据集（staging 全链路校验 → 跨层事务发布）。,3,5
+docs/README.md,治理,架构与导航,,0,0
+docs/architecture/agent-first-business-asset-architecture-2027-v2.md,治理,架构与导航,,2,0
+docs/architecture/service-asset-map.md,治理,架构与导航,,20,0
+docs/archive/5A 流转记录.md,成果,历史或临时,,0,0
+docs/archive/CM3_升级点.md,成果,历史或临时,,0,0
+docs/archive/L6_M1_FeatureBook.md,成果,历史或临时,,0,0
+docs/archive/L6竞品竞争力研究/README.md,成果,历史或临时,,0,0
+docs/archive/L6竞品竞争力研究/l6_scorecard.py,成果,历史或临时,,0,0
+docs/archive/L6竞品竞争力研究/唯一项清单.csv,成果,历史或临时,,0,0
+docs/archive/L6竞品竞争力研究/唯一项清单.md,成果,历史或临时,,0,0
+docs/archive/L6竞品竞争力研究/新款智己L6竞品对比大全.md,成果,历史或临时,,0,0
+docs/archive/L6竞品竞争力研究/计分结果.csv,成果,历史或临时,,0,0
+docs/archive/LS6_M2_T1_FeatureBook.md,成果,历史或临时,,0,0
+docs/archive/LS6_M3_产品简介_Feature_Book.md,成果,历史或临时,,0,0
+docs/archive/market_intelligence/汽车市场洞察智能研究平台_5分钟答辩口播_精简版.md,成果,历史或临时,,0,0
+docs/archive/market_intelligence/汽车市场洞察智能研究平台_5分钟答辩口播_精简版.pdf,成果,历史或临时,,0,0
+docs/archive/market_intelligence/汽车市场洞察智能研究平台_初赛8页PPT规划_V1.1.md,成果,历史或临时,,0,0
+docs/archive/market_intelligence/汽车市场洞察智能研究平台_初赛8页PPT规划_V2.md,成果,历史或临时,,0,0
+docs/archive/market_intelligence/汽车市场洞察智能研究平台_初赛8页PPT规划_V2.pdf,成果,历史或临时,,0,0
+docs/archive/market_intelligence/汽车市场洞察智能研究平台_答辩口播全文.md,成果,历史或临时,,0,0
+docs/archive/miit_batch_dates.json,成果,历史或临时,,0,0
+docs/archive/project_history/legacy_lessons.md,成果,历史或临时,,0,0
+docs/archive/project_history/legacy_script_contract_inventory.md,成果,历史或临时,,0,0
+docs/archive/project_history/project_cleanup_audit.md,成果,历史或临时,,0,0
+docs/archive/project_history/project_inventory.md,成果,历史或临时,,0,0
+docs/archive/project_history/quick_lock_ratio_performance_incident_2026-10-29.md,成果,历史或临时,,0,0
+docs/archive/project_history/root_cleanup_inventory.md,成果,历史或临时,,0,0
+docs/archive/research/launch_rhythm_incremental_research_report_2026-08-31.md,成果,历史或临时,,0,0
+docs/archive/research/sav_exploratory_analysis.md,成果,历史或临时,,0,0
+docs/archive/research/sav_exploratory_analysis_v2.md,成果,历史或临时,,0,0
+docs/archive/云图人群资产结构.csv,成果,历史或临时,,0,0
+docs/archive/全新一代智己LS6_QA文档.md,成果,历史或临时,,0,0
+docs/archive/智己LS6新款VS现款_产品升级点对比.md,成果,历史或临时,,0,0
+docs/archive/智己LS6新款_静态话术介绍满血版.md,成果,历史或临时,,0,0
+docs/archive/材料清单.md,成果,历史或临时,,0,0
+docs/archive/销售群动态记录.md,成果,历史或临时,,0,0
+docs/archive/销售群动态记录_new.md,成果,历史或临时,,0,0
+docs/service_fast_path_readiness_audit_v1.md,Knowledge,定义、研究资料或规范候选,,32,0
+docs/service_fast_path_readiness_v1_acceptance.md,Knowledge,定义、研究资料或规范候选,,18,0
+docs/业务能力/市场与竞争/README.md,Knowledge,定义、研究资料或规范候选,,0,0
+docs/业务能力/市场与竞争/market_state_v0_2_design.md,Knowledge,定义、研究资料或规范候选,,1,0
+docs/业务能力/市场与竞争/monthly_market_report.md,Knowledge,定义、研究资料或规范候选,,2,0
+docs/业务能力/市场与竞争/tp_and_mix_ways_usage.md,Knowledge,定义、研究资料或规范候选,,5,0
+docs/业务能力/市场与竞争/双边校准算法_竞品流失归因报告.md,Knowledge,定义、研究资料或规范候选,,0,0
+docs/业务能力/车型预售与上市/L6_M2_预售情况汇报分析框架.md,Knowledge,定义、研究资料或规范候选,,31,0
+docs/业务能力/车型预售与上市/launch_rhythm_incremental_analysis.md,Knowledge,定义、研究资料或规范候选,,7,0
+docs/业务能力/车型预售与上市/vehicle_launch_capabilities.md,Knowledge,定义、研究资料或规范候选,,12,0
+docs/业务能力/通用业务分析/README.md,Knowledge,定义、研究资料或规范候选,,0,0
+docs/业务能力/通用业务分析/analysis_playbook.md,Knowledge,定义、研究资料或规范候选,,21,0
+docs/业务能力/门店经营/README.md,Knowledge,定义、研究资料或规范候选,,0,0
+docs/业务能力/门店经营/store_information_card.md,Knowledge,定义、研究资料或规范候选,,6,0
+docs/共享规范/README.md,Knowledge,定义、研究资料或规范候选,,0,0
+docs/共享规范/architecture_baseline.md,Knowledge,定义、研究资料或规范候选,,9,0
+docs/共享规范/capability_registry.md,Knowledge,定义、研究资料或规范候选,,1,0
+docs/共享规范/data_dictionary.md,Knowledge,定义、研究资料或规范候选,,2,0
+docs/共享规范/followup_rules.md,Knowledge,定义、研究资料或规范候选,,9,0
+docs/共享规范/promotion_rules.md,Knowledge,定义、研究资料或规范候选,,4,0
+docs/共享规范/report_visual_system.md,Knowledge,定义、研究资料或规范候选,,4,0
+docs/共享规范/result_contract.md,Knowledge,定义、研究资料或规范候选,,9,0
+docs/共享规范/script_tiers.md,Knowledge,定义、研究资料或规范候选,,27,0
+docs/共享规范/workspace_capability_inventory.md,Knowledge,定义、研究资料或规范候选,,3,0
+docs/数据获取/README.md,Knowledge,定义、研究资料或规范候选,,0,0
+docs/数据获取/cpca_market_research.md,Knowledge,定义、研究资料或规范候选,,3,0
+docs/数据获取/cpca_market_retail_poster_job.md,Knowledge,定义、研究资料或规范候选,,3,0
+docs/数据获取/cpca_weekly_data_capture.md,Knowledge,定义、研究资料或规范候选,,1,0
+docs/数据获取/daily_data_pipeline.md,Knowledge,定义、研究资料或规范候选,,21,0
+docs/数据获取/dataset_operations.md,Knowledge,定义、研究资料或规范候选,,27,0
+docs/数据获取/feishu_doc_ingestion.md,Knowledge,定义、研究资料或规范候选,,1,0
+docs/数据获取/im_official_guide_price_sourcing.md,Knowledge,定义、研究资料或规范候选,,0,0
+docs/数据获取/miaoda_static_deployment_adapter.md,Knowledge,定义、研究资料或规范候选,,1,0
+docs/数据获取/regional_registration.md,Knowledge,定义、研究资料或规范候选,,1,0
+docs/数据获取/tableau_semantic_layer_recovery.md,Knowledge,定义、研究资料或规范候选,,0,0
+docs/数据获取/tp_and_mix_ways_dataset.md,Knowledge,定义、研究资料或规范候选,,13,0
+docs/数据获取/懂车帝月销量获取经验.md,Knowledge,定义、研究资料或规范候选,,0,0
+jobs/README.md,治理,索引、计划或执行契约,,4,0
+jobs/__init__.py,支持,包入口,jobs — 确定性执行契约层。,1,0
+jobs/adapter.py,治理,索引、计划或执行契约,jobs — 确定性执行契约（execution contract）。,1,11
+jobs/automotive_sales.py,治理,索引、计划或执行契约,"Fixed, local Business Job entry for the automotive-sales-query catalog.",1,13
+jobs/cli.py,治理,索引、计划或执行契约,jobs — Service Job CLI（确定性执行，无自然语言路由或宿主授权）。,1,0
+jobs/config/jobs_config.json,治理,索引、计划或执行契约,,1,13
+jobs/ls8_mix.py,治理,索引、计划或执行契约,Query LS8 interior Mix from a published snapshot.,6,3
+jobs/production.py,治理,索引、计划或执行契约,受控的生产数据 Job：只接受已登记的业务目标，不使用 shell，也不接受任意命令。,15,16
+jobs/snapshot.py,治理,索引、计划或执行契约,Copy registry datasets into a versioned read-only analysis snapshot.,2,7
+jobs/tests/__init__.py,治理,验证,,0,0
+jobs/tests/test_automotive_sales.py,治理,验证,Exercise the published Service Job IDs using the query engine's synthetic local asset.,5,0
+jobs/tests/test_fast_path_queries.py,治理,验证,,6,1
+jobs/tests/test_job_adapter.py,治理,验证,jobs — execution contract 测试（hermetic，不执行真实 job）。,1,0
+jobs/tests/test_ls8_mix.py,治理,验证,,5,1
+jobs/tests/test_production_job.py,治理,验证,jobs.production — hermetic tests for the controlled data-refresh-daily job.,11,2
+jobs/tests/test_refresh_validation.py,治理,验证,,3,1
+jobs/tests/test_snapshot.py,治理,验证,,4,1
+opencode.jsonc,支持,工程与宿主,,0,0
+outputs/ocr/raw/volcengine/0133c95ba714e8ef70b7cf9eb18e56fc.json,成果,历史或临时,,0,0
+outputs/ocr/raw/volcengine/1030cd8e2c9062816807aee85305d959.json,成果,历史或临时,,0,0
+outputs/ocr/raw/volcengine/1f66a23fa88c2c6eeb22c1439ae08b59.json,成果,历史或临时,,0,0
+outputs/ocr/raw/volcengine/c9dad7e5e13b47773f573f9c9fc468c6.json,成果,历史或临时,,0,0
+outputs/ocr/results/0133c95ba714e8ef70b7cf9eb18e56fc.json,成果,历史或临时,,0,0
+outputs/ocr/results/1030cd8e2c9062816807aee85305d959.json,成果,历史或临时,,0,0
+outputs/ocr/results/1f66a23fa88c2c6eeb22c1439ae08b59.json,成果,历史或临时,,0,0
+outputs/ocr/results/c9dad7e5e13b47773f573f9c9fc468c6.json,成果,历史或临时,,0,0
+outputs/reports/LS8NEO_用户画像简报_20261120.md,成果,历史或临时,,0,0
+outputs/reports/LS8NEO_用户画像简报_用户车_20261120.md,成果,历史或临时,,0,0
+outputs/reports/NEV-APEAL_2024_要点.md,成果,历史或临时,,0,0
+outputs/reports/nev_apeal_questionnaire_map.json,成果,历史或临时,,0,1
+outputs/reports/nev_apeal_questionnaire_map.md,成果,历史或临时,,0,0
+outputs/reports/nev_apeal_questionnaire_review.md,成果,历史或临时,,0,0
+outputs/reports/nev_apeal_signal_topic_report.md,成果,历史或临时,,0,0
+outputs/sav_apeal/camp_analysis.json,成果,历史或临时,,0,0
+outputs/sav_apeal/config_attribution_scan.json,成果,历史或临时,,0,0
+outputs/sav_apeal/data_qc_report.json,成果,历史或临时,,0,0
+outputs/sav_apeal/descriptive_statistics.json,成果,历史或临时,,0,0
+outputs/sav_apeal/diff_scan_results.csv,成果,历史或临时,,0,0
+outputs/sav_apeal/diff_scan_results.json,成果,历史或临时,,0,0
+outputs/sav_apeal/preference_analysis.json,成果,历史或临时,,0,0
+outputs/sav_apeal/topic_CITY_TIER_DP_APEAL_Index.json,成果,历史或临时,,0,0
+outputs/sav_apeal/topic_CN_INCOME_APEAL_Index.json,成果,历史或临时,,0,0
+outputs/sav_apeal/topic_CONNECT_SMTPHONE_AINFO_Index.json,成果,历史或临时,,0,0
+outputs/sav_apeal/topic_GENERATION2_APEAL_Index.json,成果,历史或临时,,0,0
+outputs/sav_apeal/topic_PREMMAKE_DP_APEAL_Index.json,成果,历史或临时,,0,0
+outputs/sav_apeal/topic_SUPER_SEGMENT_DP_ACHAR_index.json,成果,历史或临时,,0,0
+outputs/sav_apeal/topic_SUPER_SEGMENT_DP_APEAL_Index.json,成果,历史或临时,,0,0
+outputs/sav_apeal/variable_dictionary.csv,成果,历史或临时,,0,0
+outputs/sav_apeal/variable_dictionary.json,成果,历史或临时,,0,0
+outputs/sav_apeal/variable_types.json,成果,历史或临时,,0,0
+outputs/scratch/sales_stacked_bar_2024_2026.py,成果,历史或临时,,0,0
+outputs/tables/2025-11-18~2026-11-18_daily_lock_count.csv,成果,历史或临时,,0,0
+outputs/tables/atp_30d_rolling_ls6_ls8_daily.csv,成果,历史或临时,,0,0
+outputs/tables/atp_30d_rolling_ls6_ls8_summary.csv,成果,历史或临时,,0,0
+outputs/tables/cm3_city_tier_analysis_2026-09-24_2026-11-17.xlsx,成果,历史或临时,,0,0
+outputs/tables/cm3_daily_lock_count_2025-11-19_2026-11-18.csv,成果,历史或临时,,0,0
+outputs/tables/cm3_region_analysis_2026-09-24_2026-11-17.xlsx,成果,历史或临时,,0,0
+outputs/tables/cm3_segment_20_30w_2026-09-10.xlsx,成果,历史或临时,,0,0
+outputs/tables/fuel_type_monthly_sales_2024_2026.csv,成果,历史或临时,,0,0
+outputs/tables/presale_flowout_80pct_day.csv,成果,历史或临时,,0,0
+outputs/tables/presale_last3days_smallorders.csv,成果,历史或临时,,0,0
+outputs/tables/presale_surge_lead_gap.csv,成果,历史或临时,,0,0
+outputs/tables/sales_stacked_2024_2026_brand.csv,成果,历史或临时,,0,0
+package-lock.json,支持,工程与宿主,,0,0
+package.json,支持,工程与宿主,,0,0
+plugins/automotive-order-analysis/.codex-plugin/plugin.json,Plugin,封装与发现,,1,0
+plugins/automotive-order-analysis/README.md,Plugin,封装与发现,,1,0
+plugins/automotive-order-analysis/eval/check_snapshot.py,治理,验证,Run from mashang-service root. Read-only integration checks on the local snapshot.,3,1
+plugins/automotive-order-analysis/skills/order-analysis/SKILL.md,Skill,技能定义,,1,1
+plugins/automotive-order-analysis/skills/order-analysis/references.md,Skill,配套文件,,9,0
+pyproject.toml,支持,工程与宿主,,0,0
+requirements.txt,支持,工程与宿主,,0,0
+scripts/__init__.py,支持,包入口,,0,0
+scripts/analyze_nev_apeal_topic.py,支持,数据、调度与交付工具,Generate a hypothesis-driven HTML report for the 2024 NEV-APEAL SAV.,2,1
+scripts/build_tp_and_mix_ways_dataset.py,支持,数据、调度与交付工具,Build TP&MIX-ways dataset from raw Tableau CSV exports.,7,8
+scripts/explore_sav.py,支持,数据、调度与交付工具,explore_sav.py — .sav (SPSS) 数据集探索性分析脚本,0,2
+scripts/parse_nev_apeal_questionnaire.py,支持,数据、调度与交付工具,parse_nev_apeal_questionnaire.py — 解析 NEV-APEAL 问卷 PDF 结构并与 SAV 变量映射,0,1
+scripts/render_official_document.py,支持,数据、调度与交付工具,render_official_document.py — 正式材料排版渲染脚本,0,6
+scripts/smoke_test_official_document_render.py,支持,数据、调度与交付工具,smoke_test_official_document_render.py — 正式材料排版渲染 Skill Smoke Test,1,3
+scripts/verify_nev_apeal_2024.py,支持,数据、调度与交付工具,verify_nev_apeal_2024.py — 用 24 NEV-APEAL数据片段.sav 验证 NEV-APEAL 2024 要点,0,1
+shared/README.md,治理,架构与导航,,10,0
+shared/__init__.py,支持,包入口,,0,0
+shared/loaders/__init__.py,支持,包入口,,0,0
+shared/loaders/cpca_briefing_loader.py,Data,读取支持,CPCA 简报出口读取适配层。,0,5
+shared/loaders/model_positioning_loader.py,Data,读取支持,model_positioning_loader — 车型定位唯一事实源加载器。,1,3
+shared/loaders/store_info_loader.py,Data,读取支持,store_info_loader — 门店/经销商主数据加载与「订单门店简称 → 经销商」解析。,4,14
+shared/loaders/tp_and_mix_ways_loader.py,Data,读取支持,,0,21
+shared/operators/__init__.py,支持,包入口,,1,0
+shared/operators/active_store.py,Operator,共享实现,,0,6
+shared/operators/age_cohort.py,Operator,共享实现,,0,2
+shared/operators/assign_conversion.py,Operator,共享实现,,0,10
+shared/operators/atp_analysis.py,Operator,共享实现,,3,5
+shared/operators/city_tier.py,Operator,共享实现,,0,2
+shared/operators/dealer_unsold_inventory.py,Operator,共享实现,经销商库存算子 — 物理位置 × 业务状态二维分类。,0,7
+shared/operators/effective_locked_orders.py,Operator,共享实现,"有效锁单当量 (Effective Locked Order Equivalent, ELOE) — Shared Operator",0,11
+shared/operators/mature_lock_prediction.py,Operator,共享实现,下发线索成熟度预测锁单数 (Lead Maturity Forecast Locks),1,5
+shared/operators/operator_catalog.json,治理,索引、计划或执行契约,,0,3
+shared/operators/product_attributes.py,Operator,共享实现,产品属性解析 —— product_name → 代际 → 版本 → 动力类型（单一事实来源）。,2,10
+shared/operators/province_topk.py,Operator,共享实现,,0,3
+shared/operators/registry.json,治理,索引、计划或执行契约,,0,9
+shared/operators/registry.py,治理,索引、计划或执行契约,,17,1
+shared/operators/repurchase.py,Operator,共享实现,复购 / 老车主拆分 — Shared Operator（v2 · B 方案，唯一正式口径）,1,6
+shared/operators/retained_intention.py,Operator,共享实现,,0,4
+shared/operators/series_group_logic.py,Operator,共享实现,,0,9
+shared/operators/store_avg_lock.py,Operator,共享实现,,1,2
+shared/operators/time_windows.py,Operator,共享实现,,0,2
+shared/operators/weighted_lead_conversion.py,Operator,共享实现,,1,2
+shared/schema/README.md,Knowledge,定义、研究资料或规范候选,,16,0
+shared/schema/__init__.py,支持,包入口,,0,0
+shared/schema/auto_show_calendar.json,Knowledge,定义、研究资料或规范候选,,0,1
+shared/schema/business_definition.json,Knowledge,定义、研究资料或规范候选,,1,80
+shared/schema/config_semantics.json,Knowledge,定义、研究资料或规范候选,,0,10
+shared/schema/data_path.md,Knowledge,定义、研究资料或规范候选,,10,0
+shared/schema/metrics.json,Knowledge,定义、研究资料或规范候选,,0,0
+shared/schema/model_positioning.yaml,Knowledge,定义、研究资料或规范候选,,0,3
+shared/schema/reference/business_glossary.md,Knowledge,定义、研究资料或规范候选,,4,0
+shared/schema/reference/metric_definitions.md,Knowledge,定义、研究资料或规范候选,,22,0
+shared/schema/reference/time_window_rules.md,Knowledge,定义、研究资料或规范候选,,2,0
+shared/schema/reference/vehicle_mapping.md,Knowledge,定义、研究资料或规范候选,,2,0
+shared/schema/schema.md,Knowledge,定义、研究资料或规范候选,,15,0
+shared/schema/store_info_schema.json,Knowledge,定义、研究资料或规范候选,,3,6
+shared/schema/tp_and_mix_ways_schema.py,Knowledge,定义、研究资料或规范候选,,6,8
+tests/test_tp_and_mix_ways_dataset_build.py,治理,验证,"Tests for TP&MIX-ways (tp_and_mix_ways) dataset build, schema, and loader.",9,4
+tests/test_tp_and_mix_ways_raw_guard.py,治理,验证,Regression tests for the TP&MIX-ways raw staging / publish contract.,8,4
+workspace/AGENTS.md,支持,工程与宿主,,25,0
+workspace/README.md,支持,工程与宿主,,13,0
+workspace/assets/brand/brand_palette.json,支持,工程与宿主,,0,2
+workspace/assets/brand/raccoon_avatar_light.png,支持,工程与宿主,,0,0
+workspace/assets/brand/zihao_signature_transparent.png,支持,工程与宿主,,0,0
+workspace/business_scripts/assign_conversion_analysis.py,组合,业务入口,下发线索转化率分析,4,14
+workspace/business_scripts/atp_price_report.py,组合,业务入口,ATP 价格报告 — 统一 CLI + Result Contract,5,15
+workspace/business_scripts/attribute_penetration_report.py,组合,业务入口,配置渗透率分析 — 选装率/属性分布,4,15
+workspace/business_scripts/config_decision_engine.py,组合,业务入口,config_decision_engine.py — 通用配置判定引擎,4,2
+workspace/business_scripts/cpca_market_retail_poster.py,组合,业务入口,"Prepare, render, or review the fixed CPCA market retail poster.",2,2
+workspace/business_scripts/current_state_diagnosis.py,组合,业务入口,当前业务状态排查 — 库存 × Backlog × 风险暴露,10,8
+workspace/business_scripts/daily_dc_inventory_change.py,组合,业务入口,DC 库存变动分析 — 解释库存为什么从昨天变成了今天。,6,3
+workspace/business_scripts/daily_lock_count.py,组合,业务入口,每日锁单数统计,5,27
+workspace/business_scripts/launch_lock_summary.py,组合,业务入口,Query the official cumulative launch lock metrics on a verified copy snapshot.,6,3
+workspace/business_scripts/lock_by_model.py,组合,业务入口,按车型/车系拆分锁单数,2,22
+workspace/business_scripts/lock_city_distribution.py,组合,业务入口,按城市/大区拆分锁单分布,2,20
+workspace/business_scripts/monthly_sales_order_type_to_feishu.py,组合,业务入口,月度销量飞书同步 — 锁单量/开票量 × (车系 × 订单类型: 用户车/试驾车/其他)。,3,2
+workspace/business_scripts/order_config_mix.py,组合,业务入口,Order configuration shares by generation or family on a verified copy snapshot.,10,3
+workspace/business_scripts/presale_intention_funnel.py,组合,业务入口,预售小订转化漏斗 — 泛化处理链路（任意代际）。,7,9
+workspace/business_scripts/store_dealer_profile.py,组合,业务入口,门店 → 经销商主体画像,10,6
+workspace/business_scripts/store_information_card.py,组合,业务入口,门店信息手卡：code 关联、全国频数直方图与并列中点分位数。,6,2
+workspace/business_scripts/user_profile.py,组合,业务入口,锁单用户画像：性别占比、年龄代际占比、城市线级占比、省份 TOP10,5,6
+workspace/business_scripts/vehicle_sales_monitor.py,组合,业务入口,统一预售/上市监控 runner。,11,17
+workspace/configs/README.md,Knowledge,定义、研究资料或规范候选,,13,0
+workspace/configs/brand_alias_map.yaml,Knowledge,定义、研究资料或规范候选,,2,6
+workspace/configs/brand_watchlist.yaml,Knowledge,定义、研究资料或规范候选,,0,6
+workspace/configs/cpca_weekly_sources.json,Knowledge,定义、研究资料或规范候选,,0,1
+workspace/configs/monthly_market_report_queries.yaml,Knowledge,定义、研究资料或规范候选,,0,6
+workspace/configs/regional_registration_aliases.csv,Knowledge,定义、研究资料或规范候选,,0,2
+workspace/configs/studies/classifiers/market_opportunity_v03_research.yaml,Knowledge,定义、研究资料或规范候选,,0,2
+workspace/configs/studies/schema.json,Knowledge,定义、研究资料或规范候选,,0,3
+workspace/configs/studies/specs/historical_opportunity_validation.yaml,Knowledge,定义、研究资料或规范候选,,3,2
+workspace/configs/studies/specs/mature_market_shock.yaml,Knowledge,定义、研究资料或规范候选,,1,2
+workspace/configs/studies/specs/price_band_migration.yaml,Knowledge,定义、研究资料或规范候选,,1,2
+workspace/configs/studies/specs/price_down_volume_opportunity.yaml,Knowledge,定义、研究资料或规范候选,,9,1
+workspace/configs/studies/specs/tp_and_mix_ways_market_volume.yaml,Knowledge,定义、研究资料或规范候选,,2,1
+workspace/configs/重点关注新能源品牌.json,Knowledge,定义、研究资料或规范候选,,0,1
+workspace/eval/__init__.py,治理,验证,,0,0
+workspace/eval/_parse_helper.py,治理,验证,Helper: calls context_parser.parse_context and prints JSON result.,2,1
+workspace/eval/analyze_eval_report.py,治理,验证,分析 eval/eval_report.json 中的失败分布。,1,0
+workspace/eval/cases/followup_cases.json,治理,验证,,0,8
+workspace/eval/cases/numeric_cases.json,治理,验证,,8,8
+workspace/eval/cases/result_reference_cases.json,治理,验证,,0,2
+workspace/eval/context_parser.py,治理,验证,Context Parser — 将用户自然语言转成结构化 context,0,9
+workspace/eval/eval_report.json,治理,验证,,0,4
+workspace/eval/parse_context_cli.py,治理,验证,单轮 Context Parser CLI — 将自然语言转成结构化 context,2,4
+workspace/eval/regression_notes.md,治理,验证,,20,0
+workspace/eval/run_capability_audit.py,治理,验证,Capability Audit Runner — 能力注册表健康检查,1,5
+workspace/eval/run_eval.py,治理,验证,Unified Eval Runner — 统一评测入口,16,14
+workspace/eval/run_followup_eval.py,治理,验证,Follow-up Eval Runner — 验证多轮追问场景的脚本调度能力,10,10
+workspace/eval/run_numeric_eval.py,治理,验证,Numeric Eval Runner — 执行并校验脚本的 Result Contract,2,7
+workspace/eval/run_reference_eval.py,治理,验证,Reference Eval Runner — 校验 result_reference 解析质量,3,3
+workspace/eval/runtime_cases.jsonl,治理,验证,,0,0
+workspace/outputs/README.md,成果,历史或临时,,0,0
+workspace/outputs/charts/ls8_city_distribution.png,成果,历史或临时,,0,0
+workspace/outputs/reports/L6_M2_预售情况汇报_2026-08-26.md,成果,历史或临时,,0,0
+workspace/outputs/reports/LS8_裸名订单探测_2026-10-29.md,成果,历史或临时,,0,0
+workspace/outputs/reports/audience_evolution_2026.md,成果,历史或临时,,0,0
+workspace/outputs/reports/audience_evolution_2026_digest.md,成果,历史或临时,,0,0
+workspace/outputs/reports/config_attribute_code_validation/README.md,成果,历史或临时,,0,0
+workspace/outputs/reports/downshift_receiver_validation_2024-03_2025-03.md,成果,历史或临时,,0,0
+workspace/outputs/reports/downshift_receiver_validation_downshift_receiver.md,成果,历史或临时,,0,0
+workspace/outputs/reports/historical_opportunity_validation_202303.md,成果,历史或临时,,0,0
+workspace/outputs/reports/historical_opportunity_validation_202403.md,成果,历史或临时,,0,0
+workspace/outputs/reports/historical_opportunity_validation_202503.md,成果,历史或临时,,0,0
+workspace/outputs/reports/historical_opportunity_validation_multi_period.md,成果,历史或临时,,0,0
+workspace/outputs/reports/hub_deployment_5a176de/deployment.md,成果,历史或临时,,0,0
+workspace/outputs/reports/hub_deployment_5a176de/online.jpg,成果,历史或临时,,0,0
+workspace/outputs/reports/hub_deployment_5a176de/verification.jpg,成果,历史或临时,,0,0
+workspace/outputs/reports/mature_market_shock_2022-04_2026-03.md,成果,历史或临时,,0,0
+workspace/outputs/reports/price_band_migration_2022-04_2026-03.md,成果,历史或临时,,0,0
+workspace/outputs/reports/price_down_volume_opportunity_202304_202403.md,成果,历史或临时,,0,0
+workspace/outputs/reports/quick_lock_ratio_口径治理_2026-10-29.md,成果,历史或临时,,0,0
+workspace/outputs/reports/saic_automation_research/research.md,成果,历史或临时,,0,0
+workspace/outputs/reports/saic_automation_research/update_result.json,成果,历史或临时,,0,0
+workspace/outputs/reports/shock_detector_backtest_2023-06_2025-06.md,成果,历史或临时,,0,0
+workspace/outputs/reports/shock_detector_scan_2022-04_2026-03.md,成果,历史或临时,,0,0
+workspace/outputs/reports/tp_and_mix_ways_market_volume_2025-08_2026-07.md,成果,历史或临时,,0,0
+workspace/outputs/reports/tp_and_mix_ways_market_volume_research_plan.md,成果,历史或临时,,0,0
+workspace/outputs/reports/tp_and_mix_ways_monthly_brief_2026-06/monthly_brief_2026-06.md,成果,历史或临时,,0,0
+workspace/outputs/reports/tp_and_mix_ways_monthly_brief_2026-06/report_data.json,成果,历史或临时,,0,1
+workspace/outputs/reports/tp_and_mix_ways_workspace_smoke.md,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle-launch-deep-dive_v1.2_Validated_Research_Planning.md,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle-launch-deep-dive_v1.2_稳定化收口.md,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/baseline_defects.json,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/code_reduction.json,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/function_audit.csv,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/CM3/vehicle_launch_v12_stable/CM3_D5_2026-09-27/independent_evidence.json,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/CM3/vehicle_launch_v12_stable/CM3_D5_2026-09-27/method.md,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/CM3/vehicle_launch_v12_stable/CM3_D5_2026-09-27/preview_mobile.png,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/CM3/vehicle_launch_v12_stable/CM3_D5_2026-09-27/preview_tables.png,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/CM3/vehicle_launch_v12_stable/CM3_D5_2026-09-27/preview_top.png,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/CM3/vehicle_launch_v12_stable/CM3_D5_2026-09-27/report.html,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/CM3/vehicle_launch_v12_stable/CM3_D5_2026-09-27/reproducibility.json,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/CM3/vehicle_launch_v12_stable/CM3_D5_2026-09-27/result_contract.json,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/CM3/vehicle_launch_v12_stable/CM3_D5_2026-09-27/tables/daily_cumulative.csv,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/CM3/vehicle_launch_v12_stable/CM3_D5_2026-09-27/tables/gap.csv,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/CM3/vehicle_launch_v12_stable/CM3_D5_2026-09-27/tables/metrics.json,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/CM3/vehicle_launch_v12_stable/CM3_D5_2026-09-27/tables/origin.csv,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/CM3/vehicle_launch_v12_stable/CM3_D5_2026-09-27/tables/presale_events.csv,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/CM3/vehicle_launch_v12_stable/CM3_D5_2026-09-27/tables/research_plan.json,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/CM3/vehicle_launch_v12_stable/CM3_D5_2026-09-27/tables/source_decomposition.csv,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/LS8Neo/vehicle_launch_v12_stable/LS8Neo_D5_2026-11-09/independent_evidence.json,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/LS8Neo/vehicle_launch_v12_stable/LS8Neo_D5_2026-11-09/method.md,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/LS8Neo/vehicle_launch_v12_stable/LS8Neo_D5_2026-11-09/preview_mobile.png,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/LS8Neo/vehicle_launch_v12_stable/LS8Neo_D5_2026-11-09/preview_tables.png,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/LS8Neo/vehicle_launch_v12_stable/LS8Neo_D5_2026-11-09/preview_top.png,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/LS8Neo/vehicle_launch_v12_stable/LS8Neo_D5_2026-11-09/report.html,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/LS8Neo/vehicle_launch_v12_stable/LS8Neo_D5_2026-11-09/reproducibility.json,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/LS8Neo/vehicle_launch_v12_stable/LS8Neo_D5_2026-11-09/result_contract.json,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/LS8Neo/vehicle_launch_v12_stable/LS8Neo_D5_2026-11-09/tables/daily_cumulative.csv,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/LS8Neo/vehicle_launch_v12_stable/LS8Neo_D5_2026-11-09/tables/gap.csv,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/LS8Neo/vehicle_launch_v12_stable/LS8Neo_D5_2026-11-09/tables/metrics.json,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/LS8Neo/vehicle_launch_v12_stable/LS8Neo_D5_2026-11-09/tables/origin.csv,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/LS8Neo/vehicle_launch_v12_stable/LS8Neo_D5_2026-11-09/tables/presale_events.csv,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/LS8Neo/vehicle_launch_v12_stable/LS8Neo_D5_2026-11-09/tables/research_plan.json,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/regression/LS8Neo/vehicle_launch_v12_stable/LS8Neo_D5_2026-11-09/tables/source_decomposition.csv,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/verification_final.log,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/verification_import_fix.log,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/verification_initial.log,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/verification_scope.log,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/verification_summary.json,成果,历史或临时,,0,0
+workspace/outputs/reports/vehicle_launch_v12_stable/visual_qa.json,成果,历史或临时,,0,0
+workspace/outputs/reports/workspace_capability_inventory.json,成果,历史或临时,,0,3
+workspace/outputs/reports/workspace_capability_inventory.md,成果,历史或临时,,0,0
+workspace/outputs/reports/workspace_skills_catalog.json,成果,历史或临时,,0,3
+workspace/outputs/reports/workspace_skills_catalog.md,成果,历史或临时,,0,0
+workspace/outputs/tables/2026-06-14_lock_by_城市.json,成果,历史或临时,,0,0
+workspace/outputs/tables/confusion_matrix_202303.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/confusion_matrix_202403.csv,成果,历史或临时,,0,2
+workspace/outputs/tables/confusion_matrix_202503.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/data_dictionary.json,成果,历史或临时,,0,2
+workspace/outputs/tables/event_cases_202303.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/event_cases_202403.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/event_cases_202503.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/expansion_measurement_202303.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/expansion_measurement_202403.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/expansion_measurement_202503.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/im_msrp_snapshot_2026-07-31.json,成果,历史或临时,,0,0
+workspace/outputs/tables/im_store_list_with_opendate.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/launch_rhythm_12m.csv,成果,历史或临时,,0,2
+workspace/outputs/tables/launch_rhythm_6m.csv,成果,历史或临时,,0,2
+workspace/outputs/tables/launch_rhythm_contract.json,成果,历史或临时,,0,3
+workspace/outputs/tables/launch_rhythm_dm2_current.csv,成果,历史或临时,,0,3
+workspace/outputs/tables/lock_attribution_2023-01-01_2023-12-31.json,成果,历史或临时,,0,0
+workspace/outputs/tables/ls6_invoice_atp_trend.csv,成果,历史或临时,,0,1
+workspace/outputs/tables/ls8_city_distribution.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/market_detail_202304_202403.csv,成果,历史或临时,,0,1
+workspace/outputs/tables/market_opportunity_202304_202403.csv,成果,历史或临时,,0,1
+workspace/outputs/tables/market_state_v0_2_202303.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/market_state_v0_2_202403.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/market_state_v0_2_202503.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/mature_samples_18.csv,成果,历史或临时,,0,1
+workspace/outputs/tables/mg_msrp_snapshot_2026-07-31.json,成果,历史或临时,,0,0
+workspace/outputs/tables/model_breakout_radar_202304_202403.csv,成果,历史或临时,,0,1
+workspace/outputs/tables/opportunity_snapshot_202303.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/opportunity_snapshot_202403.csv,成果,历史或临时,,0,2
+workspace/outputs/tables/opportunity_snapshot_202503.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/price_body_summary_202304_202403.csv,成果,历史或临时,,0,1
+workspace/outputs/tables/price_energy_penetration_202304_202403.csv,成果,历史或临时,,0,1
+workspace/outputs/tables/price_gravity_2022-04_2026-03.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/primary_segments_202304_202403.csv,成果,历史或临时,,0,1
+workspace/outputs/tables/regime_samples_37.csv,成果,历史或临时,,0,1
+workspace/outputs/tables/saic_order_daily/企业（成交）.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/saic_order_daily/企业（订单）.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/saic_order_daily/重点车型（成交）.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/saic_order_daily/重点车型（订单）.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/tp_and_mix_ways_market_opportunity_2025-08_2026-07.csv,成果,历史或临时,,0,1
+workspace/outputs/tables/tp_and_mix_ways_market_segments_2025-08_2026-07.csv,成果,历史或临时,,0,1
+workspace/outputs/tables/tp_and_mix_ways_model_breakout_radar_2025-08_2026-07.csv,成果,历史或临时,,0,1
+workspace/outputs/tables/tp_and_mix_ways_model_candidates_2025-08_2026-07.csv,成果,历史或临时,,0,1
+workspace/outputs/tables/tp_and_mix_ways_price_body_summary_2025-08_2026-07.csv,成果,历史或临时,,0,1
+workspace/outputs/tables/tp_and_mix_ways_price_energy_penetration_2025-08_2026-07.csv,成果,历史或临时,,0,1
+workspace/outputs/tables/tp_and_mix_ways_primary_segments_2025-08_2026-07.csv,成果,历史或临时,,0,1
+workspace/outputs/tables/vehicle_candidates_202304_202403.csv,成果,历史或临时,,0,1
+workspace/outputs/tables/企业（成交）.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/企业（订单）.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/近30天_attribute_激光雷达.json,成果,历史或临时,,0,0
+workspace/outputs/tables/重点车型（成交）.csv,成果,历史或临时,,0,0
+workspace/outputs/tables/重点车型（订单）.csv,成果,历史或临时,,0,0
+workspace/plans/README.md,治理,索引、计划或执行契约,,2,0
+workspace/plans/catalog.json,治理,索引、计划或执行契约,,7,2
+workspace/plans/daily_ops.sh,治理,索引、计划或执行契约,,0,0
+workspace/plans/daily_pipeline.sh,治理,索引、计划或执行契约,,0,0
+workspace/plans/full_data_update.sh,治理,索引、计划或执行契约,,0,0
+workspace/plans/monitor_sync.sh,治理,索引、计划或执行契约,,0,0
+workspace/plans/presale_snapshot.sh,治理,索引、计划或执行契约,,0,0
+workspace/plans/sales_monitor.sh,治理,索引、计划或执行契约,,0,0
+workspace/plans/scheduler.sh,治理,索引、计划或执行契约,,0,0
+workspace/registry/capability_registry.json,治理,索引、计划或执行契约,,15,12
+workspace/registry/vehicle_launch_capabilities.json,治理,索引、计划或执行契约,,31,3
+workspace/research_scripts/CDGMiX.py,待提炼,研究经验与计算,生成 CDGMiX 月度车型锁单分布 HTML 报告。,4,1
+workspace/research_scripts/backlog_rate_trend_report.py,待提炼,研究经验与计算,Backlog 有效率历史分析 HTML 报告 — 悬置池规模 × 有效率 散点图,4,4
+workspace/research_scripts/benchmark_conversion_trend.py,待提炼,研究经验与计算,基准转化率趋势 — Benchmark Conversion Rate Trend,3,0
+workspace/research_scripts/brand_shipments_analysis.py,待提炼,研究经验与计算,"Brand Shipments（品牌出货量）分析 — 国内=开票, 出口=出厂发运。",2,1
+workspace/research_scripts/brand_shipments_report.py,待提炼,研究经验与计算,Brand Shipments 报告 — 基于 brand_shipments_analysis.py 动态计算生成 HTML 报告.,3,0
+workspace/research_scripts/build_user_profile_dashboard.py,待提炼,研究经验与计算,Compatibility entry point for the app-owned user profile dashboard.,1,0
+workspace/research_scripts/cohort_forecast.py,待提炼,研究经验与计算,Cohort 预测锁单分析 — 基于成熟度曲线,6,14
+workspace/research_scripts/competition_a3_flow.py,待提炼,研究经验与计算,竞争洞察 A3 人群流转分析 — 情报报告,4,1
+workspace/research_scripts/cpca_weekly_early_signal.py,待提炼,研究经验与计算,乘联分会周度数据早源监控 — Period-Aware,1,4
+workspace/research_scripts/cq_lock_share_trend.py,待提炼,研究经验与计算,重庆 / 川渝地区锁单占比日趋势（MA7）,3,0
+workspace/research_scripts/dc_inventory_trend_report.py,待提炼,研究经验与计算,国内DC在库_未开票 库存趋势报告 — 事件回放生成每日库存水位 HTML 图表。,3,1
+workspace/research_scripts/dc_showroom_age_report.py,待提炼,研究经验与计算,待销现车库龄与下线时间分布报告 — 固定库存分析工作流。,5,2
+workspace/research_scripts/downshift_receiver_screen.py,待提炼,研究经验与计算,Downshift Receiver（下沉承接市场）初步验证。,3,1
+workspace/research_scripts/group_order_launch_compare.py,待提炼,研究经验与计算,集团订单上市对比（智己L6 / MG 07 / 大众ID.ERA 5S）— 独立脚本。,4,3
+workspace/research_scripts/historical_opportunity_validation.py,待提炼,研究经验与计算,"Historical opportunity validation: freeze 2024-03 judgment, measure 2024-04~2025-03 realiz",7,1
+workspace/research_scripts/invoice_monthly_forecast.py,待提炼,研究经验与计算,开票月度预估 — 基于锁单→开票条件概率模型,3,2
+workspace/research_scripts/l6_m2_daily_lock_by_edition.py,待提炼,研究经验与计算,L6 M2 (DM2) 上市以来每日锁单数（限定 / 非限定）,5,0
+workspace/research_scripts/l6_m2_daily_retention.py,待提炼,研究经验与计算,L6 M2 按支付日拆分留存小订表（小订 | 留存 | 限定 | 非限定）,2,2
+workspace/research_scripts/l6_m2_presale_metrics_to_feishu.py,待提炼,研究经验与计算,[DEPRECATED] DM2 预售监控兼容入口。,1,2
+workspace/research_scripts/l6_m2_presale_report.py,待提炼,研究经验与计算,[DEPRECATED] L6 M2 预售情况汇报兼容入口。,5,6
+workspace/research_scripts/launch_cumulative_lock_compare.py,待提炼,研究经验与计算,上市后累计锁单对比（DM0 / DM1 / DM2） — HTML 报告脚本,19,9
+workspace/research_scripts/launch_deep_dive.py,待提炼,研究经验与计算,vehicle-launch-deep-dive v1.2 stable: verified descriptive comparisons only.,7,3
+workspace/research_scripts/launch_deep_dive_report.py,待提炼,研究经验与计算,v1.2 stable report: bound facts and tables only; no business verdict templates.,4,3
+workspace/research_scripts/launch_research_plan.py,待提炼,研究经验与计算,v1.2 stable allowlist and the existing A/B/C quality gates.,1,3
+workspace/research_scripts/launch_rhythm_incremental_analysis.py,待提炼,研究经验与计算,上市节奏（预售-上市-权益结束）对车系销量的增量贡献研究脚本,8,5
+workspace/research_scripts/launch_rhythm_incremental_html.py,待提炼,研究经验与计算,上市节奏增量贡献研究 — 品牌化 HTML 报告渲染,3,3
+workspace/research_scripts/launch_risk_snapshot.py,待提炼,研究经验与计算,新车型发布时点风险快照 — 各新车型预售发布（time_periods.{series}.start）前最近观察点的,6,3
+workspace/research_scripts/lock_attribution_analysis.py,待提炼,研究经验与计算,锁单归因分析 / 锁单归因对比分析,5,5
+workspace/research_scripts/lock_config_distribution.py,待提炼,研究经验与计算,上市以来零售锁单的配置分布报告（默认代际 DM2；--gen 可指定任意 series_group_logic 代际）,9,2
+workspace/research_scripts/lock_config_option_compare.py,待提炼,研究经验与计算,多代际用户车锁单的配置选装比例横向对比。,9,1
+workspace/research_scripts/lock_lifecycle_stages.py,待提炼,研究经验与计算,智己各代际生命周期每日锁单量阶段划分研究,4,0
+workspace/research_scripts/lock_predict_backtest.py,待提炼,研究经验与计算,Cohort 锁单预测回测 — 三段式成熟度模型（滚动原点回测）,5,15
+workspace/research_scripts/lock_release_analysis.md,待提炼,研究经验与计算,,1,0
+workspace/research_scripts/lock_release_curve.py,待提炼,研究经验与计算,Lock Release Curve (锁单释放曲线独立研究),1,7
+workspace/research_scripts/ls6_invoice_atp_trend.py,待提炼,研究经验与计算,LS6 开票 ATP 走势图 — 起点为 CM2（新一代 LS6）上市时间,5,0
+workspace/research_scripts/ls8_battery_weekly_share_report.py,待提炼,研究经验与计算,LS8 上市以来组内车型结构周度占比走势报告,4,0
+workspace/research_scripts/ls8_configuration_selection_report.py,待提炼,研究经验与计算,LS8 上市以来用户车锁配置拥有率报告。,6,6
+workspace/research_scripts/ls9_battery_weekly_share_report.py,待提炼,研究经验与计算,LS9 上市以来 52 Ultra / 66 Ultra 周度占比走势报告,4,0
+workspace/research_scripts/ls9_hyper_synthetic_control_impact.py,待提炼,研究经验与计算,name: ls9_hyper_synthetic_control_impact,2,0
+workspace/research_scripts/ls9_interior_option_report.py,待提炼,研究经验与计算,大F(LS9) 内饰选配分布报告 — 指定范围用户车锁单的选配分布，分两个上市阶段 × 不同车型。,5,0
+workspace/research_scripts/ls9_lock_trend_hyper_vs_non.py,待提炼,研究经验与计算,name: ls9_lock_trend_hyper_vs_non,2,0
+workspace/research_scripts/market_report/__init__.py,支持,包入口,,0,0
+workspace/research_scripts/market_report/generate_monthly_brief.py,待提炼,研究经验与计算,Generate TP&MIX-ways Monthly Brief Report.,3,0
+workspace/research_scripts/market_report/run_monthly_market_report.py,待提炼,研究经验与计算,月度汽车市场报告 — 固定 24 个查询执行脚本,4,4
+workspace/research_scripts/market_state_assessment.py,待提炼,研究经验与计算,Market State Assessment：基于任意 as-of 的市场状态评估（V0.3 Runtime）。,3,1
+workspace/research_scripts/mature_market_shock.py,待提炼,研究经验与计算,Mature Market Shock Study：成熟市场里什么样的新产品冲击能带来真正扩容。,3,0
+workspace/research_scripts/model_order_monthly_compare_report.py,待提炼,研究经验与计算,集团重点车型月度订单对比报告（7 月订单 / 环比6月 / 2026累计至今）,0,2
+workspace/research_scripts/model_share_trend.py,待提炼,研究经验与计算,车系上市以来分车型锁单数/占比变化，支持周度或月度聚合,4,0
+workspace/research_scripts/pk_weekly_compare.py,待提炼,研究经验与计算,name: pk_weekly_compare,1,1
+workspace/research_scripts/pk_weekly_ls8_ls9.py,待提炼,研究经验与计算,兼容 shim：``pk_weekly_ls8_ls9`` → ``pk_weekly_compare``。,1,0
+workspace/research_scripts/presale_comparison_report.py,待提炼,研究经验与计算,集团重点车型预售前 4 日小订 vs 智己各代际预售小订 对比报告,2,1
+workspace/research_scripts/presale_cumulative_order_compare.py,待提炼,研究经验与计算,通用车型预售情况对比报告（terminal / json / html）。,13,8
+workspace/research_scripts/presale_metrics_to_feishu.py,待提炼,研究经验与计算,预售小订监控（飞书）— compatibility shim。,2,6
+workspace/research_scripts/presale_performance_compare.py,待提炼,研究经验与计算,智己历次预售表现对比集团重点车型的计算脚本,2,1
+workspace/research_scripts/price_band_migration.py,待提炼,研究经验与计算,Price-band migration: Premiumization vs Price-band migration 判别。,3,1
+workspace/research_scripts/quick_lock_ratio.py,待提炼,研究经验与计算,绘制锁单累计同比分析图 (2025 vs 2024 和 2026 vs 2025)：,8,6
+workspace/research_scripts/region_series_preference.py,待提炼,研究经验与计算,智己品牌 大区 × 车系 分布与区域偏好分析（近窗口，默认 90 天）,3,0
+workspace/research_scripts/release_curve_analysis.py,待提炼,研究经验与计算,锁单释放曲线分析 — 包装 lock_release_curve.py,2,12
+workspace/research_scripts/saic_group_order_daily_parse.py,待提炼,研究经验与计算,集团订单日报 2.0 解析与数据重组脚本,0,4
+workspace/research_scripts/saic_group_order_query.py,待提炼,研究经验与计算,观星台集团订单日报 — 车型订单查询脚本,1,0
+workspace/research_scripts/saic_sales_profile_report.py,待提炼,研究经验与计算,上汽销售库存流转探查 — 2025 年度,2,0
+workspace/research_scripts/shock_detector_backtest.py,待提炼,研究经验与计算,Shock Detector 滚动回溯验证。,3,1
+workspace/research_scripts/shock_detector_rolling.py,待提炼,研究经验与计算,Shock Detector 滚动扫描（每月运行）。,3,3
+workspace/research_scripts/shock_detector_scan.py,待提炼,研究经验与计算,Shock Detector 早期规则雏形：观测窗口末段扫描新品冲击者，验证命中率。,2,1
+workspace/research_scripts/stalled_order_forecast.py,待提炼,研究经验与计算,"Stalled Orders 分析 — 悬置锁单的有效开票概率与有效锁单当量（Effective Locked Order Equivalent, ELOE）",5,4
+workspace/research_scripts/store_leads_intention_quadrant.py,待提炼,研究经验与计算,门店「线索 × 小订转化」四象限散点图,2,2
+workspace/research_scripts/store_network_compare.py,待提炼,研究经验与计算,有效门店 × 经销商网络对比（上市同期窗口，多代际）,7,2
+workspace/research_scripts/structured_business_forecast.py,待提炼,研究经验与计算,脚本作用：,2,5
+workspace/research_scripts/tesla_wholesale_export_report.py,待提炼,研究经验与计算,Tesla 月度批发 / 国内零售 / 上海工厂出口 报告。,3,2
+workspace/research_scripts/tp_and_mix_ways/__init__.py,支持,包入口,,0,0
+workspace/research_scripts/tp_and_mix_ways/check_tp_and_mix_ways_asset.py,待提炼,研究经验与计算,TP&MIX-ways — workspace 侧 smoke check。,2,1
+workspace/research_scripts/tp_and_mix_ways_market_volume.py,待提炼,研究经验与计算,Explore TP&MIX-ways price/body market volume and model concentration.,8,9
+workspace/research_scripts/watchlist_brand_driver_decomposition.py,待提炼,研究经验与计算,watchlist 异常品牌车型贡献拆解脚本。,5,1
+workspace/research_scripts/watchlist_brand_monthly_report.py,待提炼,研究经验与计算,2026 起每月复用的 watchlist 品牌销量月报生成脚本。,7,3
+workspace/research_scripts/watchlist_brand_trend.py,待提炼,研究经验与计算,watchlist 品牌 12 个月销量趋势脚本。,6,1
+workspace/schema/index_summary_daily_matrix.csv,Knowledge,定义、研究资料或规范候选,,0,2
+workspace/scratch/demo_followup_ls8_city.py,成果,历史或临时,,0,0
+workspace/scratch/demo_ls8_city_distribution.py,成果,历史或临时,,0,0
+workspace/templates/config_distribution.html,支持,工程与宿主,,0,0
+workspace/templates/forecast_report.html,支持,工程与宿主,,0,0
+workspace/templates/ls8_configuration_selection.html,支持,工程与宿主,,0,0
+workspace/templates/ls9_interior_option.html,支持,工程与宿主,,0,0
+workspace/templates/market_state_report.html,支持,工程与宿主,,0,0
+workspace/templates/report_base.html,支持,工程与宿主,,0,0
+workspace/templates/report_base_plain.html,支持,工程与宿主,,0,0
+workspace/templates/report_generic.html,支持,工程与宿主,,0,0
+workspace/templates/report_style.css,支持,工程与宿主,,0,0
+workspace/tests/__init__.py,治理,验证,,0,0
+workspace/tests/eval/test_capability_audit.py,治理,验证,Tests for capability registry and audit runner,3,0
+workspace/tests/eval/test_context_parser.py,治理,验证,Tests for eval/context_parser.py,1,3
+workspace/tests/eval/test_followup_runner.py,治理,验证,Smoke tests for eval/run_followup_eval.py,4,2
+workspace/tests/eval/test_numeric_eval.py,治理,验证,Tests for eval/run_numeric_eval.py,2,1
+workspace/tests/eval/test_result_reference.py,治理,验证,Tests for result_reference resolution in context_parser.py,1,2
+workspace/tests/eval/test_script_tiers.py,治理,验证,Tests for script tiering in run_eval.py and numeric_cases.json,3,0
+workspace/tests/eval/test_unified_eval.py,治理,验证,Tests for unified eval runner (run_eval.py),1,1
+workspace/tests/fixtures/store_info_filter.csv,治理,验证,,0,1
+workspace/tests/fixtures/zhiji_24h_normalized.json,治理,验证,,0,0
+workspace/tests/promptbuilders/__init__.py,治理,验证,,0,0
+workspace/tests/research_scripts/test_backlog_pit.py,治理,验证,Historical Backlog Point-in-Time Leakage 回归测试,1,0
+workspace/tests/research_scripts/test_backtest_metrics.py,治理,验证,Tests for lock_predict_backtest.py — 回测指标计算、成熟度边界、零值处理等。,2,0
+workspace/tests/research_scripts/test_launch_cumulative_lock_compare_diff_charts.py,治理,验证,launch_cumulative_lock_compare — 占比差（pp）行内发散条（模块 5 年龄分层 / 分大区）smoke test。,1,0
+workspace/tests/research_scripts/test_launch_cumulative_lock_compare_test_drive.py,治理,验证,launch_cumulative_lock_compare — 模块 8 试驾对比 smoke test（不依赖真实 dataset）。,1,0
+workspace/tests/research_scripts/test_launch_cumulative_lock_compare_user_profile.py,治理,验证,launch_cumulative_lock_compare — 模块 4 锁单用户画像 指标列口径 smoke test。,1,1
+workspace/tests/research_scripts/test_user_profile_dashboard.py,治理,验证,,1,0
+workspace/tests/scripts/__init__.py,治理,验证,,0,0
+workspace/tests/scripts/test_current_state_diagnosis.py,治理,验证,当前业务状态排查 runtime 脚本 smoke test。,3,0
+workspace/tests/scripts/test_daily_observation_lock_structure.py,治理,验证,日报锁单的产品分类闭合及零售口径回归。,4,0
+workspace/tests/scripts/test_data_dictionary.py,治理,验证,Smoke test: 验证 data_dictionary.py 在最小参数下运行不崩溃。,2,0
+workspace/tests/scripts/test_legacy_contract_scripts.py,治理,验证,"Tests for legacy contract scripts: atp_price_report.py, lock_predict_backtest.py",4,0
+workspace/tests/scripts/test_miit_migration_boundary.py,治理,验证,MIIT 迁出后的 Service 品牌分析不再依赖已删除的路径。,4,0
+workspace/tests/scripts/test_presale_intention_funnel.py,治理,验证,presale_intention_funnel.py smoke test — 泛化预售小订转化漏斗。,2,0
+workspace/tests/scripts/test_result_contract.py,治理,验证,Tests for utils/result_contract.py,1,2
+workspace/tests/scripts/test_script_help.py,治理,验证,Smoke test: 确保核心脚本 --help 正常输出且不崩溃。,11,1
+workspace/tests/scripts/test_store_dealer_profile.py,治理,验证,store_dealer_profile.py smoke test — 门店 → 经销商主体画像。,5,0
+workspace/tests/scripts/test_store_information_card.py,治理,验证,分位数并列、直方图长尾和全国门店分母的回归验证。,2,0
+workspace/tests/scripts/test_store_leads_intention_quadrant.py,治理,验证,store_leads_intention_quadrant.py smoke test — 线索×小订转化 四象限。,1,0
+workspace/tests/scripts/test_store_lock_alert.py,治理,验证,skills_store_lock_alert.py smoke test — 门店锁单停滞预警（含 Bloc 经销商聚合）。,1,0
+workspace/tests/scripts/test_store_operation_observation.py,治理,验证,store_operation_observation.py smoke test — 门店经营状况观察（全门店）。,3,0
+workspace/tests/scripts/test_zhuli_roster.py,治理,验证,主理全表导入：先筛在职，再去重账号，保留同名不同人。,2,0
+workspace/tests/test_atp_price_report_details.py,治理,验证,,1,0
+workspace/tests/test_competition_pk_sync.py,治理,验证,竞争 PK 飞书 → CSV 同步脚本测试（不触网：fetch_records 全部 monkeypatch）。,2,0
+workspace/tests/test_cpca_briefing_loader.py,治理,验证,Tests for the CPCA briefing read adapter.,1,0
+workspace/tests/test_cpca_market_retail_poster_job.py,治理,验证,CPCA poster Job checks using a v1 fixture and a stub image response.,3,0
+workspace/tests/test_daily_data_pipeline.py,治理,验证,Phase 13 Step 2.5 — Dataset Updater Integration & Daily Pipeline Naming,32,1
+workspace/tests/test_drive_type_logic.py,治理,验证,drive_type_logic 驱动形式分类回归测试。,4,1
+workspace/tests/test_launch_deep_dive_stable.py,治理,验证,Behavioral regression for the v1.2 stable allowlist and delivery gates.,5,3
+workspace/tests/test_model_positioning_loader.py,治理,验证,Smoke test: model_positioning.yaml 唯一事实源 + loader 可读性。,2,2
+workspace/tests/test_monthly_market_report.py,治理,验证,月度汽车市场报告 — 测试套件,2,0
+workspace/tests/test_presale_metrics_to_feishu.py,治理,验证,presale_metrics_to_feishu shim 的委托与默认代际解析测试。,2,1
+workspace/tests/test_product_attributes.py,治理,验证,产品属性解析回归：product_name → 代际 → 版本 → 动力（版本字典为单一事实来源）。,4,0
+workspace/tests/test_quick_lock_ratio_governance.py,治理,验证,quick_lock_ratio 口径治理回归。,2,0
+workspace/tests/test_regional_registration.py,治理,验证,,2,0
+workspace/tests/test_repurchase_operator.py,治理,验证,Tests for shared/operators/repurchase — 复购 / 老车主拆分算子（v2 · B 方案）,4,0
+workspace/tests/test_root_cleanup.py,治理,验证,Phase 7 — 验证根目录清理完成、路径策略正确。,19,4
+workspace/tests/test_schema_docs_sync.py,治理,验证,Schema ↔ docs drift guard.,1,3
+workspace/tests/test_script_tier_physicalization.py,治理,验证,Phase 13 Step 2.2 — Workspace Script Tier Physicalization & DataOps Placement,18,0
+workspace/tests/test_series_group_logic_priority.py,治理,验证,series_group_logic 显式优先级 + DM2 归类回归测试,5,1
+workspace/tests/test_series_group_overlap_audit.py,治理,验证,series_group_logic 规则重叠审计回归测试,3,0
+workspace/tests/test_shared_operators_schema.py,治理,验证,Tests for shared operators & schema extraction,6,0
+workspace/tests/test_store_daily_leads_identity.py,治理,验证,门店级线索身份字段的导出、合并契约。,1,0
+workspace/tests/test_store_info_loader.py,治理,验证,Tests: store_info_schema.json + store_info_loader（门店/经销商主数据）。,4,1
+workspace/tests/test_study_spec_validator.py,治理,验证,StudySpec 校验器回归测试,2,1
+workspace/tests/test_validate_competition_pk.py,治理,验证,竞争 PK 正反向排名校验脚本测试。,4,0
+workspace/tests/test_vehicle_launch_catalog.py,治理,验证,车型上市专题入口的静态一致性校验（不读取订单数据、不执行脚本或推送）。,4,0
+workspace/tests/test_vehicle_sales_monitor.py,治理,验证,vehicle_sales_monitor / monitors / scheduler 回归测试。,10,2
+workspace/tests/test_workspace_capability_inventory.py,治理,验证,Tests for build_workspace_capability_inventory.py,3,0
+workspace/utility_scripts/audit_series_group_overlap.py,支持,数据、调度与交付工具,series_group_logic 规则重叠审计,3,5
+workspace/utility_scripts/build_config_semantics.py,支持,数据、调度与交付工具,构建 config_semantics 业务定义表。,3,1
+workspace/utility_scripts/build_daily_matrix.py,支持,数据、调度与交付工具,从本地 dataset 构建 daily matrix CSV（供 structured_business_forecast.py 使用）,4,0
+workspace/utility_scripts/build_lock_trend_report.py,支持,数据、调度与交付工具,锁单趋势报告 — 30 日滚动均线 + 1σ 上下轨,2,0
+workspace/utility_scripts/build_workspace_capability_inventory.py,支持,数据、调度与交付工具,build_workspace_capability_inventory.py — 生成 Workspace 级能力总览,18,5
+workspace/utility_scripts/build_workspace_skills_catalog.py,支持,数据、调度与交付工具,build_workspace_skills_catalog.py — 生成 workspace skills catalog,3,3
+workspace/utility_scripts/config_code_normalization.py,支持,数据、调度与交付工具,config_code_normalization.py — 配置 value_code 归一化工具,1,0
+workspace/utility_scripts/data_dictionary.py,支持,数据、调度与交付工具,数据字典生成 — 扫描目录下的数据文件，输出字段级元信息,2,13
+workspace/utility_scripts/dataset_validate.py,支持,数据、调度与交付工具,轻量 dataset 校验脚本 — 检查关键数据集是否存在、可读、非空，并报告数据最新时点。,3,8
+workspace/utility_scripts/docx2md.py,支持,数据、调度与交付工具,docx -> Markdown converter（Feature Book / 飞书导出 docx 转 Markdown + 图片）。,0,1
+workspace/utility_scripts/generate_delivery_inventory_report.py,支持,数据、调度与交付工具,生成交付库存分析报告 — dealer_unsold_inventory.py 的结果输出为 MD 报告。,3,1
+workspace/utility_scripts/match_regional_registration.py,支持,数据、调度与交付工具,Match a regional registration month to TIPMIX's brand and model keys.,5,2
+workspace/utility_scripts/render_html_report.py,支持,数据、调度与交付工具,render_html_report.py — render Result Contract JSON as branded HTML report.,1,3
+workspace/utility_scripts/sales_scheduler.py,支持,数据、调度与交付工具,常驻定时器：预售/上市监控刷新 + 推送（标准库实现，无第三方依赖）。,7,4
+workspace/utility_scripts/skills_attainment_rate_alert.py,支持,数据、调度与交付工具,"description: ""⚠️ 达成率预警排查工作流""",3,3
+workspace/utility_scripts/skills_order_observation_daily.py,支持,数据、调度与交付工具,每日锁单数据观察脚本,9,15
+workspace/utility_scripts/skills_store_lock_alert.py,支持,数据、调度与交付工具,"description: ""门店锁单停滞预警 — 按在营门店分桶：无锁单天数 3/10/30/>30 天""",2,3
+workspace/utility_scripts/store_operation_observation.py,支持,数据、调度与交付工具,门店经营状况观察（全门店）,7,3
+workspace/utility_scripts/validate_competition_pk.py,支持,数据、调度与交付工具,竞争 PK 正反向排名数据校验（只读）。,3,5
+workspace/utility_scripts/validate_study_spec.py,支持,数据、调度与交付工具,StudySpec 校验器,1,7
+workspace/utility_scripts/voc_theme_analysis.py,支持,数据、调度与交付工具,VOC 主题分析 — 微信群聊情感/主题挖掘,0,11
+workspace/utils/brand_mapping.py,支持,业务规则与工具待拆分,brand_watchlist 品牌名 → TP&MIX-ways 数据集品牌值 映射工具。,2,5
+workspace/utils/business.py,支持,业务规则与工具待拆分,业务定义工具函数,3,13
+workspace/utils/business_definition.py,支持,业务规则与工具待拆分,读取共享业务定义。,1,7
+workspace/utils/config_semantics.py,支持,业务规则与工具待拆分,config_semantics 业务定义表加载器。,1,8
+workspace/utils/data_loader.py,Data,读取支持,workspace 数据加载工具 — 共享 order_data 加载入口。,3,7
+workspace/utils/ls8_interior_mix.py,支持,业务规则与工具待拆分,LS8 interior Mix using the launch lock-order and configuration definitions.,2,3
+workspace/utils/monitors/__init__.py,支持,包入口,预售/上市监控公共模块。,0,0
+workspace/utils/monitors/daily.py,支持,业务规则与工具待拆分,每日订单观察的锁单、开票和周期指标。,5,2
+workspace/utils/monitors/drive_type.py,支持,业务规则与工具待拆分,兼容入口，公共实现位于 utils.orders.drive_type。,1,1
+workspace/utils/monitors/freshness.py,支持,业务规则与工具待拆分,order_data 新鲜度 gate — 以「数据刷新时间」判断数据是否可用。,2,4
+workspace/utils/monitors/launch.py,支持,业务规则与工具待拆分,上市锁单监控 — 泛化 compute + 飞书卡片。,5,13
+workspace/utils/monitors/order_filter.py,支持,业务规则与工具待拆分,兼容入口，公共实现位于 utils.orders.filters。,1,10
+workspace/utils/monitors/phase.py,支持,业务规则与工具待拆分,预售/上市阶段判定 — 全部口径来自 shared/schema/business_definition.json。,2,23
+workspace/utils/monitors/presale.py,支持,业务规则与工具待拆分,预售小订监控 — 泛化 compute + 飞书卡片。,4,4
+workspace/utils/monitors/presenters/daily.py,支持,业务规则与工具待拆分,每日订单观察的终端、飞书卡片和多维表展示。,0,2
+workspace/utils/monitors/series_group.py,支持,业务规则与工具待拆分,兼容入口，公共实现位于 utils.orders.classification。,1,21
+workspace/utils/orders/__init__.py,支持,包入口,跨脚本复用的订单业务口径。,0,0
+workspace/utils/orders/classification.py,支持,业务规则与工具待拆分,series_group_logic 统一入口。,2,11
+workspace/utils/orders/drive_type.py,支持,业务规则与工具待拆分,drive_type_logic 统一入口。,2,1
+workspace/utils/orders/filters.py,支持,业务规则与工具待拆分,监控测试单过滤 — 排除预埋/测试订单。,0,7
+workspace/utils/orders/monthly_lock.py,支持,业务规则与工具待拆分,月度锁单口径核心（CDGMix 报告与 Vehicle Analytics 共用同一口径）。,5,1
+workspace/utils/paths.py,支持,业务规则与工具待拆分,workspace — 路径工具模块,2,41
+workspace/utils/plotly_theme.py,支持,业务规则与工具待拆分,mashang-service Plotly 图表主题 — 统一视觉组件库,0,20
+workspace/utils/regions.py,支持,业务规则与工具待拆分,大区架构归一工具函数,2,5
+workspace/utils/result_contract.py,治理,索引、计划或执行契约,Result Contract — 统一脚本执行结果协议,0,37
+workspace/utils/snapshot_query.py,治理,索引、计划或执行契约,Read-only CLI conventions for managed Service queries.,2,5
+workspace/utils/watchlist_brand_common.py,支持,业务规则与工具待拆分,watchlist 品牌分析公共数据加载。,4,4

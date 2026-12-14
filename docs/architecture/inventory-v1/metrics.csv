@@ -1,0 +1,33 @@
+﻿类别,指标,数据集,字段,聚合配置,时间字段,别名
+metrics,锁单量,order_data,order_number,count,lock_time,订单锁单 / 锁单 / 锁单数 / 锁单量
+metrics,交付数,order_data,order_number,count,delivery_date,交付 / 交付数量 / 交付量
+metrics,开票数,order_data,order_number,count,invoice_upload_time,开票 / 开票数量 / 开票量
+metrics,小订数,order_data,order_number,count,intention_payment_time,小订 / 小订量 / 意向金 / 意向金订单
+metrics,大定数,order_data,order_number,count,deposit_payment_time,大定 / 大定量 / 定金 / 定金订单
+metrics,平均开票价格,order_data,invoice_amount,mean,invoice_upload_time,均价 / 平均开票金额 / 开票均价
+metrics,开票金额,order_data,invoice_amount,sum,invoice_upload_time,开票总额 / 总开票金额
+metrics,在营门店数,order_data,store_name,count,order_create_date,在营门店 / 活跃门店数 / 营业门店数
+metrics,留存小订数,order_data,order_number,count,intention_payment_time,留存小订 / 留存意向金订单
+metrics,留存小订转化率,order_data,order_number,count,intention_payment_time,留存小订转化 / 留存转化率
+metrics,待开票未退订锁单数,order_data,order_number,count,lock_time,open_locked_orders / 待开票有效锁单数 / 锁单未开票未退订 / 锁单留存
+metrics,有效锁单当量,order_data,order_number,count,lock_time,ELOE / effective_locked_orders / 有效Backlog当量 / 有效待交付当量
+metrics,复购锁单数,order_data,order_number,count,lock_time,复购
+metrics,复购率,order_data,order_number,count,lock_time,复购占比 / 老车主复购率
+metrics,下发线索数,assign_data,下发线索数,sum,Assign Time 年/月/日,总线索数 / 线索总数 / 线索量
+metrics,下发线索数（门店）,assign_data,下发线索数 (门店),sum,Assign Time 年/月/日,门店线索 / 门店线索数
+metrics,下发线索当日试驾数,assign_data,下发线索当日试驾数,sum,Assign Time 年/月/日,当日试驾 / 当日试驾数
+metrics,下发线索7日锁单数,assign_data,下发线索 7 日锁单数,sum,Assign Time 年/月/日,7日锁单 / 七日锁单数
+metrics,下发线索30日锁单数,assign_data,下发线索 30 日锁单数,sum,Assign Time 年/月/日,30日锁单 / 三十日锁单数
+metrics,下发线索当日锁单数（门店）,assign_data,下发线索当日锁单数 (门店),sum,Assign Time 年/月/日,门店当日锁单数
+metrics,下发门店数,assign_data,下发门店数,sum,Assign Time 年/月/日,门店下发数
+metrics,订单计数,order_data,order_number,count,order_create_date,总订单数 / 订单数 / 订单数量
+metrics,购车人年龄,order_data,buyer_age,mean,lock_time,订单年龄 / 订单用户年龄
+metrics,车主年龄,order_data,owner_age,mean,lock_time,车主年龄
+metrics,下发线索转化率,assign_data,下发线索数,sum,Assign Time 年/月/日,线索转化率 / 线索转换率
+metrics,下发线索加权锁单率,assign_data,下发线索数,sum,Assign Time 年/月/日,加权锁单率 / 线索加权锁单率
+metrics,预测锁单数,assign_data,下发线索数,sum,Assign Time 年/月/日,Lead Maturity Forecast Locks / 成熟度预测锁单数 / 预测锁单
+metrics,店均锁单数,order_data,order_number,count,lock_time,平均店锁单 / 店均锁单
+metrics,年龄代际分布,order_data,owner_age,count,lock_time,代际分布 / 年龄分布 / 年龄段分布
+metrics,城市线级分布,order_data,license_city,count,lock_time,城市分布 / 城市等级分布 / 线级分布
+metrics,省份TopK占比,order_data,license_city,count,lock_time,省份Top / 省份占比 / 省份集中度
+derived_metrics,下发线索至锁单时间间隔（天）,order_data,first_assign_lock_time,mean,lock_time,下发至锁单天数 / 线索转锁单天数

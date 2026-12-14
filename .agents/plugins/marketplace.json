@@ -1,0 +1,12 @@
+{
+  "name": "mashang-service",
+  "interface": {"displayName": "Mashang Service"},
+  "plugins": [
+    {
+      "name": "automotive-order-analysis",
+      "source": {"source": "local", "path": "./plugins/automotive-order-analysis"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Productivity"
+    }
+  ]
+}

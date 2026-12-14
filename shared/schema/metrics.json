@@ -4,6 +4,7 @@
       "dataset": "order_data",
       "field": "order_number",
       "agg": "count",
+      "distinct_by": ["order_number"],
       "time_field": "lock_time",
       "aliases": ["锁单数", "锁单", "订单锁单", "锁单量"],
       "group": "订单分析",
@@ -315,6 +316,7 @@
   "derived_metrics": {
     "下发线索至锁单时间间隔（天）": {
       "field": "first_assign_lock_time",
+      "source_fields": ["lock_time", "first_assign_time"],
       "dataset": "order_data",
       "agg": "mean",
       "time_field": "lock_time",

@@ -1,0 +1,17 @@
+﻿数据集,名称,位置,必需,更新步骤,关键字段,时间候选,指标声明,算子声明
+order_data,订单数据,dataset/order_data.parquet,True,1,lock_time / order_number,deposit_payment_time / intention_payment_time / lock_time / order_create_date,下发线索至锁单时间间隔（天） / 交付数 / 在营门店数 / 城市线级分布 / 复购率 / 复购锁单数 / 大定数 / 小订数 / 平均开票价格 / 年龄代际分布 / 店均锁单数 / 开票数 / 开票金额 / 待开票未退订锁单数 / 有效锁单当量 / 留存小订数 / 留存小订转化率 / 省份TopK占比 / 订单计数 / 购车人年龄 / 车主年龄 / 锁单量,active_store / age_cohort / atp / city_tier / effective_locked_orders / province_topk / repurchase / retained_intention / retained_intention_conversion / store_avg_lock
+config_attribute,选配信息,dataset/config_attribute.parquet,True,2,Attribute / Order Number,,,
+order_phone_map,订单-手机号映射（哈希）,dataset/order_phone_map.parquet,False,2,order_number,,,
+assign_data,下发线索,dataset/assign_data.csv,True,3,Assign Time 年/月/日,Assign Time 年/月/日,下发线索30日锁单数 / 下发线索7日锁单数 / 下发线索加权锁单率 / 下发线索当日试驾数 / 下发线索当日锁单数（门店） / 下发线索数 / 下发线索数（门店） / 下发线索转化率 / 下发门店数 / 预测锁单数,assign_conversion / mature_lock_prediction / weighted_lead_conversion
+test_drive_data,试驾数据,dataset/test_drive_data.csv,False,3,,create_date 年/月/日,,
+lock_attribution,锁单归因,dataset/lock_attribution_data.parquet,False,3,,lc_order_lock_time_min,,
+delivery_inventory,交付-库存,dataset/delivery_inventory.parquet,False,4,,attribute_dealer_date,,
+store_info,门店主数据,仓库外 STORE_INFO_CSV,False,5,,,,
+store_daily_leads,每日下发线索（by门店）,dataset/store_daily_leads.csv,False,6,,日期,,
+competition_pk_weekly,竞争 PK 正反向排名（周度）,dataset/competition_pk_weekly.csv,False,manual,Week / series / 车系,Week,,
+tp_mix_brand_monthly,TP&MIX-ways brand_monthly,dataset/TP&MIX-ways/parquet/brand_monthly.parquet,False,tp_mix,,date_month,,
+tp_mix_geo_monthly,TP&MIX-ways geo_monthly,dataset/TP&MIX-ways/parquet/geo_monthly.parquet,False,tp_mix,,date_month,,
+tp_mix_market_energy_monthly,TP&MIX-ways market_energy_monthly,dataset/TP&MIX-ways/parquet/market_energy_monthly.parquet,False,tp_mix,,date_month,,
+tp_mix_model_monthly,TP&MIX-ways model_monthly,dataset/TP&MIX-ways/parquet/model_monthly.parquet,False,tp_mix,,date_month,,
+tp_mix_price_segment_monthly,TP&MIX-ways price_segment_monthly,dataset/TP&MIX-ways/parquet/price_segment_monthly.parquet,False,tp_mix,,date_month,,
+tp_mix_product_segment_monthly,TP&MIX-ways product_segment_monthly,dataset/TP&MIX-ways/parquet/product_segment_monthly.parquet,False,tp_mix,,date_month,,

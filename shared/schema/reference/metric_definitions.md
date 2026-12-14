@@ -2,7 +2,7 @@
 
 > 权威来源: `shared/schema/metrics.json`、`shared/schema/business_definition.json`、`shared/operators/registry.json`
 > 本文是语义视图：口径变更先改 schema，再同步本文。
-> 数据字典: `python workspace/utility_scripts/data_dictionary.py`
+> [数据字典](../../../docs/共享规范/data_dictionary.md) · 按指标查来源与口径 `.venv/bin/python workspace/utility_scripts/data_dictionary.py --metric 锁单 --format json`
 
 ## 计数类指标
 

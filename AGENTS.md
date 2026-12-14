@@ -13,7 +13,9 @@ mashang-service 根目录是 **Agent Harness / service 宿主层**，承载以�
 - `.env` / `.venv/` — 本地环境
 - `dataset/` — 共享数据入口
 - `shared/` — 共享 operator/schema
-- 根 `AGENTS.md` / `README.md` — 项目级入口
+- 根 [README.md](README.md) — 项目定位与使用说明
+- 根 `AGENTS.md` — Agent 工作规范与约束
+- 根 [ASSETS.md](ASSETS.md) — 生产资料导航与使用契约
 - `docs/` — 统一业务手册与项目文档
 - `.opencode/skills/` — 统一项目 Skills
 
@@ -91,6 +93,8 @@ mashang-service 是一个**汽车业务数据分析项目**，包含以下分支
 其余原则详见 `workspace/AGENTS.md`。
 
 ## 业务分析工作原则
+
+开展业务研究前先查 [ASSETS.md](ASSETS.md)，定位可复用的数据、知识、技能、算子、连接器和插件，再按下列原则核对原始定义与授权范围。
 
 1. **优先阅读 docs**：根 `docs/` 目录下的文档是首要参考资料，包含业务术语、指标口径、车型映射、时间规则、分析范式、追问规则。
 2. **优先复用脚本**：`workspace/business_scripts/`（runtime）、`research_scripts/`（research）、`utility_scripts/`（utility）已有脚本，新需求优先基于现有脚本扩展。根 `scripts/` 仍承载上险数据构建和正式文档渲染等既有入口。新增日常分析脚本放在 workspace 对应目录。

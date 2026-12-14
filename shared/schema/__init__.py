@@ -14,8 +14,12 @@ class MetricRegistry:
             self._raw = json.load(f)
         self._build_index()
 
+    def definitions(self) -> dict[str, dict]:
+        """All named definitions including derived metrics. Legacy name lists stay unchanged."""
+        return self._raw.get("metrics", {}) | self._raw.get("derived_metrics", {})
+
     def _build_index(self):
-        metrics = self._raw.get("metrics", {})
+        metrics = self.definitions()
         for name, cfg in metrics.items():
             self._alias_to_canonical[name] = name
             for alias in cfg.get("aliases", []):
@@ -28,8 +32,8 @@ class MetricRegistry:
     def get(self, name_or_alias: str) -> dict | None:
         canonical = self.resolve(name_or_alias)
         if canonical:
-            return self._raw.get("metrics", {}).get(canonical)
-        return self._raw.get("derived_metrics", {}).get(name_or_alias)
+            return self.definitions().get(canonical)
+        return None
 
     def match_by_query(self, query: str) -> list[tuple[str, dict]]:
         metrics = self._raw.get("metrics", {})
@@ -120,7 +124,8 @@ class MetricRegistry:
                 aliases = cfg.get("aliases", [])
                 alias_str = f" (别名: {'/'.join(aliases[:3])})" if aliases else ""
                 mtype = cfg.get("type", "")
-                lines.append(f"- **{mname}**{alias_str} — {cfg.get('dataset')}.{cfg.get('field')} [{cfg.get('agg')}]{' [算子]' if mtype == 'operator' else ''}")
+                agg = "count_distinct" if cfg.get("distinct_by") else cfg.get("agg")
+                lines.append(f"- **{mname}**{alias_str} — {cfg.get('dataset')}.{cfg.get('field')} [{agg}]{' [算子]' if mtype == 'operator' else ''}")
         return "\n".join(lines) + "\n"
 
     def to_metric_defaults_md(self) -> str:
@@ -130,7 +135,7 @@ class MetricRegistry:
             if cfg.get("type") == "operator":
                 continue
             field = cfg.get("field")
-            agg = cfg.get("agg")
+            agg = "count_distinct" if cfg.get("distinct_by") else cfg.get("agg")
             time_field = cfg.get("time_field")
             aliases = cfg.get("aliases", [])
             alias_str = f" (别名: {'/'.join(aliases[:3])})" if aliases else ""

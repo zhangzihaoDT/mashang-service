@@ -1,0 +1,11 @@
+{
+  "name": "automotive-order-analysis",
+  "version": "0.1.0",
+  "description": "在 mashang-service 中只读分析汽车订单、锁单结构和上市表现。",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "订单与锁单分析",
+    "shortDescription": "核对新增订单与锁单，解释车型、城市和上市表现。",
+    "defaultPrompt": ["比较 LS8 最近两个完整自然周的锁单，哪些城市贡献了变化？"]
+  }
+}

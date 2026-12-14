@@ -1,0 +1,50 @@
+﻿类型,ID,名称,入口或实现,状态或数据集
+Job,auto-market-overview,全国市场销量、同比、渗透率,jobs.automotive_sales,仅声明
+Job,auto-brand-sales,指定品牌销量,jobs.automotive_sales,仅声明
+Job,auto-brand-breakdown,品牌分车型销量组成,jobs.automotive_sales,仅声明
+Job,auto-model-sales,指定车型销量,jobs.automotive_sales,仅声明
+Job,auto-model-energy-sales,指定车型分动力销量,jobs.automotive_sales,仅声明
+Job,auto-model-ranking,车型销量排名,jobs.automotive_sales,仅声明
+Job,auto-brand-ranking,品牌销量排名,jobs.automotive_sales,仅声明
+Job,auto-geo-sales,区域市场销量,jobs.automotive_sales,仅声明
+Job,auto-price-segment,价格带市场结构,jobs.automotive_sales,仅声明
+Job,auto-product-segment,产品细分市场结构,jobs.automotive_sales,仅声明
+Job,auto-sales-trend,按主题查询月度销量趋势,jobs.automotive_sales,仅声明
+Job,auto-dataset-status,数据覆盖时间与可用性,jobs.automotive_sales,仅声明
+Job,cpca-market-retail-poster,全国乘用车市场零售简报海报,workspace.business_scripts.cpca_market_retail_poster,仅声明
+Job,daily_lock_count,Daily Lock Count,workspace/business_scripts/daily_lock_count.py,仅声明
+Job,data_refresh_daily,Data refresh daily + status,jobs.production,仅声明
+Job,data_refresh_tableau_hs,Tableau HS refresh + status,jobs.production,仅声明
+Job,data_refresh_order_data,Refresh order_data + status,jobs.production,仅声明
+Job,data_refresh_assign_data,Refresh assign_data + status,jobs.production,仅声明
+Job,data_refresh_config_attribute,Refresh config_attribute + status,jobs.production,仅声明
+Job,data_refresh_lock_attribution,Refresh lock_attribution + status,jobs.production,仅声明
+Job,update_tp_and_mix_ways_dataset,Refresh and verify TP&MIX-ways,jobs.production,仅声明
+Job,data_refresh_delivery_inventory,Refresh delivery_inventory + status,jobs.production,仅声明
+Job,data_refresh_test_drive_data,Refresh test_drive_data + status,jobs.production,仅声明
+Capability,daily_lock_count,每日锁单数统计,workspace/business_scripts/daily_lock_count.py,active
+Capability,lock_by_model,锁单车型结构分析,workspace/business_scripts/lock_by_model.py,active
+Capability,lock_city_distribution,锁单城市分布分析,workspace/business_scripts/lock_city_distribution.py,active
+Capability,assign_conversion_analysis,下发线索转化率分析,workspace/business_scripts/assign_conversion_analysis.py,active
+Capability,attribute_penetration_report,配置渗透率分析,workspace/business_scripts/attribute_penetration_report.py,active
+Capability,atp_price_report,ATP 价格月报,workspace/business_scripts/atp_price_report.py,active
+Capability,cohort_forecast,Cohort 锁单预测,workspace/research_scripts/cohort_forecast.py,active
+Capability,lock_predict_backtest,锁单预测回测,workspace/research_scripts/lock_predict_backtest.py,active
+Capability,release_curve_analysis,锁单释放曲线分析,workspace/research_scripts/release_curve_analysis.py,active
+Capability,lock_attribution_analysis,锁单归因分析 / 对比分析,workspace/research_scripts/lock_attribution_analysis.py,active
+Capability,data_dictionary,数据字典生成,workspace/utility_scripts/data_dictionary.py,active
+Capability,voc_theme_analysis,VOC 主题分析,workspace/utility_scripts/voc_theme_analysis.py,experimental
+Capability,current_state_diagnosis,当前业务状态排查（库存 × Backlog × 风险暴露）,workspace/business_scripts/current_state_diagnosis.py,active
+Operator,active_store,在营门店,shared/operators/active_store.py,order_data
+Operator,retained_intention,留存小订,shared/operators/retained_intention.py,order_data
+Operator,retained_intention_conversion,留存小订转化率,shared/operators/retained_intention.py,order_data
+Operator,age_cohort,年龄代际分布,shared/operators/age_cohort.py,order_data
+Operator,city_tier,城市线级分布,shared/operators/city_tier.py,order_data
+Operator,province_topk,省份TopK占比,shared/operators/province_topk.py,order_data
+Operator,store_avg_lock,店均锁单数,shared/operators/store_avg_lock.py,order_data
+Operator,assign_conversion,下发线索转化率,shared/operators/assign_conversion.py,assign_data
+Operator,weighted_lead_conversion,下发线索加权锁单率,shared/operators/weighted_lead_conversion.py,assign_data
+Operator,mature_lock_prediction,预测锁单数,shared/operators/mature_lock_prediction.py,assign_data
+Operator,atp,开票均价分析,shared/operators/atp_analysis.py,order_data
+Operator,effective_locked_orders,有效锁单当量 (ELOE),shared/operators/effective_locked_orders.py,order_data
+Operator,repurchase,复购 / 老车主拆分,shared/operators/repurchase.py,order_data

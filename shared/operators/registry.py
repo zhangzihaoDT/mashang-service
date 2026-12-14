@@ -17,9 +17,9 @@ from operators.effective_locked_orders import run_effective_locked_orders_operat
 from operators.repurchase import run_repurchase_operator
 from operators.series_group_logic import apply_series_group_logic
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-_REGISTRY_FILE = REPO_ROOT / "operators" / "registry.json"
-_CATALOG_FILE = REPO_ROOT / "operators" / "operator_catalog.json"
+SHARED_ROOT = Path(__file__).resolve().parents[1]
+_REGISTRY_FILE = SHARED_ROOT / "operators" / "registry.json"
+_CATALOG_FILE = SHARED_ROOT / "operators" / "operator_catalog.json"
 
 
 def _load_registry() -> dict:
@@ -186,7 +186,7 @@ def _resolve_operator_params(intent: str, plan: dict, user_query: str, query_too
 
 
 def _load_business_definition(df, plan) -> dict:
-    bdef_path = REPO_ROOT / "shared" / "schema" / "business_definition.json"
+    bdef_path = SHARED_ROOT / "schema" / "business_definition.json"
     bdef = {}
     try:
         bdef = json.loads(bdef_path.read_text(encoding="utf-8")) if bdef_path.exists() else {}

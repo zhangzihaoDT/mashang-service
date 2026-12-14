@@ -3,9 +3,9 @@
 数据字典生成 — 扫描目录下的数据文件，输出字段级元信息
 
 用法:
-    python scripts/data_dictionary.py                                             # 默认扫描 dataset/
-    python scripts/data_dictionary.py --input dataset --output outputs/tables/data_dictionary.csv
-    python scripts/data_dictionary.py --format json --output outputs/tables/
+    python workspace/utility_scripts/data_dictionary.py                                             # 默认扫描 dataset/
+    python workspace/utility_scripts/data_dictionary.py --input dataset --output outputs/tables/data_dictionary.csv
+    python workspace/utility_scripts/data_dictionary.py --format json --output outputs/tables/
 
 说明:
     - 支持 .parquet / .csv / .xlsx / .json 格式
@@ -45,7 +45,23 @@ def parse_args():
                         help="输出格式 (默认 terminal)")
     parser.add_argument("--max-sample", type=int, default=1000,
                         help="大文件最多读取的行数 (默认 1000)")
-    return parser.parse_args()
+    parser.add_argument("--semantics", action="store_true", help="只读查询登记数据集与指标口径")
+    parser.add_argument("--dataset", help="限定数据集 ID（自动启用语义模式）")
+    parser.add_argument("--metric", help="指标名或精确别名（自动启用语义模式）")
+    parser.add_argument("--check-schema", action="store_true", help="仅核对登记表头与声明字段")
+    parser.add_argument("--knowledge", choices=["all", "entity", "metric", "rule", "methodology", "insight"],
+                        help="查询业务知识。all 跨类检索，默认列出所选类别")
+    parser.add_argument("--query", help="知识名称、别名或关键词，例如 LS6 T1、锁单、上市节奏")
+    args = parser.parse_args()
+    if args.query is not None and not args.knowledge:
+        args.knowledge = "all"
+    if args.dataset is not None or args.metric is not None or args.check_schema:
+        args.semantics = True
+    if args.knowledge and args.semantics:
+        parser.error("知识查询用 --query，不能与数据集筛选或表头检查混用")
+    if (args.semantics or args.knowledge) and (args.format == "csv" or args.input != "dataset" or args.output != _DEFAULT_OUTPUT):
+        parser.error("语义查询只支持登记数据集及 terminal/json 标准输出")
+    return args
 
 
 SUPPORTED_EXTS = {".parquet", ".csv", ".xlsx", ".json"}
@@ -124,6 +140,12 @@ def build_dictionary(input_dir: Path, max_sample: int) -> list[dict]:
 
 def main():
     args = parse_args()
+    if args.knowledge:
+        from workspace.utils.business_knowledge import run
+        raise SystemExit(run(args))
+    if args.semantics:
+        from workspace.utils.data_semantics import run
+        raise SystemExit(run(args))
     input_dir = (REPO_ROOT / args.input).resolve()
     out_dir = Path(args.output)
     if not out_dir.is_absolute():

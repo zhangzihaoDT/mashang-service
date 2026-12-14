@@ -11,7 +11,7 @@
 | 开发业务脚本、维护共享算子或 OCR 等通用工具 | [工作区规则](workspace/AGENTS.md) · [共享层](shared/README.md) · [基础能力](capabilities/README.md) |
 | 观察工信部拟上市车型与 TIPMIX 匹配数据 | [MIIT Monitor](apps/MIIT_Monitor/README.md) |
 
-**统一资料入口**　[文档索引](docs/README.md) · [Agent Skills](.opencode/skills/README.md)。
+**研究前导航**　[ASSETS.md](ASSETS.md) 介绍可用的生产资料及使用契约。[AGENTS.md](AGENTS.md) 说明 Agent 工作规范与授权边界。
 
 **结果位置**　日常分析表、图、报告分别交付到 `workspace/outputs/{tables,charts,reports}/`。终端查询直接返回结果；DSH 只读查询使用工单指定的临时文件。
 
