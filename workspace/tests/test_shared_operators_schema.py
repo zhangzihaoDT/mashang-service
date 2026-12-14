@@ -58,8 +58,8 @@ def test_legacy_runtime_retired():
     assert not (_PRJ_DIR / "mashang_runtime").exists()
 
 
-def test_root_no_operators():
-    assert not (_PRJ_DIR / "operators").exists()
+def test_legacy_operator_path_resolves_to_canonical_package():
+    assert (_PRJ_DIR / "shared/operators").resolve() == _PRJ_DIR / "operators"
 
 
 def test_root_no_schema():
