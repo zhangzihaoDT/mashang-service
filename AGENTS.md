@@ -16,7 +16,7 @@ mashang-service 根目录是 **Agent Harness / service 宿主层**，承载以�
 - `.opencode/`、`opencode.jsonc`、MCP 配置 — OpenCode / MCP 能力
 - `.env` / `.venv/` — 本地环境
 - `dataset/` — 共享数据入口
-- `shared/` — 共享 operator/schema
+- `shared/` — 共享定义、读取支撑与兼容入口
 - 根 [README.md](README.md) — 项目定位与使用说明
 - 根 `AGENTS.md` — Agent 工作规范与约束
 - 根 [ASSETS.md](ASSETS.md) — 生产资料导航与使用契约
@@ -45,7 +45,7 @@ mashang-service 是一个**汽车业务数据分析项目**，包含以下分支
 |------|------|------|
 | **Jobs** | `jobs/` | 确定性执行契约层：声明式 job + 参数白名单 + 固定执行入口 + 状态/摘要/artifact 契约（供 DSH-superagent 等明确授权的调用方使用） |
 | **Workspace** | `workspace/` | **Daily Business Analytics Workspace** —— 日常业务分析工具箱（research → business → eval） |
-| **Shared** | `shared/` | Semantic Foundation —— 共享 operator/schema 层（非默认工作区） |
+| **Shared** | `shared/` | 共享 JSON 定义和兼容入口 |
 | **Base Capabilities** | `capabilities/` | 领域无关基础能力层（OCR/Search/Notify/Static Web Publishing 等），与日常业务分析能力平级，供 workspace / jobs / 独立研究仓库复用 |
 
 > `mashang_runtime/`（legacy frozen Runtime）、`mashang_runtime_v2/`（NL 问数 Runtime）及 mashang-Hub 均已退役。
@@ -59,7 +59,7 @@ mashang-service 是一个**汽车业务数据分析项目**，包含以下分支
 - `.env` — 环境变量
 - `.venv/` — Python 虚拟环境
 - `requirements.txt` — 依赖
-- `shared/` — 共享 operator/schema
+- `shared/` — 共享定义、读取支撑与兼容入口
 
 **核心数据集**：
 - `dataset/order_data.parquet` — 订单主表（含锁单、交付、开票、退订等时间戳）
@@ -78,7 +78,7 @@ mashang-service 是一个**汽车业务数据分析项目**，包含以下分支
 ## 工作原则
 
 1. **新分析能力**：优先进入 `workspace/`
-2. **运行时分层**：`mashang_runtime/`、`mashang_runtime_v2/` 与 mashang-Hub 均已退役；Hub Worker 已停止，Hub → Worker → OpenCode 链路失效。当前外部业务任务入口为 DSH-superagent + 自建飞书应用；OpenCode 是独立的开发、维护及研究入口。Service 保留业务能力 + 确定性 `jobs/` contract，operators/schema 的 canonical 位置是 `shared/`。
+2. **运行时分层**：`mashang_runtime/`、`mashang_runtime_v2/` 与 mashang-Hub 均已退役；Hub Worker 已停止，Hub → Worker → OpenCode 链路失效。当前外部业务任务入口为 DSH-superagent + 自建飞书应用；OpenCode 是独立的开发、维护及研究入口。Service 保留业务能力 + 确定性 `jobs/` contract，算子源位于 `operators/`，受管 JSON 定义仍位于 `shared/schema/`。
 3. **不要移动 `dataset/` `.env` `.venv/`**
 4. **不要在 `jobs/` 中做临时分析**（jobs 只承接确定性执行契约）
 5. **不要在 workspace 中引入破坏 `jobs/` 契约的改动**
@@ -89,7 +89,7 @@ mashang-service 是一个**汽车业务数据分析项目**，包含以下分支
 10. **验证范围必须与改动范围匹配**：改动后先 `make verify-scope` 解析本次改动的最小验证范围，再 `make verify` 执行。**scope 外失败不算本次回归**；扩大范围必须显式（`make verify-all` / `--include`），不得把「充分验证」等价成「跑全量 pytest / `make ci`」。契约见 `.opencode/verification/README.md`。
     同一份代码的相同检查只执行一次，不要在 `make verify` 前单独重复运行它包含的 pytest。存在其他任务的未提交改动时，两步都用 `VERIFY_CHANGED="本次修改的文件路径列表"` 限定范围。
 11. **资产沉淀**：按事实、定义、经验、专有计算、外部连接及交付需求分别评估复用价值。受控对外执行由 `jobs/` 承担，沿用既有授权。
-12. **`shared/` 边界**：共享 operator/schema 层，不应随意修改。如修改需说明影响范围，并同步相关测试。
+12. **`shared/` 边界**：保留共享 JSON 定义、数据读取支撑与旧算子路径兼容。如修改需说明影响范围，并同步相关测试。
 13. **MCP 边界**：MCP 能力由根目录统一提供（`.opencode/` / `opencode.jsonc`），workspace 只消费能力。飞书文件暂存于 `.local/downloads/feishu/`，通用浏览器采集文件暂存于 `.local/downloads/browser/`。不得将本地 profile、cookies、API key 或下载的原始数据提交进仓库。
 14. **`capabilities/` 边界**：Base Capabilities 是领域无关基础能力层。新基础能力先以 `capabilities/ocr/` 为样板归位并自描述（接口 + provider + mock + tests + 消费方记录）；不要在 capabilities/ 中写入业务规则或领域解析逻辑。OCR 已从历史根 `ocr/` 迁移至此（namespace `capabilities.ocr`）。
 15. **能力引用口径**：领域无关原语（OCR/检索/抓取/渲染/通知等）若未来复用于多个上层，优先沉淀到 `capabilities/`，而非内嵌在各独立研究仓库 / 模块中复制实现。
@@ -339,7 +339,7 @@ mashang-service/
 ├── dataset/               ← 共享原始数据
 ├── requirements.txt       ← 共享依赖
 ├── docs/                  ← 项目文档与业务手册
-├── shared/        ← 共享 operator/schema（非默认工作区）
+├── shared/        ← 共享定义、读取支撑与兼容入口
 │
 ├── jobs/                  ← 确定性执行契约层（供 DSH-superagent 等授权调用方使用）
 │   └── README.md          ← jobs 说明

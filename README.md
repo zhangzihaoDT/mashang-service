@@ -578,7 +578,7 @@ jobs 只做声明、校验、执行与结果契约，不做 NL 路由 / 会话 /
 ## 2.4 Legacy Runtime（已退役）
 
 旧 `mashang_runtime/`（legacy frozen）与 `mashang_runtime_v2/`（NL 问数 Runtime）均已**退役移除**。
-operators/schema 的 canonical 版本一直在 `shared/`；确定性的 service job 能力已收敛到根目录 `jobs/`。
+共享算子位于 `operators/`，受管 JSON 定义位于 `shared/schema/`，确定性执行入口位于 `jobs/`。
 
 ---
 
@@ -846,7 +846,7 @@ shared/
 └── loaders/       # dataset loaders (TP&MIX-ways 等)
 ```
 
-`shared/` 中的 operators 是 canonical 版本（旧 Runtime 副本已随 `mashang_runtime/` 退役移除）。
+根 `operators/` 维护权威实现，`shared/operators` 保留兼容路径。
 
 ---
 
