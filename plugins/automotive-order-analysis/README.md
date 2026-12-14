@@ -7,7 +7,7 @@ codex plugin marketplace add "$PWD"
 codex plugin add automotive-order-analysis@mashang-service
 ```
 
-在本仓库新会话中使用 **订单与锁单分析**。也可直接指定 [order-analysis](skills/order-analysis/SKILL.md) 试用。插件通过 [入口说明](skills/order-analysis/references.md) 引用数据、知识、代际算子和受控刷新连接器，仅使用本地读取路径。安装清单负责 Codex 发现，无常驻服务。
+在本仓库新会话中使用 **订单与锁单分析**。也可直接指定 [order-analysis](skills/order-analysis/SKILL.md) 试用。插件通过 [入口说明](skills/order-analysis/references.md) 引用数据、知识、代际算子和受控刷新连接器，仅使用本地读取路径。技能编辑源位于 [skills/order-analysis](../../skills/order-analysis/SKILL.md)。仓内插件和 OpenCode 使用同一来源。安装清单负责 Codex 发现，无常驻服务。
 
 ## 试用问题与验收
 

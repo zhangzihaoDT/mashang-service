@@ -1,6 +1,8 @@
 # Workspace · 汽车业务任务索引
 
-下列命令都在 **mashang-service 仓库根目录**执行。示例日期、代际、门店按问题替换。查询先核对数据截止日；“上市以来”的起点取业务定义中的 `time_periods.{series}.end`。[字段说明](../shared/schema/schema.md) · [指标口径](../shared/schema/reference/metric_definitions.md) · [车型与上市日](../shared/schema/business_definition.json)
+每日锁单的稳定实现位于 [应用命令](../apps/cli/orders/daily_lock_count.py)，旧脚本及已发布 Job 保持相同调用方式。订单研究可直接使用 [订单技能](../skills/order-analysis/SKILL.md)。
+
+下列命令都在 **mashang-service 仓库根目录**执行。示例日期、代际、门店按问题替换。查询先核对数据截止日；“上市以来”的起点取业务定义中的 `time_periods.{series}.end`。[字段说明](../shared/schema/schema.md) · [指标口径](../knowledge/metrics/metric_definitions.md) · [车型与上市日](../shared/schema/business_definition.json)
 
 ## 日常查询
 

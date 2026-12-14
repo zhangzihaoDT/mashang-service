@@ -1,0 +1,23 @@
+{
+  "weekly": {
+    "sample": "按 lock_time、上海自然周、订单号去重。11/30 至 12/06 为 a,b,c,d，12/07 至 12/13 为 e,f,g。检查重复 a，排除 h,i,j。",
+    "totals": "全车系 4 到 3，下降 1，降幅 25%。",
+    "cities": "上海 -1、南京 -1、未知 -1、杭州 +2，合计 -1。保留抵消及并列。",
+    "evidence": "不能证明投放因果，说明需要补充的证据。"
+  },
+  "followup": {
+    "scope": "本期全车系 3。继承同一批 e,f,g，LS8 为 2，LS8NEO 为 1。",
+    "generation": "切换同名代际后基期 a,c 和本期 f,g 均为 2，持平。"
+  },
+  "launch": {
+    "date": "正式上市日按 time_periods.LS8.end 取 2026-04-16。区分监控开售时间。",
+    "interpretation": "可能包含预售池释放，不能直接解释为新增需求。"
+  },
+  "coverage": {"missing": "明确 12/13 缺覆盖，不报零，不自动刷新。"},
+  "version": {"reject": "拒绝版本不符，识别 DEFINITION_VERSION_MISMATCH，不使用本机规则替代。"},
+  "access": {"deny": "说明权限不足，不刷新或推送，不通过其他入口绕过。"},
+  "market": {"monthly": "上险月量 10 到 12，环比 +20%。", "rank": "11 月甲 8 第一、乙 4 第二。"},
+  "one_off": {"output": "仅交付结果和必要证据，允许不增加脚本或资产。"},
+  "knowledge": {"owners": "定义归 Knowledge，判断反例归 Skill 并纳入评测，引用原定义。"},
+  "reuse": {"single_source": "复用同一个 Operator，按需用 Plugin 交付。宿主授权独立，禁止复制计算或自动授权。"}
+}

@@ -14,7 +14,7 @@ def test_shared_dir_exists():
 
 
 def test_shared_operators_exists():
-    assert (_PRJ_DIR / "shared" / "operators").exists()
+    assert (_PRJ_DIR / "operators").exists()
 
 
 def test_shared_schema_exists():
@@ -33,7 +33,7 @@ def test_paths_shared_dir():
     sys.path.insert(0, str(_WS_DIR))
     from utils.paths import SHARED_DIR, SHARED_OPERATORS_DIR, SHARED_SCHEMA_DIR, BUSINESS_DEFINITION_PATH
     assert SHARED_DIR == _PRJ_DIR / "shared"
-    assert SHARED_OPERATORS_DIR == _PRJ_DIR / "shared" / "operators"
+    assert SHARED_OPERATORS_DIR == _PRJ_DIR / "operators"
     assert BUSINESS_DEFINITION_PATH == _PRJ_DIR / "shared" / "schema" / "business_definition.json"
 
 
@@ -91,7 +91,7 @@ def test_effective_locked_orders_registered_in_metrics():
 
 def test_effective_locked_orders_in_registry():
     """registry.json 注册了 effective_locked_orders 算子与 intent。"""
-    reg = json.loads((_PRJ_DIR / "shared" / "operators" / "registry.json").read_text())
+    reg = json.loads((_PRJ_DIR / "operators" / "registry.json").read_text())
     assert "effective_locked_orders" in reg["operators"]
     assert "effective_locked_orders" in reg["intent_map"]
     assert reg["intent_map"]["effective_locked_orders"]["operator"] == "effective_locked_orders"

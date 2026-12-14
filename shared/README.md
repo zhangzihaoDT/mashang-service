@@ -23,7 +23,7 @@ shared/
     ├── metrics.json                Metric registry
     ├── schema.md                   Dataset field definitions
     ├── store_info_schema.json      Store/dealer master field schema
-    ├── data_path.md                Data path configuration
+    ├── data_path.md                兼容链接，定义在 data/contracts/
     └── reference/                  Human-readable semantic views (metrics/glossary/time windows/vehicle mapping)
 
 Loaders under `shared/loaders/` provide canonical access to shared data assets:

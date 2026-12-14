@@ -1,7 +1,7 @@
 """store_info_loader — 门店/经销商主数据加载与「订单门店简称 → 经销商」解析。
 
 数据源: store_info.csv（Tableau store_info_1 视图导出，路径登记于
-shared/schema/data_path.md 的『门店信息』条目）。
+data/contracts/data_path.md 的『门店信息』条目）。
 
 用途:
 - 将 order_data 的门店简称 store_name（如『合肥包河』）解析为经销商维度：
@@ -104,7 +104,7 @@ def get_store_info_schema_path() -> Path:
 
 
 def get_data_path_md() -> Path:
-    return get_service_root() / "shared" / "schema" / "data_path.md"
+    return get_service_root() / "data" / "contracts" / "data_path.md"
 
 
 def get_store_info_csv_path() -> Optional[Path]:

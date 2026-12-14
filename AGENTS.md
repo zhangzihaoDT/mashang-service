@@ -1,5 +1,9 @@
 # AGENTS.md — mashang Service Guide
 
+## V3 订单只读资产
+
+订单研究先按事实、定义、判断经验和计算定位资料。当前落点见 [数据路径契约](data/contracts/data_path.md)、[指标口径](knowledge/metrics/metric_definitions.md)、[订单技能](skills/order-analysis/SKILL.md)、[业务算子](operators/)、[飞书鉴权连接器](connectors/feishu/auth.py)及[订单插件](plugins/automotive-order-analysis/README.md)。稳定每日锁单命令位于 `apps/cli/orders/daily_lock_count.py`。已发布的旧命令继续转发。生产数据仍按现有 `dataset/` 路径读取，业务定义 JSON 和受管快照契约保持有效。工作区用于研究与孵化，交付研究可只保留结果。按有效授权操作。
+
 > **MIIT 已于 2026-10-15 迁出至独立仓库 [`mashang-miit`](../mashang-miit)**，与 mashang-service 平级。公告采集、解析、归档、车型结构化数据及其管线报告均由该仓库维护。Service 负责利用汽车行业数据开展业务分析与产品战略研究；后续通过约定的数据产物或接口消费 MIIT 数据，对接尚未实现。Service 中残留的历史分析产物不作为 MIIT 的维护入口。
 
 ## 启动位置与宿主层
@@ -84,7 +88,7 @@ mashang-service 是一个**汽车业务数据分析项目**，包含以下分支
 9. **新分析能力优先沉淀到 `workspace/business_scripts/ + workspace/research_scripts/ + docs/ + workspace/eval/`**
 10. **验证范围必须与改动范围匹配**：改动后先 `make verify-scope` 解析本次改动的最小验证范围，再 `make verify` 执行。**scope 外失败不算本次回归**；扩大范围必须显式（`make verify-all` / `--include`），不得把「充分验证」等价成「跑全量 pytest / `make ci`」。契约见 `.opencode/verification/README.md`。
     同一份代码的相同检查只执行一次，不要在 `make verify` 前单独重复运行它包含的 pytest。存在其他任务的未提交改动时，两步都用 `VERIFY_CHANGED="本次修改的文件路径列表"` 限定范围。
-11. **能力产品化路径**：workspace 中验证稳定的能力先成为 `business_scripts`，需要对外执行时再按授权注册为确定性 `jobs/` 契约，供 DSH-superagent 等明确授权的调用方使用；不要绕过 workspace 直接在 `jobs/` 或独立研究仓库中重复实现业务分析逻辑。
+11. **资产沉淀**：按事实、定义、经验、专有计算、外部连接及交付需求分别评估复用价值。受控对外执行由 `jobs/` 承担，沿用既有授权。
 12. **`shared/` 边界**：共享 operator/schema 层，不应随意修改。如修改需说明影响范围，并同步相关测试。
 13. **MCP 边界**：MCP 能力由根目录统一提供（`.opencode/` / `opencode.jsonc`），workspace 只消费能力。飞书文件暂存于 `.local/downloads/feishu/`，通用浏览器采集文件暂存于 `.local/downloads/browser/`。不得将本地 profile、cookies、API key 或下载的原始数据提交进仓库。
 14. **`capabilities/` 边界**：Base Capabilities 是领域无关基础能力层。新基础能力先以 `capabilities/ocr/` 为样板归位并自描述（接口 + provider + mock + tests + 消费方记录）；不要在 capabilities/ 中写入业务规则或领域解析逻辑。OCR 已从历史根 `ocr/` 迁移至此（namespace `capabilities.ocr`）。
@@ -94,7 +98,7 @@ mashang-service 是一个**汽车业务数据分析项目**，包含以下分支
 
 ## 业务分析工作原则
 
-开展业务研究前先查 [ASSETS.md](ASSETS.md)，定位可复用的数据、知识、技能、算子、连接器和插件，再按下列原则核对原始定义与授权范围。
+订单只读任务从本页 V3 入口发现资产。尚未迁移的领域可参考 [ASSETS.md](ASSETS.md)。核对原始定义与授权范围。
 
 1. **优先阅读 docs**：根 `docs/` 目录下的文档是首要参考资料，包含业务术语、指标口径、车型映射、时间规则、分析范式、追问规则。
 2. **优先复用脚本**：`workspace/business_scripts/`（runtime）、`research_scripts/`（research）、`utility_scripts/`（utility）已有脚本，新需求优先基于现有脚本扩展。根 `scripts/` 仍承载上险数据构建和正式文档渲染等既有入口。新增日常分析脚本放在 workspace 对应目录。
@@ -105,7 +109,7 @@ mashang-service 是一个**汽车业务数据分析项目**，包含以下分支
 5. **所有分析结果必须说明来源**：包括数据源、过滤条件、时间窗口、指标口径。
 6. **临时代码放 `scratch/` 或 `outputs/`**，稳定脚本再沉淀到 `workspace/{business_scripts,research_scripts,utility_scripts}/`。
 7. **高频能力先在 workspace 内沉淀**：高频分析路径先沉淀到 `workspace/business_scripts/`；需外部调用时再通过 `jobs/` 声明确定性契约并按 DSH-superagent 授权接入；业务代码不复制进 `jobs/`。
-8. **回答数据问题前，先看 `docs/共享规范/data_dictionary.md`、`shared/schema/schema.md` 和 `shared/schema/reference/metric_definitions.md`**，确认字段名和口径。
+8. **回答数据问题前，先看 `docs/共享规范/data_dictionary.md`、`shared/schema/schema.md` 和 `knowledge/metrics/metric_definitions.md`**，确认字段名和口径。
 9. **对标准分析问题，优先调用 `workspace/{business_scripts,research_scripts,utility_scripts}/` 下已有脚本**，不要重复造轮子。
 10. **如果脚本缺少参数，先小范围补充 CLI 参数，不要重写脚本**。
 11. **如果临时分析重复出现 2 次以上，再沉淀为 workspace 稳定脚本**。

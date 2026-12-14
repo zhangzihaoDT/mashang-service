@@ -1,5 +1,9 @@
 # AGENTS.md — workspace Guide
 
+## V3 订单只读资产
+
+订单研究先按事实、定义、判断经验和计算定位资料。当前落点见 [数据路径契约](../data/contracts/data_path.md)、[指标口径](../knowledge/metrics/metric_definitions.md)、[订单技能](../skills/order-analysis/SKILL.md)、[业务算子](../operators/)、[飞书鉴权连接器](../connectors/feishu/auth.py)及[订单插件](../plugins/automotive-order-analysis/README.md)。稳定每日锁单命令位于 `apps/cli/orders/daily_lock_count.py`。已发布的旧命令继续转发。生产数据仍按现有 `dataset/` 路径读取，业务定义 JSON 和受管快照契约保持有效。工作区用于研究与孵化，交付研究可只保留结果。按有效授权操作。
+
 > **MIIT 已于 2026-10-15 迁出至独立仓库 [`mashang-miit`](../../mashang-miit)**，与 mashang-service 平级。公告采集、解析、归档、车型结构化数据及其管线报告均由该仓库维护。Service 负责利用汽车行业数据开展业务分析与产品战略研究；后续通过约定的数据产物或接口消费 MIIT 数据，对接尚未实现。Service 中残留的历史分析产物不作为 MIIT 的维护入口。
 
 **注意：OpenCode 仍应从仓库根目录启动。** 本文件仅定义 `workspace/` 内的工作规则。
@@ -57,10 +61,10 @@ mashang-service/                   # 总项目根目录
 1. **不要修改 dataset/ 下的原始数据**
 2. **不要移动 .env 或 .venv/**
 3. **优先使用已有 business_scripts/ / research_scripts/ / utility_scripts/ 脚本**
-4. **临时分析写入 outputs/，稳定后再沉淀到 business_scripts/**
+4. **临时分析写入 outputs/**。发现复用缺口时按 V3 资产类别沉淀。
    - 不要为了占位或预想用途创建空目录；写入前复用已有目录，确需新路径时只创建最小必要目录。任务结束清除本次创建且已空的临时目录。不得清理缓存、原始数据管线或其他运行所需目录。
 5. **所有分析结果说明数据来源、时间窗口、口径**
-6. **高频能力产品化路径**：先在 workspace 内沉淀（`business_scripts/`）；需要外部调用时，再按授权注册确定性 `jobs/` 契约并由 DSH-superagent 接入；不要绕过 workspace 直接在 `jobs/` 中开发，也不把业务代码复制进 `jobs/`。
+6. **受控执行**：需要外部调用时按授权注册确定性 `jobs/` 契约，业务计算保留在同一实现源。
 7. **验证范围与改动范围匹配**：先 `make verify-scope` 解析最小验证范围，再 `make verify` 执行；scope 外失败不算本次回归，扩大范围必须显式（`make verify-all`）。契约见 `.opencode/verification/README.md`。
    - 同一份代码只执行一次 scope 内检查；不要先单独运行 pytest，再让 `make verify` 重跑相同检查。只有后续代码变化、检查失败或未解决的问题才需要重跑。
    - 工作区含其他任务的未提交改动时，两个命令均传 `VERIFY_CHANGED="本次修改的文件路径列表"`，仅纳入本次文件；默认 worktree 范围会包含所有未提交改动。

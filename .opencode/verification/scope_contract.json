@@ -12,6 +12,18 @@
     ]
   },
   "targets": {
+    "pytest:workspace/tests/test_v3_order_assets.py": {
+      "command": ["{python}", "-m", "pytest", "workspace/tests/test_v3_order_assets.py", "-q"],
+      "data_dependency": false,
+      "tier": "pytest",
+      "description": "V3 订单只读资产路径、组合和兼容验证"
+    },
+    "pytest:workspace/tests/test_cold_start.py": {
+      "command": ["{python}", "-m", "pytest", "workspace/tests/test_cold_start.py", "-q"],
+      "data_dependency": false,
+      "tier": "pytest",
+      "description": "冷启动合成样本、正确性和上下文计量"
+    },
     "harness.selftest": {
       "command": ["{python}", "-m", "pytest", ".opencode/verification/tests", "-q"],
       "data_dependency": false,
@@ -102,6 +114,27 @@
     }
   },
   "rules": [
+    {
+      "id": "v3-order-assets",
+      "match": ["workspace/utils/paths.py", "data/**", "knowledge/**", "operators/**", "connectors/**", "skills/**", "apps/cli/**", "plugins/automotive-order-analysis/**", ".opencode/skills/order-analysis", "shared/operators"],
+      "targets": ["pytest:workspace/tests/test_v3_order_assets.py"],
+      "dynamic": null,
+      "note": "V3 资产迁移与本地宿主入口"
+    },
+    {
+      "id": "cold-start",
+      "match": ["workspace/eval/cold_start.py", "workspace/eval/cases/cold_start_*.json", ".github/workflows/workspace-ci.yml"],
+      "targets": ["pytest:workspace/tests/test_cold_start.py"],
+      "dynamic": null,
+      "note": "冷启动评分规则、样例及 CI 接入"
+    },
+    {
+      "id": "workspace-ci-guidance",
+      "match": [".github/workflows/workspace-ci.yml"],
+      "targets": ["harness.selftest", "eval.ci"],
+      "dynamic": null,
+      "note": "确保工作区 CI 覆盖架构指引检查与无生产数据评测"
+    },
     {
       "id": "daily-observation",
       "match": [

@@ -4,6 +4,8 @@
 
 ## 架构规划
 
+[Agent-first 架构换代方案 V3](architecture/agent-first-architecture-migration-v3.md) · [P0 执行记录](architecture/migration-v3-p0.md)（基线、门禁与待验项）
+
 [业务生产资料全量盘点 V1](architecture/inventory-v1/README.md)（六类资产、依赖证据与核查结果）
 
 [Service 生产资料关系图与六类资产对照](architecture/service-asset-map.md)（现状盘点）
@@ -30,7 +32,7 @@
 ### 数据口径与字典
 
 - [数据字典脚本](共享规范/data_dictionary.md)
-- [核心指标](../shared/schema/reference/metric_definitions.md) · [术语](../shared/schema/reference/business_glossary.md) · [时间规则](../shared/schema/reference/time_window_rules.md) · [车型映射](../shared/schema/reference/vehicle_mapping.md)
+- [核心指标](../knowledge/metrics/metric_definitions.md) · [术语](../shared/schema/reference/business_glossary.md) · [时间规则](../shared/schema/reference/time_window_rules.md) · [车型映射](../shared/schema/reference/vehicle_mapping.md)
 - [字段级 Schema](../shared/schema/schema.md) · [指标注册表](../shared/schema/metrics.json)
 
 ### 执行与项目治理

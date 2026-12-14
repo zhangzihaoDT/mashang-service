@@ -19,13 +19,13 @@
 | `tp_and_mix_ways_schema.py` | 乘用车上险数据 6 张表的 grain / dimensions / metrics | `shared/loaders/tp_and_mix_ways_loader.py` |
 | `auto_show_calendar.json` | 国内主要车展档期（年度 / 名称 / 届次 / 起止日期 / 天数），供车展窗口相关分析引用 | 待接入；当前为纯数据契约 |
 | `schema.md` | 数据集字段级 schema（订单 / 线索 / 选配 / 库存 / 门店 / 群聊） | 人类查阅；`test_store_info_loader.py` 校验登记 |
-| `data_path.md` | 数据路径登记（行情/外部 original 文件） | `workspace/utils/paths.py`、`shared/loaders/store_info_loader.py` |
+| [data_path.md](../../data/contracts/data_path.md) | 数据路径登记（行情/外部 original 文件） | `workspace/utils/paths.py`、`shared/loaders/store_info_loader.py` |
 
 ## 人类可读语义视图（`reference/`）
 
 | 文档 | 对应的权威来源 |
 |---|---|
-| `reference/metric_definitions.md` | `metrics.json` + `shared/operators/registry.json` |
+| [metric_definitions.md](../../knowledge/metrics/metric_definitions.md) | `metrics.json` + `shared/operators/registry.json` |
 | `reference/business_glossary.md` | `metrics.json` + `business_definition.json` + `schema.md` |
 | `reference/time_window_rules.md` | `shared/operators/time_windows.py` |
 | `reference/vehicle_mapping.md` | `business_definition.json`（`series_group_logic` / `model_series_mapping`） |
@@ -35,7 +35,7 @@
 1. **口径变更先改机器可读契约**（`metrics.json` / `business_definition.json` / `config_semantics.json`），再同步 `reference/*.md`。
 2. `reference/*.md` 中引用的脚本/数据路径必须真实存在；由 `workspace/tests/test_schema_docs_sync.py` 守护。
 3. 不在本目录放分析范式、运营手册、项目盘点或原始笔记；这些属于 `docs/`。
-4. `schema.md` / `data_path.md` 留在顶层，因为代码与测试按固定路径读取；不要移动。
+4. `schema.md` 保持原位。数据路径与指标说明分别维护在根 `data/` 与 `knowledge/`，旧路径供现有消费者过渡。
 
 ## 相关文档
 

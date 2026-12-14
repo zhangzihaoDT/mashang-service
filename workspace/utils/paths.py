@@ -34,15 +34,15 @@ TESTS_DIR = _WORKSPACE_ROOT / "tests"
 UTILS_DIR = _WORKSPACE_ROOT / "utils"
 CASES_DIR = _WORKSPACE_ROOT / "eval" / "cases"
 SHARED_DIR = _PROJECT_ROOT / "shared"
-SHARED_OPERATORS_DIR = SHARED_DIR / "operators"
+SHARED_OPERATORS_DIR = PROJECT_ROOT / "operators"
 SHARED_SCHEMA_DIR = SHARED_DIR / "schema"
 BUSINESS_DEFINITION_PATH = SHARED_SCHEMA_DIR / "business_definition.json"
 CONFIG_SEMANTICS_PATH = SHARED_SCHEMA_DIR / "config_semantics.json"
-SHARED_DATA_PATH_MD = SHARED_SCHEMA_DIR / "data_path.md"
+SHARED_DATA_PATH_MD = PROJECT_ROOT / "data" / "contracts" / "data_path.md"
 
 
 def resolve_data_path(description_keyword: str) -> Path | None:
-    """从 shared/schema/data_path.md 中按描述关键词查找对应的数据路径。
+    """从 data/contracts/data_path.md 中按描述关键词查找对应的数据路径。
 
     data_path.md 是数据源的唯一登记处，每行格式：{描述}：{路径}。
     仓库内路径按 PROJECT_ROOT 解析；外部 original 路径保持绝对。
@@ -79,11 +79,11 @@ def ensure_project_on_path() -> None:
 
 
 def ensure_shared_on_path() -> None:
-    """确保 SHARED_DIR 在 sys.path 最前，以便 import operators/schema 使用共享 canonical 版本。"""
+    """保留旧 schema 导入，并优先使用仓库根的算子包。"""
     sh = str(SHARED_DIR)
     if sh in sys.path:
         sys.path.remove(sh)
-    sys.path.insert(0, sh)
+    sys.path.append(sh)
 
 
 def get_output_path(kind: str, filename: str) -> Path:

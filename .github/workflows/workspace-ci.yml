@@ -37,7 +37,9 @@ jobs:
 
       - name: Run pytest (data-independent tests only)
         run: |
-          pytest workspace/tests/test_root_cleanup.py \
+          pytest .opencode/verification/tests/test_architecture_guidance.py \
+                 workspace/tests/test_cold_start.py \
+                 workspace/tests/test_root_cleanup.py \
                  workspace/tests/test_schema_docs_sync.py \
                  workspace/tests/test_model_positioning_loader.py \
                  workspace/tests/scripts/test_result_contract.py \

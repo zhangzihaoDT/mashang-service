@@ -1,6 +1,6 @@
 {
   "name": "automotive-order-analysis",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "在 mashang-service 中只读分析汽车订单、锁单结构和上市表现。",
   "skills": "./skills/",
   "interface": {

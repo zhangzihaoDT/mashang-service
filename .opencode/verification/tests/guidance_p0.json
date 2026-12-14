@@ -1,0 +1,55 @@
+{
+  "AGENTS.md": [
+    "8b3c93cfadeb52b6",
+    "32e3a3e7fc62b6af",
+    "0f0662f6729287ef",
+    "09633174f22eb4dd",
+    "ddd46ac52e37a197",
+    "0e36eeddc334e6ee",
+    "fa30e6954c957e34"
+  ],
+  "README.md": [
+    "075ad24a7cbf33e1",
+    "1b775305f1fe6865",
+    "56c2ad19b6d49bec",
+    "5e148fa494e6a870",
+    "6bd3b817f12e7463",
+    "64e453058e2cffa7",
+    "4258f96adc9611ec",
+    "6b1b108ffe15e8dd",
+    "4f4fce0664394839",
+    "6bbf7e87079ec0da"
+  ],
+  "capabilities/README.md": [
+    "e38b84f35cdbf449",
+    "df957b3659ae6ed5",
+    "3a92bdfbbf7da710",
+    "f10933c55b06887d",
+    "e585a78352522f19",
+    "c6a5f82252887663",
+    "68ac42361b9f8e9d"
+  ],
+  "capabilities/notify/README.md": [
+    "afed62ac6d6fe240"
+  ],
+  "capabilities/ocr/README.md": [
+    "12ba44924ade2174"
+  ],
+  "capabilities/search/README.md": [
+    "2572e44c3de16d53"
+  ],
+  "docs/README.md": [
+    "a07d4054138d7556"
+  ],
+  "docs/共享规范/script_tiers.md": [
+    "fbc6b45ade4bc4cc"
+  ],
+  "workspace/AGENTS.md": [
+    "5104b6fbdd4f19f3",
+    "a4f26be2c3ecea58",
+    "0091e86afc60c99b"
+  ],
+  "workspace/README.md": [
+    "b87e52691646e6a1"
+  ]
+}

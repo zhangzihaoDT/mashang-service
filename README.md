@@ -1,5 +1,9 @@
 # mashang-service · 汽车业务分析
 
+## V3 订单只读资产
+
+订单研究先按事实、定义、判断经验和计算定位资料。当前落点见 [数据路径契约](data/contracts/data_path.md)、[指标口径](knowledge/metrics/metric_definitions.md)、[订单技能](skills/order-analysis/SKILL.md)、[业务算子](operators/)、[飞书鉴权连接器](connectors/feishu/auth.py)及[订单插件](plugins/automotive-order-analysis/README.md)。稳定每日锁单命令位于 `apps/cli/orders/daily_lock_count.py`。已发布的旧命令继续转发。生产数据仍按现有 `dataset/` 路径读取，业务定义 JSON 和受管快照契约保持有效。工作区用于研究与孵化，交付研究可只保留结果。按有效授权操作。
+
 从仓库根目录运行命令。日常分析在 `workspace/` 开展，共享数据从根目录 `dataset/` 读取。
 
 | 我要做什么 | 从哪里开始 |
@@ -11,7 +15,7 @@
 | 开发业务脚本、维护共享算子或 OCR 等通用工具 | [工作区规则](workspace/AGENTS.md) · [共享层](shared/README.md) · [基础能力](capabilities/README.md) |
 | 观察工信部拟上市车型与 TIPMIX 匹配数据 | [MIIT Monitor](apps/MIIT_Monitor/README.md) |
 
-**研究前导航**　[ASSETS.md](ASSETS.md) 介绍可用的生产资料及使用契约。[AGENTS.md](AGENTS.md) 说明 Agent 工作规范与授权边界。
+**研究入口**　订单只读资产见本页 V3 导航。其它领域可查 [ASSETS.md](ASSETS.md)。[AGENTS.md](AGENTS.md) 说明 Agent 工作规范与授权边界。
 
 **结果位置**　日常分析表、图、报告分别交付到 `workspace/outputs/{tables,charts,reports}/`。终端查询直接返回结果；DSH 只读查询使用工单指定的临时文件。
 
