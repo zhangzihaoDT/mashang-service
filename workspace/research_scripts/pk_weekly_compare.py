@@ -60,12 +60,12 @@ def _read_data_paths(md_path: Path) -> dict[str, Path]:
             continue
         name = name.strip()
         path = path.strip().replace("\\_", "_").replace("\\*", "*")
-        expanded = glob.glob(path)
-        if expanded:
-            expanded = sorted(expanded, key=lambda p: (len(p), p))
-            out[name] = Path(expanded[0])
-        else:
-            out[name] = Path(path)
+        # data_path.md 约定：仓库内路径相对仓库根解析，外部 original 路径保持绝对
+        candidate = Path(path)
+        if not candidate.is_absolute():
+            candidate = _PROJECT_ROOT / path
+        expanded = sorted(glob.glob(str(candidate)), key=lambda p: (len(p), p))
+        out[name] = Path(expanded[0]) if expanded else candidate
     return out
 
 

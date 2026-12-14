@@ -84,7 +84,7 @@ redraw_id=$(.venv/bin/python -c 'import uuid; print(uuid.uuid4().hex)')
   --sha256 "$candidate_sha256" --note '填写实际数据和视觉核验结果'
 ```
 
-正式路径为 `workspace/outputs/charts/cpca_market_retail_poster/YYYY-MM-DD/`。`briefing.json` 保存原始 `business`、canonical `export` 版本、实际待排版字段 `layout` 和独立 `execution` 元数据。批准后发布 `poster.png`，消费者可用 JSON 中的 `execution.image_sha256` 核对图文是否属于同一版本。若写入过程被终止，同一期 `render` 可从已验收日志恢复文件。候选图、失败图片及运行记录保存在 `logs/production-jobs/cpca-market-retail-poster/`，旧实验在 `workspace/outputs/archive_assets/cpca_market_retail_poster/`。
+正式路径为 `workspace/outputs/charts/cpca_market_retail_poster/YYYY-MM-DD/`。`briefing.json` 保存原始 `business`、canonical `export` 版本、实际待排版字段 `layout` 和独立 `execution` 元数据。批准后发布 `poster.png`，消费者可用 JSON 中的 `execution.image_sha256` 核对图文是否属于同一版本。若写入过程被终止，同一期 `render` 可从已验收日志恢复文件。候选图、失败图片及运行记录保存在 `logs/production-jobs/cpca-market-retail-poster/`；早期实验输出已于 2026-12-11 清理，不再保留在 `workspace/outputs/`。
 
 ## Fast Path 离线验收
 

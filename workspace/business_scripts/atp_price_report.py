@@ -48,7 +48,7 @@ except ImportError:  # pragma: no cover
     from shared.operators.atp_analysis import run_atp_operator, apply_business_logic, _load_business_definition
 
 ORDER_PARQUET = _PRJ_ROOT / "dataset" / "order_data.parquet"
-PRICE_DATA_CSV = _PRJ_ROOT / "dataset" / "incoming" / "tableau" / "price_data_view.csv"
+PRICE_DATA_CSV = _PRJ_ROOT / "dataset" / "tableau-hs" / "orders" / "price_data_view.csv"
 REPORT_STYLE_CSS = _TEMPLATES_DIR / "report_style.css"
 
 # 车系 → 车身形式（公司销售车型分轿车/SUV 口径）
@@ -832,8 +832,8 @@ def main():
                 )
     if is_annual and price_df is None:
         warnings.append(
-            f"未找到价格数据 {PRICE_DATA_CSV.name} 或字段不全，折扣率三列显示为空；"
-            "请先下载 Tableau core_metric_observation/Price 视图到该路径"
+            f"价格数据缺失或字段不全，折扣率三列显示为空。"
+            f"请将 Tableau core_metric_observation/Price 视图导出至 {PRICE_DATA_CSV}。"
         )
 
     for name, fn, group, band in segs:

@@ -51,7 +51,7 @@
 - 不适用（not for / 边界声明）：
   - **接收 / 对话 bot**：飞书收消息 + agent 路由（旧 `mashang_runtime/feishu_bot.py` legacy inbound 已退役移除，不在本层范围内）。
   - **Bitable / 多维表格写入**：tenant token + bitable REST 是另一原语（`skills_order_observation_daily.py` 内嵌），候选能力另行收敛。
-  - **文件下载/采集**：`dataset/incoming/feishu/` 属 Browser/Capture 管道。
+  - **文件下载/采集**：`.local/downloads/feishu/` 属 Browser/Capture 管道。
   - 业务卡片的内容与版式设计（留在各消费方）。
 
 ## 消费方记录

@@ -142,7 +142,7 @@
   - 折扣率分母含选装挂牌，与分子（开票价含选装）量纲一致；**不用**「开票价 − 选装价」作分子，避免把赠送选装误当让利
   - 选装收费策略因车型、阶段而异：LS6 车漆+轮毂基本全赠送；LS8「奢华智选包」9,800 在 **2026-06-16 之前为实收**（净支付中位 +9,800），**之后不再单独加价**（净支付中位降至 0，7 月起转负）
   - 2026-11-04 起 Price 视图覆盖 2025-01 起，早期代际（CM1/DM0 及以前）仍因上市期无数据而回退近似基准
-- **数据集**：`order_data.parquet` + `dataset/incoming/tableau/price_data_view.csv`（Tableau `core_metric_observation/Price`）
+- **数据集**：`order_data.parquet` + `dataset/tableau-hs/orders/price_data_view.csv`（Tableau `core_metric_observation/Price`）
 - **参考脚本**：`workspace/business_scripts/atp_price_report.py`（年度报告 `--report annual`）
 
 ## 算子类指标

@@ -84,7 +84,7 @@ mashang-service 是一个**汽车业务数据分析项目**，包含以下分支
     同一份代码的相同检查只执行一次，不要在 `make verify` 前单独重复运行它包含的 pytest。存在其他任务的未提交改动时，两步都用 `VERIFY_CHANGED="本次修改的文件路径列表"` 限定范围。
 11. **能力产品化路径**：workspace 中验证稳定的能力先成为 `business_scripts`，需要对外执行时再按授权注册为确定性 `jobs/` 契约，供 DSH-superagent 等明确授权的调用方使用；不要绕过 workspace 直接在 `jobs/` 或独立研究仓库中重复实现业务分析逻辑。
 12. **`shared/` 边界**：共享 operator/schema 层，不应随意修改。如修改需说明影响范围，并同步相关测试。
-13. **MCP 边界**：MCP 能力由根目录统一提供（`.opencode/` / `opencode.jsonc`），workspace 只消费能力。不得将本地 profile、cookies、API key、incoming 原始数据等提交进仓库。
+13. **MCP 边界**：MCP 能力由根目录统一提供（`.opencode/` / `opencode.jsonc`），workspace 只消费能力。飞书文件暂存于 `.local/downloads/feishu/`，通用浏览器采集文件暂存于 `.local/downloads/browser/`。不得将本地 profile、cookies、API key 或下载的原始数据提交进仓库。
 14. **`capabilities/` 边界**：Base Capabilities 是领域无关基础能力层。新基础能力先以 `capabilities/ocr/` 为样板归位并自描述（接口 + provider + mock + tests + 消费方记录）；不要在 capabilities/ 中写入业务规则或领域解析逻辑。OCR 已从历史根 `ocr/` 迁移至此（namespace `capabilities.ocr`）。
 15. **能力引用口径**：领域无关原语（OCR/检索/抓取/渲染/通知等）若未来复用于多个上层，优先沉淀到 `capabilities/`，而非内嵌在各独立研究仓库 / 模块中复制实现。
 

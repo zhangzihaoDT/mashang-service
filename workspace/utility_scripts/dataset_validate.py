@@ -5,15 +5,11 @@
 校验清单来自 dataset/updater/dataset_registry.py（与 update_all_datasets.py 同源），
 避免「更新清单 / 校验清单」漂移。
 
-校验对象（8 个）:
-  - dataset/order_data.parquet
-  - dataset/config_attribute.parquet
-  - dataset/assign_data.csv
-  - dataset/test_drive_data.csv
-  - dataset/lock_attribution_data.parquet
-  - dataset/delivery_inventory.parquet
-  - store_info.csv（仓库外 original 目录）
-  - dataset/store_daily_leads.csv
+校验对象 = `dataset/updater/dataset_registry.py` 的 DATASETS 全量条目（订单/选配/手机号映射/
+下发线索/试驾/锁单归因/交付库存/门店主数据/门店下发线索/竞争PK 正反向排名 + TP&MIX-ways 6 张表）。
+`step_id="manual"` 的条目（如竞争 PK）为外部手工导出，不参与自动刷新，仅登记路径与口径。
+本脚本只校验「存在 / 可读 / 非空 / 关键字段 / 最新时点」；竞争 PK 的周连续性、重复键与新鲜度
+另由 `workspace/utility_scripts/validate_competition_pk.py` 深检。
 
 用法:
     python workspace/utility_scripts/dataset_validate.py

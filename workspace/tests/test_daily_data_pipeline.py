@@ -241,7 +241,8 @@ def test_dataset_validate_script_works():
     data = json.loads(r.stdout)
     assert "status" in data
     assert "files" in data
-    assert len(data["files"]) == 15
+    # 15 个自动刷新数据集 + 1 个手工登记（竞争 PK，step_id=manual）
+    assert len(data["files"]) == 16
 
 
 def _load_merge_order_data():
@@ -566,6 +567,8 @@ ALL_DATASET_KEYS = {
     "delivery_inventory",
     "store_info",
     "store_daily_leads",
+    # 手工登记（外部 BI 周度导出，step_id=manual，不参与自动刷新）
+    "competition_pk_weekly",
     # TP&MIX-ways 6 张上险表（registry 以 tp_mix_* 注册）
     "tp_mix_brand_monthly",
     "tp_mix_geo_monthly",
@@ -589,11 +592,11 @@ def _load_module(path: Path, name: str):
 
 
 def test_dataset_registry_is_single_source_of_truth():
-    """registry 唯一清单：9 个基础数据集 + TP&MIX 6 表、key 唯一。"""
+    """registry 唯一清单：10 个基础数据集（含 1 个手工登记）+ TP&MIX 6 表、key 唯一。"""
     mod = _load_module(DATASET_REGISTRY_PATH, "dsreg_test")
     keys = [d.key for d in mod.DATASETS]
-    assert len(keys) == 15
-    assert len(set(keys)) == 15
+    assert len(keys) == 16
+    assert len(set(keys)) == 16
     assert set(keys) == ALL_DATASET_KEYS
 
 

@@ -11,6 +11,7 @@ PYTHON ?= .venv/bin/python
 	dc-inventory-change dc-inventory-change-date state-diagnosis \
 	shock-scan shock-backtest shock-research shock-check market-observe \
 	daily-sync-dry-run update-tp-and-mix-ways-dataset rebuild-tp-and-mix-ways-dataset build-tp-and-mix-ways-dataset \
+	update-regional-registration-dataset match-regional-registration \
 	watchlist-brand-monthly-report watchlist-brand-trend watchlist-brand-driver \
 	render-official-doc render-official-doc-smoke \
 	cpca-weekly-early-signal cpca-weekly-early-signal-html cpca-weekly-early-signal-json cpca-weekly-data-capture \
@@ -431,6 +432,16 @@ rebuild-tp-and-mix-ways-dataset:
 ## 完整重建（从 raw_csv 全量重建 parquet，build 脚本模式）
 build-tp-and-mix-ways-dataset:
 	$(PYTHON) scripts/build_tp_and_mix_ways_dataset.py
+
+## 更新区域上险量的 Tableau 月度原始快照
+## 用法: make update-regional-registration-dataset [MONTH=2026-10] [INPUT=tableau.csv] [MOBILE=1]
+update-regional-registration-dataset:
+	$(PYTHON) dataset/updater/update_regional_registration.py $(if $(MONTH),--month "$(MONTH)",) $(if $(INPUT),--input "$(INPUT)",) $(if $(filter 1,$(MOBILE)),--mobile,)
+
+## 复算指定月份与本地 TIPMIX 的车型匹配和销量未匹配率
+## 用法: make match-regional-registration MONTH=2026-10 [FORMAT=json] [OUTPUT=matches.csv]
+match-regional-registration:
+	$(PYTHON) workspace/utility_scripts/match_regional_registration.py --month "$(MONTH)" $(if $(FORMAT),--format "$(FORMAT)",) $(if $(OUTPUT),--output "$(OUTPUT)",)
 
 ## watchlist 品牌销量月报（本品智己对标 + 行业 benchmark；默认报告月=上月）
 ## 用法: make watchlist-brand-monthly-report MONTH=2026-07

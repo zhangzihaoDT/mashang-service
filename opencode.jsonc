@@ -8,7 +8,8 @@
         "-y",
         "@playwright/mcp@latest",
         "--browser=chrome",
-        "--user-data-dir=.local/playwright-mcp/feishu"
+        "--user-data-dir=.local/playwright-mcp/feishu",
+        "--output-dir=.local/downloads/browser"
       ],
       "cwd": ".",
       "enabled": true,

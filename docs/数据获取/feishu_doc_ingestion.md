@@ -160,7 +160,8 @@ https://internal-api-drive-stream.feishu.cn/space/api/box/stream/download/v2/cov
 - **优先看 API 层而非 DOM**：虚拟滚动页面（飞书、小红书、长列表）DOM 不等于数据源，先抓网络请求找后端接口。
 - **分页要遍历全部游标**：异步接口的 `next_cursors` 是分叉列表（如同步网络中的多页并发），只取首元素会静默丢数据，务必 DFS。
 - **素材下载看"浏览器实际请求"**：元数据里通常只有 token 没有 URL，跑到前端在真实场景发的请求，才能拿到正确的下载端点与参数。
-- **Cookie 安全**：登录凭证只落 `/tmp`、chmod 600、用完即删，绝不进 Git、不提交仓库（仓库已有 `.gitignore` 边界：`dataset/incoming/feishu/` 与 `.local/playwright-mcp/feishu/`）。
+- **本地落盘**：下载的飞书业务文件暂存于 `.local/downloads/feishu/`。经 Playwright 自动下载到 `.local/downloads/browser/` 的飞书文件，交付给下游脚本前移至飞书暂存目录。
+- **Cookie 安全**：临时导出的登录凭证只落 `/tmp`、chmod 600、用完即删。Playwright profile 保存在 `.local/playwright-mcp/feishu/`，整个 `.local/` 由 Git 忽略。
 - **图片编号与文档顺序解耦策略**：用解析脚本的同一次遍历给图片编号，Markdown 引用与磁盘文件天然对齐，避免"占位数 ≠ 实际图片数"造成的错位。
 - **容器类型决定 API 参数**：wiki（`wiki2.0`/`blocks`/需要 `wiki_space_id`）与 docx 直链（`docx2.0`/`block_map`）结构不同，先确认 URL 形态再选参数。
 - **register 去重是防御性必须**：`block_text()` 与 children 递归的双路径可能重复登记同一图片，去重后引用/文件数量才稳定。

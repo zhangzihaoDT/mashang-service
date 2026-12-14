@@ -782,29 +782,17 @@ Playwright 的浏览器 profile 和登录态存储在 `.local/playwright-mcp/`�
 
 ---
 
-## dataset/incoming/
-
-`dataset/incoming/` 是 service 级**外部原始数据入口**。
-
-用于存放通过浏览器、飞书内部系统、API 下载等方式获取的原始文件。飞书下载入口统一为：
-
-```text
-dataset/incoming/feishu/
-```
-
-该目录**不提交 Git**，由 `.gitignore` 覆盖。
-
----
-
 ## .local/
 
-`.local/` 存放本地浏览器 profile、登录态 Cookie、临时环境数据。
+`.local/` 存放浏览器下载、临时环境数据和登录态。通过飞书或浏览器获取的文件在这里暂存，正式数据资产使用 `dataset/` 下的登记路径。
 
 ```text
-.local/playwright-mcp/feishu/     # Chrome profile + session cookies
+.local/downloads/browser/        # 通用浏览器下载及 Playwright 自动命名的文件
+.local/downloads/feishu/         # 飞书下载的业务文件
+.local/playwright-mcp/feishu/    # Chrome profile 和登录态
 ```
 
-该目录**永不提交 Git**，仅用于本地开发时的登录态持久化。
+整个 `.local/` 已由 `.gitignore` 忽略。为 Playwright 任务显式指定文件名时，使用相应下载目录下的路径。
 
 ---
 
@@ -821,8 +809,7 @@ dataset/incoming/feishu/
 - 文档沉淀（`docs/`）
 - 输出产物（`outputs/`）
 
-workspace **消费** `dataset/incoming/` 中的文件，但**不作为 Playwright 下载入口**。
-所有通过 Playwright / 浏览器下载的文件，统一写入 `dataset/incoming/`。
+workspace 从 `.local/downloads/` 消费下载文件，从 `dataset/` 消费正式数据资产。Playwright MCP 由 Service 宿主层统一配置。
 
 ---
 
@@ -840,7 +827,7 @@ capabilities/ocr/    # Base Capability：截图 → 文字/markdown/表格（火
 
 详见 `capabilities/README.md` 与 `capabilities/ocr/README.md`。
 
-> `source_capture/`（一次性抓图/归档原图）已移除。浏览器下载统一写入 `dataset/incoming/`，原始截图不再落仓库。
+> 一次性浏览器截图暂存于 `.local/downloads/browser/`。
 
 ---
 

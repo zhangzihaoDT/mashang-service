@@ -83,10 +83,10 @@ MCP 由仓库根目录 `opencode.jsonc` 统一配置，属于 **service 层能�
 工作规则：
 
 - workspace **不直接调用** Playwright MCP 浏览器 API（不写 Page.goto / page.click 等 Agent 底层操作）。
-- workspace **消费** MCP 采集后的数据文件（从 `dataset/incoming/feishu/` 或 `dataset/` 读取）。
+- workspace **消费** MCP 采集后的数据文件（飞书暂存于 `.local/downloads/feishu/`，通用浏览器采集暂存于 `.local/downloads/browser/`，正式业务数据按 `dataset/` 下的登记路径读取）。
 - workspace **不提交** `.local/`、browser profile、cookies、token。
 - 浏览器 profile / 登录态落在 `.local/playwright-mcp/feishu/`（已 `.gitignore`）。
-- 外部网页/飞书/浏览器采集结果进入 `dataset/incoming/feishu/`，再由 workspace 脚本消费。
+- Playwright 自动命名的文件使用 `opencode.jsonc` 配置的通用浏览器目录。飞书文件归入飞书暂存目录后再交给 workspace 脚本消费。
 
 ## 常用 Make 命令
 
