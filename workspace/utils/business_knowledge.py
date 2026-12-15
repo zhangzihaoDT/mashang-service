@@ -5,10 +5,10 @@ import sys
 from collections import Counter
 
 from workspace.utils.paths import PROJECT_ROOT, ensure_shared_on_path
-from workspace.utils.result_contract import build_error_contract, build_success_contract
+from jobs.result_contract import build_error_contract, build_success_contract
 
-BUSINESS = "shared/schema/business_definition.json"
-METRICS = "shared/schema/metrics.json"
+BUSINESS = "knowledge/rules/business_definition.json"
+METRICS = "knowledge/metrics/metrics.json"
 LAUNCH = "workspace/registry/vehicle_launch_capabilities.json"
 PLAYBOOK = "docs/业务能力/通用业务分析/analysis_playbook.md"
 SCRIPT = "workspace/utility_scripts/data_dictionary.py"

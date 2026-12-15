@@ -36,8 +36,8 @@ CASES_DIR = _WORKSPACE_ROOT / "eval" / "cases"
 SHARED_DIR = _PROJECT_ROOT / "shared"
 SHARED_OPERATORS_DIR = PROJECT_ROOT / "operators"
 SHARED_SCHEMA_DIR = SHARED_DIR / "schema"
-BUSINESS_DEFINITION_PATH = SHARED_SCHEMA_DIR / "business_definition.json"
-CONFIG_SEMANTICS_PATH = SHARED_SCHEMA_DIR / "config_semantics.json"
+BUSINESS_DEFINITION_PATH = PROJECT_ROOT / "knowledge/rules/business_definition.json"
+CONFIG_SEMANTICS_PATH = PROJECT_ROOT / "knowledge/rules/config_semantics.json"
 SHARED_DATA_PATH_MD = PROJECT_ROOT / "data" / "contracts" / "data_path.md"
 
 

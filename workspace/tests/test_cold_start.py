@@ -14,7 +14,7 @@ def test_independent_order_fixture():
     header, *rows = data["orders"]
     orders = pd.DataFrame(rows, columns=header)
     rules = json.loads((Path(__file__).resolve().parents[2] /
-                        "shared/schema/business_definition.json").read_text())
+                        "knowledge/rules/business_definition.json").read_text())
     assert rules["time_periods"]["LS8"]["end"] == "2026-04-16"
     classified = apply_series_group_logic(orders, rules)
     classified["lock_time"] = pd.to_datetime(classified["lock_time"])

@@ -34,7 +34,8 @@ def test_paths_shared_dir():
     from utils.paths import SHARED_DIR, SHARED_OPERATORS_DIR, SHARED_SCHEMA_DIR, BUSINESS_DEFINITION_PATH
     assert SHARED_DIR == _PRJ_DIR / "shared"
     assert SHARED_OPERATORS_DIR == _PRJ_DIR / "operators"
-    assert BUSINESS_DEFINITION_PATH == _PRJ_DIR / "shared" / "schema" / "business_definition.json"
+    assert BUSINESS_DEFINITION_PATH == _PRJ_DIR / "knowledge/rules/business_definition.json"
+    assert (_PRJ_DIR / "shared/schema/business_definition.json").resolve() == BUSINESS_DEFINITION_PATH
 
 
 def test_ensure_shared_import_operators():

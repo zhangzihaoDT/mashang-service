@@ -1,0 +1,127 @@
+#!/usr/bin/env python
+"""预售小订转化漏斗 — 泛化处理链路（任意代际）。
+
+固定链路（口径全部来自 knowledge/rules/business_definition.json）：
+  1) 代际归属：series_group_logic（按 product_name 判定），而非 series 字段
+  2) 预售窗口：按 monitor.presale_cohort_start_by_series 解析 cohort 起点；未配置时沿用官方预售开放时刻
+               ~ time_periods.{gen}.end + 1 天（上市日结束，口径到当日 24:00）
+  3) 小订池：intention_payment_time ∈ [开放时刻, 上市日结束)，按 order_number 去重；
+              默认剔除测试单（总部主理店 + 假身份号），可选 --include-test-orders
+  4) 漏斗：退订 = intention_refund_time 非空；留存 = 未退意向金；
+           转大定 = deposit_payment_time 非空；锁单 = lock_time 非空；
+           大定退款 = deposit_refund_time 非空；纯留存 = 留存且未锁单
+  5) point-in-time：以 --as-of 当日 24:00 为截止，晚于截止的退订/转化不计入
+"""
+from __future__ import annotations
+
+from typing import cast
+
+import pandas as pd
+
+from knowledge.rules.sales_phase import (
+    detect_active, model_series_of, presale_cohort_start_parts, series_label,
+)
+from operators.orders.filters import flag_test_orders
+
+
+def resolve_default_generations(bdef: dict, today: pd.Timestamp) -> list[str]:
+    active = detect_active(bdef, today, phases=("presale",))
+    if active:
+        return [active[0]["generation"]]
+    periods = [
+        (gen, tp.get("start"))
+        for gen, tp in (bdef.get("time_periods") or {}).items()
+        if (tp or {}).get("start")
+    ]
+    periods.sort(key=lambda item: item[1], reverse=True)
+    return [periods[0][0]] if periods else []
+
+
+def resolve_window(bdef: dict, generation: str) -> tuple[pd.Timestamp, pd.Timestamp]:
+    tp = (bdef.get("time_periods") or {}).get(generation) or {}
+    start, end = tp.get("start"), tp.get("end")
+    if not start or not end:
+        raise ValueError(f"business_definition.time_periods.{generation} 缺少 start/end")
+    cohort_hour, cohort_minute = presale_cohort_start_parts(bdef, generation)
+    open_ts = pd.Timestamp(start) + pd.Timedelta(hours=cohort_hour, minutes=cohort_minute)
+    close_ts = pd.Timestamp(end) + pd.Timedelta(days=1)
+    return cast(pd.Timestamp, open_ts), cast(pd.Timestamp, close_ts)
+
+
+def compute_funnel(
+    df: pd.DataFrame,
+    bdef: dict,
+    generation: str,
+    as_of: pd.Timestamp,
+    include_test_orders: bool,
+) -> dict:
+    open_ts, close_ts = resolve_window(bdef, generation)
+    cutoff = as_of.normalize() + pd.Timedelta(days=1)
+
+    slice_df = cast(pd.DataFrame, df.loc[df["series_group_logic"].eq(generation)]).copy()
+    test_mask = cast(pd.Series, flag_test_orders(slice_df, bdef))
+    test_orders = int(test_mask.sum())
+    if not include_test_orders:
+        slice_df = slice_df.loc[~test_mask]
+
+    pay = cast(pd.Series, slice_df["intention_payment_time"])
+    cohort = cast(pd.DataFrame, slice_df.loc[pay.notna() & (pay >= open_ts) & (pay < close_ts)])
+    cohort = cohort.drop_duplicates(subset=["order_number"])
+
+    refund_ts = cast(pd.Series, cohort["intention_refund_time"])
+    deposit_ts = cast(pd.Series, cohort["deposit_payment_time"])
+    deposit_refund_ts = cast(pd.Series, cohort["deposit_refund_time"])
+    lock_ts = cast(pd.Series, cohort["lock_time"])
+
+    def flag(series: pd.Series) -> pd.Series:
+        return (series.notna() & (series < cutoff)).fillna(False)
+
+    refunded_mask = cast(pd.Series, flag(refund_ts))
+    deposit_mask = cast(pd.Series, flag(deposit_ts))
+    lock_mask = cast(pd.Series, flag(lock_ts))
+
+    refunded = int(refunded_mask.sum())
+    deposit = int(deposit_mask.sum())
+    deposit_refunded = int(flag(deposit_refund_ts).sum())
+    locked = int(lock_mask.sum())
+
+    total = int(cast(pd.Series, cohort["order_number"]).nunique())
+
+    # 互斥进度漏斗（优先级：锁单 > 转大定 > 退订 > 纯留存），四项之和 = 小订池
+    locked_only = locked
+    deposit_not_locked = int((deposit_mask & ~lock_mask).sum())
+    refunded_not_progressed = int((refunded_mask & ~deposit_mask & ~lock_mask).sum())
+    pending = int((~refunded_mask & ~deposit_mask & ~lock_mask).sum())
+
+    def rate(num: int, den: int) -> float:
+        return round(num / den, 4) if den else 0.0
+
+    row = {
+        "generation": generation,
+        "label": series_label(bdef, generation),
+        "model_series": model_series_of(bdef, generation),
+        "presale_open": open_ts.strftime("%Y-%m-%d %H:%M"),
+        "presale_close": close_ts.strftime("%Y-%m-%d"),
+        "as_of_cutoff": cutoff.strftime("%Y-%m-%d"),
+        "cohort_total": total,
+        "locked_only": locked_only,
+        "deposit_not_locked": deposit_not_locked,
+        "refunded_not_progressed": refunded_not_progressed,
+        "pending": pending,
+        "retained_not_refunded": total - refunded,
+        "refunded_total": refunded,
+        "deposit_total": deposit,
+        "lock_total": locked,
+        "deposit_refunded_total": deposit_refunded,
+        "locked_rate": rate(locked_only, total),
+        "deposit_not_locked_rate": rate(deposit_not_locked, total),
+        "refunded_not_progressed_rate": rate(refunded_not_progressed, total),
+        "pending_rate": rate(pending, total),
+        "lock_total_rate": rate(locked, total),
+        "deposit_total_rate": rate(deposit, total),
+        "refunded_total_rate": rate(refunded, total),
+        "test_orders_excluded": 0 if include_test_orders else test_orders,
+        "presale_ongoing": bool(as_of.normalize() < close_ts),
+    }
+    assert locked_only + deposit_not_locked + refunded_not_progressed + pending == total
+    return row

@@ -4,10 +4,10 @@ import shlex
 import sys
 from pathlib import Path
 
-from dataset.updater.dataset_registry import DATASETS_BY_KEY, _columns
-from shared.schema import MetricRegistry
+from data.contracts.dataset_registry import DATASETS_BY_KEY, _columns
+from knowledge.metrics.registry import MetricRegistry
 from shared.schema.tp_and_mix_ways_schema import get_table_def
-from workspace.utils.result_contract import (
+from jobs.result_contract import (
     build_error_contract, build_partial_contract, build_success_contract,
 )
 
@@ -78,11 +78,11 @@ def lookup(dataset=None, metric=None, check_schema=False):
 
 def run(args):
     scope = {
-        "data_source": ["dataset/updater/dataset_registry.py", "shared/schema/metrics.json",
+        "data_source": ["data/contracts/dataset_registry.py", "knowledge/metrics/metrics.json",
                         "shared/schema/tp_and_mix_ways_schema.py"],
         "filters": {"dataset": args.dataset, "metric": args.metric, "check_schema": args.check_schema},
-        "references": ["shared/schema/schema.md", "shared/schema/reference/metric_definitions.md",
-                       "shared/schema/business_definition.json", "shared/operators/registry.json"],
+        "references": ["shared/schema/schema.md", "knowledge/metrics/metric_definitions.md",
+                       "knowledge/rules/business_definition.json", "operators/registry.json"],
         "metric_definition": "元数据查询。字段存在不代表数据完整或最新。算子指标应按 operator 解释。",
     }
     command = shlex.join(sys.argv)

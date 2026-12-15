@@ -12,7 +12,7 @@ from jobs import adapter
 from jobs.adapter import load_jobs, run_job
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRIPTS = ROOT / ".opencode/skills/automotive-sales-query/scripts"
+SCRIPTS = ROOT / "operators/market"
 MONTH = "2026-10"
 REQUESTS = {
     "market_overview": {"month": MONTH},
@@ -34,7 +34,7 @@ REQUESTS = {
 def local_asset(tmp_path_factory):
     root = tmp_path_factory.mktemp("automotive-service")
     for source in (ROOT / "jobs/__init__.py", ROOT / "jobs/adapter.py", ROOT / "jobs/automotive_sales.py",
-                   SCRIPTS / "automotive_query.py", SCRIPTS / "query_catalog.json"):
+                   SCRIPTS / "automotive_query.py", ROOT / "data/loaders/market.py", ROOT / "data/contracts/query_catalog.json"):
         destination = root / source.relative_to(ROOT)
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, destination)
@@ -45,7 +45,7 @@ def local_asset(tmp_path_factory):
 
 
 def test_catalog_registration():
-    catalog = json.loads((SCRIPTS / "query_catalog.json").read_text())
+    catalog = json.loads((ROOT / "data/contracts/query_catalog.json").read_text())
     assert set(REQUESTS) == set(catalog["queries"])
     assert {"auto-" + q.replace("_", "-") for q in REQUESTS} == {j for j in load_jobs() if j.startswith("auto-")}
 

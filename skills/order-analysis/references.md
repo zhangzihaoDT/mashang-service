@@ -1,6 +1,6 @@
 # 仓库内使用指南
 
-以下路径相对 mashang-service 根目录。先读 workspace/AGENTS.md、docs/共享规范/data_dictionary.md、shared/schema/schema.md 和 knowledge/metrics/metric_definitions.md。
+以下路径相对 mashang-service 根目录。先读 AGENTS.md、docs/共享规范/data_dictionary.md、shared/schema/schema.md 和 knowledge/metrics/metric_definitions.md。
 
 ## 数据与连接
 
@@ -8,8 +8,8 @@
 
 ## 口径与适用入口
 
-- 新增订单按 shared/schema/metrics.json 的“订单计数”使用 order_create_date 和 count(order_number)。可用 pandas 按需读列。先检查空值与重复，出现异常说明原始计数与去重差异。用户只说“订单”且语境可能指小订、大定或锁单时先澄清。
-- 锁单按 lock_time 对 order_number 去重，行数不符先审计。车系 series、车型 product_name、代际 series_group_logic 分开。上市日取 shared/schema/business_definition.json 的 time_periods.{代际}.end 或 workspace/utils/business.py 的 get_launch_date()。固定截止日用显式起止，--since-launch 延伸到今天。
+- 新增订单按 knowledge/metrics/metrics.json 的“订单计数”使用 order_create_date 和 count(order_number)。可用 pandas 按需读列。先检查空值与重复，出现异常说明原始计数与去重差异。用户只说“订单”且语境可能指小订、大定或锁单时先澄清。
+- 锁单按 lock_time 对 order_number 去重，行数不符先审计。车系 series、车型 product_name、代际 series_group_logic 分开。上市日取 knowledge/rules/business_definition.json 的 time_periods.{代际}.end 或 knowledge/rules/order_scope.py 的 launch_day()。固定截止日用显式起止，--since-launch 延伸到今天。
 - daily_lock_count.py 优先匹配代际键，其余按车系。两个分布脚本直接筛 series。若要求按代际分布，复用 operators/series_group_logic.py 的 apply_series_group_logic(df, bdef)，从仓库根导入 operators.series_group_logic，再按代际列筛选。
 - 城市默认 license_city，门店城市另用 store_city。分布脚本默认 Top 10，分组会跳过缺失值。全量分析核对未知组、跨组重复和总体分母。车型脚本指定车系后按 product_name 分组，优先读 result.dimensions，表格列名可能仍为 series。
 - presale_intention_funnel.py 按代际、预售窗口和截止日重建，默认剔除测试单。这里的纯留存指未退意向金且未锁单，可能含已转大定。不可直接套用其他留存指标。
@@ -24,5 +24,5 @@
 .venv/bin/python apps/cli/orders/daily_lock_count.py --date 2026-12-13 --series LS8 --format json
 .venv/bin/python apps/cli/orders/lock_distribution.py city --start-date 2026-12-07 --end-date 2026-12-13 --series LS8 --limit 500 --format json
 .venv/bin/python apps/cli/orders/lock_distribution.py model --date 2026-12-13 --series LS8 --format json
-.venv/bin/python workspace/business_scripts/presale_intention_funnel.py --series LS8 --as-of 2026-12-13 --format json
+.venv/bin/python apps/cli/orders/presale_intention_funnel.py --series LS8 --as-of 2026-12-13 --format json
 ```

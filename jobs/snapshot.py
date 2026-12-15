@@ -14,8 +14,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from dataset.updater.dataset_registry import DATASETS, describe
-from jobs.production import JOB_DATASETS, LOG_DIR, JobLock
 
 
 class SnapshotError(ValueError):
@@ -30,6 +28,8 @@ def file_sha256(path: Path) -> str:
 
 
 def verified_files(root: Path, run_ids: list[str]) -> dict:
+    from jobs.production import JOB_DATASETS, LOG_DIR
+
     verified = {}
     for run_id in run_ids:
         if not re.fullmatch(r"dsh-[a-f0-9]{32}", run_id):
@@ -46,6 +46,9 @@ def verified_files(root: Path, run_ids: list[str]) -> dict:
 
 
 def copy_snapshot(root: Path, destination: Path, datasets: list[str], expected: dict) -> dict:
+    from data.contracts.dataset_registry import DATASETS, describe
+    from jobs.production import JobLock
+
     specs = {spec.key: spec for spec in DATASETS}
     if not datasets or len(set(datasets)) != len(datasets) or set(datasets) - specs.keys():
         raise ValueError("Unknown or duplicate dataset")

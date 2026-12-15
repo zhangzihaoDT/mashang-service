@@ -3,11 +3,11 @@ import json
 import pandas as pd
 
 from jobs.ls8_mix import ROOT, mix
-from utils.config_semantics import get_attribute_spec, load_config_semantics
+from knowledge.rules.config_semantics import get_attribute_spec, load_config_semantics
 
 
 def test_mix_deduplicates_orders_and_includes_missing_configuration_in_denominator():
-    definition = json.loads((ROOT / "shared/schema/business_definition.json").read_text())
+    definition = json.loads((ROOT / "knowledge/rules/business_definition.json").read_text())
     orders = pd.DataFrame([
         ("a", "智己LS8 52 Max+", "2026-04-16", None),
         ("a", "智己LS8 52 Max+", "2026-04-16", None),

@@ -1,6 +1,6 @@
 # docs — 文档索引
 
-业务任务入口见 [Workspace](../workspace/README.md)，Agent Skills 见 [项目 Skills](../.opencode/skills/README.md)。
+资产入口见[项目首页](../README.md)，分析经验见[项目技能](../skills/)。
 
 ## 架构规划
 
@@ -33,14 +33,14 @@
 
 - [数据字典脚本](共享规范/data_dictionary.md)
 - [核心指标](../knowledge/metrics/metric_definitions.md) · [术语](../shared/schema/reference/business_glossary.md) · [时间规则](../shared/schema/reference/time_window_rules.md) · [车型映射](../shared/schema/reference/vehicle_mapping.md)
-- [字段级 Schema](../shared/schema/schema.md) · [指标注册表](../shared/schema/metrics.json)
+- [字段级 Schema](../shared/schema/schema.md) · [指标注册表](../knowledge/metrics/metrics.json)
 
 ### 执行与项目治理
 
 | 用途 | 文档 |
 |---|---|
-| 运行维护 | [Service 架构基线](共享规范/architecture_baseline.md) |
-| 能力管理 | [能力注册表](共享规范/capability_registry.md) · [能力总览生成](共享规范/workspace_capability_inventory.md) · [Base Capabilities](../capabilities/README.md) · [Static Web Publishing / Miaoda Adapter](数据获取/miaoda_static_deployment_adapter.md) · [脚本分层](共享规范/script_tiers.md) · [脚本晋级](共享规范/promotion_rules.md) |
+| 运行维护 | [项目工作协议](../AGENTS.md) · [Jobs 契约](../jobs/README.md) |
+| 工程工具 | [既有适配器](../capabilities/README.md) · [静态站点发布](数据获取/miaoda_static_deployment_adapter.md) |
 | Agent 执行 | [Result Contract](共享规范/result_contract.md) · [追问规则](共享规范/followup_rules.md) |
 
 报告交付参照 [视觉与 HTML 渲染规范](共享规范/report_visual_system.md)。

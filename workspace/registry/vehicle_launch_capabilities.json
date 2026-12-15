@@ -4,7 +4,7 @@
   "title": "车型预售与上市专题能力入口",
   "repository_root_relative": true,
   "authority": {
-    "business_definition": "shared/schema/business_definition.json",
+    "business_definition": "knowledge/rules/business_definition.json",
     "time_periods": {
       "start": "预售开放／资源投入起点",
       "end": "正式上市日",
@@ -50,7 +50,7 @@
       },
       "data_sources": [
         "dataset/order_data.parquet",
-        "shared/schema/business_definition.json"
+        "knowledge/rules/business_definition.json"
       ],
       "dependencies": [
         "workspace/research_scripts/backlog_rate_trend_report.py",
@@ -95,7 +95,7 @@
       "data_sources": [
         "dataset/order_data.parquet",
         "dataset/assign_data.csv",
-        "shared/schema/business_definition.json"
+        "knowledge/rules/business_definition.json"
       ],
       "dependencies": [
         "workspace/research_scripts/store_network_compare.py",
@@ -141,7 +141,7 @@
       },
       "data_sources": [
         "dataset/order_data.parquet",
-        "shared/schema/business_definition.json"
+        "knowledge/rules/business_definition.json"
       ],
       "dependencies": [
         "workspace/research_scripts/launch_rhythm_incremental_html.py",
@@ -217,7 +217,7 @@
     "scope": "动态 active 代际；可用 --series、--phase 过滤；已退出 active 的历史快照可用 --force-phase 指定",
     "data_sources": [
       "dataset/order_data.parquet",
-      "shared/schema/business_definition.json"
+      "knowledge/rules/business_definition.json"
     ],
     "dependencies": [
       "workspace/utils/monitors/presale.py",

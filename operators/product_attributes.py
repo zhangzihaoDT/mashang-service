@@ -1,6 +1,6 @@
 """产品属性解析 —— product_name → 代际 → 版本 → 动力类型（单一事实来源）。
 
-设计原则（shared/schema/business_definition.json）：
+设计原则（knowledge/rules/business_definition.json）：
 
   product_name → series_group_logic（代际）
                → product_version_logic（版本）

@@ -8,8 +8,8 @@ import pandas as pd
 import pytest
 
 from jobs.snapshot import file_sha256
-from workspace.business_scripts import launch_lock_summary, order_config_mix
-from utils.snapshot_query import QueryError
+from apps.cli.orders import launch_lock_summary, order_config_mix
+from jobs.snapshot_query import QueryError
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -29,7 +29,7 @@ def snapshot(tmp_path):
 
     for key in ("business_definition", "config_semantics", "metrics"):
         target = definition_dir / f"{key}.json"
-        copyfile(ROOT / "shared" / "schema" / target.name, target)
+        copyfile(ROOT / "knowledge" / ("metrics" if key == "metrics" else "rules") / target.name, target)
         entries["definitions"][key] = pin(target)
 
     def build(orders, config=None):

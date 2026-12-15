@@ -4,13 +4,11 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 import shlex
-import stat
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -18,28 +16,17 @@ from typing import Any
 import duckdb
 
 SCRIPT = "scripts/automotive_query.py"
-SCRIPT_DIR = Path(__file__).resolve().parent
-CATALOG_PATH = SCRIPT_DIR / "query_catalog.json"
-CATALOG = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
-LOCAL_ASSET = Path("dataset/TP&MIX-ways")
-LOCAL_REGISTRY = LOCAL_ASSET / "registry/tp_and_mix_ways_tables.json"
-SERVICE_ROOT = SCRIPT_DIR.joinpath("../../../..").resolve()
-LOCAL_SOURCE = {
-    "mode": "service-local",
-    "dataset": "tp_and_mix_ways",
-    "registry_path": LOCAL_REGISTRY.as_posix(),
-}
-TABLES: dict[str, dict[str, Any]] = CATALOG["tables"]
-QUERIES: dict[str, dict[str, Any]] = CATALOG["queries"]
+SERVICE_ROOT = Path(__file__).resolve().parents[2]
+if not __package__:
+    sys.path.insert(0, str(SERVICE_ROOT))
+
+from data.loaders.market import (
+    CATALOG, LOCAL_ASSET, LOCAL_REGISTRY, LOCAL_SOURCE, TABLES, QUERIES,
+    QueryFailure, check_local_version, local_inputs,
+)
+
 MONTH_PATTERN = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 NUMERIC_TYPES = ("INT", "UINT", "HUGEINT", "FLOAT", "DOUBLE", "DECIMAL")
-
-
-class QueryFailure(Exception):
-    def __init__(self, code: str, message: str):
-        super().__init__(message)
-        self.code = code
-        self.message = message
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -114,85 +101,6 @@ def _validate_args(parser: argparse.ArgumentParser, args: argparse.Namespace) ->
         parser.error(f"{args.query} 缺少必需时间参数：{required_any}")
     if args.query == "market_overview" and args.energy:
         parser.error("market_overview 返回完整动力结构，不接受 --energy 预过滤")
-
-
-def _parse_datetime(value: Any, label: str) -> datetime:
-    if not isinstance(value, str) or not value.strip():
-        _fail("DATA_VERSION_UNVERIFIED", f"本地 registry 缺少 {label}")
-    normalized = value.strip()
-    if normalized.endswith("Z"):
-        normalized = normalized[:-1] + "+00:00"
-    try:
-        return datetime.fromisoformat(normalized)
-    except ValueError:
-        _fail("DATA_VERSION_UNVERIFIED", f"{label} 不是可识别的 ISO 日期时间：{value}")
-
-
-def _local_fingerprint(relative: Path, missing_code: str) -> tuple[int, int, int, int, int]:
-    path = SERVICE_ROOT / relative
-    try:
-        metadata = path.stat()
-        if path.resolve() != path or not stat.S_ISREG(metadata.st_mode):
-            _fail("DATA_VERSION_UNVERIFIED", f"本地资产路径不符合约定：{relative}")
-    except OSError:
-        _fail(missing_code, f"本地资产不可读：{relative}")
-    return (metadata.st_dev, metadata.st_ino, metadata.st_size,
-            metadata.st_mtime_ns, metadata.st_ctime_ns)
-
-
-def _check_local_update() -> None:
-    if (SERVICE_ROOT / LOCAL_ASSET / "staging/.update.lock").exists():
-        _fail("DATASET_BUSY", "TP&MIX-ways 正在更新，请在更新完成后重试")
-
-
-def _local_inputs(tables: list[str]) -> tuple[dict[str, Any], dict[str, dict[str, Any]], dict]:
-    _check_local_update()
-    fingerprints = {LOCAL_REGISTRY: _local_fingerprint(LOCAL_REGISTRY, "DATA_VERSION_UNVERIFIED")}
-    try:
-        registry_bytes = (SERVICE_ROOT / LOCAL_REGISTRY).read_bytes()
-        registry = json.loads(registry_bytes)
-    except (OSError, ValueError):
-        _fail("DATA_VERSION_UNVERIFIED", "TP&MIX-ways registry 不可读或不是有效 JSON")
-    if (not isinstance(registry, dict) or registry.get("dataset_name") != LOCAL_SOURCE["dataset"]
-            or not isinstance(registry.get("tables"), list)
-            or any(not isinstance(entry, dict) for entry in registry["tables"])):
-        _fail("DATA_VERSION_UNVERIFIED", "TP&MIX-ways registry 不符合数据契约")
-    build_timestamp = registry.get("build_timestamp")
-    _parse_datetime(build_timestamp, "registry.build_timestamp")
-    source = {
-        **LOCAL_SOURCE,
-        "registry_build_timestamp": build_timestamp,
-        "registry_sha256": hashlib.sha256(registry_bytes).hexdigest(),
-    }
-    files = {}
-    for table in tables:
-        entries = [entry for entry in registry["tables"] if entry.get("table_name") == table]
-        filename = TABLES[table]["file_name"]
-        if (len(entries) != 1 or entries[0].get("build_status") != "success"
-                or entries[0].get("parquet_path") != filename
-                or entries[0].get("grain") != TABLES[table]["grain"]):
-            _fail("DATA_VERSION_UNVERIFIED", f"{table} 在 registry 中缺少唯一且有效的版本")
-        relative = LOCAL_ASSET / "parquet" / filename
-        fingerprint = _local_fingerprint(relative, "LOCAL_DATA_UNAVAILABLE")
-        fingerprints[relative] = fingerprint
-        files[table] = {
-            "table": table,
-            "file_name": filename,
-            "parquet_path": relative.as_posix(),
-            "path": SERVICE_ROOT / relative,
-            "modified_at": datetime.fromtimestamp(fingerprint[3] / 1e9, timezone.utc).isoformat(),
-            "size_bytes": fingerprint[2],
-            "registry_entry": entries[0],
-            "source": source,
-        }
-    return source, files, fingerprints
-
-
-def _check_local_version(fingerprints: dict) -> None:
-    _check_local_update()
-    for path, before in fingerprints.items():
-        if _local_fingerprint(path, "DATA_VERSION_UNVERIFIED") != before:
-            _fail("DATA_VERSION_UNVERIFIED", f"查询期间本地资产发生变化：{path}")
 
 
 def _file_provenance(file_meta: dict[str, Any]) -> dict[str, Any]:
@@ -839,7 +747,7 @@ def run_query(args: argparse.Namespace) -> dict[str, Any]:
     source = LOCAL_SOURCE
     try:
         tables = _required_tables(args)
-        source, verified_files, fingerprints = _local_inputs(tables)
+        source, verified_files, fingerprints = local_inputs(SERVICE_ROOT, tables)
         with duckdb.connect(":memory:") as connection:
             inspections = {
                 table: _inspect_parquet(connection, file_meta)
@@ -856,7 +764,7 @@ def run_query(args: argparse.Namespace) -> dict[str, Any]:
                     "filters": {},
                     "metric_definition": "Parquet 实际 date_month 覆盖、行数、Schema 和版本校验",
                 }
-                _check_local_version(fingerprints)
+                check_local_version(SERVICE_ROOT, fingerprints)
                 return _build_success(command, scope, result)
 
             table = tables[0]
@@ -865,9 +773,9 @@ def run_query(args: argparse.Namespace) -> dict[str, Any]:
             try:
                 result, scope, warnings = _query_result(args, connection, file_meta, inspection)
             except QueryFailure as exc:
-                _check_local_version(fingerprints)
+                check_local_version(SERVICE_ROOT, fingerprints)
                 return _build_error(command, exc, _query_scope(args, file_meta, inspection))
-            _check_local_version(fingerprints)
+            check_local_version(SERVICE_ROOT, fingerprints)
             return _build_success(command, scope, result, warnings)
     except QueryFailure as exc:
         failure = exc

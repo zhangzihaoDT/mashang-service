@@ -21,7 +21,7 @@ from datetime import datetime, timedelta
 from data.loaders.orders import ORDER_PARQUET, read_lock_orders
 from knowledge.rules.order_scope import daily_selector, launch_day, local_rules
 from operators.lock_sample import count_locks, lock_sample
-from workspace.utils.result_contract import build_success_contract, save_contract_json, contract_to_terminal
+from jobs.result_contract import build_success_contract, save_contract_json, contract_to_terminal
 
 def parse_args():
     p = argparse.ArgumentParser(description="每日锁单数统计")

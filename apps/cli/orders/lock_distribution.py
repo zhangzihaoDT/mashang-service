@@ -14,7 +14,7 @@ if not __package__:
 
 from data.loaders.orders import ORDER_PARQUET, read_lock_orders
 from operators.lock_sample import lock_distribution, lock_sample
-from workspace.utils.result_contract import build_success_contract, save_contract_json, contract_to_terminal
+from jobs.result_contract import build_success_contract, save_contract_json, contract_to_terminal
 
 
 def parse_args(mode):

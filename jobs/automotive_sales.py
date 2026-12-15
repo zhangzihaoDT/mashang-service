@@ -2,22 +2,23 @@
 
 import argparse
 import json
-import runpy
+import sys
 from pathlib import Path
 
-ENGINE = (Path(__file__).resolve().parents[1] / ".opencode" / "skills" /
-          "automotive-sales-query" / "scripts" / "automotive_query.py")
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from operators.market import automotive_query as engine
 
 
 def main():
-    engine = runpy.run_path(str(ENGINE))
-    jobs = {"auto-" + key.replace("_", "-"): key for key in engine["QUERIES"]}
+    jobs = {"auto-" + key.replace("_", "-"): key for key in engine.QUERIES}
     parser = argparse.ArgumentParser()
     parser.add_argument("--job", choices=jobs, required=True)
     parser.add_argument("--request", required=True)
     options = parser.parse_args()
     query = jobs[options.job]
-    definition = engine["QUERIES"][query]
+    definition = engine.QUERIES[query]
     params = None
     try:
         params = json.loads(options.request)
@@ -31,7 +32,7 @@ def main():
             if table is None:
                 raise ValueError("趋势查询需要有效的 topic")
         if table:
-            dimensions = engine["TABLES"][table]["dimensions"]
+            dimensions = engine.TABLES[table]["dimensions"]
             filters = {"brand": "brand", "model": "model", "region": "region_group",
                        "province": "province", "city": "city", "price_band": "tp_bucket_5w",
                        "price_grain": "tp_bucket_5w", "segment": "saic_segment", "energy": "fuel_type_group"}
@@ -50,14 +51,14 @@ def main():
             elif not isinstance(value, str) or not value.strip():
                 raise ValueError("查询参数须为非空字符串")
             args.append("--" + key.replace("_", "-") + "=" + str(value))
-        cli = engine["build_parser"]()
+        cli = engine.build_parser()
         parsed = cli.parse_args(args)
-        engine["_validate_args"](cli, parsed)
-        result = engine["run_query"](parsed)
+        engine._validate_args(cli, parsed)
+        result = engine.run_query(parsed)
     except (ValueError, TypeError, SystemExit):
-        result = engine["_build_error"](query, engine["QueryFailure"]("INVALID_PARAMS", "查询参数无效"))
-    except engine["QueryFailure"] as failure:
-        result = engine["_build_error"](query, failure)
+        result = engine._build_error(query, engine.QueryFailure("INVALID_PARAMS", "查询参数无效"))
+    except engine.QueryFailure as failure:
+        result = engine._build_error(query, failure)
     print(json.dumps({"job_id": options.job, "params": params,
                       **result}, ensure_ascii=False))
     return 0 if result["status"] == "success" else 1

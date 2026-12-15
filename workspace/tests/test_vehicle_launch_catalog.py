@@ -40,7 +40,7 @@ def test_launch_catalog_real_scripts_and_supported_flags():
 
 def test_launch_catalog_date_semantics():
     x = _load()
-    assert x["authority"]["business_definition"] == "shared/schema/business_definition.json"
+    assert x["authority"]["business_definition"] == "knowledge/rules/business_definition.json"
     periods = x["authority"]["time_periods"]
     assert "预售" in periods["start"]
     assert "正式上市" in periods["end"]

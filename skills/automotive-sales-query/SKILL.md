@@ -30,7 +30,7 @@ description: 查询本地 TP&MIX-ways 月度乘用车上险数据，支持市场
 | `sales_trend` | 按主题查询月度趋势 | `topic`，以及 `month` 或 `start_month` 与 `end_month` |
 | `dataset_status` | 六张表的实际覆盖月份及版本 | 无 |
 
-Job ID 由 Query ID 加 `auto-` 前缀并把下划线换成连字符。月份格式为 `YYYY-MM`，趋势含起止月。缺少必要参数时结合已有会话补齐，仍有歧义时再澄清。已知别名如“小鹏汽车”由引擎解析。车型优先精确匹配，其次仅接受唯一后缀匹配。查询映射、筛选字段和分组维度见 [query_catalog.json](scripts/query_catalog.json)。
+Job ID 由 Query ID 加 `auto-` 前缀并把下划线换成连字符。月份格式为 `YYYY-MM`，趋势含起止月。缺少必要参数时结合已有会话补齐，仍有歧义时再澄清。已知别名如“小鹏汽车”由引擎解析。车型优先精确匹配，其次仅接受唯一后缀匹配。查询映射、筛选字段和分组维度见 [query_catalog.json](../../data/contracts/query_catalog.json)。
 
 DSH 已授权会话示例：
 
@@ -45,7 +45,7 @@ DSH 已授权会话示例：
 ```bash
 .venv/bin/python -m jobs.cli --job auto-brand-breakdown \
   --job-param 'request={"brand":"小鹏汽车","month":"2026-10"}' --format json
-.venv/bin/python .opencode/skills/automotive-sales-query/scripts/automotive_query.py \
+.venv/bin/python operators/market/automotive_query.py \
   --query dataset_status --format json
 ```
 

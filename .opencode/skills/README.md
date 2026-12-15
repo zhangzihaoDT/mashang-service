@@ -8,7 +8,7 @@
 ├── branded_html_report/         # 品牌化业务报告
 ├── automotive-sales-query/      # 本地 TP&MIX-ways 乘用车上险查询
 │   ├── SKILL.md
-│   └── scripts/                  # 查询目录与只读 CLI 引擎
+│   └── scripts/                  # 兼容外部已发布路径
 ├── monthly-market-report/        # 月度市场报告
 ├── vehicle-launch-deep-dive/     # 新车上市深度研究（等生命周期跨代际对比）
 │   ├── SKILL.md
@@ -40,9 +40,4 @@
 
 项目从仓库根目录发现全部 Skills。
 
-**DSH 侧发现路径**：DSH 的文件系统 Skill Provider 扫描的是仓库根的 `.dsh/skills/`、`.agents/skills/`
-与用户级 `~/.dsh/skills/`，**不扫描** `.opencode/skills/`。因此本项目自有 Skill 在
-`.opencode/skills/<name>/` 编写（OpenCode 约定），并通过
-`.dsh/skills/<name> -> ../../.opencode/skills/<name>` 软链暴露给 DSH，保持单一事实来源。
-
-业务脚本在 `workspace/`，分析方法与运营手册在根 `docs/`。
+新技能维护在根目录 `skills/`。此处通过链接发现订单分析与上险查询，其他实体目录为迁移中的既有技能。上险引擎在 `operators/market/`，数据契约在 `data/contracts/`。DSH 继续使用已授权的发现入口与 Job，宿主链接不授予执行权限。

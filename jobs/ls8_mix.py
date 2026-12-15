@@ -11,16 +11,14 @@ import pandas as pd
 import pyarrow.parquet as pq
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "shared"))
-sys.path.insert(0, str(ROOT / "workspace"))
 sys.path.insert(0, str(ROOT))
 from jobs.snapshot import read_snapshot_inputs
-from utils.config_semantics import get_attribute_spec, load_config_semantics
-from utils.ls8_interior_mix import mix
+from knowledge.rules.config_semantics import get_attribute_spec, load_config_semantics
+from operators.orders.ls8_interior_mix import mix
 
 
 def query_inputs(order_file: Path, config_file: Path) -> dict:
-    definition = json.loads((ROOT / "shared/schema/business_definition.json").read_text())
+    definition = json.loads((ROOT / "knowledge/rules/business_definition.json").read_text())
     config_columns = ["Order Number", "Attribute", "value"]
     if "value_code" in pq.ParquetFile(config_file).schema.names:
         config_columns.append("value_code")

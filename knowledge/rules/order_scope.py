@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-DEFINITION_PATH = Path(__file__).resolve().parents[2] / "shared/schema/business_definition.json"
+DEFINITION_PATH = Path(__file__).resolve().parents[2] / "knowledge/rules/business_definition.json"
 
 
 def local_rules():

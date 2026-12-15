@@ -1,6 +1,6 @@
 # Metric Definitions — 核心指标口径
 
-> 权威来源: `shared/schema/metrics.json`、`shared/schema/business_definition.json`、`shared/operators/registry.json`
+> 权威来源: `knowledge/metrics/metrics.json`、`knowledge/rules/business_definition.json`、`operators/registry.json`
 > 本文是语义视图：口径变更先改 schema，再同步本文。
 > [数据字典](../../docs/共享规范/data_dictionary.md) · 按指标查来源与口径 `.venv/bin/python workspace/utility_scripts/data_dictionary.py --metric 锁单 --format json`
 
@@ -13,7 +13,7 @@
 - **数据集**：`order_data.parquet`
 - **时间字段**：`lock_time`
 - **常用别名**：锁单量, 锁单, 订单锁单
-- **参考脚本**：`workspace/business_scripts/daily_lock_count.py`
+- **参考脚本**：`apps/cli/orders/daily_lock_count.py`
 - **注意事项**：区分于"订单计数"（order_create_date），锁单以 lock_time 为准
 - **去重口径**：同一 `order_number` 多行只计一次；所有脚本统一按 `order_number` 去重，不用行数。若锁单行数与唯一 `order_number` 数不一致，先审计再出数。
 - **研究脚本**：`workspace/research_scripts/quick_lock_ratio.py` 等研究脚本复用同一去重底座。
@@ -405,7 +405,7 @@
 - **数据集**：`order_data.parquet`
 - **筛选字段**：`owner_identity_no`
 - **判定函数**：`utils.business.is_corporate_owner()`
-- **数据来源**：`shared/schema/business_definition.json` 中 `corporate_order_detection` 定义
+- **数据来源**：`knowledge/rules/business_definition.json` 中 `corporate_order_detection` 定义
 - **注意事项**：此类订单在计算终端零售开票数时应排除（仅统计用户车口径）。对公批售订单有完整物流链路（real_in_dc_time, out_delivery_center_time, order_binding_time 等），但缺少 lock_time 和 order_type。
 
 ### 用户车标准输出格式

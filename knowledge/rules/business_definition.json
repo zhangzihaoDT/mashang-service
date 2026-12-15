@@ -1,0 +1,486 @@
+{
+  "time_periods": {
+    "L7": {
+      "end": "2022-04-17",
+      "listing_source": "正式上市日期（业务提供，2026-10 确认）",
+      "notes": "历史存量车型；无预售期记录故不设 start，避免影响预售窗口分析"
+    },
+    "LS7": {
+      "end": "2023-02-10",
+      "listing_source": "正式上市日期（业务提供，2026-10 确认）",
+      "notes": "历史存量车型；无预售期记录故不设 start，避免影响预售窗口分析"
+    },
+    "CM0": {
+      "start": "2023-08-25",
+      "end": "2023-10-12",
+      "finish": "2023-11-12"
+    },
+    "DM0": {
+      "start": "2024-04-08",
+      "end": "2024-05-13",
+      "finish": "2024-06-15"
+    },
+    "CM1": {
+      "start": "2024-08-30",
+      "end": "2024-09-26",
+      "finish": "2024-10-08"
+    },
+    "CM2": {
+      "start": "2025-08-15",
+      "end": "2025-09-10",
+      "finish": "2025-10-16"
+    },
+    "DM1": {
+      "start": "2025-04-18",
+      "end": "2025-05-13",
+      "finish": "2025-06-15"
+    },
+    "LS9": {
+      "start": "2025-11-04",
+      "end": "2025-11-12",
+      "finish": "2025-12-04"
+    },
+    "LS8": {
+      "start": "2026-03-26",
+      "end": "2026-04-16",
+      "finish": "2026-05-31"
+    },
+    "LS9Hyper": {
+      "end": "2026-07-16",
+      "finish": "2026-08-31"
+    },
+    "LS8Neo": {
+      "start": "2026-10-29",
+      "presale_open_time": "20:00",
+      "end": "2026-11-05",
+      "finish": "2026-12-13"
+    },
+    "LS9M1": {
+      "start": "2026-12-10",
+      "end": "2026-12-17",
+      "finish": "2026-12-31",
+      "listing_source": "业务提供（2026-11 确认）：预售 2026-12-10、上市 2026-12-17；finish 暂定 2026-12-31，权益结束日待复核。"
+    },
+    "DM2": {
+      "start": "2026-08-18",
+      "end": "2026-08-28",
+      "finish": "2026-10-08"
+    },
+    "CM3": {
+      "start": "2026-09-10",
+      "end": "2026-09-23",
+      "finish": "2026-10-23"
+    }
+  },
+  "presale_periods": {
+    "description": "各车型预售期管理（预售时间 = 预售小订从 0 突变为 >0 的首个集中收集日，基于订单日报2.0 全历史快照 2025-11-26~2026-08-01）。",
+    "MG 07": {
+      "start": "2026-07-29",
+      "detection_rule": "预售小订 0→>0 突变首日",
+      "detection_source": "订单日报2.0 重点车型(订单) 每日小订（07/29 值 5148）"
+    },
+    "至境L7 BEV": {
+      "start": "2026-07-24",
+      "detection_rule": "预售小订 0→>0 突变首日",
+      "detection_source": "订单日报2.0（04/26~07/23 均为 0，07/24 值 95）"
+    },
+    "五菱星光560": {
+      "start": "2025-12-11",
+      "detection_rule": "预售小订 0→>0 突变首日",
+      "detection_source": "订单日报2.0（12/05~12/10 为 0，12/11 值 1288）"
+    },
+    "至境世家": {
+      "start": "2025-12-05",
+      "detection_rule": "预售小订 0→>0 突变首日（首日存在零星值 1~4，集中收集日为 12/05 值 1733）",
+      "detection_source": "订单日报2.0"
+    },
+    "华境S": {
+      "start": "2026-04-07",
+      "detection_rule": "预售小订 0→>0 突变首日",
+      "detection_source": "订单日报2.0（03/03~04/06 为 0，04/07 值 655）"
+    },
+    "尚界Z7": {
+      "start": "2026-04-22",
+      "detection_rule": "预售小订 0→>0 突变首日",
+      "detection_source": "订单日报2.0（04/22 值 4565）"
+    },
+    "大众ID.ERA 9X": {
+      "start": "2026-04-25",
+      "detection_rule": "预售小订 0→>0 突变首日",
+      "detection_source": "订单日报2.0（04/25 值 5004；旧快照命名含空格：大众ID. ERA 9X）"
+    },
+    "至境E7": {
+      "start": "2026-04-22",
+      "detection_rule": "预售小订 0→>0 突变首日（03/14 起有零星值，集中收集日为 04/22 值 1456）",
+      "detection_source": "订单日报2.0"
+    },
+    "奥迪E7X": {
+      "start": "2026-05-29",
+      "detection_rule": "预售小订 0→>0 突变首日",
+      "detection_source": "订单日报2.0（04/26~05/28 为 0，05/29 值 2395）"
+    },
+    "五菱星光L": {
+      "start": "2026-05-28",
+      "detection_rule": "预售小订 0→>0 突变首日",
+      "detection_source": "订单日报2.0（04/28~05/27 为 0，05/28 值 335）"
+    },
+    "MG 4X": {
+      "start": "2026-05-27",
+      "detection_rule": "预售小订 0→>0 突变首日（05/26 值 2 为零星，集中收集日为 05/27 值 2756）",
+      "detection_source": "订单日报2.0"
+    },
+    "荣威新i6": {
+      "start": "2026-05-05",
+      "detection_rule": "预售小订 0→>0 突变首日（04/13 起有零星值，集中收集日为 05/05 值 1754）",
+      "detection_source": "订单日报2.0"
+    }
+  },
+  "battery_capacity_logic": {
+    "52kwh": "product_name LIKE '%52%'",
+    "66kwh": "product_name LIKE '%66%' OR product_name LIKE '%Hyper%'",
+    "76kwh": "product_name LIKE '%LS6%' AND product_name NOT LIKE '%52%' AND product_name NOT LIKE '%66%' AND product_name NOT LIKE '%103%' AND product_name NOT LIKE '%Ultra%' AND product_name NOT LIKE '%Pro Max%'",
+    "103kwh": "product_name LIKE '%LS6%' AND product_name LIKE '%Ultra%' OR product_name LIKE '%LS6%' AND product_name LIKE '%Pro Max%' OR product_name LIKE '%LS6%' AND product_name LIKE '%103%'"
+  },
+  "product_type_logic": {
+    "增程": "product_name LIKE '%52%' OR product_name LIKE '%66%'",
+    "纯电": "product_name LIKE '%93%' OR product_name LIKE '%103%' OR product_name NOT LIKE '%52%' AND product_name NOT LIKE '%66%'"
+  },
+  "product_type_logic_semantics": "【LS6 及非 LS8 车系专用】按 product_name 模糊匹配判定增程/纯电。LS8 车系（含 LS8Neo）不走本规则：动力类型由 product_version_series 中版本系列的 power_type 唯一决定（版本即事实来源），见 resolve_product_attributes。LS9 车系（LS9 / LS9M1）仍走本规则：52/66 均为增程。93/103 为新纯电电量段（如 LS8 93 RWD），判定为纯电。",
+  "product_version_series": {
+    "description": "版本系列字典（Canonical）：product_name → 代际(series_group_logic) → 版本系列(product_version) → 动力类型(product_type) 的单一事实来源。动力类型只由本表决定，渠道各自硬编码的 52|66→增程 猜测规则一律以本表为准。battery_kwh 仅登记配置已证实（官方配置表 / 公告目录）的电量；仅有版本编号（52/66/93/103）不等于实测电池容量，留空即未证实。",
+    "not_confirmed_policy": "battery_kwh 为空 ⇒ 输出「未证实」，不得用版本编号回填。",
+    "series": {
+      "LS8": {
+        "52 Max+": {
+          "power_type": "增程",
+          "battery_kwh": null,
+          "seats": ["五座", "六座", "未标座位"]
+        },
+        "52 Lite": {
+          "power_type": "增程",
+          "battery_kwh": null,
+          "seats": ["五座", "六座"]
+        },
+        "66 Ultra": {
+          "power_type": "增程",
+          "battery_kwh": null,
+          "seats": ["五座", "六座", "未标座位"]
+        },
+        "93 RWD": {
+          "power_type": "纯电",
+          "battery_kwh": null,
+          "seats": ["五座", "六座"]
+        },
+        "NEO93 Max+": {
+          "power_type": "纯电",
+          "battery_kwh": null,
+          "seats": ["未标座位"]
+        },
+        "NEO103 Max+": {
+          "power_type": "纯电",
+          "battery_kwh": null,
+          "seats": ["未标座位"]
+        }
+      }
+    }
+  },
+  "seat_count_logic": {
+    "五座": "product_name LIKE '%五座%' OR product_name LIKE '%5座%'",
+    "六座": "product_name LIKE '%六座%' OR product_name LIKE '%6座%'"
+  },
+  "product_version_logic": {
+    "LS8": {
+      "52 Lite": {
+        "priority": 1,
+        "condition": "product_name LIKE '%LS8%' AND product_name LIKE '%52Lite%'"
+      },
+      "52 Max+": {
+        "priority": 1,
+        "condition": "product_name LIKE '%LS8%' AND product_name LIKE '%52Max+%'"
+      },
+      "66 Ultra": {
+        "priority": 1,
+        "condition": "product_name LIKE '%LS8%' AND product_name LIKE '%66Ultra%'"
+      },
+      "93 RWD": {
+        "priority": 1,
+        "condition": "product_name LIKE '%LS8%' AND product_name LIKE '%93RWD%'"
+      }
+    },
+    "LS8Neo": {
+      "NEO103 Max+": {
+        "priority": 2,
+        "condition": "product_name LIKE '%LS8%' AND product_name LIKE '%103Max+%'"
+      },
+      "NEO93 Max+": {
+        "priority": 2,
+        "condition": "product_name LIKE '%LS8%' AND product_name LIKE '%93Max+%'"
+      }
+    },
+    "LS9": {
+      "52 Ultra 线控版": {
+        "priority": 2,
+        "condition": "product_name LIKE '%LS9%' AND product_name LIKE '%52Ultra%' AND product_name LIKE '%线控版%'"
+      },
+      "66 Ultra 线控版": {
+        "priority": 2,
+        "condition": "product_name LIKE '%LS9%' AND product_name LIKE '%66Ultra%' AND product_name LIKE '%线控版%'"
+      },
+      "52 Ultra": {
+        "priority": 1,
+        "condition": "product_name LIKE '%LS9%' AND product_name LIKE '%52Ultra%'"
+      },
+      "66 Ultra": {
+        "priority": 1,
+        "condition": "product_name LIKE '%LS9%' AND product_name LIKE '%66Ultra%'"
+      },
+      "66 Hyper": {
+        "priority": 2,
+        "condition": "product_name LIKE '%LS9%' AND product_name LIKE '%66Hyper%'"
+      },
+      "Hyper": {
+        "priority": 1,
+        "condition": "product_name LIKE '%LS9%' AND product_name LIKE '%Hyper%'"
+      }
+    },
+    "LS9M1": {
+      "52 Ultra": {
+        "priority": 1,
+        "condition": "product_name LIKE '%LS9%' AND product_name LIKE '%52Ultra%'"
+      },
+      "66 Ultra": {
+        "priority": 1,
+        "condition": "product_name LIKE '%LS9%' AND product_name LIKE '%66Ultra%'"
+      }
+    }
+  },
+  "product_version_logic_semantics": "按车系读取版本规则；复用 series_group_logic 的 priority/condition 语义，priority 降序、同分按定义顺序首次命中；匹配前去除全部空白。未命中返回未分类，不按名称自动生成新版本。版本规则按代际组（series_group_logic 键）分表，同一车系的不同代际组各自维护（如 LS9 与 LS9M1）。座位独立使用 seat_count_logic，未命中为未标座位。新增产品需在此维护，消费者不自建映射。",
+  "drive_type_logic": {
+    "四驱": "product_name LIKE '%LS6%' AND product_name LIKE '%Ultra%' OR product_name LIKE '%LS6%' AND product_name LIKE '%超强性能%' OR product_name LIKE '%LS6%' AND product_name LIKE '%AWD%' OR product_name LIKE '%LS6%' AND product_name LIKE '%四驱%'",
+    "后驱": "product_name LIKE '%LS6%' AND product_name NOT LIKE '%Ultra%' AND product_name NOT LIKE '%超强性能%' AND product_name NOT LIKE '%AWD%' AND product_name NOT LIKE '%四驱%'"
+  },
+  "drive_type_logic_semantics": "drive_type_logic 基于 product_name 判定驱动形式，当前仅覆盖 LS6 家族（CM0–CM3），非 LS6 车系不分类（保持未命中）。四驱 vs 后驱依据官方配置表：CM2/CM3（新一代/全新一代 LS6）仅 Ultra 为双电机四驱，其余（Max/Max+/Pro Max/Pro/限定版及全部增程）均为后驱（官方称『超级后驱』）；CM0/CM1 老款的四驱版型为『超强性能』（如 LS6 Max 超强性能版、全新LS6 超强性能灵蜥智享版），工程命名含 AWD。注意：智己命名中 Max+ / Pro Max 不表示四驱，与部分品牌习惯不同。匹配前 product_name 去全部空白字符。",
+  "series_group_logic": {
+    "CM3": {
+      "priority": 4,
+      "condition": "product_name LIKE '%M3%' AND product_name LIKE '%LS6%' OR product_name LIKE '%全新一代智己LS6%'"
+    },
+    "CM2": {
+      "priority": 3,
+      "condition": "product_name LIKE '%新一代%' AND product_name LIKE '%LS6%' OR product_name LIKE '%上汽一亿台限定版%' AND product_name LIKE '%LS6%'"
+    },
+    "CM1": {
+      "priority": 2,
+      "condition": "product_name LIKE '%全新%' AND product_name LIKE '%LS6%'"
+    },
+    "CM0": {
+      "priority": 1,
+      "condition": "product_name LIKE '%LS6%' AND product_name NOT LIKE '%全新%' AND product_name NOT LIKE '%新一代%'"
+    },
+    "DM1": {
+      "priority": 2,
+      "condition": "product_name LIKE '%全新%' AND product_name LIKE '%L6%' AND product_name NOT LIKE '%一代%'"
+    },
+    "DM0": {
+      "priority": 1,
+      "condition": "product_name LIKE '%L6%' AND product_name NOT LIKE '%全新%'"
+    },
+    "DM2": {
+      "priority": 3,
+      "condition": "product_name LIKE '%一代%' AND product_name LIKE '%L6%' OR product_name LIKE '%L6%' AND product_name LIKE '%M2%' OR product_name LIKE '%Jimmy Choo%' OR product_name LIKE '%JimmyChoo%'"
+    },
+    "LS8Neo": {
+      "priority": 2,
+      "condition": "product_name LIKE '%LS8NEO%'"
+    },
+    "LS8": {
+      "priority": 1,
+      "condition": "product_name LIKE '%LS8%'"
+    },
+    "LS9M1": {
+      "priority": 2,
+      "condition": "product_name LIKE '%全新%' AND product_name LIKE '%LS9%'"
+    },
+    "LS9": {
+      "priority": 1,
+      "condition": "product_name LIKE '%LS9%'"
+    },
+    "LS7": {
+      "priority": 1,
+      "condition": "product_name LIKE '%LS7%'"
+    },
+    "L7": {
+      "priority": 1,
+      "condition": "product_name LIKE '%L7%'"
+    },
+    "其他": {
+      "priority": 0,
+      "condition": "ELSE"
+    }
+  },
+  "series_group_logic_priority_semantics": "series_group_logic 每条规则为 {priority, condition}。priority 是纯优先级（precedence），仅用于重叠规则裁决：数值大的规则优先命中，同分按书写顺序（first-match-wins）；跨车系、互不重叠的规则可共用同一档（LS6 家族 4>3>2>1，L6 家族 3>2>1，LS8 家族 2>1，LS9 家族 2>1，LS7/L7 为 1）。执行器按 priority 降序、同分按书写顺序取首个命中。兼容旧格式：值为字符串时视为 {priority: 0, condition: 字符串}。匹配前 product_name 与规则 token 均去除全部空白字符（空格不敏感），避免「全新一代 智己LS6」等空格变体漏配到低优先级代际。",
+  "model_series_mapping": {
+    "LS6": ["CM0", "CM1", "CM2", "CM3"],
+    "L6": ["DM0", "DM1", "DM2"],
+    "LS8": ["LS8", "LS8Neo"],
+    "LS9": ["LS9", "LS9M1"]
+  },
+  "model_series_mapping_semantics": "车系 → 代际分组（族）。用途：series_group_logic 重叠审计的族内判定、PK/集团映射缺省回退。同一族内的规则重叠由 priority 裁决属预期；命中不同族视为规则治理问题。LS8Neo（智己 LS8 NEO 纯电版）是 LS8 车系下的独立代际分组，与 LS8 共享 product_name 前缀（LS8 ⊂ LS8Neo 的重叠是刻意的父子关系），故登记为同一族。LS9M1（全新 LS9，52 Ultra / 66 Ultra）同理是 LS9 车系下的 M1 代际分组：LS9M1 规则（含「全新」且含「LS9」）⊂ LS9 宽规则，用 priority 2>1 裁决，同族登记，不构成跨车系重叠。",
+  "generation_terminology_mapping": {
+    "LS8": ["LS8 M0", "LS8M0"],
+    "LS8Neo": ["LS8 T1", "LS8T1"],
+    "LS9M1": ["大F M1", "大FM1"],
+    "LS9": ["大F M0", "大FM0"]
+  },
+  "generation_terminology_mapping_semantics": "业务术语 → 代际（series_group_logic 键）的别名映射，用于把业务口语/内部代称解析为代际，而不是另立一套分组。方向单向：键必须是 series_group_logic 中已登记的代际，值是该代际的业务术语写法；匹配前术语去全部空白字符并忽略大小写（故「LS8T1」与「LS8 T1」等价）。当前 LS8 术语为 M0→LS8（增程主车型）与 T1→LS8Neo（纯电技术路线衍生车型）；大F M1→LS9M1（全新 LS9）、大F M0→LS9。旧「小F M0 / 小F M1」口径已废止。小F / 大F 各指向一个车系（小F=LS8 车系、大F=LS9 车系）；单独出现时对应系列总称，不得默认落到任一具体代际；未登记的其他术语同理不推定。术语只作展示与解析别名，不进入 series_group_logic 的 product_name 匹配，也不改变 model_series_mapping 的族归属。新增术语在此登记，消费者不得自建映射；冲突（同一术语指向多个代际）视为配置错误。",
+  "product_route_terminology_mapping": {
+    "LS6 M2": {
+      "series": "LS6",
+      "generation": "CM2",
+      "power_type": "纯电"
+    },
+    "LS6 T1": {
+      "series": "LS6",
+      "generation": "CM2",
+      "power_type": "增程"
+    },
+    "LS8 M0": {
+      "series": "LS8",
+      "generation": "LS8",
+      "power_type": "增程"
+    },
+    "LS8 T1": {
+      "series": "LS8",
+      "generation": "LS8Neo",
+      "power_type": "纯电"
+    }
+  },
+  "product_route_terminology_mapping_semantics": "车系限定的产品路线别名 → {series, generation, power_type}。M/T 是车系内的产品生命周期/技术路线命名，不是可跨车系套用的动力规则。LS6 M2 与 LS6 T1 同属 CM2 生命周期，但动力分别为纯电与增程；LS8 M0 对应 LS8 增程，LS8 T1 对应 LS8Neo 纯电。解析产品路线别名必须保留 generation 与 power_type 两个过滤条件；若消费者只接收代际，LS6 M2/T1 不能被解析成 CM2 后丢弃动力条件。该映射只用于用户术语解析，不用于从原始 product_name 推断动力；原始订单动力继续依据版本字典/已登记产品属性规则判定。别名去空白并忽略大小写后必须唯一，series/generation 必须已登记，动力只允许「纯电」或「增程」。",
+  "monitor": {
+    "description": "预售/上市监控配置：open_hour_by_series = 预售开放时刻（按代际，默认 20:00；CM0=10:00、CM1=11:00 为数据校准的白天开放）；open_minute_by_series = 预售开放分钟（默认 0，用于非整点开放，如 CM2=20:55、CM3=19:45）；launch_open_hour_by_series = 上市开放时刻（历史对标用，默认 20:00）；launch_open_minute_by_series = 上市开放分钟（历史对标用，默认 0；数据校准的各代际上市日 20:00 后首笔锁单分钟，用于等时长历史对比对齐真实开放时刻）；series_labels 展示名、compare_by_series 历史对标代际、launch_window_days 上市窗口、monitor_until_by_series 按代际显式监控截止日、freshness 数据新鲜度 gate。",
+    "default_open_hour": 20,
+    "open_hour_by_series": {
+      "CM0": 10,
+      "CM1": 11,
+      "CM2": 20,
+      "CM3": 19,
+      "LS8Neo": 20
+    },
+    "open_minute_by_series": {
+      "CM2": 55,
+      "CM3": 45,
+      "LS8Neo": 0
+    },
+    "presale_cohort_start_by_series": {
+      "CM3": "start_of_day"
+    },
+    "presale_open_ended_window_days": 3,
+    "launch_open_hour_by_series": {},
+    "launch_open_minute_by_series": {
+      "CM0": 32,
+      "CM1": 42,
+      "CM2": 51,
+      "LS8": 23,
+      "LS9": 12,
+      "DM0": 48,
+      "DM1": 20,
+      "DM2": 3,
+      "CM3": 7
+    },
+    "series_labels": {
+      "CM3": "全新一代 LS6",
+      "DM2": "L6 M2"
+    },
+    "compare_by_series": {
+      "LS6": ["CM2", "CM1", "CM0", "LS8", "LS9"],
+      "L6": ["DM1", "CM2", "LS9", "LS8"],
+      "LS8": ["LS8", "LS9", "CM3", "DM2"]
+    },
+    "pk_series_by_generation": {
+      "description": "竞争 PK 正反向排名数据中的 series 字段映射（按代际）。缺省时回退 model_series_mapping。",
+      "CM3": "LS6",
+      "DM2": "L6"
+    },
+    "group_model_by_generation": {
+      "description": "集团/观星台订单日报「重点车型」名称映射（按代际）。供独立的集团对比模块使用，通用预售脚本不产出该模块。",
+      "CM3": "智己LS6",
+      "DM2": "智己L6"
+    },
+    "launch_window_days": 14,
+    "monitor_until_by_series": {
+      "description": "按代际显式覆盖监控截止日（仅影响预售/上市监控的 launch 窗口，优先于 finish 与 end+launch_window_days）。用于上市窗口结束后仍需继续监控的场景。",
+      "CM3": "2026-10-23"
+    },
+    "freshness": {
+      "description": "数据新鲜度 gate：以数据刷新时间为准（调度器传入的 refresh_ts；手动运行回退 order_data.parquet mtime）。距今超过 max_refresh_age_minutes 即视为 stale，监控跳过指标推送并告警。",
+      "max_refresh_age_minutes": 2,
+      "key_day_hours": [20, 21, 22, 23]
+    },
+    "test_order_filter": {
+      "description": "监控测试单过滤：store_name 属于 hq_stores 且 buyer_identity_no 非空且非 18 位身份证格式；或 buyer_identity_no / owner_identity_no 为 placeholder_ids 占位号（不限门店）。order_type 为空不作为判定条件。",
+      "hq_stores": ["总部主理店"],
+      "placeholder_ids": ["9999999"]
+    }
+  },
+  "ls9_variant_logic": {
+    "Hyper": "product_name LIKE '%Hyper%' AND product_name LIKE '%LS9%'",
+    "52 Ultra": "product_name = '智己LS9 52 Ultra'",
+    "66 Ultra": "product_name = '智己LS9 66 Ultra'",
+    "52 Ultra 线控版": "product_name = '智己LS9 52 Ultra 线控版'"
+  },
+  "age_limit": [18, 80],
+  "business_knowledge": {
+    "main_selling_models_seats_6": {
+      "updated_at": "2026-03",
+      "updated_source": "TIP&MIX 数据截至 2026 年 3 月",
+      "models": [
+        "极氪9X",
+        "岚图泰山",
+        "理想L9",
+        "领克900",
+        "腾势N8L",
+        "蔚来ES8",
+        "问界M8 EV",
+        "问界M8 REEV",
+        "问界M9 EV",
+        "问界M9 REEV",
+        "银河M9",
+        "智己LS9",
+        "X9 EV",
+        "X9 REEV",
+        "零跑D19",
+        "ID.ERA 9X",
+        "大唐EV",
+        "乐道L90"
+      ]
+    },
+    "launch_events": {
+      "description": "上市事件业务备注：记录影响上市首日/初期锁单节奏的非数据性业务事件，供上市节奏对比时校正解读。",
+      "events": {
+        "CM0": {
+          "launch_date": "2023-10-12",
+          "event": "APP 故障",
+          "impact": "上市当日（D0）锁单被压制（仅 11 单），需求顺延至次日（D1=2288 单）。CM0 首日非正常爆发力样本，上市节奏比较时应剔除或按 2023-10-13 等效锚定。",
+          "updated_at": "2026-09",
+          "updated_source": "业务确认"
+        }
+      }
+    }
+  },
+  "corporate_order_detection": {
+    "description": "通过 owner_identity_no 字段识别对公批售订单（企业客户/对公批量订单）。",
+    "rule": "owner_identity_no 为 18 位且包含非末尾 X 的字母（A-Z），即判定为统一社会信用代码（企业税号），属于对公批售订单。身份证号为 18 位纯数字（末位可为 X），不含其他字母。",
+    "owner_identity_no_is_corporate": {
+      "logic": "len(owner_identity_no) == 18 AND (包含字母（非末尾X）→ 统一社会信用代码；纯数字且非身份证日期格式 → 旧版企业注册号)",
+      "example_corporate": [
+        "91320100MA204QQ33M",
+        "914501003307932183",
+        "91500000671031051L",
+        "9144030067666689X0",
+        "91440101675663750L"
+      ],
+      "example_personal": ["110101199001011234", "31010120000101567X"],
+      "business_meaning": "对公批售订单不具有个人锁单流程（lock_time 为空），order_type 通常也为空。此类订单在计算终端零售开票数时应排除（仅统计用户车口径）。"
+    }
+  }
+}

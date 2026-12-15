@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from dataset.updater.dataset_registry import DATASETS_BY_KEY
+from data.contracts.dataset_registry import DATASETS_BY_KEY
 
 ORDER_PARQUET = DATASETS_BY_KEY["order_data"].path
 
@@ -15,3 +15,20 @@ def read_lock_orders(*, group_by=None, series=False, model=False, city=False):
         if needed and column not in columns:
             columns.append(column)
     return pd.read_parquet(str(ORDER_PARQUET), columns=columns)
+
+
+PRESALE_TIME_COLUMNS = [
+    "intention_payment_time",
+    "intention_refund_time",
+    "deposit_payment_time",
+    "deposit_refund_time",
+    "lock_time",
+]
+
+
+def read_presale_orders() -> pd.DataFrame:
+    df = pd.read_parquet(ORDER_PARQUET)
+    for col in PRESALE_TIME_COLUMNS:
+        if col in df.columns:
+            df[col] = pd.to_datetime(df[col], errors="coerce")
+    return df

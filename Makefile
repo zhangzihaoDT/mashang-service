@@ -324,7 +324,7 @@ presale-snapshot:
 ## 用法: make presale-funnel SERIES=CM3 [AS_OF=2026-09-24] [FORMAT=terminal|json|csv]
 ##       make presale-funnel SERIES="CM2 CM3 DM2"   # 多代际对比
 presale-funnel:
-	$(PYTHON) workspace/business_scripts/presale_intention_funnel.py \
+	$(PYTHON) apps/cli/orders/presale_intention_funnel.py \
 		$(if $(SERIES),--series $(SERIES)) \
 		$(if $(AS_OF),--as-of $(AS_OF)) \
 		$(if $(FORMAT),--format $(FORMAT))
