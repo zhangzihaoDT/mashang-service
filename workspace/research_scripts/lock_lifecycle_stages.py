@@ -48,7 +48,7 @@ for p in (str(REPO_ROOT), str(_WS)):
 from utils.monitors.phase import load_business_definition  # noqa: E402
 from utils.monitors.series_group import apply_series_group_logic  # noqa: E402
 
-_BUSINESS_DEF = REPO_ROOT / "shared" / "schema" / "business_definition.json"
+_BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
 ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
 
 SMOOTH_WIN = 7

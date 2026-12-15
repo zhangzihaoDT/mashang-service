@@ -1,7 +1,7 @@
 # Analysis Playbook — 分析范式
 
 > 说明：文中出现的 `tools/`、`CompositionTool`、`StatisticsTool` 属于已退役 Runtime，仅作历史参考；
-> 当前实现以 `shared/operators/` 与 `workspace/{business,research,utility}_scripts/` 为准。
+> 当前实现以 `operators/` 与 `workspace/{business,research,utility}_scripts/` 为准。
 
 ## 锁单分析
 
@@ -145,7 +145,7 @@ python workspace/business_scripts/atp_price_report.py 2026-05 --output outputs/r
 4. 计算各渠道的试驾率/锁单率
 5. 观察渠道结构随时间的变化趋势
 
-**工具**：`shared/operators/assign_conversion.py`
+**工具**：`operators/assign_conversion.py`
 **参考脚本**：`workspace/utility_scripts/skills_order_observation_daily.py`（含线索转化分析）
 
 ## 配置拥有率分析
@@ -209,7 +209,7 @@ python workspace/business_scripts/atp_price_report.py 2026-05 --output outputs/r
    总部主理店 + 假身份号，**或** buyer/owner 身份号为占位号（`9999999`）。
 4. **分母口径**：无该配置记录 = 未选，分母统一用该组全部用户车锁单。
 
-> 上市时间一律从 `shared/schema/business_definition.json` 的 `time_periods.{gen}.end` 读取，不得从数据推断。
+> 上市时间一律从 `knowledge/rules/business_definition.json` 的 `time_periods.{gen}.end` 读取，不得从数据推断。
 
 ### "已选"聚合属性（LS8 独有）
 
@@ -249,7 +249,7 @@ python workspace/business_scripts/atp_price_report.py 2026-05 --output outputs/r
 
 ### config_semantics 业务定义表（基于 value_code + Attribute Name）
 
-`shared/schema/config_semantics.json` 是**配置语义的权威定义表**，
+`knowledge/rules/config_semantics.json` 是**配置语义的权威定义表**，
 报告脚本消费它替代代码内硬编码判定。覆盖 LS8 + LS9，粒度是规范层 `(Attribute, value_code)`：
 
 - 每个属性定义 `category`（选装包/智能驾驶/座舱舒适/内饰/外饰/轮毂/方向盘/后排娱乐/底盘操控/智能交互/动力电池/拖挂）与 `semantic`：
@@ -267,7 +267,7 @@ python workspace/business_scripts/atp_price_report.py 2026-05 --output outputs/r
 
 **维护方式**：`workspace/utility_scripts/build_config_semantics.py` 从数据抓取 codes 与 aliases，
 内置人工语义层（MANUAL_SEMANTICS）补 category/semantic/price，生成后写回
-`shared/schema/config_semantics.json`。扩展新车型时在脚本 SERIES_SCOPE 与 MANUAL_SEMANTICS 中追加。
+`knowledge/rules/config_semantics.json`。扩展新车型时在脚本 SERIES_SCOPE 与 MANUAL_SEMANTICS 中追加。
 
 ## 数据字典查询
 

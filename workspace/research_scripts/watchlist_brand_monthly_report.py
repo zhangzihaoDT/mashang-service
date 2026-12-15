@@ -13,7 +13,7 @@ benchmark，输出各品牌销量环比/同比及相对行业的跑赢/跑输标
     python workspace/research_scripts/watchlist_brand_monthly_report.py --output outputs/tables
 
 依赖:
-    - shared/loaders/tp_and_mix_ways_loader   (TP&MIX-ways 数据)
+    - data/loaders/tp_and_mix_ways_loader   (TP&MIX-ways 数据)
     - utils/brand_mapping                      (watchlist 品牌名 → 数据集品牌值)
 
 输出:
@@ -38,7 +38,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(WS_ROOT))
 
 from utils.watchlist_brand_common import load_watchlist
-from shared.loaders.tp_and_mix_ways_loader import load_tp_and_mix_ways_table
+from data.loaders.tp_and_mix_ways_loader import load_tp_and_mix_ways_table
 
 DEFAULT_OWN_BRAND = "智己"
 
@@ -308,7 +308,7 @@ def build_html(rows, own, market, bench_mom, bench_yoy, month_label: str) -> str
 <div class="report-section">
   <h2 class="section-title">口径说明</h2>
   <div class="scope-box"><ul style="margin:0;padding-left:18px;color:var(--zh-muted);font-size:13px;line-height:1.9;">
-    <li>数据源：dataset/TP&MIX-ways/parquet/brand_monthly.parquet、market_energy_monthly.parquet（经 shared/loaders/tp_and_mix_ways_loader 读取）</li>
+    <li>数据源：dataset/TP&MIX-ways/parquet/brand_monthly.parquet、market_energy_monthly.parquet（经 data/loaders/tp_and_mix_ways_loader 读取）</li>
     <li>时间窗口：报告月 / 上月 / 去年同期（如 2026-07 → 2026-06 / 2025-07）</li>
     <li>指标口径：品牌维度销量合计（sales，含全燃料类型）；benchmark = 行业整体环比/同比；跑赢 = 品牌指标优于行业整体</li>
     <li>品牌映射：utils/brand_mapping.py + configs/brand_alias_map.yaml（问界→AITO、爱咖→iCAR）</li>

@@ -36,7 +36,7 @@ _WS = _REPO_ROOT / "workspace"
 _DEFAULT_ORDER_CSV = _WS / "outputs" / "tables" / "重点车型（订单）.csv"
 _DEFAULT_OUTPUT = _WS / "outputs" / "tables"
 _DEFAULT_DATA = _REPO_ROOT / "dataset" / "order_data.parquet"
-_BUSINESS_DEF = _REPO_ROOT / "shared" / "schema" / "business_definition.json"
+_BUSINESS_DEF = _REPO_ROOT / "knowledge/rules/business_definition.json"
 
 PRESALE_SECTION_LABEL = "预售期小订"
 GROUP_KEYS = ["CM0", "CM1", "CM2", "DM0", "DM1", "LS8", "LS9"]

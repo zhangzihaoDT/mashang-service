@@ -12,7 +12,7 @@ _WS_DIR = _PRJ / "workspace"
 SCRIPT = _WS_DIR / "business_scripts" / "store_dealer_profile.py"
 
 sys.path.insert(0, str(_PRJ))
-from shared.loaders import store_info_loader as sl  # noqa: E402
+from data.loaders import store_info_loader as sl  # noqa: E402
 
 COLUMNS = ["门店", "经销商主体 (Bloc)", "大区", "该主体门店数(在营)", "城市分布"]
 

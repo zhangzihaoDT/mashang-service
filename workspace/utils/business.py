@@ -1,7 +1,7 @@
 """
 业务定义工具函数
 
-统一从 shared/schema/business_definition.json 读取上市时间等业务口径。
+统一从 knowledge/rules/business_definition.json 读取上市时间等业务口径。
 """
 
 from typing import Optional

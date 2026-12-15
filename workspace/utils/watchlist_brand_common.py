@@ -47,7 +47,7 @@ def trend_months(month: str, n: int = 12) -> List[str]:
 
 def load_brand_sales() -> pd.DataFrame:
     """brand × month 销量（groupby-sum 规避 brand_monthly 重复 grain）。"""
-    from shared.loaders.tp_and_mix_ways_loader import load_tp_and_mix_ways_table
+    from data.loaders.tp_and_mix_ways_loader import load_tp_and_mix_ways_table
 
     df = load_tp_and_mix_ways_table("brand_monthly")
     assert df is not None, "brand_monthly 未构建"
@@ -56,7 +56,7 @@ def load_brand_sales() -> pd.DataFrame:
 
 def load_model_sales() -> pd.DataFrame:
     """brand × model × month 销量（groupby-sum 规避 model_monthly 重复 grain）。"""
-    from shared.loaders.tp_and_mix_ways_loader import load_tp_and_mix_ways_table
+    from data.loaders.tp_and_mix_ways_loader import load_tp_and_mix_ways_table
 
     df = load_tp_and_mix_ways_table("model_monthly")
     assert df is not None, "model_monthly 未构建"
@@ -65,7 +65,7 @@ def load_model_sales() -> pd.DataFrame:
 
 def load_market_sales(months) -> pd.DataFrame:
     """大盘（market_energy_monthly）销量。months 为日期列表。"""
-    from shared.loaders.tp_and_mix_ways_loader import load_tp_and_mix_ways_table
+    from data.loaders.tp_and_mix_ways_loader import load_tp_and_mix_ways_table
 
     df = load_tp_and_mix_ways_table("market_energy_monthly")
     assert df is not None, "market_energy_monthly 未构建"

@@ -39,7 +39,7 @@ bash workspace/plans/presale_snapshot.sh SERIES=CM3 DRY=1
 - `id` 是稳定任务标识；`argv` 相对仓库根目录解析，执行时 cwd 设置为该根目录。Python 环境沿用根 Makefile 默认 `.venv/bin/python`。
 - `process_type=daemon` 只有 Scheduler；其余为单次流程，是否配置周期由 App 决定。全量更新当前没有内置定时计划。
 - 时间为北京时间，现有 Scheduler 使用机器本地时间；部署机器需设置 `Asia/Shanghai`。
-- Scheduler 的 Make 入口默认 `SERIES=CM3`；传 `SERIES=` 才恢复全部 active 代际。阶段和关键日来自 `shared/schema/business_definition.json`。
+- Scheduler 的 Make 入口默认 `SERIES=CM3`；传 `SERIES=` 才恢复全部 active 代际。阶段和关键日来自 `knowledge/rules/business_definition.json`。
 - App 托管 Scheduler 时保留子进程 stdout/stderr 并管理进程组停止；避免与已有 Scheduler 或 App 自己的同时间周期任务重复启动。现有脚本没有跨进程互斥和断电补跑保证。
 - Scheduler 日志为根 `logs/scheduler/YYYY-MM-DD.log`。单次任务输出和退出码沿用原入口；这份目录清单是 Service 侧流程索引，不是 DSH-superagent 的授权机制或结果协议，也不新增统一结果协议。
 - 正式发送仍受新鲜度门控；仅显式授权时传 `ALLOW_STALE=1`，不要将其设为 App 默认值。

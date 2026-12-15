@@ -31,7 +31,7 @@ _TEMPLATE_DIR = _WS / "templates"
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(_RESEARCH_DIR))
 
-from shared.loaders.tp_and_mix_ways_loader import load_tp_and_mix_ways_table  # noqa: E402
+from data.loaders.tp_and_mix_ways_loader import load_tp_and_mix_ways_table  # noqa: E402
 import tp_and_mix_ways_market_volume as mv  # noqa: E402
 import shock_detector_rolling as rolling  # noqa: E402
 

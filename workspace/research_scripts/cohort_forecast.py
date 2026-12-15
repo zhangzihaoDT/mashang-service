@@ -19,8 +19,8 @@ if str(_WS_ROOT) not in sys.path:
 
 import pandas as pd
 from datetime import datetime, timedelta
-from utils.paths import ensure_shared_on_path
-ensure_shared_on_path()
+from utils.paths import ensure_project_on_path
+ensure_project_on_path()
 from utils.result_contract import build_partial_contract, build_success_contract, save_contract_json, contract_to_terminal
 
 ASSIGN_CSV = REPO_ROOT / "dataset" / "assign_data.csv"

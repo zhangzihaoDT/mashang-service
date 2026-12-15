@@ -28,9 +28,9 @@ import pandas as pd
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _WS = _REPO_ROOT / "workspace"
-_BUSINESS_DEF = _REPO_ROOT / "shared" / "schema" / "business_definition.json"
+_BUSINESS_DEF = _REPO_ROOT / "knowledge/rules/business_definition.json"
 _ORDER_DATA = _REPO_ROOT / "dataset" / "order_data.parquet"
-_SGL_MODULE = _REPO_ROOT / "shared" / "operators" / "series_group_logic.py"
+_SGL_MODULE = _REPO_ROOT / "operators" / "series_group_logic.py"
 
 
 def _load_sgl():

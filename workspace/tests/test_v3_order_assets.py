@@ -17,8 +17,8 @@ def test_single_asset_sources():
     assert legacy_classify is apply_series_group_logic
     assert SHARED_DATA_PATH_MD == PROJECT_ROOT / "data/contracts/data_path.md"
     assert SHARED_DATA_PATH_MD.is_file()
-    metric = PROJECT_ROOT / "shared/schema/reference/metric_definitions.md"
-    assert metric.resolve() == PROJECT_ROOT / "knowledge/metrics/metric_definitions.md"
+    metric = PROJECT_ROOT / "knowledge/metrics/metric_definitions.md"
+    assert metric.is_file() and not metric.is_symlink()
 
 
 def test_host_discovery_resolves_same_skill():

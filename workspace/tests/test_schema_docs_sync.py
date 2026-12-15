@@ -1,9 +1,9 @@
 """Schema ↔ docs drift guard.
 
-守护 `shared/schema/` 的机器可读契约与 `reference/*.md` 语义视图不漂移：
+守护 `knowledge/` 的机器可读契约与 `reference/*.md` 语义视图不漂移：
 - 注册表中的每个 metric / derived / relation 都在 reference 文档中出现；
 - reference 文档引用的仓库内路径真实存在，且不再引用已删除的 `scripts/` 目录；
-- reference 文档都被 `shared/schema/README.md` 索引；
+- reference 文档都被 `knowledge/README.md` 索引；
 - `vehicle_mapping.md` 的系列分组规则 / 代际分组关系 / 上市时间窗 / 电池容量四张视图
   与 `business_definition.json` 逐项一致（历史上 CM3/DM2 曾因漏登记长期缺行）。
 """
@@ -15,14 +15,12 @@ from pathlib import Path
 import pytest
 
 _PRJ = Path(__file__).resolve().parents[2]
-_SCHEMA = _PRJ / "shared" / "schema"
-_REFERENCE = _SCHEMA / "reference"
-_METRICS = json.loads((_SCHEMA / "metrics.json").read_text(encoding="utf-8"))
-_METRIC_DOC = _REFERENCE / "metric_definitions.md"
-_BUSINESS_DEF = json.loads(
-    (_SCHEMA / "business_definition.json").read_text(encoding="utf-8")
-)
-_VEHICLE_DOC = _REFERENCE / "vehicle_mapping.md"
+_KNOWLEDGE = _PRJ / "knowledge"
+_DOCS = {p.name: p for p in _KNOWLEDGE.glob("*/*.md")}
+_METRICS = json.loads((_KNOWLEDGE / "metrics/metrics.json").read_text(encoding="utf-8"))
+_METRIC_DOC = _DOCS["metric_definitions.md"]
+_BUSINESS_DEF = json.loads((_KNOWLEDGE / "rules/business_definition.json").read_text(encoding="utf-8"))
+_VEHICLE_DOC = _DOCS["vehicle_mapping.md"]
 
 # `CM3 (precedence=4): product_name LIKE '%M3%' ...` —— 仅用于 series_group_logic 代码块。
 _RULE_LINE = re.compile(
@@ -62,17 +60,17 @@ def test_reference_doc_paths_exist():
     """reference 文档中引用的脚本/代码路径必须存在；`scripts/` 已删除，出现即失败。"""
     token_re = re.compile(r"`([^`]+)`")
     problems: list[str] = []
-    for md in sorted(_REFERENCE.glob("*.md")):
+    for md in sorted(_DOCS.values()):
         for token in token_re.findall(md.read_text(encoding="utf-8")):
             token = token.strip().rstrip("。，,；;）)")
             token = token.split("::")[0].split("#")[0]
-            if not re.match(r"^(scripts|workspace|shared|dataset)/", token):
+            if not re.match(r"^(scripts|workspace|shared|dataset|data|knowledge|operators|apps)/", token):
                 continue
             if any(ch in token for ch in "*{}"):
                 continue  # glob / 占位符不检查
             if token.startswith("scripts/"):
                 problems.append(f"{md.name}: 已删除的 scripts/ 路径 {token}")
-            elif token.startswith(("workspace/", "shared/")):
+            elif token.startswith(("workspace/", "shared/", "data/", "knowledge/", "operators/", "apps/")):
                 if not (_PRJ / token).exists():
                     problems.append(f"{md.name}: 路径不存在 {token}")
             # dataset/ 可能未在本机检出，只要求前缀正确
@@ -80,15 +78,15 @@ def test_reference_doc_paths_exist():
 
 
 def test_reference_docs_indexed():
-    readme = (_SCHEMA / "README.md").read_text(encoding="utf-8")
-    missing = [md.name for md in sorted(_REFERENCE.glob("*.md")) if md.name not in readme]
-    assert not missing, f"shared/schema/README.md 未索引 reference 文档: {missing}"
+    readme = (_KNOWLEDGE / "README.md").read_text(encoding="utf-8")
+    missing = [md.name for md in sorted(_DOCS.values()) if md.name not in readme]
+    assert not missing, f"knowledge/README.md 未索引 reference 文档: {missing}"
 
 
 @pytest.mark.parametrize("name", ["metric_definitions.md", "business_glossary.md",
                                   "time_window_rules.md", "vehicle_mapping.md"])
 def test_reference_doc_not_empty(name):
-    assert (_REFERENCE / name).stat().st_size > 0
+    assert (_DOCS[name]).stat().st_size > 0
 
 
 # ---------------------------------------------------------------------------
@@ -242,7 +240,7 @@ def test_terminology_no_conflict_after_normalization():
 def test_terminology_matches_docs():
     """vehicle_mapping.md / business_glossary.md 必须登记 JSON 中的每个代际与主术语。"""
     vehicles = _norm(_vehicle_doc_text())
-    glossary = _norm((_REFERENCE / "business_glossary.md").read_text(encoding="utf-8"))
+    glossary = _norm(_DOCS["business_glossary.md"].read_text(encoding="utf-8"))
     problems = []
     for gen, names in _terminology().items():
         primary = names[0]
@@ -301,7 +299,7 @@ def test_product_route_terminology_matches_docs_and_registered_groups():
                 f"{alias}: doc={cells[1:]} json={[series, generation, power_type]}"
             )
 
-    glossary = _norm((_REFERENCE / "business_glossary.md").read_text(encoding="utf-8"))
+    glossary = _norm(_DOCS["business_glossary.md"].read_text(encoding="utf-8"))
     missing_glossary = [alias for alias in routes if _norm(alias) not in glossary]
     if missing_glossary:
         problems.append(f"business_glossary.md 缺路线术语: {missing_glossary}")

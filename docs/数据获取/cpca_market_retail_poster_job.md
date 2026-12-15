@@ -6,7 +6,7 @@ Job ID 为 `cpca-market-retail-poster`，注册在 [Business Job 配置](../../j
 
 | 步骤 | 执行职责 |
 | --- | --- |
-| 数据读取及预检 | Job 直接调用 [CPCA Loader](../../shared/loaders/cpca_briefing_loader.py)，通过 Python 完成期次选择、完整性校验、字段映射和显示格式化。业务数值、起止日、统计状态和估算标记均来自 canonical export |
+| 数据读取及预检 | Job 直接调用 [CPCA Loader](../../data/loaders/cpca_briefing_loader.py)，通过 Python 完成期次选择、完整性校验、字段映射和显示格式化。业务数值、起止日、统计状态和估算标记均来自 canonical export |
 | 候选图生成 | Job 将本次尝试的 `briefing.json` 路径传给 Skill 的 `render()`。Skill 只使用 `layout` 中已准备好的文字，插入冻结模板，直接发起一次固定模型请求 |
 | 质量门控及交付 | Job 执行文件与模型回包校验，候选图进入 `pending_review`。本地审核员根据同一份尝试快照核对实图，批准后由 Job 发布 |
 

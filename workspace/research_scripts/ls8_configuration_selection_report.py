@@ -40,7 +40,7 @@ from utils.result_contract import build_success_contract, save_contract_json
 
 ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
 CONFIG_PARQUET = REPO_ROOT / "dataset" / "config_attribute.parquet"
-BUSINESS_DEF = REPO_ROOT / "shared" / "schema" / "business_definition.json"
+BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
 TEMPLATE_DIR = WS_ROOT / "templates"
 REPORT_TEMPLATE = "ls8_configuration_selection.html"
 OUTPUT_DIR = WS_ROOT / "outputs"

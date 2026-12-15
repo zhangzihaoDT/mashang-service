@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from shared.loaders.cpca_briefing_loader import (
+from data.loaders.cpca_briefing_loader import (
     CONTRACT,
     ENV_VAR,
     SECTION_KEYS,

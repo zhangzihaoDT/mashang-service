@@ -2,7 +2,7 @@
 
 import pytest
 
-from shared.loaders.model_positioning_loader import (
+from knowledge.entities.model_positioning_loader import (
     get_archetype_definition,
     get_competitor_models,
     get_competitors,

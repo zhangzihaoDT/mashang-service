@@ -13,7 +13,7 @@ monthly-market-report v0.1 是基于 `TP&MIX-ways` 现有 6 张预聚合单表�
 
 按照固定的 24 个查询问题，按月生成市场月报数据底稿和结构化报告草稿。
 
-数据来源：`shared.loaders.tp_and_mix_ways_loader`（6 张 Parquet 表）
+数据来源：`data.loaders.tp_and_mix_ways_loader`（6 张 Parquet 表）
 
 ### v0.1 支持范围
 
@@ -161,8 +161,8 @@ python .../run_monthly_market_report.py --month 2026-05 --execute
 |------|------|
 | `configs/monthly_market_report_queries.yaml` | 24 个固定查询问题规范 |
 | `workspace/research_scripts/market_report/run_monthly_market_report.py` | 查询执行入口脚本 |
-| `shared/loaders/tp_and_mix_ways_loader.py` | 数据加载器 |
-| `shared/schema/tp_and_mix_ways_schema.py` | 数据表结构定义 |
+| `data/loaders/tp_and_mix_ways_loader.py` | 数据加载器 |
+| `data/contracts/tp_and_mix_ways_schema.py` | 数据表结构定义 |
 | `docs/业务能力/市场与竞争/tp_and_mix_ways_usage.md` | 数据资产使用指南 |
 | `utils/paths.py` | 路径工具 |
 | `utils/result_contract.py` | Result Contract 构建工具 |

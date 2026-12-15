@@ -6,7 +6,7 @@
 
 ## 一套口径（SSOT）
 
-唯一权威业务时间定义：`shared/schema/business_definition.json` 中的 `time_periods.{generation}`。
+唯一权威业务时间定义：`knowledge/rules/business_definition.json` 中的 `time_periods.{generation}`。
 
 | 键 | 业务含义 | 使用场景 |
 |---|---|---|

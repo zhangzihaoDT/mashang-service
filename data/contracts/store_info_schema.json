@@ -154,7 +154,7 @@
       "field": "store_format",
       "data_type": "string",
       "semantic": "门店形态/店型（由 Dealer Code 前缀派生）",
-      "note": "由 shared/loaders/store_info_loader.py 的 get_store_format 依据 dealer_code_prefix_definitions 生成；IMP / IME → 快闪/慢闪，未匹配前缀 → 未知。",
+      "note": "由 data/loaders/store_info_loader.py 的 get_store_format 依据 dealer_code_prefix_definitions 生成；IMP / IME → 快闪/慢闪，未匹配前缀 → 未知。",
       "enum_values": ["授权经销商门店", "交付/售后中心", "体验店", "体验及交付服务中心", "快闪/慢闪", "城市空间", "快闪交付中心", "海外网点", "其他", "未知"],
       "usage": "按店型过滤/聚合；识别快闪/慢闪、体验店、交付中心等门店形态"
     }

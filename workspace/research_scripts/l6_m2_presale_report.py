@@ -48,7 +48,7 @@ def load_order(apply_group: bool = True) -> pd.DataFrame:
         if c in df.columns:
             df[c] = pd.to_datetime(df[c], errors="coerce")
     if apply_group:
-        bd = load_business_definition(REPO_ROOT / "shared/schema/business_definition.json")
+        bd = load_business_definition(REPO_ROOT / "knowledge/rules/business_definition.json")
         df = apply_series_group_logic(df, bd)
     return df
 

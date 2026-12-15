@@ -3,7 +3,7 @@
 
 本算子度量的是「**同一手机号在此前已有人完成购车**」，即**同号复购**；
 手机号是统计身份，**不等同于车主身份**（可能被家庭成员共用、门店代填或变更持有者）。
-详见 `shared/schema/reference/metric_definitions.md` 的「复购口径 v2（B 方案）」。
+详见 `knowledge/metrics/metric_definitions.md` 的「复购口径 v2（B 方案）」。
 
 窗口内订单必须且只能落入以下**四桶（互斥且穷尽）**：
     prior_fulfilled        —— 手机号在窗口前已完成购车（复购）✅ 计入 repeat

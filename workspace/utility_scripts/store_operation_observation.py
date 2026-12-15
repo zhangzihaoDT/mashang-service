@@ -44,10 +44,10 @@ for _p in (str(REPO_ROOT), str(_WS_ROOT)):
 import pandas as pd  # noqa: E402
 
 from utils.result_contract import build_success_contract, save_contract_json  # noqa: E402
-from shared.loaders import store_info_loader as sl  # noqa: E402
+from data.loaders import store_info_loader as sl  # noqa: E402
 
 ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
-BUSINESS_DEF = REPO_ROOT / "shared" / "schema" / "business_definition.json"
+BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
 LEADS_CSV = REPO_ROOT / "dataset" / "store_daily_leads.csv"
 ZHULI_ZAIGANG_CSV = REPO_ROOT / "dataset" / "门店日报_主理_当月.csv"
 

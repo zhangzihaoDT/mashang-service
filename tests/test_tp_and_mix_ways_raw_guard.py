@@ -38,7 +38,7 @@ from scripts.build_tp_and_mix_ways_dataset import (
     SOURCE_MAP,
     build_tp_and_mix_ways_dataset,
 )
-from shared.schema.tp_and_mix_ways_schema import TP_AND_MIX_WAYS_TABLES
+from data.contracts.tp_and_mix_ways_schema import TP_AND_MIX_WAYS_TABLES
 
 MEASURES = ("销量", "TP重心")
 ALL_TABLES = [table.table_name for table in TP_AND_MIX_WAYS_TABLES]

@@ -17,8 +17,8 @@ DSH 仓库示例 profile 已同步新查询路径。部署前须将其干净 che
 | 上市监控 | `workspace/business_scripts/vehicle_sales_monitor.py` |
 | 工作区规则 | `workspace/AGENTS.md` |
 | 数据字典 | `docs/共享规范/data_dictionary.md` |
-| 字段定义 | `shared/schema/schema.md` |
-| 指标定义 | `shared/schema/reference/metric_definitions.md` |
+| 字段定义 | `data/contracts/schema.md` |
+| 指标定义 | `knowledge/metrics/metric_definitions.md` |
 
 Hub Worker 的默认产物目录声明已加入 `workspace/outputs`。部署 Worker 新版本后，新路径报告可经原产物发现入口返回。原路径兼容项保留用于其他旧版本工作副本。
 
@@ -56,7 +56,7 @@ mashang-service/
 
 ## 2. 本次封板包含的变更
 
-- **退役 legacy Runtime**：删除 `mashang_runtime/`、根 `main.py` / `feishu_bot.py` shim、旧路径注入与相关测试；`shared/operators/province_topk.py` 去除对旧 `tools` 的隐藏依赖。
+- **退役 legacy Runtime**：删除 `mashang_runtime/`、根 `main.py` / `feishu_bot.py` shim、旧路径注入与相关测试；`operators/province_topk.py` 去除对旧 `tools` 的隐藏依赖。
 - **退役 NL 问数 Runtime**：删除 `mashang_runtime_v2/`（NL routing / session / rendering / CLI / eval），`jobs/` 承接确定性 job 编排。
 - **新增 `jobs/`**：`jobs/adapter.py`（`load_jobs` / `validate_params` / `run_job`）、`jobs/cli.py`、`jobs/config/jobs_config.json`、`jobs/tests/`。
 - **Daily pipeline 边界收敛**：`data-pipeline` 只刷新订单 + 下发线索；`allupdate`/`updateall` 全量更新；`sales_scheduler` 09:00 同用 daily scope。拆出 `assign_data_to_csv.py` / `test_drive_data_to_csv.py`，Tableau 导出能力集中到 `dataset/updater/tableau_export.py`。

@@ -12,12 +12,12 @@ from pathlib import Path
 
 import pytest
 
-from shared.schema.tp_and_mix_ways_schema import (
+from data.contracts.tp_and_mix_ways_schema import (
     TP_AND_MIX_WAYS_TABLES,
     get_table_def,
     list_table_names,
 )
-from shared.loaders.tp_and_mix_ways_loader import (
+from data.loaders.tp_and_mix_ways_loader import (
     get_service_root,
     get_tp_and_mix_ways_dataset_root,
     get_registry_root,

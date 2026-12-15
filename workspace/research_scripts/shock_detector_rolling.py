@@ -26,7 +26,7 @@ _OUTPUT = ROOT / "workspace" / "outputs"
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(_RESEARCH_DIR))
 
-from shared.loaders.tp_and_mix_ways_loader import load_tp_and_mix_ways_table  # noqa: E402
+from data.loaders.tp_and_mix_ways_loader import load_tp_and_mix_ways_table  # noqa: E402
 import tp_and_mix_ways_market_volume as mv  # noqa: E402
 
 CANDIDATE_TAIL_SALES = 2000

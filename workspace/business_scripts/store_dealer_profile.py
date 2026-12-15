@@ -49,7 +49,7 @@ for _p in (str(REPO_ROOT), str(_WS_ROOT)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from shared.loaders import store_info_loader as sl  # noqa: E402
+from data.loaders import store_info_loader as sl  # noqa: E402
 from utils.result_contract import (  # noqa: E402
     build_success_contract,
     save_contract_json,
@@ -68,7 +68,7 @@ ZHULI_ZAIGANG_CSV = REPO_ROOT / "dataset" / "门店日报_主理_当月.csv"
 
 # 订单数据（近 N 日锁单 / CM3 预售留存小订）
 ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
-BUSINESS_DEF = REPO_ROOT / "shared" / "schema" / "business_definition.json"
+BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
 LOCK_COLUMNS = ["门店", "近7日锁单", "车系分布", "该主体近7日锁单", "锁单主体内排名", "锁单主体内占比", "水平"]
 PRESALE_COLUMNS = ["门店", "统计门店", "CM3留存小订", "该主体CM3留存小订", "CM3主体内占比", "小订/线索"]
 

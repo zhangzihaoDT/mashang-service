@@ -201,7 +201,7 @@ def _term_bd():
 
 
 def _real_bd():
-    return json.loads((ROOT/'shared/schema/business_definition.json').read_text(encoding='utf-8'))
+    return json.loads((ROOT/'knowledge/rules/business_definition.json').read_text(encoding='utf-8'))
 
 
 @pytest.mark.parametrize('token,expected',[

@@ -22,7 +22,7 @@
 - 时间窗口：所选起止月，按自然月左闭右开（`[起始月月初, 结束月下月初)`）；
 - 剔除测试单：共享 `flag_test_orders`（总部主理店 + 假身份号、占位身份号），按订单号整单剔除；
 - 订单类型：`零售` 仅保留 `order_type = 用户车`；`全量` 不筛。空值归入「未标注」，不计入零售；
-- 代际：`shared/schema/business_definition.json` 的 `series_group_logic`；
+- 代际：`knowledge/rules/business_definition.json` 的 `series_group_logic`；
 - 动力：`product_version_series`，解析失败记「未知」；
 - 同一订单号跨代际 / 车型 / 动力冲突时阻断生成；
 - 「在售车型数」= 所选口径与窗口内产生锁单的车系数；配置车型按 `product_name` 去重。

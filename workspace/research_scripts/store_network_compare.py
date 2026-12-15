@@ -9,7 +9,7 @@
 口径：
   - 有效门店 = 上市同期第 1..N 天窗口内真实发生锁单的订单侧门店
     （order_data.store_name，零售口径，不依赖 store_info 停业/暂停/在建状态猜测）
-  - 经销商（Bloc）= 有效门店经 shared.loaders.store_info_loader.resolve_dealer_info
+  - 经销商（Bloc）= 有效门店经 data.loaders.store_info_loader.resolve_dealer_info
     关联到的经销商集团
   - 大区 = order_data.parent_region_name，旧架构（一区/二区/三区-*）经
     utils.regions.norm_region 归一到新架构（东区/西区/北区/华中）
@@ -40,10 +40,10 @@ for p in (str(REPO_ROOT), str(_WS)):
 
 from utils.monitors.phase import load_business_definition  # noqa: E402
 from utils.monitors.series_group import apply_series_group_logic  # noqa: E402
-from shared.loaders import store_info_loader  # noqa: E402
+from data.loaders import store_info_loader  # noqa: E402
 from utils.regions import norm_region  # noqa: E402
 
-_BUSINESS_DEF = REPO_ROOT / "shared" / "schema" / "business_definition.json"
+_BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
 _ORDER_DATA = REPO_ROOT / "dataset" / "order_data.parquet"
 _DEFAULT_TABLE = _WS / "outputs" / "tables"
 
@@ -182,7 +182,7 @@ def build_contract(data: dict, args: argparse.Namespace, as_of: str) -> dict:
                   for r in rows],
     }]
     scope = {
-        "data_source": "dataset/order_data.parquet + shared/loaders/store_info_loader.py",
+        "data_source": "dataset/order_data.parquet + data/loaders/store_info_loader.py",
         "time_window": {"type": "since_launch", "n_days": data["n_days"],
                         "gens": [data["gen_a"], data["gen_b"]]},
         "filters": {"order_type": "用户车/NaN（零售口径）",

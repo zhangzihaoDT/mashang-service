@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """统一预售/上市监控 runner。
 
-读 shared/schema/business_definition.json → 判定 active 代际 + phase（支持多代际）
+读 knowledge/rules/business_definition.json → 判定 active 代际 + phase（支持多代际）
 → order_data 新鲜度 gate → 调 utils/monitors.{presale,launch} compute/card → notify。
 
 脚本本身不知道 CM3/DM2/LS6 的含义，一切口径来自 business_definition。

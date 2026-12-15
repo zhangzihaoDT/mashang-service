@@ -11,7 +11,7 @@ Backlog 风险暴露量（At-Risk Backlog）与存量池质量。
         - 在历史风险暴露分布中所处的分位（判断发布时点是否处于异常风险窗口）
 
 依赖方向：历史观察点序列来自 backlog_rate_trend_report.compute_history（其内部直接消费
-shared/operators/effective_locked_orders.py），order_data 经 utils/data_loader 加载；
+operators/effective_locked_orders.py），order_data 经 utils/data_loader 加载；
 不依赖 stalled_order_forecast.py。
 
 用法:
@@ -21,7 +21,7 @@ shared/operators/effective_locked_orders.py），order_data 经 utils/data_loade
     python research_scripts/launch_risk_snapshot.py --format html --output outputs/reports/
 
 依赖:
-    dataset/order_data.parquet, shared/schema/business_definition.json
+    dataset/order_data.parquet, knowledge/rules/business_definition.json
 """
 
 import sys, argparse, json
@@ -38,7 +38,7 @@ import numpy as np
 from workspace.research_scripts.backlog_rate_trend_report import compute_history
 from utils.data_loader import load_order_data as load_data
 
-BUSINESS_DEF = REPO_ROOT / "shared" / "schema" / "business_definition.json"
+BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
 
 COLOR_OWN = "#174A7C"
 COLOR_EVENT = "#D79A36"

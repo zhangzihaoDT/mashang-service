@@ -26,7 +26,7 @@ point-in-time 口径（重要）:
 
 依赖:
     dataset/delivery_inventory.parquet, dataset/order_data.parquet
-    shared/operators/dealer_unsold_inventory.py, shared/operators/effective_locked_orders.py
+    operators/dealer_unsold_inventory.py, operators/effective_locked_orders.py
 """
 
 import sys, argparse, json
@@ -40,11 +40,11 @@ if str(_WS_ROOT) not in sys.path:
 
 import pandas as pd
 import numpy as np
-from utils.paths import ensure_shared_on_path
+from utils.paths import ensure_project_on_path
 from utils.data_loader import load_order_data
 from utils.result_contract import build_success_contract, save_contract_json, contract_to_terminal
 
-ensure_shared_on_path()
+ensure_project_on_path()
 from operators.dealer_unsold_inventory import compute as compute_inventory  # noqa: E402
 from operators.effective_locked_orders import (  # noqa: E402
     build_outcome_frame, estimate_curve_global, estimate_curve_by_series, predict_p,

@@ -321,5 +321,5 @@ Runner 的 Expected Context 模式沿用上文继承规则。显式字段覆盖�
 
 1. 不接入 LLM，不处理真正的自然语言理解
 2. symbolic time_window 的"今天"使用 `--as-of-date` 参数控制
-3. Runner 仍存在历史上市日期回退逻辑。业务分析应以 `shared/schema/business_definition.json` 的 `time_periods.{series}.end` 为准。
+3. Runner 仍存在历史上市日期回退逻辑。业务分析应以 `knowledge/rules/business_definition.json` 的 `time_periods.{series}.end` 为准。
 4. filter 的语义理解（如"大电池组"→具体 SQL）不在本阶段处理

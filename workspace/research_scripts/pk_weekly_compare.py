@@ -468,10 +468,10 @@ def _safe_tag(s: str) -> str:
 
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description="竞争 PK 周度对比（泛化：显式指定车型与对比周）")
-    p.add_argument("--data-path-md", default=str(_PROJECT_ROOT / "shared" / "schema" / "data_path.md"))
+    p.add_argument("--data-path-md", default=str(_PROJECT_ROOT / "data/contracts/data_path.md"))
     p.add_argument(
         "--business-definition",
-        default=str(_PROJECT_ROOT / "shared" / "schema" / "business_definition.json"),
+        default=str(_PROJECT_ROOT / "knowledge/rules/business_definition.json"),
     )
     p.add_argument("--data-csv", default=None, help='可选：直接指定"正反向对比"CSV 路径（覆盖 data_path.md）')
     p.add_argument("--series", nargs="*", default=["LS8", "LS9"], help="对比车型（series），如 LS6")

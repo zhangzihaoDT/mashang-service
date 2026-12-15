@@ -40,9 +40,9 @@ if str(_WS_ROOT) not in sys.path:
 
 from utils.plotly_theme import ZH, apply_zh_theme, GRID_COLOR, ZERO_LINE, AXIS_LINE, AXIS_TEXT, AXIS_TITLE
 
-from utils.paths import ensure_shared_on_path  # noqa: E402
+from utils.paths import ensure_project_on_path  # noqa: E402
 
-ensure_shared_on_path()
+ensure_project_on_path()
 from operators.product_attributes import product_type_of  # noqa: E402
 
 COLOR_DARK = "#1F2933"
@@ -51,7 +51,7 @@ DEFAULT_INPUT = REPO_ROOT / "dataset" / "order_data.parquet"
 _REPORT_DIR = _WS_ROOT / "outputs" / "reports"
 _REPORT_DIR.mkdir(parents=True, exist_ok=True)
 DEFAULT_OUT = _REPORT_DIR / "quick_lock_ratio.html"
-BUSINESS_DEF_PATH = REPO_ROOT / "shared" / "schema" / "business_definition.json"
+BUSINESS_DEF_PATH = REPO_ROOT / "knowledge/rules/business_definition.json"
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="绘制锁单累计同比分析图")
@@ -151,9 +151,9 @@ def prepare_lock_events(df: pd.DataFrame, biz_def: dict) -> pd.DataFrame:
 
     所有图共用同一份结果，避免逐个产品扫描全量数据。
     """
-    from utils.paths import ensure_shared_on_path
+    from utils.paths import ensure_project_on_path
 
-    ensure_shared_on_path()
+    ensure_project_on_path()
     from operators.series_group_logic import apply_series_group_logic
     from operators.product_attributes import resolve_product_attributes
 

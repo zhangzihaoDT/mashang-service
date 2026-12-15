@@ -17,7 +17,7 @@
 
 | 概念 | 定义 | 来源 |
 |---|---|---|
-| 代际归属 | `series_group_logic`（CM0/1/2→LS6 家族，DM0/1→L6 家族，LS9/LS8 独立） | `shared/schema/business_definition.json` |
+| 代际归属 | `series_group_logic`（CM0/1/2→LS6 家族，DM0/1→L6 家族，LS9/LS8 独立） | `knowledge/rules/business_definition.json` |
 | 预售期 | `[start, end)`，小订收集期 | `time_periods.{g}.start/end` |
 | 上市爆发期 | `[end, end+7d)`，上市集中锁单/转大定 | `time_periods.end` |
 | 权益期 | `[end+7d, finish]`，上市权益窗口 | `time_periods.finish` |

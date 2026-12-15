@@ -12,7 +12,7 @@ data/contracts/data_path.md 的『门店信息』条目）。
 门店形态（store_format）由 Dealer Code 前缀派生（get_store_format）：
 IMP / IME → 快闪/慢闪，IMH → 体验店，IMA/IMD/IMS → 授权经销商/交付售后中心，
 IMB/IMJ/IML → 城市空间 等。完整编码定义见
-shared/schema/store_info_schema.json 的 dealer_code_prefix_definitions。
+data/contracts/store_info_schema.json 的 dealer_code_prefix_definitions。
 
 与 skills_store_lock_alert.py 内嵌映射的关系: 该脚本是首个内嵌实现，本 loader
 把映射逻辑收敛为共享能力，供 workspace 复用。
@@ -41,7 +41,7 @@ _COL_CODE = "Dealer Code"
 _COL_STATUS = "Store Create Status Desc"
 
 # 门店编码（Dealer Code）前缀 → 门店形态（store_format）。
-# 编码定义（『门店类型分类模型』）见 shared/schema/store_info_schema.json 的
+# 编码定义（『门店类型分类模型』）见 data/contracts/store_info_schema.json 的
 # dealer_code_prefix_definitions；此处保持与其同步。
 DEALER_CODE_PREFIX_FORMAT: Dict[str, str] = {
     "IMA": "授权经销商门店",
@@ -85,7 +85,7 @@ def get_store_format(dealer_code: Any) -> str:
     """按 Dealer Code 前缀返回门店形态（store_format）；空/未知前缀返回『未知』。
 
     例：IMP597 / IMP716 → 快闪/慢闪；IMA236 → 授权经销商门店。
-    编码定义见 shared/schema/store_info_schema.json 的 dealer_code_prefix_definitions。
+    编码定义见 data/contracts/store_info_schema.json 的 dealer_code_prefix_definitions。
     """
     if dealer_code is None:
         return UNKNOWN_STORE_FORMAT
@@ -100,7 +100,7 @@ def get_service_root() -> Path:
 
 
 def get_store_info_schema_path() -> Path:
-    return get_service_root() / "shared" / "schema" / "store_info_schema.json"
+    return get_service_root() / "data/contracts/store_info_schema.json"
 
 
 def get_data_path_md() -> Path:

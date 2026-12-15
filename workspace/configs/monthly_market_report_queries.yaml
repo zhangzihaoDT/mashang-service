@@ -3,8 +3,8 @@
 # 24 fixed queries for monthly passenger vehicle market report generation.
 #
 # Dataset: tp_and_mix_ways (乘用车上险数据)
-# Loader:  shared.loaders.tp_and_mix_ways_loader
-# Schema:  shared.schema.tp_and_mix_ways_schema
+# Loader:  data.loaders.tp_and_mix_ways_loader
+# Schema:  data.contracts.tp_and_mix_ways_schema
 # =============================================================================
 
 report_name: "月度汽车市场标准查询"

@@ -35,7 +35,7 @@ _OUTPUT = ROOT / "workspace" / "outputs"
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(_RESEARCH_DIR))
 
-from shared.loaders.tp_and_mix_ways_loader import load_tp_and_mix_ways_table  # noqa: E402
+from data.loaders.tp_and_mix_ways_loader import load_tp_and_mix_ways_table  # noqa: E402
 import price_band_migration as pbm  # noqa: E402  (复用价格带迁移的辅助函数)
 
 SHARE_SIGNIFICANT_PP = 1.0

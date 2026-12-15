@@ -29,7 +29,7 @@ _RESEARCH_DIR = ROOT / "workspace" / "research_scripts"
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(_RESEARCH_DIR))
 
-from shared.loaders.tp_and_mix_ways_loader import load_tp_and_mix_ways_table  # noqa: E402
+from data.loaders.tp_and_mix_ways_loader import load_tp_and_mix_ways_table  # noqa: E402
 import tp_and_mix_ways_market_volume as mv  # noqa: E402  (复用现有算法，不修改)
 
 EXPANSION_MIN = 10.0       # 扩容判定：validation 12M 销量增速 ≥ +10%（thresholds.expansion_growth_min）
@@ -616,7 +616,7 @@ def write_report(period: dict, snap, out, cm, agg, power, events, path: Path) ->
             f"|{r.case_id}|{r.model}|{r.target_market}|{r.frozen_judgment}|{_fmt(r.market_volume_growth,'%')}|{r.confusion_cell}|{r.val_window_sales:,.0f}|"
         )
     lines += ["", "## 口径与限制", "",
-              "- 数据源：`dataset/TP&MIX-ways`，`shared.loaders.tp_and_mix_ways_loader`；销量为乘用车上险量。",
+              "- 数据源：`dataset/TP&MIX-ways`，`data.loaders.tp_and_mix_ways_loader`；销量为乘用车上险量。",
               "- 冻结判断与测量严格两段：观测 2023-04~2024-03、验证 2024-04~2025-03，两端不重叠。",
               "- 机会判断复用 `tp_and_mix_ways_market_volume` 三层机会逻辑，未修改算法、未调阈值。",
               "- 市场口径 = 价格段(5万带) × 车身 × 能源；市场层增速含燃油，新能源增速为冻结市场口径。",

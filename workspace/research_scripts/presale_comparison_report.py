@@ -4,7 +4,7 @@
 集团重点车型预售前 4 日小订 vs 智己各代际预售小订 对比报告
 
 数据源：
-  - 集团重点车型预售时间与 N 日小订：shared/schema/business_definition.json (presale_periods)
+  - 集团重点车型预售时间与 N 日小订：knowledge/rules/business_definition.json (presale_periods)
     + outputs/tables/重点车型（订单）.csv（全历史快照合并，最新快照优先取数）
   - 智己各代际（CM0/CM1/CM2/DM0/DM1/LS8/LS9）小订：dataset/order_data.parquet
     按 series_group_logic 归类，对齐 time_periods.start
@@ -26,7 +26,7 @@ import pandas as pd
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _WS = _REPO_ROOT / "workspace"
-_BUSINESS_DEF = _REPO_ROOT / "shared" / "schema" / "business_definition.json"
+_BUSINESS_DEF = _REPO_ROOT / "knowledge/rules/business_definition.json"
 _ORDER_CSV = _WS / "outputs" / "tables" / "重点车型（订单）.csv"
 _ORDER_DATA = _REPO_ROOT / "dataset" / "order_data.parquet"
 _OUTPUT_HTML = _WS / "outputs" / "reports" / "presale_small_deposit_compare.html"

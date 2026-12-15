@@ -166,7 +166,7 @@ def build_html(market, piv, months, trend_brands, own, month_label) -> str:
 <div class="report-section">
   <h2 class="section-title">口径说明</h2>
   <div class="scope-box"><ul style="margin:0;padding-left:18px;color:var(--zh-muted);font-size:13px;line-height:1.9;">
-    <li>数据源：dataset/TP&MIX-ways/parquet/brand_monthly.parquet、market_energy_monthly.parquet（经 shared/loaders/tp_and_mix_ways_loader 读取）</li>
+    <li>数据源：dataset/TP&MIX-ways/parquet/brand_monthly.parquet、market_energy_monthly.parquet（经 data/loaders/tp_and_mix_ways_loader 读取）</li>
     <li>时间窗口：{month_label} 往前共 {TREND_MONTHS} 个月（{labels[0]} ~ {labels[-1]}）</li>
     <li>指标口径：品牌/大盘维度销量合计（sales，含全燃料类型）；折线图默认本品 {own} + 环比异动品牌（|环比| ≥ {DEFAULT_ANOMALY_THRESHOLD:.0%}），可用 --brands 指定</li>
     <li>品牌映射：utils/brand_mapping.py + configs/brand_alias_map.yaml</li>

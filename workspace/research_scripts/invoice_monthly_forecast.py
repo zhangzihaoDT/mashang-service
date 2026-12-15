@@ -31,8 +31,8 @@ if str(_WS_ROOT) not in sys.path:
 
 import pandas as pd
 import numpy as np
-from utils.paths import ensure_shared_on_path
-ensure_shared_on_path()
+from utils.paths import ensure_project_on_path
+ensure_project_on_path()
 
 ORDER_DATA = REPO_ROOT / "dataset" / "order_data.parquet"
 

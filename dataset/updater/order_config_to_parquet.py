@@ -660,7 +660,7 @@ def main(force: bool = False, mobile: bool = False, timeout: int = 600, incremen
     config_csv_path_update = raw_dir / CONFIG_UPDATE_FILE
     config_parquet_path = DATASET_DIR / "config_attribute.parquet"
     order_data_path = DATASET_DIR / "order_data.parquet"
-    business_def_path = REPO_ROOT / "shared" / "schema" / "business_definition.json"
+    business_def_path = REPO_ROOT / "knowledge/rules/business_definition.json"
 
     # 1. Fetch raw data（最新视图变更数据 → config_attribute_data_update.csv）
     if incremental and not config_parquet_path.exists():

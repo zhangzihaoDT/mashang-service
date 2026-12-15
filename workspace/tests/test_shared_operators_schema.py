@@ -22,7 +22,7 @@ def test_shared_schema_exists():
 
 
 def test_shared_business_definition_exists():
-    assert (_PRJ_DIR / "shared" / "schema" / "business_definition.json").exists()
+    assert (_PRJ_DIR / "knowledge/rules/business_definition.json").exists()
 
 
 def test_shared_readme_exists():
@@ -31,24 +31,23 @@ def test_shared_readme_exists():
 
 def test_paths_shared_dir():
     sys.path.insert(0, str(_WS_DIR))
-    from utils.paths import SHARED_DIR, SHARED_OPERATORS_DIR, SHARED_SCHEMA_DIR, BUSINESS_DEFINITION_PATH
-    assert SHARED_DIR == _PRJ_DIR / "shared"
+    from utils.paths import SHARED_OPERATORS_DIR, BUSINESS_DEFINITION_PATH
     assert SHARED_OPERATORS_DIR == _PRJ_DIR / "operators"
     assert BUSINESS_DEFINITION_PATH == _PRJ_DIR / "knowledge/rules/business_definition.json"
     assert (_PRJ_DIR / "shared/schema/business_definition.json").resolve() == BUSINESS_DEFINITION_PATH
 
 
 def test_ensure_shared_import_operators():
-    """ensure_shared_on_path() 后可以 import operators。"""
-    from utils.paths import ensure_shared_on_path
-    ensure_shared_on_path()
+    """ensure_project_on_path() 后可以 import operators。"""
+    from utils.paths import ensure_project_on_path
+    ensure_project_on_path()
     import operators
     assert hasattr(operators, "atp_analysis") or hasattr(operators, "run_registered_operator")
 
 
 def test_ensure_shared_can_read_business_def():
-    from utils.paths import ensure_shared_on_path, BUSINESS_DEFINITION_PATH
-    ensure_shared_on_path()
+    from utils.paths import ensure_project_on_path, BUSINESS_DEFINITION_PATH
+    ensure_project_on_path()
     bdef = json.loads(BUSINESS_DEFINITION_PATH.read_text())
     assert "time_periods" in bdef
     assert "series_group_logic" in bdef
@@ -83,7 +82,7 @@ def test_make_atp_demo_works():
 
 def test_effective_locked_orders_registered_in_metrics():
     """metrics.json 中「有效锁单当量」的 operator 指向 effective_locked_orders。"""
-    metrics = json.loads((_PRJ_DIR / "shared" / "schema" / "metrics.json").read_text())
+    metrics = json.loads((_PRJ_DIR / "knowledge/metrics/metrics.json").read_text())
     entries = metrics["metrics"]
     op = next((m["operator"] for m in entries.values()
                if m.get("aliases") and "ELOE" in m["aliases"]), None)
@@ -100,20 +99,20 @@ def test_effective_locked_orders_in_registry():
 
 
 def _ensure_shared_operators():
-    """确保导入的是 shared/operators 而非 mashang_runtime/operators。
+    """确保导入的是 operators 而非 mashang_runtime/operators。
 
     跨文件测试可能已把 mashang_runtime 的 operators 包载入 sys.modules，
-    ensure_shared_on_path() 调整 sys.path 无法覆盖已导入的包，因此先清理再导入。
+    ensure_project_on_path() 调整 sys.path 无法覆盖已导入的包，因此先清理再导入。
     """
     import sys
     for _k in [k for k in list(sys.modules) if k == "operators" or k.startswith("operators.")]:
         del sys.modules[_k]
-    from utils.paths import ensure_shared_on_path
-    ensure_shared_on_path()
+    from utils.paths import ensure_project_on_path
+    ensure_project_on_path()
 
 
 def test_effective_locked_orders_operator_importable():
-    """ensure_shared_on_path() 后可导入 effective_locked_orders 算子。"""
+    """ensure_project_on_path() 后可导入 effective_locked_orders 算子。"""
     _ensure_shared_operators()
     from operators.effective_locked_orders import (
         run_effective_locked_orders_operator, estimate_curve_global, score_current_pool,
@@ -175,6 +174,6 @@ def test_retained_operator_reads_authoritative_windows():
     import pandas as pd
     from operators.registry import _load_business_definition
 
-    expected = json.loads((_PRJ_DIR / "shared/schema/business_definition.json").read_text())
+    expected = json.loads((_PRJ_DIR / "knowledge/rules/business_definition.json").read_text())
     loaded = _load_business_definition(pd.DataFrame(columns=["series_group_logic"]), {})
     assert loaded["time_periods"] == expected["time_periods"]

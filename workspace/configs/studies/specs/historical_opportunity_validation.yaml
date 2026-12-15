@@ -41,7 +41,7 @@ objective:
 
 data:
   dataset: tp_and_mix_ways
-  loader: shared.loaders.tp_and_mix_ways_loader
+  loader: data.loaders.tp_and_mix_ways_loader
   description: "乘用车上险量，作为市场销量/注册量观察，不等同于批发量或订单量"
   tables:
     - table: price_segment_monthly

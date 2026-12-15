@@ -9,11 +9,11 @@ from pathlib import Path
 import pytest
 
 _PRJ = Path(__file__).resolve().parents[2]
-_SCHEMA = _PRJ / "shared" / "schema" / "store_info_schema.json"
-_SCHEMA_MD = _PRJ / "shared" / "schema" / "schema.md"
-_DATA_PATH_MD = _PRJ / "shared" / "schema" / "data_path.md"
+_SCHEMA = _PRJ / "data/contracts/store_info_schema.json"
+_SCHEMA_MD = _PRJ / "data/contracts/schema.md"
+_DATA_PATH_MD = _PRJ / "data/contracts/data_path.md"
 
-from shared.loaders import store_info_loader as sl
+from data.loaders import store_info_loader as sl
 
 REQUIRED_COLUMNS = {
     "Bloc Name": "经销商集团/投资人名称",

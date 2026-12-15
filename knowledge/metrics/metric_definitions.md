@@ -64,7 +64,7 @@
 - Tableau 门店级视图必须提供 `lc_dealer_name`、`lc_dealer_code`、`lc_bloc_name`、`日(lc_assign_time_min)`、`下发线索数`。
 - `dataset/updater/store_daily_leads_to_csv.py` 保留为 `门店 / 日期 / 下发线索数 / 门店代码 / 经销商主体`；后续滚动刷新自动保留 code 和 Bloc。缺列、空身份、同店同日冲突阻断写盘。
 - 仍按门店×日期增量覆盖。旧三列历史自动兼容，身份字段留空；不得用新窗口身份回填历史主体。
-- 统一消费 `shared/loaders/store_info_loader.py::resolve_dealer_info`：显式 code 或线索库原始简称的最新已观测 code 优先关联主数据 `Dealer Code`，Bloc 做一致性校验。已知编码缺失/不唯一、主体冲突、同店最新日多编码时返回未匹配，不回退模糊名称。
+- 统一消费 `data/loaders/store_info_loader.py::resolve_dealer_info`：显式 code 或线索库原始简称的最新已观测 code 优先关联主数据 `Dealer Code`，Bloc 做一致性校验。已知编码缺失/不唯一、主体冲突、同店最新日多编码时返回未匹配，不回退模糊名称。
 - 没有 code 观测的门店兼容原名称解析；该回退仍可能存在简称歧义。身份查找优先精确原名；简称入口可清除明确的年份、档期、换铺标记后关联已观测身份，仅接受唯一 code/Bloc 组合（传入 Bloc 可进一步限定）。多个候选或冲突观测返回未匹配；保留括号里的投资人等身份信息，不做名称子串扩展。
 - 默认身份为该简称最新已观测记录；可传 `as_of=YYYY-MM-DD` 限制观测截止日。门店主数据仍为当前快照，不代表历史状态重建。线索库无观测的日期不视为 code 归属的证明。
 - 已运行的长驻进程需重新加载修改后的程序；线索身份文件原子刷新后，loader 按文件时间和大小自动失效身份缓存。
@@ -177,7 +177,7 @@
 - **数据集**：`order_data.parquet`
 - **时间字段**：`lock_time`
 - **常用别名**：open_locked_orders, 待开票有效锁单数（历史名，已停用）
-- **退订判定**：`apply_refund_time` 或 `actual_refund_time` 任一非空即视为已退订（与 `shared/schema/reference/business_glossary.md` 一致）
+- **退订判定**：`apply_refund_time` 或 `actual_refund_time` 任一非空即视为已退订（与 `knowledge/entities/business_glossary.md` 一致）
 - **注意事项**：这是**纯状态指标**，只描述"账面上还有多少单处于该状态"，不含对兑现概率的任何判断。它不直接代表可交付量。
 
 ### 有效锁单率（质量指标）
@@ -195,7 +195,7 @@
   `ELOE = Σ P_i(最终开票 | 当前仍悬置)`，即把"账面订单数"折算为"概率化开票预期"
 - **计算口径**：对每个待开票未退订订单估计 `P(最终开票 | Lock Age)`（v1 单变量），按 v2 扩展为 `P(最终开票 | Lock Age, Series)` 并做 sample-size shrinkage，逐单累加
 - **数据集**：`order_data.parquet`
-- **共享算子**：`shared/operators/effective_locked_orders.py`（metrics.json 中 `有效锁单当量` 的 `operator` 即指向它；生产核心在此）
+- **共享算子**：`operators/effective_locked_orders.py`（metrics.json 中 `有效锁单当量` 的 `operator` 即指向它；生产核心在此）
 - **参考脚本**：`workspace/research_scripts/stalled_order_forecast.py`（研究层消费者：验证 / 图表 / CLI）
 - **派生指标**：Backlog 有效率 = ELOE ÷ 悬置池；风险暴露量 = 悬置池 − ELOE
 - **常用别名**：ELOE, effective_locked_orders, 有效待交付当量, 有效Backlog当量
@@ -254,7 +254,7 @@
 - **计算口径**：`repurchase` 算子的 `summary.repeat`，按下方「复购口径 v2（B 方案）」执行
 - **数据集**：`order_data.parquet` LEFT JOIN `order_phone_map.parquet`
 - **时间字段**：`lock_time`
-- **共享算子**：`shared/operators/repurchase.py`
+- **共享算子**：`operators/repurchase.py`
 - **别名**：复购
 
 ### 复购率
@@ -263,7 +263,7 @@
 - **计算口径**：`复购订单数 / 有效基数`（`summary.repeat_rate`），按下方「复购口径 v2（B 方案）」执行
 - **数据集**：`order_data.parquet` LEFT JOIN `order_phone_map.parquet`
 - **时间字段**：`lock_time`
-- **共享算子**：`shared/operators/repurchase.py`
+- **共享算子**：`operators/repurchase.py`
 - **常用别名**：老车主复购率, 复购占比
 
 ### 复购口径 v2（B 方案 · 当前选定口径）

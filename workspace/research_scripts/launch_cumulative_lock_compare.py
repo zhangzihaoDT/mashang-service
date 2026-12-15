@@ -16,7 +16,7 @@
 模块 4：锁单用户画像对比（各代际上市同期窗口内零售锁单的性别 / 年龄代际 / 城市线级 /
   省份结构；口径字段参考 l6_m2_presale_report 用户画像模块与 business_scripts/user_profile.py）。
 
-模块 5：车主年龄分层 & 复购对比（owner_age 分年龄段 vs 历届；复购复用 shared/operators/
+模块 5：车主年龄分层 & 复购对比（owner_age 分年龄段 vs 历届；复购复用 operators/
   repurchase.py 算子（复购口径 v2 / B 方案）：按 lead_phone_md5（手机号统计身份）判断
   窗口前是否已完成购车（交付或开票早于上市日）→ 复购；与 ≥2 个 owner_identity_no
   关联的共享手机号整号剔除（严格 PIT）。旧宽松口径 prior_locker 已移除。）
@@ -32,7 +32,7 @@
   - 锁单 = lock_time 非空 COUNTD(order_number)
   - 零售 = order_type ∈ {用户车, NaN}（DM2 新车型 order_type 未填充，保留 NaN；其余代际排除非零售单）
   - 剔除测试单 = flag_test_orders（总部主理店 + 假身份号，与 utils/monitors/launch.py 上市监控同口径）
-  - 代际归属 = shared/schema/business_definition.json series_group_logic
+  - 代际归属 = knowledge/rules/business_definition.json series_group_logic
   - 对齐参考：analyze_order_launch.py build_same_period_lock_totals / _compute_same_period_n
 
 用法：
@@ -78,14 +78,14 @@ from business_scripts.user_profile import (  # noqa: E402
 from business_scripts.presale_intention_funnel import (  # noqa: E402
     compute_funnel as compute_presale_funnel,
 )
-from utils.paths import ensure_shared_on_path  # noqa: E402
+from utils.paths import ensure_project_on_path  # noqa: E402
 from utils.plotly_theme import apply_zh_theme, get_series_color  # noqa: E402
 from utils.regions import REGION_MAP_OLD_TO_NEW, norm_region  # noqa: E402
 
-ensure_shared_on_path()  # 让 operators.*（shared/operators）优先于其他 operators 可导入
+ensure_project_on_path()  # 让 operators.*（operators）优先于其他 operators 可导入
 from operators.repurchase import split_repurchase  # noqa: E402
 
-_BUSINESS_DEF = REPO_ROOT / "shared" / "schema" / "business_definition.json"
+_BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
 _ORDER_DATA = REPO_ROOT / "dataset" / "order_data.parquet"
 _ASSIGN_DATA = REPO_ROOT / "dataset" / "assign_data.csv"
 _TEST_DRIVE_DATA = REPO_ROOT / "dataset" / "test_drive_data.csv"
@@ -481,7 +481,7 @@ def _age_band_rows(age: pd.Series, n: int) -> list[dict]:
 def _repurchase_split(df: pd.DataFrame, gen: str, end: pd.Timestamp, n_days: int) -> dict:
     """某代际上市同期窗口内零售锁单的复购 / 首购拆分。
 
-    委托 shared/operators/repurchase.py 算子（复购口径 v2 / B 方案）：
+    委托 operators/repurchase.py 算子（复购口径 v2 / B 方案）：
     - 窗口内锁单订单按 lead_phone_md5（手机号统计身份，非车主身份）判其窗口前购车史
     - prior_fulfilled（窗口前已完成购车，交付/开票早于窗口开始）→ 复购 repeat
     - no_prior_history → first（含历史仅锁单未兑现，v2 不细分退订/悬置）
@@ -968,7 +968,7 @@ def _age_repurchase_table(c: dict) -> str:
     return f"""
     <div class="card">
       <h2>模块 5 · 车主年龄分层 &amp; 复购对比：{b} vs {a}（上市同期 {ar['n_days']} 天窗口）</h2>
-      <p class="section-note">年龄分层按 owner_age（车主年龄，各代际窗口缺失约 5–9%）分桶，占比为各带占「已知年龄」比例；占比差 = {b} 占已知 − {a} 占已知（pp）；数据条宽度 ∝ |占比差|，绿 = {b} 更高、红 = {a} 更高。复购（同号复购）复用 shared/operators/repurchase.py 算子（复购口径 v2 / B 方案）：按 lead_phone_md5 判断——该手机号为**手机号统计身份**，不等同车主身份；窗口内锁单订单的手机号须在窗口开始前已完成过**购车**（历史零售锁单的交付或开票时间早于上市日）；与 ≥2 个 owner_identity_no 关联的**共享手机号整号剔除**（严格 PIT：仅用窗口前已兑现历史判定，不穿越）；手机号缺失/无效记无法判定。四桶互斥且穷尽：复购 / 首购（含历史仅锁单未兑现）/ 共享号剔除 / 无法判定；复购率 = 复购订单数 ÷ 有效基数（剔除共享号后）。旧宽松口径 prior_locker 已废弃。</p>
+      <p class="section-note">年龄分层按 owner_age（车主年龄，各代际窗口缺失约 5–9%）分桶，占比为各带占「已知年龄」比例；占比差 = {b} 占已知 − {a} 占已知（pp）；数据条宽度 ∝ |占比差|，绿 = {b} 更高、红 = {a} 更高。复购（同号复购）复用 operators/repurchase.py 算子（复购口径 v2 / B 方案）：按 lead_phone_md5 判断——该手机号为**手机号统计身份**，不等同车主身份；窗口内锁单订单的手机号须在窗口开始前已完成过**购车**（历史零售锁单的交付或开票时间早于上市日）；与 ≥2 个 owner_identity_no 关联的**共享手机号整号剔除**（严格 PIT：仅用窗口前已兑现历史判定，不穿越）；手机号缺失/无效记无法判定。四桶互斥且穷尽：复购 / 首购（含历史仅锁单未兑现）/ 共享号剔除 / 无法判定；复购率 = 复购订单数 ÷ 有效基数（剔除共享号后）。旧宽松口径 prior_locker 已废弃。</p>
       <div class="table-wrap">
       <table class="report-table">
         <thead><tr><th>年龄段</th><th>{a} 单数</th><th>{a} 占已知</th><th>{b} 单数</th><th>{b} 占已知</th><th>占比差（{b}−{a}）</th></tr></thead>
@@ -1841,7 +1841,7 @@ def render_html(c: dict) -> str:
     <h2 class="section-title">口径与数据来源</h2>
     <div class="method-grid">
       <div class="method-item"><div class="method-icon" style="background:var(--zh-blue-100);color:var(--zh-blue);">D</div>
-        <div class="method-body"><strong>数据源</strong><br/>dataset/order_data.parquet<br/>dataset/assign_data.csv（有效门店 / 下发线索，模块 6）<br/>shared/schema/business_definition.json<br/>shared/loaders/store_info_loader.py（经销商 Bloc 关联）<br/>research_scripts/store_network_compare.py（网络对比组件）<br/>business_scripts/user_profile.py（画像字段口径）<br/>shared/operators/repurchase.py（复购算子）<br/>research_scripts/lock_config_distribution.py（模块 7 · 配置分布）<br/>dataset/config_attribute.parquet（模块 7 · 配置）<br/>dataset/test_drive_data.csv（模块 8 · 试驾，Tableau core_metric_observation/7）</div></div>
+        <div class="method-body"><strong>数据源</strong><br/>dataset/order_data.parquet<br/>dataset/assign_data.csv（有效门店 / 下发线索，模块 6）<br/>knowledge/rules/business_definition.json<br/>data/loaders/store_info_loader.py（经销商 Bloc 关联）<br/>research_scripts/store_network_compare.py（网络对比组件）<br/>business_scripts/user_profile.py（画像字段口径）<br/>operators/repurchase.py（复购算子）<br/>research_scripts/lock_config_distribution.py（模块 7 · 配置分布）<br/>dataset/config_attribute.parquet（模块 7 · 配置）<br/>dataset/test_drive_data.csv（模块 8 · 试驾，Tableau core_metric_observation/7）</div></div>
       <div class="method-item"><div class="method-icon" style="background:var(--zh-gold-100);color:var(--zh-gold-700);">T</div>
         <div class="method-body"><strong>时间窗口</strong><br/>各代际上市日（time_periods.end）起<br/>共同 {c['n_days']} 天，累计至 {c['last_date']}</div></div>
       <div class="method-item"><div class="method-icon" style="background:#E8F8FD;color:#2D6FA3;">F</div>
@@ -1901,7 +1901,7 @@ def main(argv: list[str] | None = None) -> int:
             "status": "success",
             "script": "research_scripts/launch_cumulative_lock_compare.py",
             "scope": {
-                "data_source": "dataset/order_data.parquet + shared/schema/business_definition.json",
+                "data_source": "dataset/order_data.parquet + knowledge/rules/business_definition.json",
                 "time_window": {"start": c["max_end"], "end": c["last_date"],
                                 "n_days": c["n_days"],
                                 "chart_window": c["chart_window"]},

@@ -1,6 +1,6 @@
 # Time Window Rules — 时间窗口规则
 
-> 权威来源: `shared/operators/time_windows.py`
+> 权威来源: `operators/time_windows.py`
 > 本文是语义视图：规则变更先改算子，再同步本文。
 
 ## 通用规则

@@ -14,7 +14,7 @@
 通过 shared loader 统一读取，无需关心底层存储路径：
 
 ```python
-from shared.loaders.tp_and_mix_ways_loader import (
+from data.loaders.tp_and_mix_ways_loader import (
     list_tp_and_mix_ways_tables,
     load_tp_and_mix_ways_registry,
     load_tp_and_mix_ways_table,
@@ -34,7 +34,7 @@ df = load_tp_and_mix_ways_table("brand_monthly")
 df = load_tp_and_mix_ways_table_duckdb("market_energy_monthly")
 ```
 
-无需 `sys.path.insert`，`pyproject.toml` 已配置 `pythonpath = ["."]`，`shared/__init__.py` 确保包可正常导入。
+从仓库根目录运行，读取器直接从 `data.loaders` 导入，表结构从 `data.contracts` 导入。
 
 ## 6 张表及适用场景
 
@@ -179,6 +179,6 @@ python workspace/research_scripts/tp_and_mix_ways/check_tp_and_mix_ways_asset.py
 ## 相关文档
 
 - **service 数据集说明**: `docs/数据获取/tp_and_mix_ways_dataset.md` — 数据构建流程、6 张 Parquet 的 grain/metrics 定义
-- **shared schema**: `shared/schema/tp_and_mix_ways_schema.py` — grain / dimensions / metrics 的 Python 定义
-- **shared loader**: `shared/loaders/tp_and_mix_ways_loader.py` — pandas / DuckDB 统一读取入口
+- **shared schema**: `data/contracts/tp_and_mix_ways_schema.py` — grain / dimensions / metrics 的 Python 定义
+- **shared loader**: `data/loaders/tp_and_mix_ways_loader.py` — pandas / DuckDB 统一读取入口
 - **project cleanup audit**: `docs/archive/project_history/project_cleanup_audit.md` — 项目结构边界与清理计划

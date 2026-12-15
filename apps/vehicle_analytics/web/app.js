@@ -525,7 +525,7 @@
       ["订单类型口径", modeText],
       ["测试单", "按共享 flag_test_orders 规则剔除 " +
         fmt(metaTotal("excluded_test_orders_by_month", months)) + " 单"],
-      ["代际归因", "shared/schema/business_definition.json 的 series_group_logic；动力按 product_version_series 解析"],
+      ["代际归因", "knowledge/rules/business_definition.json 的 series_group_logic；动力按 product_version_series 解析"],
       ["当前范围", seriesDescription + "，共 " + fmt(model.total) + " 单"],
       ["生成时间", META.built_at]
     ];

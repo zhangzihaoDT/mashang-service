@@ -17,10 +17,10 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 WS = ROOT / 'workspace'
-for path in (ROOT, WS, ROOT / "shared"):
+for path in (ROOT, WS):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
-from shared.loaders import store_info_loader as sl
+from data.loaders import store_info_loader as sl
 from operators.active_store import get_active_store_names, _calc_active_store_count
 from business_scripts import store_dealer_profile as profile
 from utils.result_contract import build_success_contract, build_error_contract

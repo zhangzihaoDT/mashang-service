@@ -45,7 +45,7 @@ from utils.monitors.order_filter import flag_test_orders  # noqa: E402
 from utils.monitors.series_group import apply_series_group_logic  # noqa: E402
 from utils.result_contract import build_success_contract  # noqa: E402
 
-_BUSINESS_DEF = REPO_ROOT / "shared" / "schema" / "business_definition.json"
+_BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
 _ORDER_DATA = REPO_ROOT / "dataset" / "order_data.parquet"
 _CONFIG_DATA = REPO_ROOT / "dataset" / "config_attribute.parquet"
 _DEFAULT_TABLE = _WS / "outputs" / "tables"

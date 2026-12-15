@@ -4,7 +4,7 @@ import shlex
 import sys
 from collections import Counter
 
-from workspace.utils.paths import PROJECT_ROOT, ensure_shared_on_path
+from workspace.utils.paths import PROJECT_ROOT, ensure_project_on_path
 from jobs.result_contract import build_error_contract, build_success_contract
 
 BUSINESS = "knowledge/rules/business_definition.json"
@@ -24,7 +24,7 @@ def item(kind, name, source, detail, aliases=(), boundary=""):
 
 
 def entities(b):
-    ensure_shared_on_path()
+    ensure_project_on_path()
     from operators.product_attributes import resolve_product_route_terminology
 
     families = b["model_series_mapping"]

@@ -166,7 +166,7 @@ lock-attribution-compare:
 
 ## 库存核心指标查询
 inventory-status:
-	$(PYTHON) -c "import pandas as pd, importlib.util; from pathlib import Path; REPO_ROOT=Path('.'); spec=importlib.util.spec_from_file_location('d', REPO_ROOT/'shared/operators/dealer_unsold_inventory.py'); d=importlib.util.module_from_spec(spec); spec.loader.exec_module(d); inv=pd.read_parquet(REPO_ROOT/'dataset/delivery_inventory.parquet'); odf=pd.read_parquet(REPO_ROOT/'dataset/order_data.parquet'); df=d.compute(inv, odf); r=d.report(df); core=r.get('国内DC在库_未开票',0); series_map={'LSJEL':'LS8','LSJEH':'LS9','LSJWL':'LS7','LSJWR':'LS6','LSJWT':'L6','LSJE3':'L7'}; df['series']=df['vin'].str[:5].map(series_map).fillna('其他'); print('========================================'); print('  核心库存监控指标'); print('========================================'); print(f'  国内DC在库_未开票: {core:,}'); print(); [print(f'  {s}: {len(df[(df.series==s)&(df.is_dc_domestic_uninvoiced==1)]):>5,}') for s in ['LS8','LS6','LS9','L6','LS7','L7']]; print('========================================')"
+	$(PYTHON) -c "import pandas as pd, importlib.util; from pathlib import Path; REPO_ROOT=Path('.'); spec=importlib.util.spec_from_file_location('d', REPO_ROOT/'operators/dealer_unsold_inventory.py'); d=importlib.util.module_from_spec(spec); spec.loader.exec_module(d); inv=pd.read_parquet(REPO_ROOT/'dataset/delivery_inventory.parquet'); odf=pd.read_parquet(REPO_ROOT/'dataset/order_data.parquet'); df=d.compute(inv, odf); r=d.report(df); core=r.get('国内DC在库_未开票',0); series_map={'LSJEL':'LS8','LSJEH':'LS9','LSJWL':'LS7','LSJWR':'LS6','LSJWT':'L6','LSJE3':'L7'}; df['series']=df['vin'].str[:5].map(series_map).fillna('其他'); print('========================================'); print('  核心库存监控指标'); print('========================================'); print(f'  国内DC在库_未开票: {core:,}'); print(); [print(f'  {s}: {len(df[(df.series==s)&(df.is_dc_domestic_uninvoiced==1)]):>5,}') for s in ['LS8','LS6','LS9','L6','LS7','L7']]; print('========================================')"
 
 ## 库存趋势 HTML 报告
 inventory-trend:
@@ -182,7 +182,7 @@ capability-audit:
 
 ## Shared Audit
 shared-audit:
-	$(PYTHON) -c "from workspace.utils.paths import BUSINESS_DEFINITION_PATH, ensure_shared_on_path; ensure_shared_on_path(); import operators; print('shared ok:', BUSINESS_DEFINITION_PATH)"
+	$(PYTHON) -c "from workspace.utils.paths import BUSINESS_DEFINITION_PATH, ensure_project_on_path; ensure_project_on_path(); import operators; print('shared ok:', BUSINESS_DEFINITION_PATH)"
 
 ## jobs — 列出已声明确定性 job
 jobs-list:

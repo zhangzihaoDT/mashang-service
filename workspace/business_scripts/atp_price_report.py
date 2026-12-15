@@ -34,18 +34,15 @@ for p in [str(_WS_ROOT), str(_PRJ_ROOT)]:
 
 import pandas as pd
 from datetime import datetime, timedelta
-from utils.paths import ensure_shared_on_path
-ensure_shared_on_path()
+from utils.paths import ensure_project_on_path
+ensure_project_on_path()
 try:  # 兼容两种包名（执行脚本目录在 sys.path 首位的场景）
     from utils.result_contract import build_success_contract, build_partial_contract, save_contract_json, contract_to_terminal
 except ImportError:  # pragma: no cover
     from workspace.utils.result_contract import (
         build_success_contract, build_partial_contract, save_contract_json, contract_to_terminal)
 
-try:
-    from operators.atp_analysis import run_atp_operator, apply_business_logic, _load_business_definition
-except ImportError:  # pragma: no cover
-    from shared.operators.atp_analysis import run_atp_operator, apply_business_logic, _load_business_definition
+from operators.atp_analysis import run_atp_operator, apply_business_logic, _load_business_definition
 
 ORDER_PARQUET = _PRJ_ROOT / "dataset" / "order_data.parquet"
 PRICE_DATA_CSV = _PRJ_ROOT / "dataset" / "tableau-hs" / "orders" / "price_data_view.csv"
@@ -599,7 +596,7 @@ def _build_gen_year_map(bdef: dict) -> dict:
     """代际归年：以 business_definition.json 的 time_periods.{gen}.end（上市日）年份为准。
 
     业务规定上市时间必须来自业务定义，不得从数据首张开票时间推断
-    （见 AGENTS.md / shared/schema/business_definition.json）。
+    （见 AGENTS.md / knowledge/rules/business_definition.json）。
     """
     periods = bdef.get("time_periods", {}) if isinstance(bdef, dict) else {}
     out = {}

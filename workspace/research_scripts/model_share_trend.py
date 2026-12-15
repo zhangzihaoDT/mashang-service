@@ -27,7 +27,7 @@ from utils.plotly_theme import ZH, apply_zh_theme, get_series_color
 import plotly.graph_objects as go
 
 ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
-BUSINESS_DEF = REPO_ROOT / "shared" / "schema" / "business_definition.json"
+BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
 
 
 def load_launch_date(series: str) -> str:

@@ -15,7 +15,7 @@
 
 典型用法::
 
-    from shared.loaders.cpca_briefing_loader import (
+    from data.loaders.cpca_briefing_loader import (
         latest_cpca_briefing,
         get_cpca_briefing_section,
     )

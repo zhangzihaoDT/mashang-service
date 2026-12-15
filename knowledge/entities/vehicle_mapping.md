@@ -1,6 +1,6 @@
 # Vehicle Mapping — 车型映射规则
 
-> 权威来源: `shared/schema/business_definition.json`、`shared/schema/schema.md`
+> 权威来源: `knowledge/rules/business_definition.json`、`data/contracts/schema.md`
 > 本文是语义视图：规则变更先改 `business_definition.json`，再同步本文。
 
 ## 车系 (Series)
@@ -115,7 +115,7 @@ LS9 → [LS9, LS9M1]
 
 ## 产品版本 (product_version_logic)
 
-Canonical 定义位于 `shared/schema/business_definition.json` 的
+Canonical 定义位于 `knowledge/rules/business_definition.json` 的
 `product_version_logic.{series}`，每个版本为 `{priority, condition}`。
 匹配前去除全部空白；按 priority 降序、同分按定义顺序首次命中。
 LS8 当前定义 52 Max+、52 Lite、66 Ultra、93 RWD；LS8Neo 定义 NEO93 Max+、NEO103 Max+；

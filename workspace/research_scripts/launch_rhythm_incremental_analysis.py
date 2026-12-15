@@ -14,7 +14,7 @@
   证据线 C - 预售池转化追踪（机制）：预售小订池 → 上市转大定/锁单 → 最终交付的转化率与绝对量。
 
 口径：
-  - 代际归属：shared/schema/business_definition.json series_group_logic
+  - 代际归属：knowledge/rules/business_definition.json series_group_logic
   - 预售期 [start, end)；上市爆发 [end, end+7d)；权益期 [end+7d, finish]；常态期 (finish, end+12M]
   - 零售口径：order_type ∈ {用户车, NaN}（排除试驾车/员工/大客户/批售等一切非零售单）
   - 上市节奏窗口 = [start, finish]；总量窗口 = [start, min(end+12M, as_of)]
@@ -48,7 +48,7 @@ from utils.result_contract import (  # noqa: E402
     save_contract_json,
 )
 
-_BUSINESS_DEF = REPO_ROOT / "shared" / "schema" / "business_definition.json"
+_BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
 _ORDER_DATA = REPO_ROOT / "dataset" / "order_data.parquet"
 _DEFAULT_OUTPUT = _WS / "outputs" / "tables"
 _DEFAULT_REPORT = _WS / "outputs" / "reports" / "launch_rhythm_incremental_analysis.html"
@@ -382,7 +382,7 @@ def main(argv: list[str] | None = None) -> int:
     }
 
     scope = {
-        "data_source": "dataset/order_data.parquet + shared/schema/business_definition.json",
+        "data_source": "dataset/order_data.parquet + knowledge/rules/business_definition.json",
         "time_window": {"start_date": min(periods[g]["start"] for g in GENERATIONS if periods[g].get("start")), "end_date": as_of.date().isoformat()},
         "filters": {"order_type": "用户车/NaN（零售口径）", "series_group_logic": GENERATIONS},
         "metric_definition": "上市节奏窗口=[start,finish]锁单/总量窗口=[start,end+12M]锁单；增量=窗口实际−基线日均×窗口天数",

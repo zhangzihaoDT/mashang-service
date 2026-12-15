@@ -20,7 +20,7 @@
 ../mashang-data/exports/cpca/briefing.v1.json
 ```
 
-官方简报数据统一通过 [`shared/loaders/cpca_briefing_loader.py`](../../shared/loaders/cpca_briefing_loader.py) 读取，不直接解析 CPCA 子模块的 CSV 或审计 JSON。路径解析顺序：
+官方简报数据统一通过 [`data/loaders/cpca_briefing_loader.py`](../../data/loaders/cpca_briefing_loader.py) 读取，不直接解析 CPCA 子模块的 CSV 或审计 JSON。路径解析顺序：
 
 1. 调用参数 `path`
 2. 环境变量 `MASHANG_DATA_CPCA_BRIEFING`
@@ -29,7 +29,7 @@
 常用入口：
 
 ```python
-from shared.loaders.cpca_briefing_loader import (
+from data.loaders.cpca_briefing_loader import (
     latest_cpca_briefing,
     get_cpca_briefing_section,
 )

@@ -49,14 +49,14 @@ _WORKSPACE_ROOT = _THIS_DIR.parents[1]
 if str(_WORKSPACE_ROOT) not in sys.path:
     sys.path.insert(0, str(_WORKSPACE_ROOT))
 
-from utils.paths import WORKSPACE_ROOT, PROJECT_ROOT, ensure_shared_on_path
-ensure_shared_on_path()
+from utils.paths import WORKSPACE_ROOT, PROJECT_ROOT, ensure_project_on_path
+ensure_project_on_path()
 
 # ---------------------------------------------------------------------------
 # Imports after path setup
 # ---------------------------------------------------------------------------
 from utils.result_contract import build_success_contract, build_error_contract, save_contract_json
-from shared.loaders.tp_and_mix_ways_loader import load_tp_and_mix_ways_table, list_tp_and_mix_ways_tables
+from data.loaders.tp_and_mix_ways_loader import load_tp_and_mix_ways_table, list_tp_and_mix_ways_tables
 
 
 # ---------------------------------------------------------------------------

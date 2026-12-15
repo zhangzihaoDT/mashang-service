@@ -25,7 +25,7 @@ monthly-market-report v0.1 是基于 `TP&MIX-ways` 现有 6 张预聚合单表�
 
 ### 数据资产
 
-所有查询基于 `shared.loaders.tp_and_mix_ways_loader` 的 6 张 Parquet 表：
+所有查询基于 `data.loaders.tp_and_mix_ways_loader` 的 6 张 Parquet 表：
 
 | 表 | 覆盖的 query |
 |----|-------------|

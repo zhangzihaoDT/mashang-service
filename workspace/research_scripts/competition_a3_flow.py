@@ -14,10 +14,14 @@
   - outputs/reports/竞争洞察A3人群流转.html
 """
 
+import argparse
 import json
 import sys
 from datetime import datetime
 from pathlib import Path
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
 
 import numpy as np
 import pandas as pd
@@ -146,7 +150,7 @@ def _build_bar_colors(series, highlight_indices=None):
 
 
 # ── Data Loading ──
-schema_path = _PROJECT_ROOT / 'shared' / 'schema' / 'business_definition.json'
+schema_path = _PROJECT_ROOT / 'knowledge/rules/business_definition.json'
 with open(str(schema_path)) as f:
     biz = json.load(f)
 

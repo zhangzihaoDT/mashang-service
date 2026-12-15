@@ -2,7 +2,7 @@
 """
 待销现车库龄与下线时间分布报告 — 固定库存分析工作流。
 
-口径（复用 shared/operators/dealer_unsold_inventory.py）:
+口径（复用 operators/dealer_unsold_inventory.py）:
     待销现车  = is_dc_showroom_domestic = 物理位置=DC内 + 未进入订单表(无订单) + 剔除上汽国际/海外
     核心库存  = is_dc_domestic_uninvoiced = DC内 + 非海外 + 未开票
     核心库存  = 待销现车 + 有订单未开票
@@ -33,7 +33,7 @@ if str(WS_ROOT) not in sys.path:
     sys.path.insert(0, str(WS_ROOT))
 
 spec = importlib.util.spec_from_file_location(
-    "d", REPO_ROOT / "shared/operators" / "dealer_unsold_inventory.py"
+    "d", REPO_ROOT / "operators" / "dealer_unsold_inventory.py"
 )
 d = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(d)
@@ -392,7 +392,7 @@ def render_html(r: dict, static_prefix: str) -> str:
       <tbody>
         <tr><td class="scope-label"><strong>数据源</strong></td><td>dataset/delivery_inventory.parquet + dataset/order_data.parquet</td></tr>
         <tr><td class="scope-label"><strong>截止时间</strong></td><td>{r['as_of']}</td></tr>
-        <tr><td class="scope-label"><strong>指标口径</strong></td><td>待销现车 = shared/operators/dealer_unsold_inventory.py 中 is_dc_showroom_domestic（物理位置=DC内 + 未进入订单表 + 剔除上汽国际/海外）</td></tr>
+        <tr><td class="scope-label"><strong>指标口径</strong></td><td>待销现车 = operators/dealer_unsold_inventory.py 中 is_dc_showroom_domestic（物理位置=DC内 + 未进入订单表 + 剔除上汽国际/海外）</td></tr>
         <tr><td class="scope-label"><strong>库龄定义</strong></td><td>real_in_dc_time（进交付中心）→ {r['as_of']} 的天数</td></tr>
         <tr><td class="scope-label"><strong>下线定义</strong></td><td>real_as_offline_time（实际下线）→ {r['as_of']} 的天数</td></tr>
         <tr><td class="scope-label"><strong>MOS 定义</strong></td><td>MOS = 待销现车库存 / 近30天销量（零售开票·剔除对公批售，窗口 {r['sales_window_days']} 天）；90天以上占比 = 库龄 &gt; 90 天占比</td></tr>

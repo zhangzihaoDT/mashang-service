@@ -16,7 +16,7 @@
 | 指标注册表（名称 / 别名 / 聚合 / 时间字段 / 算子） | `metrics.json` |
 | 人类可读口径（业务含义 / 计算口径 / 注意事项） | `reference/metric_definitions.md` |
 | 换算关系（派生率 / 占比） | `metrics.json` 的 `metric_relations` |
-| 算子实现与注册 | `shared/operators/`、`shared/operators/registry.json` |
+| 算子实现与注册 | `operators/`、`operators/registry.json` |
 
 数据集字段和维度见下文。
 
@@ -263,7 +263,7 @@
 
 **口径说明：** `物理位置=DC内` + `bloc_name` 不为上汽国际/海外（剔除出口）+ `invoice_upload_time` 为空（未开票）。反映国内经销商端交付中心中，已到店、未开票的实物库存，即当前可售现车供给水平。
 
-**算子路径：** `shared/operators/dealer_unsold_inventory.py`
+**算子路径：** `operators/dealer_unsold_inventory.py`
 
 ### lock_attribution_data.parquet (Total Rows: 620,923 含 1 行合计 · 真实记录 620,922 · Columns: 7)
 
@@ -502,8 +502,8 @@ order_phone_map.lead_phone_md5 → lock_attribution_data.lc_user_phone_md5
 
 ### store_info.csv — 门店/经销商主数据（外部 original 目录，非 dataset/）
 
-> 字段级机器可读定义见 `shared/schema/store_info_schema.json`；读取统一走
-> `shared/loaders/store_info_loader.py`（含 store_name 简称 → 经销商归属解析）。
+> 字段级机器可读定义见 `data/contracts/store_info_schema.json`；读取统一走
+> `data/loaders/store_info_loader.py`（含 store_name 简称 → 经销商归属解析）。
 
 | Column (原始列名)             | Data Type | 语义 |
 | :---------------------------- | :-------- | :--- |

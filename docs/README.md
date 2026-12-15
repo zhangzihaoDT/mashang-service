@@ -32,8 +32,8 @@
 ### 数据口径与字典
 
 - [数据字典脚本](共享规范/data_dictionary.md)
-- [核心指标](../knowledge/metrics/metric_definitions.md) · [术语](../shared/schema/reference/business_glossary.md) · [时间规则](../shared/schema/reference/time_window_rules.md) · [车型映射](../shared/schema/reference/vehicle_mapping.md)
-- [字段级 Schema](../shared/schema/schema.md) · [指标注册表](../knowledge/metrics/metrics.json)
+- [核心指标](../knowledge/metrics/metric_definitions.md) · [术语](../knowledge/entities/business_glossary.md) · [时间规则](../knowledge/rules/time_window_rules.md) · [车型映射](../knowledge/entities/vehicle_mapping.md)
+- [字段级 Schema](../data/contracts/schema.md) · [指标注册表](../knowledge/metrics/metrics.json)
 
 ### 执行与项目治理
 

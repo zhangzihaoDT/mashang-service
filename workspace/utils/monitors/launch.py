@@ -78,7 +78,7 @@ def build_card(metrics: dict, show_notes: bool = True) -> dict:
         lines.append("口径：当日锁单 = 观察当日（自然日）新增锁单，上市日从开放时刻起算；上市至今累计锁单 = 开放时刻起至观察时间的锁单累计（目标开放时刻 = 上市日当天首个转大定，无则上市日 00:00）；均按 order_number 去重并排除测试单；历史对比 = 各代际自上市日开放时刻起算相同时长")
         if metrics.get("test_orders_excluded"):
             lines.append(f"已剔除测试单：{metrics['test_orders_excluded']} 笔（总部主理店 + 假身份号）")
-        lines.append("数据源：dataset/order_data.parquet + shared/schema/business_definition.json")
+        lines.append("数据源：dataset/order_data.parquet + knowledge/rules/business_definition.json")
 
     if metrics["as_of_date"] != metrics["run_date"]:
         lines.append(f"（数据未覆盖运行日 {metrics['run_date']}，锁单数以 {metrics['as_of_date']} 计）")

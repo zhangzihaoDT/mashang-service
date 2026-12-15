@@ -27,9 +27,9 @@ _WS_ROOT = Path(__file__).resolve().parents[1]
 if str(_WS_ROOT) not in sys.path:
     sys.path.insert(0, str(_WS_ROOT))
 
-# Ensure shared/operators is on sys.path
-from utils.paths import ensure_shared_on_path
-ensure_shared_on_path()
+# Ensure operators is on sys.path
+from utils.paths import ensure_project_on_path
+ensure_project_on_path()
 
 from operators.mature_lock_prediction import run_mature_lock_prediction_operator
 from utils.business_definition import load_business_definition as read_business_definition
@@ -45,7 +45,7 @@ load_dotenv(REPO_ROOT / ".env")
 
 # 配置常量
 PARQUET_FILE = str(REPO_ROOT / "dataset" / "order_data.parquet")
-BUSINESS_DEF_FILE = REPO_ROOT / "shared" / "schema" / "business_definition.json"
+BUSINESS_DEF_FILE = REPO_ROOT / "knowledge/rules/business_definition.json"
 WEBHOOK_URL = os.getenv("FS_WEBHOOK_URL")
 BITABLE_APP_TOKEN = os.getenv("BITABLE_APP_TOKEN")
 BITABLE_TABLE_ID = os.getenv("BITABLE_TABLE_ID")

@@ -11,7 +11,7 @@ Canonical 入口：`workspace/business_scripts/store_information_card.py`。
 
 ## 全国样本（active_store 固定算子）
 
-- 直接消费 `shared/operators/active_store.py::get_active_store_names`。原计数算子 `_calc_active_store_count` 同样消费此名单，行为不变。
+- 直接消费 `operators/active_store.py::get_active_store_names`。原计数算子 `_calc_active_store_count` 同样消费此名单，行为不变。
 - 统计日 D 的名单：订单创建日在 `[D-29, D]` 的原始 `store_name`，且该名称在订单表中的最早 `store_create_date <= D`；建店日期缺失不纳入。订单创建时间遵循算子 `order_create_date` 优先、`order_create_time` 补缺规则。
 - 活动判断使用全部订单类型，不要求有锁单；线索、用户车锁单则计算手卡指标窗口（默认近7日）。活动窗口固定30日，不随 `--window-days` 改变。
 - 分母按原始 `store_name` 去重，与固定算子计数完全一致。不再用主数据“开业”状态准入，不要求在职主理，不另行剔除交付/售后、海外、总部等记录，也不合并档期别名。算子数据本身的别名和虚拟门店局限在卡面注明。

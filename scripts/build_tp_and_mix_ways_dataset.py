@@ -27,7 +27,7 @@ SERVICE_ROOT = Path(__file__).resolve().parent.parent
 if str(SERVICE_ROOT) not in sys.path:
     sys.path.insert(0, str(SERVICE_ROOT))
 
-from shared.schema.tp_and_mix_ways_schema import (  # noqa: E402
+from data.contracts.tp_and_mix_ways_schema import (  # noqa: E402
     TP_AND_MIX_WAYS_TABLES,
 )
 
@@ -137,7 +137,7 @@ COLUMN_ALIASES: Dict[str, str] = {
 }
 
 # ---- grain definitions ----
-# Canonical source: shared/schema/tp_and_mix_ways_schema.py. Grain must be the
+# Canonical source: data/contracts/tp_and_mix_ways_schema.py. Grain must be the
 # full natural key of the Tableau view; otherwise quality reports flag
 # legitimate dimension splits as duplicate rows.
 GRAIN_DEFS: Dict[str, List[str]] = {

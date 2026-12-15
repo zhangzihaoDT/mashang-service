@@ -6,11 +6,11 @@ series_group_logic 显式优先级 + DM2 归类回归测试
 依赖规则书写顺序，且两套执行器语义不一致（shared 为 last-match-wins，
 workspace 为 first-match-wins）。
 
-修复：shared/schema/business_definition.json 的 series_group_logic 改为
+修复：knowledge/rules/business_definition.json 的 series_group_logic 改为
 {priority, condition} 对象，priority 是纯优先级（precedence，3/2/1 档），
 族内越具体/越新代际优先命中；执行器按 priority 降序 + 书写顺序平局，
 取首个命中（first-match-wins）。DM2 规则已收紧（M2 分支需含 L6 锚点）。
-本测试断言两套执行器（shared/operators 与 l6_m2 脚本）结果一致，
+本测试断言两套执行器（operators 与 l6_m2 脚本）结果一致，
 且 M2 / Jimmy Choo 一律归 DM2，旧 L6 / LS6 代际分类不回退。
 """
 
@@ -24,7 +24,7 @@ import pytest
 
 _WS_DIR = Path(__file__).resolve().parents[1]
 _PRJ_DIR = _WS_DIR.parent
-_BUSINESS_DEF = _PRJ_DIR / "shared" / "schema" / "business_definition.json"
+_BUSINESS_DEF = _PRJ_DIR / "knowledge/rules/business_definition.json"
 if str(_WS_DIR) not in sys.path:
     sys.path.insert(0, str(_WS_DIR))
 
@@ -41,7 +41,7 @@ def _load_module(name: str, rel_path: str):
 @pytest.fixture(scope="module", autouse=True)
 def _executors():
     return {
-        "shared": _load_module("shared_sgl", "shared/operators/series_group_logic.py"),
+        "shared": _load_module("shared_sgl", "operators/series_group_logic.py"),
         "monitors": _load_module("monitors_sgl", "workspace/utils/monitors/series_group.py"),
     }
 

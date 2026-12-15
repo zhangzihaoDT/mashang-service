@@ -1,6 +1,6 @@
 """预售小订监控 — 泛化 compute + 飞书卡片。
 
-口径来自 shared/schema/business_definition.json：
+口径来自 knowledge/rules/business_definition.json：
   - time_periods.{generation}.start = 预售起点
   - monitor.open_hour_by_series.{generation} = 预售开放时刻（默认 20:00）
   - monitor.open_minute_by_series.{generation} = 预售开放分钟（默认 0，如 CM2=20:55）
@@ -387,7 +387,7 @@ def build_card(metrics: dict, show_notes: bool = False) -> dict:
         lines.append(f"对标：各代际自开放时刻起与目标相同时长（{_elapsed_label(metrics)}）内的留存小订")
         if metrics.get("test_orders_excluded"):
             lines.append(f"已剔除测试单：{metrics['test_orders_excluded']} 笔（总部主理店 + 假身份号）")
-        lines.append("数据源：dataset/order_data.parquet + shared/schema/business_definition.json")
+        lines.append("数据源：dataset/order_data.parquet + knowledge/rules/business_definition.json")
 
     body_md = "\n".join(lines)
     return {

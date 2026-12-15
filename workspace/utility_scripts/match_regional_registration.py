@@ -20,7 +20,7 @@ if __package__ in (None, ""):
 from dataset.updater.update_regional_registration import (
     ASSET_ROOT, RAW_DIR, parse_month, read_source, registration_count, write_csv,
 )
-from shared.loaders.tp_and_mix_ways_loader import get_parquet_root, load_tp_and_mix_ways_table
+from data.loaders.tp_and_mix_ways_loader import get_parquet_root, load_tp_and_mix_ways_table
 from workspace.utils.result_contract import build_error_contract, build_partial_contract, build_success_contract
 
 

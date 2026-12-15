@@ -23,7 +23,7 @@ sys.path[:0] = [str(ROOT), str(SKILL / "scripts")]
 import generation  # noqa: E402
 import poster as drawing  # noqa: E402
 from jobs.production import JobBusy, JobLock, LOG_DIR, _append_event, _atomic_json, utc_now  # noqa: E402
-from shared.loaders import cpca_briefing_loader as cpca  # noqa: E402
+from data.loaders import cpca_briefing_loader as cpca  # noqa: E402
 
 JOB = "cpca-market-retail-poster"
 SCRIPT = "workspace/business_scripts/cpca_market_retail_poster.py"

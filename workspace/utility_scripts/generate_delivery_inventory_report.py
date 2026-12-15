@@ -20,7 +20,7 @@ import argparse
 
 # 加载算子
 spec = importlib.util.spec_from_file_location(
-    "d", REPO_ROOT / "shared/operators" / "dealer_unsold_inventory.py"
+    "d", REPO_ROOT / "operators" / "dealer_unsold_inventory.py"
 )
 d = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(d)
@@ -44,7 +44,7 @@ def build_report(inv, odf) -> str:
     lines.append("")
     lines.append(f"**生成时间**: {pd.Timestamp.now().strftime('%Y-%m-%d %H:%M')}")
     lines.append(f"**数据源**: `dataset/delivery_inventory.parquet` ({total:,} VIN) + `dataset/order_data.parquet` ({odf['vin'].nunique():,} VIN)")
-    lines.append("**算子**: `shared/operators/dealer_unsold_inventory.py`")
+    lines.append("**算子**: `operators/dealer_unsold_inventory.py`")
     lines.append("")
     lines.append("---")
     lines.append("")

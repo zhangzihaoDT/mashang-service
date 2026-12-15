@@ -1,6 +1,6 @@
 """model_positioning_loader — 车型定位唯一事实源加载器。
 
-读取 shared/schema/model_positioning.yaml，向各分析模块统一提供车型知识：
+读取 knowledge/entities/model_positioning.yaml，向各分析模块统一提供车型知识：
 产品定位 / 目标人群 / 核心场景 / 细分市场(segment) / 品牌使命(priority)。
 
 消费场景：
@@ -31,7 +31,7 @@ def get_service_root() -> Path:
 
 
 def get_model_positioning_path() -> Path:
-    return get_service_root() / "shared" / "schema" / "model_positioning.yaml"
+    return get_service_root() / "knowledge/entities/model_positioning.yaml"
 
 
 @functools.lru_cache(maxsize=1)

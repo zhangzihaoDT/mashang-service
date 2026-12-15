@@ -20,8 +20,8 @@ for p in [str(_WS_ROOT), str(_PRG_ROOT)]:
 
 import pandas as pd
 
-from utils.paths import ensure_shared_on_path
-ensure_shared_on_path()
+from utils.paths import ensure_project_on_path
+ensure_project_on_path()
 from operators.atp_analysis import apply_business_logic, _load_business_definition
 
 ORDER_PARQUET = _PRG_ROOT / "dataset" / "order_data.parquet"

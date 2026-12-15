@@ -3,7 +3,7 @@
 背景：CM2（新一代智己LS6）产品分类只到版型（Max / Max+ / Pro Max / Ultra），
 业务确认「驱动形式」可区分四驱 / 后驱。依据官方配置表：CM2/CM3 仅 Ultra 为
 双电机四驱，其余（含 Max+/Pro Max 与全部增程）均为后驱；CM0/CM1 老款四驱为
-「超强性能」版型。规则沉淀到 `shared/schema/business_definition.json:
+「超强性能」版型。规则沉淀到 `knowledge/rules/business_definition.json:
 drive_type_logic`，当前覆盖 LS6 家族。
 """
 
@@ -16,7 +16,7 @@ import pytest
 
 _WS_DIR = Path(__file__).resolve().parents[1]
 _PRJ_DIR = _WS_DIR.parent
-_BUSINESS_DEF = _PRJ_DIR / "shared" / "schema" / "business_definition.json"
+_BUSINESS_DEF = _PRJ_DIR / "knowledge/rules/business_definition.json"
 for _p in (str(_PRJ_DIR), str(_WS_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)

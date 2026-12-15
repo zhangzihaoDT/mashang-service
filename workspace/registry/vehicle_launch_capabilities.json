@@ -54,7 +54,7 @@
       ],
       "dependencies": [
         "workspace/research_scripts/backlog_rate_trend_report.py",
-        "shared/operators/effective_locked_orders.py",
+        "operators/effective_locked_orders.py",
         "workspace/utils/data_loader.py"
       ],
       "outputs": {
@@ -102,7 +102,7 @@
         "workspace/research_scripts/lock_config_distribution.py",
         "workspace/business_scripts/user_profile.py",
         "workspace/business_scripts/presale_intention_funnel.py",
-        "shared/operators/repurchase.py"
+        "operators/repurchase.py"
       ],
       "outputs": {
         "terminal": "终端表",

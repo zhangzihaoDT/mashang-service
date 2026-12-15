@@ -16,9 +16,9 @@ import pytest
 
 _WS_DIR = Path(__file__).resolve().parents[1]
 _PRJ_DIR = _WS_DIR.parent
-_BUSINESS_DEF = _PRJ_DIR / "shared" / "schema" / "business_definition.json"
+_BUSINESS_DEF = _PRJ_DIR / "knowledge/rules/business_definition.json"
 
-sys.path.insert(0, str(_PRJ_DIR / "shared"))
+sys.path.insert(0, str(_PRJ_DIR))
 
 from operators.product_attributes import (  # noqa: E402
     KWH_NOT_CONFIRMED,

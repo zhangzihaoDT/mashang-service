@@ -1,5 +1,5 @@
 """
-Tests for shared/operators/repurchase — 复购 / 老车主拆分算子（v2 · B 方案）
+Tests for operators/repurchase — 复购 / 老车主拆分算子（v2 · B 方案）
 
 v2 口径要点：
   - 身份用手机号哈希（lead_phone_md5），为「同号复购」，非车主身份
@@ -22,11 +22,11 @@ sys.path.insert(0, str(_WS_DIR))
 
 
 def _ensure_shared_operators():
-    """确保导入的是 shared/operators canonical 实现。"""
+    """确保导入的是 operators canonical 实现。"""
     for _k in [k for k in list(sys.modules) if k == "operators" or k.startswith("operators.")]:
         del sys.modules[_k]
-    from utils.paths import ensure_shared_on_path
-    ensure_shared_on_path()
+    from utils.paths import ensure_project_on_path
+    ensure_project_on_path()
 
 
 COLS = ["order_number", "series_group_logic", "lock_time",
@@ -80,14 +80,14 @@ def _window_df():
 
 
 def test_registry_entries():
-    reg = json.loads((_PRJ_DIR / "shared" / "operators" / "registry.json").read_text())
+    reg = json.loads((_PRJ_DIR / "operators" / "registry.json").read_text())
     assert "repurchase" in reg["operators"]
     assert "repurchase" in reg["intent_map"]
     assert reg["intent_map"]["repurchase"]["operator"] == "repurchase"
 
 
 def test_catalog_entry():
-    catalog = json.loads((_PRJ_DIR / "shared" / "operators" / "operator_catalog.json").read_text())
+    catalog = json.loads((_PRJ_DIR / "operators" / "operator_catalog.json").read_text())
     titles = [e.get("title") for e in catalog]
     assert any("复购" in (t or "") for t in titles)
 

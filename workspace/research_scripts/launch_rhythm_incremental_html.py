@@ -250,7 +250,7 @@ def _method_section(as_of: pd.Timestamp) -> str:
       <h2 class="section-title">口径与数据来源</h2>
       <div class="method-grid">
         <div class="method-item"><div class="method-icon" style="background:var(--zh-blue-100);color:var(--zh-blue);">D</div>
-          <div class="method-body"><strong>数据源</strong><br/>dataset/order_data.parquet<br/>shared/schema/business_definition.json</div></div>
+          <div class="method-body"><strong>数据源</strong><br/>dataset/order_data.parquet<br/>knowledge/rules/business_definition.json</div></div>
         <div class="method-item"><div class="method-icon" style="background:var(--zh-gold-100);color:var(--zh-gold-700);">T</div>
           <div class="method-body"><strong>时间窗口</strong><br/>预售 [start,end) ｜ 上市爆发 [end,end+7d) ｜ 权益 [end+7d,finish] ｜ 常态 (finish,end+12M]</div></div>
         <div class="method-item"><div class="method-icon" style="background:#E8F8FD;color:#2D6FA3;">F</div>

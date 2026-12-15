@@ -252,7 +252,7 @@
       "match": ["shared/**"],
       "targets": ["pytest.workspace"],
       "dynamic": null,
-      "note": "shared operator/schema 改动影响 workspace，跑 workspace 单测"
+      "note": "外部兼容链接变更核验工作区消费者"
     },
     {
       "id": "capability",

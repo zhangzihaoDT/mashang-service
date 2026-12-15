@@ -15,7 +15,7 @@ ORDER_DATA_PARQUET = DATASET_DIR / "order_data.parquet"
 def load_order_data() -> pd.DataFrame:
     """加载 order_data.parquet，并解析核心时间字段为 datetime。
 
-    返回的 DataFrame 可直接用于 shared/operators/effective_locked_orders.py
+    返回的 DataFrame 可直接用于 operators/effective_locked_orders.py
     的纯函数（build_outcome_frame / score_current_pool 等）。
     """
     df = pd.read_parquet(ORDER_DATA_PARQUET)

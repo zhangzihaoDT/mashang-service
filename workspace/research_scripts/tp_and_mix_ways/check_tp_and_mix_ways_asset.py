@@ -3,7 +3,7 @@
 TP&MIX-ways — workspace 侧 smoke check。
 
 仅做 workspace 验证和熟悉数据资产，不负责构建数据集。
-使用 shared.loaders，不直接拼 parquet 路径，不读 raw_csv。
+使用 data.loaders，不直接拼 parquet 路径，不读 raw_csv。
 
 用法：
     python workspace/research_scripts/tp_and_mix_ways/check_tp_and_mix_ways_asset.py
@@ -20,13 +20,13 @@ from pathlib import Path
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(_REPO_ROOT))
 
-from shared.loaders.tp_and_mix_ways_loader import (
+from data.loaders.tp_and_mix_ways_loader import (
     get_tp_and_mix_ways_dataset_root,
     list_tp_and_mix_ways_tables,
     load_tp_and_mix_ways_registry,
     load_tp_and_mix_ways_table,
 )
-from shared.schema.tp_and_mix_ways_schema import TP_AND_MIX_WAYS_TABLES
+from data.contracts.tp_and_mix_ways_schema import TP_AND_MIX_WAYS_TABLES
 
 _WS_ROOT = _REPO_ROOT / "workspace"
 REPORTS_DIR = _WS_ROOT / "outputs" / "reports"
@@ -86,8 +86,8 @@ def generate_smoke_report(rows):
         "# TP&MIX-ways — Workspace Smoke Report",
         "",
         f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
-        f"Loader: `shared.loaders.tp_and_mix_ways_loader`",
-        f"Schema: `shared.schema.tp_and_mix_ways_schema`",
+        f"Loader: `data.loaders.tp_and_mix_ways_loader`",
+        f"Schema: `data.contracts.tp_and_mix_ways_schema`",
         f"Registry: `dataset/TP&MIX-ways/registry/tp_and_mix_ways_tables.json`",
         "",
         "---",
@@ -111,7 +111,7 @@ def generate_smoke_report(rows):
         "",
         "### Notes",
         "",
-        "- This smoke check uses `shared.loaders`, not raw CSV paths.",
+        "- This smoke check uses `data.loaders`, not raw CSV paths.",
         "- No Parquet files were copied into workspace.",
         "- No raw CSV files were read.",
         "- This script does not build or modify the dataset.",

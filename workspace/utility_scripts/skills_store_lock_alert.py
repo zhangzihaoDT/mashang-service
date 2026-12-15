@@ -26,7 +26,7 @@ _WS_ROOT = Path(__file__).resolve().parents[1]
 if str(_WS_ROOT) not in sys.path:
     sys.path.insert(0, str(_WS_ROOT))
 
-from shared.loaders.store_info_loader import resolve_dealer_info
+from data.loaders.store_info_loader import resolve_dealer_info
 
 ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
 
@@ -141,7 +141,7 @@ def main():
         })
 
     # ── Bloc Name 聚合 ──
-    # store_name 简称 → 经销商信息 由 shared.loaders.store_info_loader 统一解析
+    # store_name 简称 → 经销商信息 由 data.loaders.store_info_loader 统一解析
     sdf["bloc_name"] = sdf["store_name"].apply(
         lambda s: (resolve_dealer_info(s) or {}).get("bloc_name")
     )

@@ -14,15 +14,15 @@
 
 - `--semantics` 只读定义。`--dataset`、`--metric`、`--check-schema` 均隐含此模式。指标名或别名精确匹配，可与数据集 ID 同时指定。没有登记指标的表仍可查用途。上险表在 measures 中列出度量，不能仅凭同名 sales 跨表相加。
 - JSON 使用 Result Contract，数据集见 `result.tables[0].rows`。未检查显示 unchecked。显式检查只读所选 CSV 表头或 Parquet schema，无筛选则检查所有登记表，包括外部配置的门店主表。仅在有权访问时检查。缺列或文件不可读返回 partial_success 和非零退出码，未知指标或归属冲突返回 error。表头通过不保证数据新鲜、唯一或完整。另用 `make data-status` 和具体事件时间核实覆盖。
-- [数据集登记](../../dataset/updater/dataset_registry.py) 维护位置、更新步骤、时间候选、用途和粒度。[上险定义](../../shared/schema/tp_and_mix_ways_schema.py) 单独提供六张月表的维度和度量。key_fields 表示检查字段，不保证为唯一键。
-- [指标声明](../../shared/schema/metrics.json) 中 distinct_by 是去重依据，source_fields 是派生字段所需的物理列。保留已有 agg 便于兼容。计算时须结合过滤条件、算子及[业务口径](../../shared/schema/reference/metric_definitions.md)。declared_fields 仅覆盖显式声明，不自动推断算子内部使用的所有字段。
+- [数据集登记](../../dataset/updater/dataset_registry.py) 维护位置、更新步骤、时间候选、用途和粒度。[上险定义](../../data/contracts/tp_and_mix_ways_schema.py) 单独提供六张月表的维度和度量。key_fields 表示检查字段，不保证为唯一键。
+- [指标声明](../../knowledge/metrics/metrics.json) 中 distinct_by 是去重依据，source_fields 是派生字段所需的物理列。保留已有 agg 便于兼容。计算时须结合过滤条件、算子及[业务口径](../../knowledge/metrics/metric_definitions.md)。declared_fields 仅覆盖显式声明，不自动推断算子内部使用的所有字段。
 
 | 业务问题 | 数据与判断 |
 |---|---|
 | 新增订单与锁单 | order_data 按 order_create_date 计创建，按 lock_time 统计去重锁单。二者不一定是同一批订单 |
 | 全局门店渠道与单店经营 | assign_data 按日汇总渠道，store_daily_leads 按门店和日期拆分 |
 | 线索转锁单天数 | first_assign_lock_time 是派生字段，取 lock_time 与 first_assign_time 之差，负值无效 |
-| 上市、预售与代际 | 查 [业务定义](../../shared/schema/business_definition.json) 与[车型映射](../../shared/schema/reference/vehicle_mapping.md)，上市日取 time_periods 对应代际的 end，不能以最早锁单替代 |
+| 上市、预售与代际 | 查 [业务定义](../../knowledge/rules/business_definition.json) 与[车型映射](../../knowledge/entities/vehicle_mapping.md)，上市日取 time_periods 对应代际的 end，不能以最早锁单替代 |
 
 ## 五类业务知识
 
@@ -40,8 +40,8 @@
 
 | 类别 | 定义来源与使用边界 |
 |---|---|
-| Entity 实体 | 车系、代际、产品路线使用 [业务定义](../../shared/schema/business_definition.json)。LS8 同名会列出两个范围，产品路线保留动力条件。未登记的名称不猜测 |
-| Metric 指标 | [指标声明](../../shared/schema/metrics.json) 的基础与派生指标。探索相关指标用 --query，精确反查数据集用 --metric |
+| Entity 实体 | 车系、代际、产品路线使用 [业务定义](../../knowledge/rules/business_definition.json)。LS8 同名会列出两个范围，产品路线保留动力条件。未登记的名称不猜测 |
+| Metric 指标 | [指标声明](../../knowledge/metrics/metrics.json) 的基础与派生指标。探索相关指标用 --query，精确反查数据集用 --metric |
 | Rule 规则 | 选取业务定义中的时间、分类、产品属性等规则。监控只展示说明。正式上市日与分析用对比锚点分开 |
 | Methodology 方法 | [分析范式](../业务能力/通用业务分析/analysis_playbook.md) 的锁单、异常、释放曲线摘要和[上市专题](../../workspace/registry/vehicle_launch_capabilities.json)的报告口径。脚本引用不代表已授权执行 |
 | Insight 历史认知 | business_knowledge 的历史名单与事件备注。保留 updated_at、updated_source，不能据此推算当前表现或因果关系 |

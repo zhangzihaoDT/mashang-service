@@ -5,7 +5,7 @@ Backlog 有效率历史分析 HTML 报告 — 悬置池规模 × 有效率 散�
 分析 2023-01 起每月初观察点的 Backlog 有效率（ELOE / 待开票未退订锁单数），
 探索悬置池规模与有效率两个指标之间的潜在关系。
 
-依赖方向：ELOE 生产核心直接消费 shared/operators/effective_locked_orders.py
+依赖方向：ELOE 生产核心直接消费 operators/effective_locked_orders.py
 （经 utils/data_loader 加载 order_data），不依赖 stalled_order_forecast.py。
 
 指标口径速览（全部指标详见 METRIC_DEFINITIONS，渲染为报告「指标口径速览」卡片）:
@@ -48,11 +48,11 @@ if str(_WS_ROOT) not in sys.path:
 import pandas as pd
 import numpy as np
 import argparse
-from utils.paths import ensure_shared_on_path
+from utils.paths import ensure_project_on_path
 from utils.data_loader import load_order_data as load_data
 
 # ELOE 生产核心直接消费共享算子，不再经由 stalled_order_forecast.py 中转
-ensure_shared_on_path()
+ensure_project_on_path()
 from operators.effective_locked_orders import (  # noqa: E402
     build_outcome_frame, estimate_curve_global, predict_p,
 )

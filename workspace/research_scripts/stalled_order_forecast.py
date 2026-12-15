@@ -21,7 +21,7 @@ Stalled Orders 分析 — 悬置锁单的有效开票概率与有效锁单当量
 
     生产核心与共享层:
         条件开票曲线估计与 ELOE 累加逻辑已沉淀为共享算子
-        `shared/operators/effective_locked_orders.py`（metrics.json 中
+        `operators/effective_locked_orders.py`（metrics.json 中
         "有效锁单当量" 的 operator 即指向它）。本脚本作为研究层消费者导入其
         纯函数；研究专属能力（--validate 验证、--chart 图表、Result Contract CLI）保留于此。
 
@@ -55,11 +55,11 @@ if str(_WS_ROOT) not in sys.path:
 import pandas as pd
 import numpy as np
 from utils.result_contract import build_success_contract, save_contract_json, contract_to_terminal
-from utils.paths import ensure_shared_on_path
+from utils.paths import ensure_project_on_path
 
-# 生产核心（条件开票曲线 + ELOE 累加）已沉淀为共享算子 shared/operators/effective_locked_orders.py，
+# 生产核心（条件开票曲线 + ELOE 累加）已沉淀为共享算子 operators/effective_locked_orders.py，
 # 本脚本作为研究层消费者，导入并使用其纯函数；研究专属能力（验证/图表/CLI/Result Contract）保留于此。
-ensure_shared_on_path()
+ensure_project_on_path()
 from operators.effective_locked_orders import (  # noqa: E402
     SERIES_ALL, BUCKETS, build_outcome_frame, estimate_curve_global,
     estimate_curve_by_series, predict_p, bucket_probabilities, score_current_pool,
@@ -94,7 +94,7 @@ def parse_args():
 
 # ── 生产核心已委托共享算子 ─────────────────────────────────────────────
 # build_outcome_frame / estimate_curve_global / estimate_curve_by_series /
-# predict_p / bucket_probabilities / score_current_pool 均为 shared/operators/
+# predict_p / bucket_probabilities / score_current_pool 均为 operators/
 # effective_locked_orders.py 的 re-export（见文件头部 import），单一事实来源。
 
 

@@ -4,7 +4,7 @@
 
 ## 正式保留
 
-所有能力依赖 `dataset/order_data.parquet` 与 `shared/schema/business_definition.json`，不再读取配置、渠道、门店主数据或竞争数据。
+所有能力依赖 `dataset/order_data.parquet` 与 `knowledge/rules/business_definition.json`，不再读取配置、渠道、门店主数据或竞争数据。
 
 | 能力 | 适用条件 / 字段 | 验证案例 | 已知限制 |
 |---|---|---|---|

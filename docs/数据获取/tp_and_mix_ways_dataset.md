@@ -14,8 +14,8 @@
 | Parquet | `dataset/TP&MIX-ways/parquet/` | 6 张独立 grain 的 Parquet，由构建脚本生成 |
 | Registry | `dataset/TP&MIX-ways/registry/tp_and_mix_ways_tables.json` | 表清单、grain、行数、日期范围 |
 | Quality | `dataset/TP&MIX-ways/quality/` | 质量报告（Markdown + JSON） |
-| Schema | `shared/schema/tp_and_mix_ways_schema.py` | 表定义（grain / dimensions / metrics / purpose） |
-| Loader | `shared/loaders/tp_and_mix_ways_loader.py` | pandas / DuckDB 数据加载器 |
+| Schema | `data/contracts/tp_and_mix_ways_schema.py` | 表定义（grain / dimensions / metrics / purpose） |
+| Loader | `data/loaders/tp_and_mix_ways_loader.py` | pandas / DuckDB 数据加载器 |
 
 ### 设计原则
 
@@ -147,7 +147,7 @@ Tableau 表头别名由 `COLUMN_ALIASES` 归一化，不依赖列出现顺序。
 与 workspace 导入方式一致：
 
 ```python
-from shared.loaders.tp_and_mix_ways_loader import (
+from data.loaders.tp_and_mix_ways_loader import (
     load_tp_and_mix_ways_table,
     load_tp_and_mix_ways_table_duckdb,
 )
@@ -256,5 +256,5 @@ pytest tests/test_tp_and_mix_ways_raw_guard.py -q
 
 - **workspace 使用指南**: `docs/业务能力/市场与竞争/tp_and_mix_ways_usage.md` — 6 张表的适用场景、字段速查、workspace 消费规范
 - **数据集构建**: `scripts/build_tp_and_mix_ways_dataset.py` — service 级构建脚本
-- **schema 定义**: `shared/schema/tp_and_mix_ways_schema.py` — grain / dimensions / metrics
-- **loader**: `shared/loaders/tp_and_mix_ways_loader.py` — pandas / DuckDB 读取入口
+- **schema 定义**: `data/contracts/tp_and_mix_ways_schema.py` — grain / dimensions / metrics
+- **loader**: `data/loaders/tp_and_mix_ways_loader.py` — pandas / DuckDB 读取入口

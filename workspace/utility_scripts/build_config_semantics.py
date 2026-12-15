@@ -3,7 +3,7 @@
 
 从 config_attribute.parquet 发现 (series, Attribute, value_code) 组合，
 结合人工业务语义层（分类/选装性/价格），生成 config_semantics 写入
-shared/schema/config_semantics.json。
+knowledge/rules/config_semantics.json。
 
 覆盖范围：LS8 + LS9（未来可扩展其他车系）。
 粒度：规范层 (Attribute, value_code)，value 显示名作为 aliases 附属。
@@ -21,7 +21,7 @@ from pathlib import Path
 import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-CONFIG_SEMANTICS_PATH = REPO_ROOT / "shared" / "schema" / "config_semantics.json"
+CONFIG_SEMANTICS_PATH = REPO_ROOT / "knowledge/rules/config_semantics.json"
 CONFIG_PARQUET = REPO_ROOT / "dataset" / "config_attribute.parquet"
 ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
 

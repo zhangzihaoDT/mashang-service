@@ -3,7 +3,7 @@
 """通用车型预售情况对比报告（terminal / json / html）。
 
 由 l6_m2_presale_report.py 泛化而来：代际、开放时刻、对标代际、PK series 全部来自
-shared/schema/business_definition.json，不再硬编码 DM2/L6。
+knowledge/rules/business_definition.json，不再硬编码 DM2/L6。
 
 模块:
   1 预售核心指标（KPI：累计/留存/唯一用户/开盘 24h/峰值）
@@ -68,7 +68,7 @@ from utils.monitors.phase import (  # noqa: E402
 from utils.monitors.series_group import apply_series_group_logic  # noqa: E402
 from utils.regions import REGION_MAP_OLD_TO_NEW  # noqa: E402
 
-BUSINESS_DEF = REPO_ROOT / "shared" / "schema" / "business_definition.json"
+BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
 ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
 ASSIGN_CSV = REPO_ROOT / "dataset" / "assign_data.csv"
 CONFIG_PARQUET = REPO_ROOT / "dataset" / "config_attribute.parquet"
@@ -1601,7 +1601,7 @@ def main(argv: list[str] | None = None) -> int:
             "status": "success",
             "script": "research_scripts/presale_cumulative_order_compare.py",
             "scope": {
-                "data_source": "dataset/order_data.parquet + dataset/assign_data.csv + shared/schema/business_definition.json",
+                "data_source": "dataset/order_data.parquet + dataset/assign_data.csv + knowledge/rules/business_definition.json",
                 "time_window": {"start": c["window"]["start"], "end": c["window"]["end"],
                                 "open": c["window"]["open"], "as_of": c["as_of"], "n_days": c["n_days"]},
                 "filters": {"gens": c["gens"], "main_gen": c["main_gen"],

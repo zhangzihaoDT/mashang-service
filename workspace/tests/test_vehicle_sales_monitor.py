@@ -46,7 +46,7 @@ from utils.monitors.presale import compute as presale_compute  # noqa: E402
 from utils.monitors.order_filter import is_fake_identity, flag_test_orders  # noqa: E402
 from business_scripts.presale_intention_funnel import resolve_window  # noqa: E402
 
-_BUSINESS_DEF = _PRJ_DIR / "shared" / "schema" / "business_definition.json"
+_BUSINESS_DEF = _PRJ_DIR / "knowledge/rules/business_definition.json"
 
 
 @pytest.fixture(scope="module")

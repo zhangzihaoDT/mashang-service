@@ -19,7 +19,7 @@ WS_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
 spec = importlib.util.spec_from_file_location(
-    "d", REPO_ROOT / "shared/operators" / "dealer_unsold_inventory.py"
+    "d", REPO_ROOT / "operators" / "dealer_unsold_inventory.py"
 )
 d = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(d)
@@ -154,7 +154,7 @@ Plotly.newPlot('chart-model', [{traces_str}], {{
     legend: {{orientation: 'h', y: -0.2}}
 }});
 </script>
-<div class="footer">生成时间: {pd.Timestamp.now().strftime('%Y-%m-%d %H:%M')} | 算子: shared/operators/dealer_unsold_inventory.py</div>
+<div class="footer">生成时间: {pd.Timestamp.now().strftime('%Y-%m-%d %H:%M')} | 算子: operators/dealer_unsold_inventory.py</div>
 </body>
 </html>'''
 

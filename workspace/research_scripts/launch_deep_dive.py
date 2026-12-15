@@ -22,7 +22,7 @@ from utils.monitors.order_filter import flag_test_orders
 from utils.monitors.phase import load_business_definition
 from utils.monitors.series_group import apply_series_group_logic
 
-BUSINESS_DEF = REPO_ROOT / "shared/schema/business_definition.json"
+BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
 ORDER_PARQUET = REPO_ROOT / "dataset/order_data.parquet"
 NON_RETAIL = {"试驾车", "大客户", "员工", "集团员工", "经销商员工", "享道",
               "仅批售", "项目", "展车", "海外"}
@@ -551,7 +551,7 @@ def build_contract(ctx: dict, artifacts: dict) -> dict:
     ok = ok and ctx.get('gate_c', {'verdict':'PASS'})['verdict'] == 'PASS'
     return {
         'status':'success' if ok else 'error', 'script':'workspace/research_scripts/launch_deep_dive.py',
-        'scope': {'data_source':'dataset/order_data.parquet + shared/schema/business_definition.json',
+        'scope': {'data_source':'dataset/order_data.parquet + knowledge/rules/business_definition.json',
                   'time_window':{'as_of':ctx['as_of'],'n_days':ctx['n_days'],'windows':ctx['windows']},
                   'filters': {'locks':'用户车，剔除测试单、总部主理店与非零售',
                               'pool':'用户车或空类型，剔除测试单、总部主理店与非零售',

@@ -101,7 +101,7 @@ def test_non_test_eval_script_smokes_not_pytest():
 
 
 def test_nearest_tests_does_not_leak_to_root_tests():
-    assert rvs._nearest_tests("shared/loaders/thing.py") is None
+    assert rvs._nearest_tests("data/loaders/thing.py") is None
 
 
 def test_generated_outputs_are_noop_not_unclassified():

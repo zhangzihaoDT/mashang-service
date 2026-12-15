@@ -248,7 +248,7 @@ def scan_data_assets() -> list[dict]:
                 "quality/data_quality_report.json",
             ],
             "grain": "date_month × fuel_type / brand / model / geo / price_segment / product_segment",
-            "allowed_usage": "通过 shared.loaders.tp_and_mix_ways_loader 读取；用于市场总量、品牌排名、车型结构、区域分布、价格带、细分市场分析",
+            "allowed_usage": "通过 data.loaders.tp_and_mix_ways_loader 读取；用于市场总量、品牌排名、车型结构、区域分布、价格带、细分市场分析",
             "forbidden_usage": "workspace 不直接读取 raw_csv；不修改 registry；不复制 parquet 到 workspace 内；不维护另一份 loader",
             "related_scripts": [
                 "research_scripts/market_report/run_monthly_market_report.py",

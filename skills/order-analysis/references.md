@@ -1,6 +1,6 @@
 # 仓库内使用指南
 
-以下路径相对 mashang-service 根目录。先读 AGENTS.md、docs/共享规范/data_dictionary.md、shared/schema/schema.md 和 knowledge/metrics/metric_definitions.md。
+以下路径相对 mashang-service 根目录。先读 AGENTS.md、docs/共享规范/data_dictionary.md、data/contracts/schema.md 和 knowledge/metrics/metric_definitions.md。
 
 ## 数据与连接
 

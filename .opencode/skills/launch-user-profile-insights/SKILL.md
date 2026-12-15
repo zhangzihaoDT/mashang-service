@@ -23,7 +23,7 @@ metadata:
 在 `mashang-service` 仓库根目录执行，优先沿用项目现有业务定义与清洗逻辑：
 
 - 订单事实源：`dataset/order_data.parquet`
-- 正式上市日期定义：`shared/schema/business_definition.json`
+- 正式上市日期定义：`knowledge/rules/business_definition.json`
 - 用户画像/城市线级口径：`workspace/business_scripts/user_profile.py`
 - 版型/电池容量映射参考：`workspace/outputs/reports/LS8Neo_数据口径与差异计算说明.md`（关注版本映射段落）
 

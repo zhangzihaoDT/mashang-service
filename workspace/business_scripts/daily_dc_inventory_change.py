@@ -36,7 +36,7 @@ from utils.business import is_corporate_owner
 from capabilities.notify.notify_service import notify
 
 spec = importlib.util.spec_from_file_location(
-    "d", REPO_ROOT / "shared/operators" / "dealer_unsold_inventory.py"
+    "d", REPO_ROOT / "operators" / "dealer_unsold_inventory.py"
 )
 d = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(d)

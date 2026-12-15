@@ -5,7 +5,7 @@ from datetime import datetime, date
 
 import pandas as pd
 
-from shared.operators.product_attributes import resolve_product_attributes
+from operators.product_attributes import resolve_product_attributes
 from utils.business import is_corporate_owner, classify_product_names
 from utils.business_definition import load_business_definition
 from utils.orders.classification import apply_series_group_logic

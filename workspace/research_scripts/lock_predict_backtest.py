@@ -48,10 +48,10 @@ THRESHOLDS = {
 }
 
 # ── Launch Event Model Config ──
-EVENT_SOURCE = REPO_ROOT / "shared" / "schema" / "business_definition.json"
+EVENT_SOURCE = REPO_ROOT / "knowledge/rules/business_definition.json"
 EVENT_CONFIG = {
     "enabled": True,
-    "source_path": "shared/schema/business_definition.json",
+    "source_path": "knowledge/rules/business_definition.json",
     "prior_strength": 30,
     "include_overlap_features": True,
     "max_multiplier": 3.0,
