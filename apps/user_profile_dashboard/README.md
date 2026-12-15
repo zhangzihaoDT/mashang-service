@@ -19,9 +19,9 @@
 构建读取共享的 `dataset/order_data.parquet` 和 `knowledge/rules/business_definition.json`，输出自包含 HTML 与 `static-site-manifest.json`。发布前可校验，发布时轮询 release 完成：
 
 ```sh
-.venv/bin/python -m capabilities.static_web_publishing.cli check \
+.venv/bin/python -m connectors.static_web_publishing.cli check \
   --app apps/user_profile_dashboard
-.venv/bin/python -m capabilities.static_web_publishing.cli deploy \
+.venv/bin/python -m connectors.static_web_publishing.cli deploy \
   --app apps/user_profile_dashboard --dry-run
 ```
 

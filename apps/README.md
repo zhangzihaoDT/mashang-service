@@ -26,13 +26,13 @@
 
 ```sh
 # 本地校验
-.venv/bin/python -m capabilities.static_web_publishing.cli check --app apps/MIIT_Monitor
+.venv/bin/python -m connectors.static_web_publishing.cli check --app apps/MIIT_Monitor
 
 # 远端发布（轮询到 release 完成）
-.venv/bin/python -m capabilities.static_web_publishing.cli deploy --app apps/MIIT_Monitor
+.venv/bin/python -m connectors.static_web_publishing.cli deploy --app apps/MIIT_Monitor
 
 # 预览发布请求
-.venv/bin/python -m capabilities.static_web_publishing.cli deploy --app apps/MIIT_Monitor --dry-run
+.venv/bin/python -m connectors.static_web_publishing.cli deploy --app apps/MIIT_Monitor --dry-run
 
 # 等价的 Makefile 入口
 make app-check APP=MIIT_Monitor

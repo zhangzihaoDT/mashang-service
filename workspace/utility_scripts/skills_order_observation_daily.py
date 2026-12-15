@@ -40,7 +40,7 @@ from utils.monitors.daily import (
     compute_mtd_mom,
 )
 from utils.monitors.presenters.daily import build_bitable_values, build_card, print_summary
-from capabilities.notify.notify_service import notify
+from connectors.notify.notify_service import notify
 load_dotenv(REPO_ROOT / ".env")
 
 # 配置常量
@@ -388,7 +388,7 @@ def send_feishu_notification(lock_stats, invoice_stats, pred_lock=None, mom=None
         lock_cumulative, invoice_cumulative, generated_at=datetime.now(),
     )
 
-    # 传输收敛至 capabilities.notify（重试/频率限制/错误语义由能力统一处理）
+    # 传输收敛至 connectors.notify（重试/频率限制/错误语义由能力统一处理）
     result = notify(raw_payload=card_content, provider_name="feishu_webhook")
     if result.ok:
         print("✅ 飞书消息发送成功")

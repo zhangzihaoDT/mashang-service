@@ -14,8 +14,8 @@
 ## Skills
 
 - `.opencode/skills/README.md`
-- `.opencode/skills/official_document_render/`
-- `.opencode/skills/doubao-search/`
+- `skills/official_document_render/`
+- `skills/doubao-search/`
 - `.opencode/skills/mashang-diagram/` → 项目自有 diagram 路由 Skill
 - `.opencode/skills/diagram-design` → 独立 upstream checkout（只读消费）
 

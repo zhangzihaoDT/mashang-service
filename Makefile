@@ -38,7 +38,7 @@ research-eval:
 
 ## 完整测试
 test:
-	$(PYTHON) -m pytest workspace/tests capabilities/ocr/tests capabilities/notify/tests capabilities/search/tests capabilities/diagram/tests capabilities/feishu/tests capabilities/static_web_publishing/tests capabilities/dataset_publishing/tests .opencode/verification/tests jobs/tests -q
+	$(PYTHON) -m pytest workspace/tests capabilities/ocr/tests connectors/notify/tests connectors/search/tests capabilities/diagram/tests connectors/feishu/tests connectors/static_web_publishing/tests connectors/dataset_publishing/tests .opencode/verification/tests jobs/tests -q
 
 ## CI 门禁 = 复用 eval(CI-safe) + 数据无关测试
 ci:
@@ -53,12 +53,12 @@ ci:
 		workspace/tests/eval/test_result_reference.py \
 		workspace/tests/eval/test_unified_eval.py \
 		capabilities/ocr/tests \
-		capabilities/notify/tests \
-		capabilities/search/tests \
+		connectors/notify/tests \
+		connectors/search/tests \
 		capabilities/diagram/tests \
-		capabilities/feishu/tests \
-		capabilities/static_web_publishing/tests \
-		capabilities/dataset_publishing/tests \
+		connectors/feishu/tests \
+		connectors/static_web_publishing/tests \
+		connectors/dataset_publishing/tests \
 		.opencode/verification/tests \
 		jobs/tests \
 		-q
@@ -75,10 +75,10 @@ verify-all:  ## 显式扩大范围：解析并执行全部 target
 
 ## 候选应用静态部署（APP=apps/xxx；DRY=1 预览）
 app-check:  ## 校验 apps/ 候选的静态包
-	$(PYTHON) -m capabilities.static_web_publishing.cli check --app $(APP)
+	$(PYTHON) -m connectors.static_web_publishing.cli check --app $(APP)
 
 app-deploy:  ## 发布 apps/ 候选的静态包（轮询 release 完成）
-	$(PYTHON) -m capabilities.static_web_publishing.cli deploy --app $(APP) $(if $(strip $(DRY)),--dry-run,)
+	$(PYTHON) -m connectors.static_web_publishing.cli deploy --app $(APP) $(if $(strip $(DRY)),--dry-run,)
 
 ## 数据字典
 data-dict:

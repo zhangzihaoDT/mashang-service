@@ -1644,8 +1644,8 @@ def main(argv: list[str] | None = None) -> int:
 
 def publish_feishu(c: dict, args, charts_dir) -> int:
     """把报告写入飞书云文档：Markdown→Block，并在对应章节内嵌图表 PNG。"""
-    from capabilities.feishu.auth import FeishuAPIError
-    from capabilities.feishu.docx import FeishuDocxClient
+    from connectors.feishu.auth import FeishuAPIError
+    from connectors.feishu.docx import FeishuDocxClient
 
     title = f"{c['label']} 预售情况汇报 {c['as_of']}"
     client = FeishuDocxClient(folder_token=args.feishu_folder, dry_run=args.feishu_dry_run)

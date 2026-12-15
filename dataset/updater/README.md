@@ -7,6 +7,6 @@
 | 区域上险量 | `update_regional_registration.py`（独立 Tableau 月度原始快照） |
 | 飞书多维表格同步 | `competition_pk_to_csv.py`（竞争 PK 正反向排名；只读飞书，不参与统一编排） |
 | 历史重建 | `rebuild_order_data_parquet.py`、`rebuild_config_parquet.py` |
-| 公共组件 | `dataset_registry.py`、`tableau_export.py`、`tableau_views.json`、`tp_and_mix_ways_raw_guard.py` |
+| 公共组件 | `dataset_registry.py`、[Tableau 导出](../../connectors/tableau/tableau_export.py)、`tableau_views.json`、`tp_and_mix_ways_raw_guard.py` |
 
 各脚本的输入、产物、适用范围和校验见 [数据集获取与更新操作手册](../../docs/数据获取/dataset_operations.md)。

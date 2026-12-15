@@ -17,7 +17,7 @@ from uuid import uuid4
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-SKILL = ROOT / ".opencode/skills/cpca-market-retail-poster"
+SKILL = ROOT / "skills/cpca-market-retail-poster"
 sys.path[:0] = [str(ROOT), str(SKILL / "scripts")]
 
 import generation  # noqa: E402

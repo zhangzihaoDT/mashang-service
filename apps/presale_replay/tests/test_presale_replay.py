@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from capabilities.static_web_publishing.publishing_service import validate_static_site
+from connectors.static_web_publishing.publishing_service import validate_static_site
 
 from apps.presale_replay.build import render_html, write_manifest
 

@@ -4,8 +4,8 @@
 
 | 层 | 名称 | Service 位置 | 职责 |
 |---|---|---|---|
-| Capability | 静态数据产品发布能力（Static Web Publishing） | `capabilities/static_web_publishing/` | 定义与发布平台无关的静态站点校验、发布请求和结果契约 |
-| Adapter | 飞书妙搭发布适配器（Miaoda Deployment Adapter） | `capabilities/static_web_publishing/providers/miaoda_deployment_adapter.py` | 将通用发布契约转换为 Feishu CLI 命令并归一化结果 |
+| Capability | 静态数据产品发布能力（Static Web Publishing） | `connectors/static_web_publishing/` | 定义与发布平台无关的静态站点校验、发布请求和结果契约 |
+| Adapter | 飞书妙搭发布适配器（Miaoda Deployment Adapter） | `connectors/static_web_publishing/providers/miaoda_deployment_adapter.py` | 将通用发布契约转换为 Feishu CLI 命令并归一化结果 |
 | Provider | 飞书妙搭（Miaoda） | provider key `miaoda` | 接收静态目录并托管为妙搭 HTML 应用 |
 
 妙搭是当前 provider 实现，不是 Capability 本身。后续可为同一 Capability 增加其他静态托管 provider，而不改变调用方接口。
@@ -13,7 +13,7 @@
 ## 接口与 CLI
 
 ```python
-from capabilities.static_web_publishing import (
+from connectors.static_web_publishing import (
     StaticPublishRequest,
     publish_static_site,
 )
@@ -31,10 +31,10 @@ result = publish_static_site(
 统一 CLI：
 
 ```sh
-python -m capabilities.static_web_publishing.cli check \
+python -m connectors.static_web_publishing.cli check \
   --path /absolute/path/to/dist
 
-python -m capabilities.static_web_publishing.cli \
+python -m connectors.static_web_publishing.cli \
   --provider miaoda \
   --identity-file ../mashang-data/.env \
   publish --target-id app_xxxxxxxxxxxx \
@@ -59,13 +59,13 @@ python -m capabilities.static_web_publishing.cli \
 
 ```sh
 # 本地校验
-python -m capabilities.static_web_publishing.cli check --app apps/MIIT_Monitor
+python -m connectors.static_web_publishing.cli check --app apps/MIIT_Monitor
 
 # 远端发布，并轮询 release 直到完成
-python -m capabilities.static_web_publishing.cli deploy --app apps/MIIT_Monitor
+python -m connectors.static_web_publishing.cli deploy --app apps/MIIT_Monitor
 
 # 预览发布请求，不上传
-python -m capabilities.static_web_publishing.cli deploy --app apps/MIIT_Monitor --dry-run
+python -m connectors.static_web_publishing.cli deploy --app apps/MIIT_Monitor --dry-run
 ```
 
 `--app-id` / `--path` 可覆盖清单；`--no-wait` 表示提交后立即返回。平台返回 `release_id` 时，`deploy` 会调用 `+release-get` 轮询到 `finished` / `failed` / 超时。
@@ -79,7 +79,7 @@ python -m capabilities.static_web_publishing.cli deploy --app apps/MIIT_Monitor 
 此前身份文件检查时，App Secret 曾意外出现在终端工具结果中。**使用前先在飞书开放平台轮换 App Secret 并更新身份文件。** 完成轮换后可初始化独立配置档：
 
 ```sh
-python -m capabilities.static_web_publishing.cli \
+python -m connectors.static_web_publishing.cli \
   --provider miaoda \
   --profile miaoda-deployment \
   --identity-file ../mashang-data/.env \
@@ -95,7 +95,7 @@ Profile 初始化后，需由用户完成 lark-cli OAuth 登录。发布使用 `
 在 mashang-service 中发布静态项目时，先将项目整理到 `apps/<project>/` 并登记到 [`apps/README.md`](../../apps/README.md)，将构建包放在该项目的 `static-dist/`，通过本地完整性校验后再执行发布。Capability 保持通用，只校验并发布传入的静态包，不额外维护应用注册表。
 
 ```sh
-python -m capabilities.static_web_publishing.cli \
+python -m connectors.static_web_publishing.cli \
   --provider miaoda \
   --profile miaoda-deployment \
   publish --target-id app_xxxxxxxxxxxx \

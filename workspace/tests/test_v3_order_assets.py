@@ -4,7 +4,6 @@ import sys
 from pathlib import Path
 
 from connectors.feishu import auth
-from capabilities.feishu import auth as legacy_auth
 from operators.atp_analysis import _load_business_definition
 from operators.series_group_logic import apply_series_group_logic
 from workspace.utils.orders.classification import apply_series_group_logic as legacy_classify
@@ -13,7 +12,7 @@ from workspace.utils.paths import PROJECT_ROOT, SHARED_DATA_PATH_MD
 
 def test_single_asset_sources():
     assert _load_business_definition()["time_periods"]["LS8"]["end"] == "2026-04-16"
-    assert legacy_auth is auth
+    assert Path(auth.__file__).resolve() == PROJECT_ROOT / "connectors/feishu/auth.py"
     assert legacy_classify is apply_series_group_logic
     assert SHARED_DATA_PATH_MD == PROJECT_ROOT / "data/contracts/data_path.md"
     assert SHARED_DATA_PATH_MD.is_file()

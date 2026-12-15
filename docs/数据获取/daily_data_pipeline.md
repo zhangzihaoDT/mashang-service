@@ -148,7 +148,7 @@ make daily-ops                  # data-pipeline + sales-monitor（数据更新 +
 | 门店主数据 | `dataset/updater/store_info_to_csv.py` |
 | 每日下发线索（by门店） | `dataset/updater/store_daily_leads_to_csv.py` |
 
-> Tableau REST 导出能力统一抽到 `dataset/updater/tableau_export.py`，各 updater 复用，不再彼此反向依赖。
+> Tableau REST 导出能力统一抽到 `connectors/tableau/tableau_export.py`，各 updater 复用，不再彼此反向依赖。
 
 ### 网络回退（办公网 / 移动链路）
 

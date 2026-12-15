@@ -21,7 +21,7 @@ from apps.vehicle_analytics.data import (
     text_color_for,
     tint_color,
 )
-from capabilities.static_web_publishing.publishing_service import validate_static_site
+from connectors.static_web_publishing.publishing_service import validate_static_site
 from utils.orders.monthly_lock import DEFAULT_ORDER_PATH
 
 MINIMAL_PAYLOAD = {

@@ -32,7 +32,7 @@
 产物为自包含 HTML 和 `static-site-manifest.json`。发布前校验：
 
 ```sh
-.venv/bin/python -m capabilities.static_web_publishing.cli check \
+.venv/bin/python -m connectors.static_web_publishing.cli check \
   --path apps/presale_replay/static-dist
 ```
 

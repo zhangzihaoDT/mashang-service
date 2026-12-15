@@ -41,7 +41,7 @@ try:
 except ImportError:
     pass
 
-from capabilities.notify.notify_service import notify  # noqa: E402
+from connectors.notify.notify_service import notify  # noqa: E402
 from jobs.snapshot import read_snapshot_inputs  # noqa: E402
 from utils.monitors import freshness  # noqa: E402
 from utils.monitors import launch as launch_monitor  # noqa: E402

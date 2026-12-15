@@ -72,7 +72,7 @@ apps/vehicle_analytics/static-dist/
 发布前校验：
 
 ```sh
-.venv/bin/python -m capabilities.static_web_publishing.cli check \
+.venv/bin/python -m connectors.static_web_publishing.cli check \
   --path apps/vehicle_analytics/static-dist
 ```
 

@@ -70,7 +70,8 @@ def import_tableau_exporter():
     updater_dir = REPO_ROOT / "dataset" / "updater"
     if str(updater_dir) not in sys.path:
         sys.path.insert(0, str(updater_dir))
-    import tableau_export as _mod
+    sys.path.insert(0, str(REPO_ROOT))
+    from connectors.tableau import tableau_export as _mod
 
     return _mod
 

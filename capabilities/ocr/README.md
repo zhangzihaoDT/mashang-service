@@ -69,5 +69,5 @@
 ## 历史沿革
 
 - 原位于仓库根 `ocr/`（commit `50be5b9`），为 MIIT 公告图片工作流提供 OCR；
-- 2026-09 按 Base Capabilities 层规划迁至 `capabilities/ocr`，import namespace 改为 `capabilities.ocr`，输出根迁至 `outputs/ocr/`；
+- 2026-09 迁至 `capabilities/ocr`，import namespace 改为 `capabilities.ocr`，输出根迁至 `outputs/ocr/`；
 - 逻辑与接口保持不变。

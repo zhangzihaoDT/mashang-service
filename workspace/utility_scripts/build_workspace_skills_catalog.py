@@ -2,7 +2,7 @@
 """
 build_workspace_skills_catalog.py — 生成 workspace skills catalog
 
-扫描 .opencode/skills/ 下的所有 SKILL.md，
+扫描 skills/ 下的所有 SKILL.md，
 输出 JSON / Markdown / HTML 三种格式的 skills catalog 页面。
 
 用法:
@@ -22,7 +22,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
 WS_ROOT = REPO_ROOT / "workspace"
-SKILLS_DIR = REPO_ROOT / ".opencode" / "skills"
+SKILLS_DIR = REPO_ROOT / "skills"
 OUTPUT_DIR = WS_ROOT / "outputs" / "reports"
 ASSETS_DIR = WS_ROOT / "assets" / "brand"
 TEMPLATES_DIR = WS_ROOT / "templates"
@@ -134,12 +134,12 @@ def parse_skill(path: Path) -> dict:
 
     return {
         "name": name,
-        "directory": f".opencode/skills/{skill_dir}/",
+        "directory": f"skills/{skill_dir}/",
         "description": description,
         "positioning": positioning,
         "scenarios": scenarios,
         "not_for": not_for,
-        "entrypoints": entrypoints if entrypoints else [f"OpenCode Agent 自动匹配 — SKILL.md 位于 .opencode/skills/{skill_dir}/"],
+        "entrypoints": entrypoints if entrypoints else [f"OpenCode Agent 自动匹配 — SKILL.md 位于 skills/{skill_dir}/"],
         "outputs": outputs,
         "constraints": constraints,
         "level": "project",
@@ -541,7 +541,7 @@ def write_html(data: dict, skills: list[dict], path: Path):
             <ul>
               <li>业务场景能力</li>
 {chr(10).join('              <li>' + s['name'] + ' — ' + (s.get('positioning', s.get('description', ''))[:40] if s.get('positioning', s.get('description', '')) else '') + '</li>' for s in ws_skills)}
-              <li>位于 <code>.opencode/skills/</code></li>
+              <li>位于 <code>skills/</code></li>
             </ul>
           </div>
           <div class="arch-item">

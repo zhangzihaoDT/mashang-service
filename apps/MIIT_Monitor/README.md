@@ -34,8 +34,8 @@ MIIT canonical 数据资产由平级仓库 `mashang-miit` 维护。本应用只�
 ```sh
 .venv/bin/python -m apps.MIIT_Monitor.backend refresh
 .venv/bin/python -m apps.MIIT_Monitor.backend static-build
-.venv/bin/python -m capabilities.static_web_publishing.cli check --app apps/MIIT_Monitor
-.venv/bin/python -m capabilities.static_web_publishing.cli deploy --app apps/MIIT_Monitor --dry-run
+.venv/bin/python -m connectors.static_web_publishing.cli check --app apps/MIIT_Monitor
+.venv/bin/python -m connectors.static_web_publishing.cli deploy --app apps/MIIT_Monitor --dry-run
 ```
 
 本地静态预览：

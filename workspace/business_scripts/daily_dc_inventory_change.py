@@ -33,7 +33,7 @@ import numpy as np
 from datetime import datetime, timedelta
 from utils.result_contract import build_success_contract, save_contract_json
 from utils.business import is_corporate_owner
-from capabilities.notify.notify_service import notify
+from connectors.notify.notify_service import notify
 
 spec = importlib.util.spec_from_file_location(
     "d", REPO_ROOT / "operators" / "dealer_unsold_inventory.py"
@@ -432,7 +432,7 @@ def build_feishu_card(report: dict, is_range: bool) -> dict:
 
 
 def send_to_feishu(webhook_url: str, card: dict):
-    """发送飞书交互卡片 — 传输收敛至 capabilities.notify。"""
+    """发送飞书交互卡片 — 传输收敛至 connectors.notify。"""
     result = notify(raw_payload=card, webhook_url=webhook_url, provider_name="feishu_webhook")
     if result.ok:
         print("✅ 飞书消息发送成功")

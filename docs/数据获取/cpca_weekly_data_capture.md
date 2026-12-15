@@ -4,7 +4,7 @@
 
 - `cpca-weekly-data-capture` 是 **workspace Skill**（正式注册）。
 - Skill 定义位置：
-  `.opencode/skills/cpca-weekly-data-capture/SKILL.md`
+  `skills/cpca-weekly-data-capture/SKILL.md`
 - `dataset/market/cpca_weekly/` 是 **service-level runtime dataset asset**。
 - dataset 由 `workspace` 的 `cpca-weekly-data-capture` Skill 管理和更新。
 - 底层脚本：`workspace/research_scripts/cpca_weekly_early_signal.py`

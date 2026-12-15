@@ -663,7 +663,7 @@ def test_assign_and_test_drive_have_dedicated_updaters():
 
 def test_tableau_export_module_is_shared():
     """Tableau 导出能力抽到共享 tableau_export 模块。"""
-    mod = _load_module(UPDATER_DIR / "tableau_export.py", "tableau_export_test")
+    mod = _load_module(PROJECT_ROOT / "connectors/tableau/tableau_export.py", "tableau_export_test")
     assert hasattr(mod, "export_tableau_csv_to_original")
     assert hasattr(mod, "parse_tableau_view_path")
     assert hasattr(mod, "load_env_file")

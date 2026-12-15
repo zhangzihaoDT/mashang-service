@@ -13,7 +13,7 @@
     "docs": [
       "knowledge/metrics/metric_definitions.md",
       "docs/业务能力/通用业务分析/analysis_playbook.md",
-      "docs/共享规范/script_tiers.md"
+      "docs/archive/script_tiers.md"
     ],
     "promotion": {
       "current_stage": "business_script",
@@ -40,7 +40,7 @@
     "docs": [
       "knowledge/metrics/metric_definitions.md",
       "docs/业务能力/通用业务分析/analysis_playbook.md",
-      "docs/共享规范/script_tiers.md"
+      "docs/archive/script_tiers.md"
     ],
     "promotion": {
       "current_stage": "business_script",
@@ -67,7 +67,7 @@
     "docs": [
       "knowledge/metrics/metric_definitions.md",
       "docs/业务能力/通用业务分析/analysis_playbook.md",
-      "docs/共享规范/script_tiers.md"
+      "docs/archive/script_tiers.md"
     ],
     "promotion": {
       "current_stage": "business_script",
@@ -94,7 +94,7 @@
     "docs": [
       "knowledge/metrics/metric_definitions.md",
       "docs/业务能力/通用业务分析/analysis_playbook.md",
-      "docs/共享规范/script_tiers.md"
+      "docs/archive/script_tiers.md"
     ],
     "promotion": {
       "current_stage": "business_script",
@@ -123,7 +123,7 @@
     "docs": [
       "knowledge/metrics/metric_definitions.md",
       "docs/业务能力/通用业务分析/analysis_playbook.md",
-      "docs/共享规范/script_tiers.md"
+      "docs/archive/script_tiers.md"
     ],
     "promotion": {
       "current_stage": "business_script",
@@ -150,7 +150,7 @@
     "docs": [
       "knowledge/metrics/metric_definitions.md",
       "docs/业务能力/通用业务分析/analysis_playbook.md",
-      "docs/共享规范/script_tiers.md"
+      "docs/archive/script_tiers.md"
     ],
     "promotion": {
       "current_stage": "business_script",
@@ -176,7 +176,7 @@
     "followup_supported": false,
     "docs": [
       "knowledge/metrics/metric_definitions.md",
-      "docs/共享规范/script_tiers.md"
+      "docs/archive/script_tiers.md"
     ],
     "promotion": {
       "current_stage": "research_script",
@@ -206,7 +206,7 @@
     "followup_supported": false,
     "docs": [
       "knowledge/metrics/metric_definitions.md",
-      "docs/共享规范/script_tiers.md"
+      "docs/archive/script_tiers.md"
     ],
     "promotion": {
       "current_stage": "research_script",
@@ -235,7 +235,7 @@
     "contract_gate": false,
     "followup_supported": false,
     "docs": [
-      "docs/共享规范/script_tiers.md",
+      "docs/archive/script_tiers.md",
       "workspace/research_scripts/lock_release_analysis.md"
     ],
     "promotion": {
@@ -265,7 +265,7 @@
     "contract_gate": true,
     "followup_supported": false,
     "docs": [
-      "docs/共享规范/script_tiers.md"
+      "docs/archive/script_tiers.md"
     ],
     "promotion": {
       "current_stage": "research_script",
@@ -294,7 +294,7 @@
     "followup_supported": false,
     "docs": [
       "docs/共享规范/data_dictionary.md",
-      "docs/共享规范/script_tiers.md"
+      "docs/archive/script_tiers.md"
     ],
     "promotion": {
       "current_stage": "utility_script",

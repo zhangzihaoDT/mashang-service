@@ -46,7 +46,7 @@ if str(REPO_ROOT) not in sys.path:
 from scripts.build_tp_and_mix_ways_dataset import (  # noqa: E402
     build_tp_and_mix_ways_dataset,
 )
-from dataset.updater.tableau_export import (  # noqa: E402
+from connectors.tableau.tableau_export import (  # noqa: E402
     load_env_file,
     resolve_tableau_base_url,
     select_tableau_mobile,

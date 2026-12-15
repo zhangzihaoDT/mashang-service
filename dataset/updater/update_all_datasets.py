@@ -35,7 +35,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from dataset_registry import DATASETS, describe_all, format_report  # noqa: E402
-from tableau_export import load_env_file, select_tableau_mobile  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from connectors.tableau.tableau_export import load_env_file, select_tableau_mobile  # noqa: E402
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]

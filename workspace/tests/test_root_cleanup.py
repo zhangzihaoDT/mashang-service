@@ -44,8 +44,11 @@ def test_docs_and_skills_have_one_project_location():
     assert not (WORKSPACE_ROOT / "docs").exists()
     assert not (WORKSPACE_ROOT / ".opencode").exists()
     for name in ("branded_html_report", "cpca-weekly-data-capture",
-                 "monthly-market-report", "runtime-eval-diagnosis"):
-        assert (PROJECT_ROOT / ".opencode" / "skills" / name / "SKILL.md").is_file()
+                 "monthly-market-report", "automotive-sales-query"):
+        source = PROJECT_ROOT / "skills" / name / "SKILL.md"
+        assert source.is_file()
+        assert (PROJECT_ROOT / ".opencode" / "skills" / name / "SKILL.md").resolve() == source
+    assert not (PROJECT_ROOT / ".opencode/skills/runtime-eval-diagnosis").exists()
 
 
 def test_skill_discovery_uses_project_directory():
@@ -54,7 +57,7 @@ def test_skill_discovery_uses_project_directory():
 
     expected = {
         str(p.parent.relative_to(PROJECT_ROOT))
-        for p in (PROJECT_ROOT / ".opencode" / "skills").glob("*/SKILL.md")
+        for p in (PROJECT_ROOT / "skills").glob("*/SKILL.md")
     }
     catalog = scan_workspace_skills()
     inventory = load_skills()

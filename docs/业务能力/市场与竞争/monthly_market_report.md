@@ -19,7 +19,7 @@ monthly-market-report v0.1 是基于 `TP&MIX-ways` 现有 6 张预聚合单表�
 
 | 层 | 文件 | 职责 |
 |----|------|------|
-| **Skill** | `.opencode/skills/monthly-market-report/SKILL.md` | 告诉 Agent 什么时候触发、怎么跑、如何检查结果 |
+| **Skill** | `skills/monthly-market-report/SKILL.md` | 告诉 Agent 什么时候触发、怎么跑、如何检查结果 |
 | **Query Spec** | `configs/monthly_market_report_queries.yaml` | 沉淀 24 个固定问题的结构化定义（数据集/粒度/指标/维度/过滤） |
 | **Runner** | `research_scripts/market_report/run_monthly_market_report.py` | 实际执行：时间参数计算、数据加载、聚合、输出 |
 

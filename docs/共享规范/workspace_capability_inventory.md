@@ -29,11 +29,11 @@ Workspace Capability Inventory（能力总览）是 workspace 的**完整能力�
 
 ### 1. Skills（Agent 会什么）
 
-从 `workspace_skills_catalog.json` 读取（如不存在则回退扫描 `.opencode/skills/`）。
+从根目录 `skills/` 读取业务技能。
 
 - branded-html-report
 - monthly-market-report
-- runtime-eval-diagnosis
+- automotive-sales-query
 
 ### 2. Scripts（Agent 能调用什么）
 

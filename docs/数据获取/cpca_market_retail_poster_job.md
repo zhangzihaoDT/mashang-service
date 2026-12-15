@@ -1,6 +1,6 @@
 # CPCA 全国乘用车市场零售简报海报 Job
 
-Job ID 为 `cpca-market-retail-poster`，注册在 [Business Job 配置](../../jobs/config/jobs_config.json)。固定组合为 V1.1 Prompt、2026-10-31 版参考图和 `opencode/gemini-nano-banana-2.1`。Prompt 和参考图每次比对 [基线指纹](../../.opencode/skills/cpca-market-retail-poster/references/production-baseline.json)。模型请求为 3:4、1K，验收原生 896×1200 输出。JPEG 解码后以相同尺寸和像素保存为 PNG。
+Job ID 为 `cpca-market-retail-poster`，注册在 [Business Job 配置](../../jobs/config/jobs_config.json)。固定组合为 V1.1 Prompt、2026-10-31 版参考图和 `opencode/gemini-nano-banana-2.1`。Prompt 和参考图每次比对 [基线指纹](../../skills/cpca-market-retail-poster/references/production-baseline.json)。模型请求为 3:4、1K，验收原生 896×1200 输出。JPEG 解码后以相同尺寸和像素保存为 PNG。
 
 ## Fast Path 职责
 
@@ -74,7 +74,7 @@ redraw_id=$(.venv/bin/python -c 'import uuid; print(uuid.uuid4().hex)')
 
 ## 验收与保存
 
-打开 `summary_json.result.candidate_path` 指向的实际图片，对照 `review_briefing_path`。逐项核对所有显示的销量和同比（完整期为 12 项）、三个区间、标题、单位、来源、初步统计和估算说明。月首只显示最新区间，缺失项留空或省略。检查首卡单边框、标签和分隔线对齐、汽车和叶片图标、参考图风格及可读性。完整标准见 [Skill 的验收表](../../.opencode/skills/cpca-market-retail-poster/references/generation-and-review.md#视觉核验)。
+打开 `summary_json.result.candidate_path` 指向的实际图片，对照 `review_briefing_path`。逐项核对所有显示的销量和同比（完整期为 12 项）、三个区间、标题、单位、来源、初步统计和估算说明。月首只显示最新区间，缺失项留空或省略。检查首卡单边框、标签和分隔线对齐、汽车和叶片图标、参考图风格及可读性。完整标准见 [Skill 的验收表](../../skills/cpca-market-retail-poster/references/generation-and-review.md#视觉核验)。
 
 核对后，使用返回的期次、`attempt` 和 `candidate_sha256` 记录结果。两种决定分别为 `approve` 和 `reject`。
 

@@ -217,7 +217,8 @@ class TestSkillsFromCatalog:
             skills = load_skills()
             assert len(skills) >= 3, f"Expected >=3 skills, got {len(skills)}"
             names = [s["name"] for s in skills]
-            for expected in ["branded-html-report", "monthly-market-report", "runtime-eval-diagnosis"]:
+            assert "runtime-eval-diagnosis" not in names
+            for expected in ["branded-html-report", "monthly-market-report", "automotive-sales-query"]:
                 assert expected in names, f"Missing expected skill: {expected}"
 
 

@@ -3,7 +3,7 @@
 
 输出为自包含 HTML（内联 CSS/JS/数据），并写出发布用
 `static-site-manifest.json`，可直接通过
-`python -m capabilities.static_web_publishing.cli check` 校验。
+`python -m connectors.static_web_publishing.cli check` 校验。
 
 从仓库根目录运行：
 

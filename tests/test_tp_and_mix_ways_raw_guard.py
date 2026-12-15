@@ -28,7 +28,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from dataset.updater import tableau_export
+from connectors.tableau import tableau_export
 from dataset.updater import tp_and_mix_ways_raw_guard as guard
 from dataset.updater import update_tp_and_mix_ways_tableau as updater
 from scripts.build_tp_and_mix_ways_dataset import (

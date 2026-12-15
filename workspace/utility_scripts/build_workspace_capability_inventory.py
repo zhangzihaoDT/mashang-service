@@ -3,7 +3,7 @@
 build_workspace_capability_inventory.py — 生成 Workspace 级能力总览
 
 扫描 workspace 中的能力资产，生成 capability inventory：
-  - Skills: Agent 会什么（从根 .opencode/skills/ 的 SKILL.md）
+  - Skills: Agent 会什么（从根 skills/ 的 SKILL.md）
   - Scripts: Agent 能调用什么（从 business/research/utility/legacy scripts）
   - Data Assets: Agent 能查什么（从 docs / configs / shared）
   - Outputs / Reports: Agent 已沉淀什么（从 outputs/reports/ / monthly_market_report/）
@@ -37,7 +37,7 @@ SCRIPT_DIRS = {
 EVAL_DIR = WS_ROOT / "eval"
 TESTS_DIR = WS_ROOT / "tests"
 
-SKILLS_DIR = REPO_ROOT / ".opencode" / "skills"
+SKILLS_DIR = REPO_ROOT / "skills"
 CONFIGS_DIR = WS_ROOT / "configs"
 DOCS_DIR = REPO_ROOT / "docs"
 UTILS_DIR = WS_ROOT / "utils"
@@ -185,11 +185,11 @@ def load_skills() -> list[dict]:
                 result.append(
                     {
                         "name": name,
-                        "path": f".opencode/skills/{entry.name}/",
+                        "path": f"skills/{entry.name}/",
                         "description": desc,
                         "short_description": make_short_description(desc, 80),
                         "group": "other",
-                        "entrypoint": f".opencode/skills/{entry.name}/SKILL.md",
+                        "entrypoint": f"skills/{entry.name}/SKILL.md",
                         "related_scripts": [],
                         "output_paths": [],
                         "status": "active",

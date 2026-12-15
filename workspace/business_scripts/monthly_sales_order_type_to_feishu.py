@@ -29,7 +29,7 @@ load_dotenv(REPO_ROOT / ".env")
 import os
 import pandas as pd
 from utils.result_contract import build_success_contract, save_contract_json, print_contract_summary
-from capabilities.notify.notify_service import notify
+from connectors.notify.notify_service import notify
 
 ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
 ORDER_GROUPS = ["用户车", "试驾车", "其他"]
@@ -158,7 +158,7 @@ def build_feishu_card(m: dict) -> dict:
 
 
 def send_to_feishu(webhook_url: str, card: dict) -> bool:
-    """发送飞书交互卡片 — 传输收敛至 capabilities.notify（重试/频率限制/错误语义由能力统一处理）。"""
+    """发送飞书交互卡片 — 传输收敛至 connectors.notify（重试/频率限制/错误语义由能力统一处理）。"""
     result = notify(raw_payload=card, webhook_url=webhook_url, provider_name="feishu_webhook")
     if result.ok:
         print("✅ 飞书消息发送成功")

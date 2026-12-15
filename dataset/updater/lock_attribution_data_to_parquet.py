@@ -13,7 +13,7 @@
 > assign_data / test_drive_data 已拆分为独立 updater：
 > - dataset/updater/assign_data_to_csv.py
 > - dataset/updater/test_drive_data_to_csv.py
-> Tableau 导出能力统一复用 dataset/updater/tableau_export.py。
+> Tableau 导出能力统一复用 connectors/tableau/tableau_export.py。
 
 Tableau PAT 从仓库根目录 .env 读取:
 - TABLEAU_TOKEN_NAME="..."
@@ -38,7 +38,8 @@ _UPDATER_DIR = Path(__file__).resolve().parent
 if str(_UPDATER_DIR) not in sys.path:
     sys.path.insert(0, str(_UPDATER_DIR))
 
-from tableau_export import (  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from connectors.tableau.tableau_export import (  # noqa: E402
     DEFAULT_TABLEAU_URL,
     export_tableau_csv_to_original,
     load_env_file,

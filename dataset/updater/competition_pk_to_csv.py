@@ -50,7 +50,7 @@ OUTPUT_CSV = DATASET_DIR / "competition_pk_weekly.csv"
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from capabilities.feishu.auth import api_base as feishu_api_base, tenant_access_token  # noqa: E402
+from connectors.feishu.auth import api_base as feishu_api_base, tenant_access_token  # noqa: E402
 
 DEFAULT_APP_TOKEN = "BkeHbtbZHa9HyrsYFzRcXgFln0b"
 DEFAULT_TABLE_ID = "tblzp6ml2tfTwGKo"

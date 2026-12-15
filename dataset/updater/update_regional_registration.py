@@ -15,7 +15,7 @@ from tempfile import NamedTemporaryFile, TemporaryDirectory
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from dataset.updater import tableau_export
+from connectors.tableau import tableau_export
 
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -98,7 +98,7 @@ python -m jobs.cli --job data_refresh_config_attribute --format json
 Superagent 的 `refresh_snapshot` 组合操作按固定 Job 清单执行刷新，
 通过 `jobs.snapshot` 核对生产运行记录，并将所需数据集复制到 Ticket 的版本化只读目录。
 快照数据集来自 registry，查询输入以本次返回的文件路径为准。编排见
-`.opencode/skills/refresh-and-analyze/SKILL.md`。
+`skills/refresh-and-analyze/SKILL.md`。
 
 只读查询可直接接收 Superagent 返回的 `snapshot_path`，无需再次复制或刷新。例如从业务仓库根目录运行：
 

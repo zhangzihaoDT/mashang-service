@@ -294,7 +294,10 @@ def managed_repo(tmp_path, monkeypatch, outcomes):
         monkeypatch.delenv(name, raising=False)
     root = make_repo(tmp_path, "@true")
     updater = root / "dataset/updater"
-    for name in ("update_all_datasets.py", "dataset_registry.py", "tableau_export.py"):
+    tableau = Path("connectors/tableau/tableau_export.py")
+    (root / tableau.parent).mkdir(parents=True)
+    (root / tableau).write_bytes((_PRJ_ROOT / tableau).read_bytes())
+    for name in ("update_all_datasets.py", "dataset_registry.py"):
         (updater / name).write_bytes((_PRJ_ROOT / "dataset/updater" / name).read_bytes())
     date = "2026-11-05 10:00:00"
     for name, basename in (

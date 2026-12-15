@@ -180,7 +180,7 @@ context_parser 支持从文本解析结果引用:
 
 - Registry: `workspace/registry/capability_registry.json`
 - Audit Runner: `workspace/eval/run_capability_audit.py`
-- Rules: `docs/共享规范/promotion_rules.md`
+- Rules: `docs/archive/promotion_rules.md`
 - Registry Doc: `docs/共享规范/capability_registry.md`
 
 ### Capability Registry

@@ -44,8 +44,8 @@
 产物为自包含 HTML 和 `static-site-manifest.json`，位于 `apps/CPCA_weekly/static-dist/`。发布前校验并发布：
 
 ```sh
-.venv/bin/python -m capabilities.static_web_publishing.cli check --app apps/CPCA_weekly
-.venv/bin/python -m capabilities.static_web_publishing.cli deploy --app apps/CPCA_weekly
+.venv/bin/python -m connectors.static_web_publishing.cli check --app apps/CPCA_weekly
+.venv/bin/python -m connectors.static_web_publishing.cli deploy --app apps/CPCA_weekly
 ```
 
 等价的 Makefile 入口：`make app-check APP=CPCA_weekly` / `make app-deploy APP=CPCA_weekly`。
