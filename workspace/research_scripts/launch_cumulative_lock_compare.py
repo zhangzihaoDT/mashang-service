@@ -14,7 +14,7 @@
   compute_store_network 计算结果；独立脚本可单独 --format json 输出 Result Contract）。
 
 模块 4：锁单用户画像对比（各代际上市同期窗口内零售锁单的性别 / 年龄代际 / 城市线级 /
-  省份结构；口径字段参考 l6_m2_presale_report 用户画像模块与 business_scripts/user_profile.py）。
+  省份结构；口径字段参考 l6_m2_presale_report 用户画像模块与 apps/orders/user_profile.py）。
 
 模块 5：车主年龄分层 & 复购对比（owner_age 分年龄段 vs 历届；复购复用 operators/
   repurchase.py 算子（复购口径 v2 / B 方案）：按 lead_phone_md5（手机号统计身份）判断
@@ -69,7 +69,7 @@ from research_scripts.lock_config_distribution import (  # noqa: E402
     is_core_attribute,
 )
 from research_scripts.store_network_compare import compute_store_network  # noqa: E402
-from business_scripts.user_profile import (  # noqa: E402
+from apps.orders.user_profile import (  # noqa: E402
     CITY_TO_PROVINCE,
     age_cohort_distribution,
     city_to_tier_label,
@@ -367,7 +367,7 @@ def _lock_user_profile(df: pd.DataFrame, gen: str, end: pd.Timestamp, n_days: in
                        lock_year: int) -> dict:
     """某代际上市同期窗口内零售锁单的用户画像（订单级去重）。
 
-    口径字段参考 l6_m2_presale_report 用户画像模块与 business_scripts/user_profile.py：
+    口径字段参考 l6_m2_presale_report 用户画像模块与 apps/orders/user_profile.py：
       - 样本 = 窗口内零售锁单 COUNTD(order_number)
       - 性别 = order_gender（含 owner_gender 对照，缺失少）
       - 年龄 = buyer_age 中位/均值 + owner_age 对照；缺失率单列
@@ -907,7 +907,7 @@ def _user_profile_table(c: dict) -> str:
     return f"""
     <div class="card">
       <h2>模块 4 · 锁单用户画像对比（{ ' / '.join(gens) }，上市同期 {pc['n_days']} 天窗口）</h2>
-      <p class="section-note">口径：各代际上市同期第 1..{pc['n_days']} 天窗口内零售锁单（order_type ∈ 用户车/NaN，排除非零售），按 order_number 去重；性别仅取 owner_gender 口径（女性占比 = owner_gender 女 ÷ 锁单样本），年龄仅取 owner_age 口径（仅列均值，不含中位数），城市线级与省份 = license_city 归一（norm_city → city_to_tier_label / CITY_TO_PROVINCE）；年龄代际 = owner_age → birth = 上市年 − age → COHORTS（00后/95后…）。字段口径与 business_scripts/user_profile.py、l6_m2_presale_report 用户画像模块一致。</p>
+      <p class="section-note">口径：各代际上市同期第 1..{pc['n_days']} 天窗口内零售锁单（order_type ∈ 用户车/NaN，排除非零售），按 order_number 去重；性别仅取 owner_gender 口径（女性占比 = owner_gender 女 ÷ 锁单样本），年龄仅取 owner_age 口径（仅列均值，不含中位数），城市线级与省份 = license_city 归一（norm_city → city_to_tier_label / CITY_TO_PROVINCE）；年龄代际 = owner_age → birth = 上市年 − age → COHORTS（00后/95后…）。字段口径与 apps/orders/user_profile.py、l6_m2_presale_report 用户画像模块一致。</p>
       <div class="table-wrap">
       <table class="report-table">
         <thead><tr><th>指标</th>{thead_cells}</tr></thead>
@@ -1841,7 +1841,7 @@ def render_html(c: dict) -> str:
     <h2 class="section-title">口径与数据来源</h2>
     <div class="method-grid">
       <div class="method-item"><div class="method-icon" style="background:var(--zh-blue-100);color:var(--zh-blue);">D</div>
-        <div class="method-body"><strong>数据源</strong><br/>dataset/order_data.parquet<br/>dataset/assign_data.csv（有效门店 / 下发线索，模块 6）<br/>knowledge/rules/business_definition.json<br/>data/loaders/store_info_loader.py（经销商 Bloc 关联）<br/>research_scripts/store_network_compare.py（网络对比组件）<br/>business_scripts/user_profile.py（画像字段口径）<br/>operators/repurchase.py（复购算子）<br/>research_scripts/lock_config_distribution.py（模块 7 · 配置分布）<br/>dataset/config_attribute.parquet（模块 7 · 配置）<br/>dataset/test_drive_data.csv（模块 8 · 试驾，Tableau core_metric_observation/7）</div></div>
+        <div class="method-body"><strong>数据源</strong><br/>dataset/order_data.parquet<br/>dataset/assign_data.csv（有效门店 / 下发线索，模块 6）<br/>knowledge/rules/business_definition.json<br/>data/loaders/store_info_loader.py（经销商 Bloc 关联）<br/>research_scripts/store_network_compare.py（网络对比组件）<br/>apps/orders/user_profile.py（画像字段口径）<br/>operators/repurchase.py（复购算子）<br/>research_scripts/lock_config_distribution.py（模块 7 · 配置分布）<br/>dataset/config_attribute.parquet（模块 7 · 配置）<br/>dataset/test_drive_data.csv（模块 8 · 试驾，Tableau core_metric_observation/7）</div></div>
       <div class="method-item"><div class="method-icon" style="background:var(--zh-gold-100);color:var(--zh-gold-700);">T</div>
         <div class="method-body"><strong>时间窗口</strong><br/>各代际上市日（time_periods.end）起<br/>共同 {c['n_days']} 天，累计至 {c['last_date']}</div></div>
       <div class="method-item"><div class="method-icon" style="background:#E8F8FD;color:#2D6FA3;">F</div>

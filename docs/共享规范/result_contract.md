@@ -124,7 +124,7 @@ python workspace/business_scripts/lock_by_model.py --date 2026-06-10 --format js
 python workspace/business_scripts/lock_by_model.py --date 2026-06-10 --format json --output outputs/tables/
 
 # followup runner 自动读取 contract（execute 模式）
-python workspace/eval/run_followup_eval.py --execute --as-of-date 2026-06-11
+python eval/run_followup_eval.py --execute --as-of-date 2026-06-11
 ```
 
 ## followup_context 的用途

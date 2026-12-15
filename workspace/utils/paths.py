@@ -6,7 +6,7 @@ workspace — 路径工具模块
 
 路径规则:
   PROJECT_ROOT   = mashang-service 根目录 (含 dataset/ .env 等)
-   WORKSPACE_ROOT = workspace 目录 (含 business_scripts/ research_scripts/ eval/ 等)
+   WORKSPACE_ROOT = workspace 目录 (含 business_scripts/ research_scripts/ 等)
   DATASET_DIR    = PROJECT_ROOT / "dataset"
   OUTPUTS_DIR    = WORKSPACE_ROOT / "outputs"
   DOCS_DIR       = PROJECT_ROOT / "docs"
@@ -29,10 +29,10 @@ RESEARCH_SCRIPTS_DIR = _WORKSPACE_ROOT / "research_scripts"
 UTILITY_SCRIPTS_DIR = _WORKSPACE_ROOT / "utility_scripts"
 LEGACY_SCRIPTS_DIR = _WORKSPACE_ROOT / "legacy_scripts"  # retired — directory deleted
 REPORTS_DIR = OUTPUTS_DIR / "reports"
-EVAL_DIR = _WORKSPACE_ROOT / "eval"
+EVAL_DIR = PROJECT_ROOT / "eval"
 TESTS_DIR = _WORKSPACE_ROOT / "tests"
 UTILS_DIR = _WORKSPACE_ROOT / "utils"
-CASES_DIR = _WORKSPACE_ROOT / "eval" / "cases"
+CASES_DIR = EVAL_DIR / "cases"
 SHARED_OPERATORS_DIR = PROJECT_ROOT / "operators"
 BUSINESS_DEFINITION_PATH = PROJECT_ROOT / "knowledge/rules/business_definition.json"
 CONFIG_SEMANTICS_PATH = PROJECT_ROOT / "knowledge/rules/config_semantics.json"
@@ -40,26 +40,9 @@ SHARED_DATA_PATH_MD = PROJECT_ROOT / "data" / "contracts" / "data_path.md"
 
 
 def resolve_data_path(description_keyword: str) -> Path | None:
-    """从 data/contracts/data_path.md 中按描述关键词查找对应的数据路径。
-
-    data_path.md 是数据源的唯一登记处，每行格式：{描述}：{路径}。
-    仓库内路径按 PROJECT_ROOT 解析；外部 original 路径保持绝对。
-    """
-    if not SHARED_DATA_PATH_MD.exists():
-        return None
-    for line in SHARED_DATA_PATH_MD.read_text(encoding="utf-8").splitlines():
-        if "：" not in line:
-            continue
-        desc, path_raw = line.split("：", 1)
-        if description_keyword in desc:
-            # data_path.md 是 markdown，路径中的下划线会被转义（\_ → _）
-            path = path_raw.strip().replace("\\_", "_").replace("\\", "")
-            p = Path(path)
-            if not p.is_absolute():
-                p = PROJECT_ROOT / p
-            if p.exists():
-                return p
-    return None
+    ensure_project_on_path()
+    from data.contracts.paths import resolve_data_path as resolve
+    return resolve(description_keyword, registry=SHARED_DATA_PATH_MD, root=PROJECT_ROOT)
 
 
 def ensure_workspace_on_path() -> None:

@@ -18,20 +18,18 @@ from typing import Any
 import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-WORKSPACE_ROOT = REPO_ROOT / "workspace"
-for _path in (REPO_ROOT, WORKSPACE_ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
-from business_scripts.user_profile import (  # noqa: E402
+from apps.orders.user_profile import (  # noqa: E402
     CITY_TO_PROVINCE,
     NEW_TIER1,
     TIER1,
     TIER2,
     norm_city,
 )
-from utils.monitors.series_group import apply_series_group_logic  # noqa: E402
-from utils.paths import BUSINESS_DEFINITION_PATH  # noqa: E402
+from operators.series_group_logic import apply_series_group_logic  # noqa: E402
+from knowledge.rules.order_scope import DEFINITION_PATH as BUSINESS_DEFINITION_PATH  # noqa: E402
 
 ORDER_DATA_PATH = REPO_ROOT / "dataset" / "order_data.parquet"
 DEFAULT_OUTPUT = (

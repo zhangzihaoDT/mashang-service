@@ -145,7 +145,7 @@ python .../run_monthly_market_report.py --month 2026-05 --execute
 
 ### 6. 后续可选项
 
-如需进一步渲染为品牌化 HTML 报告，可调用 `branded-html-report` Skill，使用 `workspace/templates/` 下的模板进行渲染。
+如需进一步渲染为品牌化 HTML 报告，可调用 `branded-html-report` Skill，使用 `support/reports/templates/` 下的模板进行渲染。
 
 ## Skill 边界
 

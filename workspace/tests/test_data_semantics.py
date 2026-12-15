@@ -8,7 +8,7 @@ import sys
 import pytest
 
 from knowledge.metrics.registry import MetricRegistry
-from workspace.utils import data_semantics as ds
+from data.contracts import semantics as ds
 
 ROOT = Path(__file__).resolve().parents[2]
 

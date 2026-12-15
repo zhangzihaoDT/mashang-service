@@ -58,7 +58,7 @@ def test_utility_scripts_has_scripts():
     assert "skills_order_observation_daily.py" in files, "utility_scripts 缺少 skills_order_observation_daily.py"
     assert "data_dictionary.py" in files
     assert "voc_theme_analysis.py" in files
-    assert "skills_attainment_rate_alert.py" in files
+    assert (PROJECT_ROOT / "apps/leads/skills_attainment_rate_alert.py").is_file()
 
 
 def test_reports_migrated_to_outputs():

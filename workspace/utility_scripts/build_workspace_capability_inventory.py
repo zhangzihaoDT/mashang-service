@@ -34,7 +34,7 @@ SCRIPT_DIRS = {
     "utility_scripts": WS_ROOT / "utility_scripts",
 }
 
-EVAL_DIR = WS_ROOT / "eval"
+EVAL_DIR = REPO_ROOT / "eval"
 TESTS_DIR = WS_ROOT / "tests"
 
 SKILLS_DIR = REPO_ROOT / "skills"

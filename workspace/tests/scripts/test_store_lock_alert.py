@@ -4,7 +4,7 @@ import subprocess, sys, json
 from pathlib import Path
 
 _WS_DIR = Path(__file__).resolve().parents[2]
-SCRIPT = _WS_DIR / "utility_scripts" / "skills_store_lock_alert.py"
+SCRIPT = _WS_DIR.parent / "apps/stores/skills_store_lock_alert.py"
 
 
 def test_store_lock_alert_help():

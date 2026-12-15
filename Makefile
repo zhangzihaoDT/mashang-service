@@ -22,23 +22,23 @@ PYTHON ?= .venv/bin/python
 ## 生成 Eval 结果（显式产物 unified_eval_result.json）
 ## 用法: make eval [SUITE=default|ci|all|research|core]
 eval:
-	$(PYTHON) workspace/eval/run_eval.py --suite $(or $(SUITE),default) --format terminal --output workspace/outputs/tables/unified_eval_result.json
+	$(PYTHON) eval/run_eval.py --suite $(or $(SUITE),default) --format terminal --output workspace/outputs/tables/unified_eval_result.json
 
 ## 完整 Eval（含 research）
 full-eval:
-	$(PYTHON) workspace/eval/run_eval.py --suite all
+	$(PYTHON) eval/run_eval.py --suite all
 
 ## Core Eval（仅 core 脚本）
 core-eval:
-	$(PYTHON) workspace/eval/run_eval.py --suite core
+	$(PYTHON) eval/run_eval.py --suite core
 
 ## Research Eval（仅 research 脚本）
 research-eval:
-	$(PYTHON) workspace/eval/run_eval.py --suite research
+	$(PYTHON) eval/run_eval.py --suite research
 
 ## 完整测试
 test:
-	$(PYTHON) -m pytest workspace/tests capabilities/ocr/tests connectors/notify/tests connectors/search/tests capabilities/diagram/tests connectors/feishu/tests connectors/static_web_publishing/tests connectors/dataset_publishing/tests .opencode/verification/tests jobs/tests -q
+	$(PYTHON) -m pytest workspace/tests support/ocr/tests connectors/notify/tests connectors/search/tests support/diagram/tests connectors/feishu/tests connectors/static_web_publishing/tests connectors/dataset_publishing/tests support/verification/tests jobs/tests -q
 
 ## CI 门禁 = 复用 eval(CI-safe) + 数据无关测试
 ci:
@@ -52,26 +52,26 @@ ci:
 		workspace/tests/eval/test_numeric_eval.py \
 		workspace/tests/eval/test_result_reference.py \
 		workspace/tests/eval/test_unified_eval.py \
-		capabilities/ocr/tests \
+		support/ocr/tests \
 		connectors/notify/tests \
 		connectors/search/tests \
-		capabilities/diagram/tests \
+		support/diagram/tests \
 		connectors/feishu/tests \
 		connectors/static_web_publishing/tests \
 		connectors/dataset_publishing/tests \
-		.opencode/verification/tests \
+		support/verification/tests \
 		jobs/tests \
 		-q
 
 ## Verification Scope — 解析改动范围对应的最小验证范围
 verify-scope:  ## 解析当前工作区改动的最小验证范围（只计划，不执行）
-	$(PYTHON) .opencode/verification/resolve_verification_scope.py --worktree $(if $(strip $(VERIFY_CHANGED)),--changed $(VERIFY_CHANGED),)
+	$(PYTHON) support/verification/resolve_verification_scope.py --worktree $(if $(strip $(VERIFY_CHANGED)),--changed $(VERIFY_CHANGED),)
 
 verify:  ## 解析并执行 scope 内验证（哪些算本次回归，由契约决定）
-	$(PYTHON) .opencode/verification/resolve_verification_scope.py --worktree --run $(if $(strip $(VERIFY_CHANGED)),--changed $(VERIFY_CHANGED),)
+	$(PYTHON) support/verification/resolve_verification_scope.py --worktree --run $(if $(strip $(VERIFY_CHANGED)),--changed $(VERIFY_CHANGED),)
 
 verify-all:  ## 显式扩大范围：解析并执行全部 target
-	$(PYTHON) .opencode/verification/resolve_verification_scope.py --worktree --all --run
+	$(PYTHON) support/verification/resolve_verification_scope.py --worktree --all --run
 
 ## 候选应用静态部署（APP=apps/xxx；DRY=1 预览）
 app-check:  ## 校验 apps/ 候选的静态包
@@ -82,7 +82,7 @@ app-deploy:  ## 发布 apps/ 候选的静态包（轮询 release 完成）
 
 ## 数据字典
 data-dict:
-	$(PYTHON) workspace/utility_scripts/data_dictionary.py --input dataset --output workspace/outputs/tables/data_dictionary.csv
+	$(PYTHON) apps/cli/data_dictionary.py --input dataset --output workspace/outputs/tables/data_dictionary.csv
 
 ## 锁单分析 Demo
 lock-demo:
@@ -90,25 +90,25 @@ lock-demo:
 
 ## Context Parser Demo
 parser-demo:
-	$(PYTHON) workspace/eval/parse_context_cli.py "昨天锁单数分车型"
+	$(PYTHON) eval/parse_context_cli.py "昨天锁单数分车型"
 
 ## Follow-up Runner Demo
 followup-demo:
-	$(PYTHON) workspace/eval/run_followup_eval.py \
-		--cases workspace/eval/cases/followup_cases.json \
+	$(PYTHON) eval/run_followup_eval.py \
+		--cases eval/cases/followup_cases.json \
 		--parse-text --as-of-date 2026-06-11
 
 ## Numeric Eval
 numeric-eval:
-	$(PYTHON) workspace/eval/run_numeric_eval.py
+	$(PYTHON) eval/run_numeric_eval.py
 
 ## Reference Eval
 reference-eval:
-	$(PYTHON) workspace/eval/run_reference_eval.py
+	$(PYTHON) eval/run_reference_eval.py
 
 ## ATP 月报 Demo
 atp-demo:
-	$(PYTHON) workspace/business_scripts/atp_price_report.py --month 2026-05 --format json
+	$(PYTHON) apps/pricing/atp_price_report.py --month 2026-05 --format json
 
 ## 锁单预测回测 Demo
 backtest-demo:
@@ -174,11 +174,11 @@ inventory-trend:
 
 ## 库存详细分析报告
 inventory-report:
-	$(PYTHON) workspace/utility_scripts/generate_delivery_inventory_report.py
+	$(PYTHON) apps/inventory/generate_delivery_inventory_report.py
 
 ## Capability Audit
 capability-audit:
-	$(PYTHON) workspace/eval/run_capability_audit.py --format json --output workspace/outputs/tables/capability_audit_result.json
+	$(PYTHON) eval/run_capability_audit.py --format json --output workspace/outputs/tables/capability_audit_result.json
 
 ## Shared Audit
 shared-audit:
@@ -249,7 +249,7 @@ data-status:
 
 ## 数据集完整性校验（只读）
 data-validate:
-	$(PYTHON) workspace/utility_scripts/dataset_validate.py
+	$(PYTHON) data/contracts/dataset_validate.py
 
 ## 每日观察预检 dry-run（只读，仅本地计算，不写外部系统）
 observe-dry-run:
@@ -369,16 +369,16 @@ scheduler: sales-scheduler
 
 ## 单日 DC 库存变动分析（默认昨天）
 dc-inventory-change:
-	$(PYTHON) workspace/business_scripts/daily_dc_inventory_change.py
+	$(PYTHON) apps/inventory/daily_dc_inventory_change.py
 
 dc-inventory-change-date:
-	$(PYTHON) workspace/business_scripts/daily_dc_inventory_change.py --date $(DATE)
+	$(PYTHON) apps/inventory/daily_dc_inventory_change.py --date $(DATE)
 
 ## 业务状态排查（库存 × 待开票未退订 × 风险暴露；滚动365d + 当年累计双口径）
 ## 用法: make state-diagnosis [AS_OF=2025-04-17] [SERIES=LS8] [FORMAT=json] [OUTPUT=outputs/tables/]
 ## AS_OF 支持任意历史时点（point-in-time 重建）；缺省 = 最新数据日
 state-diagnosis:
-	$(PYTHON) workspace/business_scripts/current_state_diagnosis.py \
+	$(PYTHON) apps/sales_monitor/current_state_diagnosis.py \
 		$(if $(AS_OF),--as-of $(AS_OF)) \
 		$(if $(SERIES),--series $(SERIES)) \
 		$(if $(FORMAT),--format $(FORMAT)) \
@@ -431,7 +431,7 @@ rebuild-tp-and-mix-ways-dataset:
 
 ## 完整重建（从 raw_csv 全量重建 parquet，build 脚本模式）
 build-tp-and-mix-ways-dataset:
-	$(PYTHON) scripts/build_tp_and_mix_ways_dataset.py
+	$(PYTHON) data/builders/build_tp_and_mix_ways_dataset.py
 
 ## 更新区域上险量的 Tableau 月度原始快照
 ## 用法: make update-regional-registration-dataset [MONTH=2026-10] [INPUT=tableau.csv] [MOBILE=1]
@@ -464,14 +464,14 @@ watchlist-brand-driver:
 # # 正式材料排版渲染（Markdown → HTML/PDF/DOCX）
 # 用法: make render-official-doc INPUT=path/to/doc.md BASENAME=输出文件名
 render-official-doc:
-	$(PYTHON) scripts/render_official_document.py \
+	$(PYTHON) support/documents/render_official_document.py \
 		--input "$(INPUT)" \
 		--basename "$(BASENAME)" \
 		--formats html,pdf,docx
 
 # 正式材料排版渲染 Smoke Test
 render-official-doc-smoke:
-	$(PYTHON) scripts/smoke_test_official_document_render.py
+	$(PYTHON) support/documents/smoke_test_official_document_render.py
 
 # === CPCA Weekly Early Signal ===
 cpca-weekly-early-signal:  ## 乘联分会周度数据早源监控（终端输出）WEEK=目标数据周（默认自动计算最近周日所在周）

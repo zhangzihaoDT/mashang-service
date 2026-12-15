@@ -2,6 +2,22 @@
 
 从仓库根目录启动。先确认任务来源、业务问题、时间范围和授权，再选择资料。Agent 和应用消费同一份权威实现。
 
+## Discovery Scope · 默认发现范围
+
+| 任务 | 检索范围 |
+|---|---|
+| 业务问题 | 优先从下表选择 data、knowledge、skills、operators、connectors、plugins 中相关的入口 |
+| 执行命令或 Job | 按需查看 apps、jobs |
+| 业务研究 | 只进入 workspace 中相关课题，草稿、试算和研究证据留在这里 |
+| 交付或核对成果 | 只访问 outputs 中指定的正式业务成果 |
+| 维护或验证 | 按需查看 docs、eval、tests 和相关 support 工具 |
+| 宿主维护 | 只核对 .agents、.dsh、.opencode 中相关配置和链接，修改权威源 |
+| 运行诊断 | 只查 .local 中相关日志、状态或缓存，避免输出凭证和会话内容 |
+
+从根目录显式限定搜索路径。例如核对锁单口径可用 `rg -n '锁单' knowledge/metrics knowledge/rules skills/order-analysis`。按引用逐步扩展，不默认全仓搜索、启用隐藏文件搜索或跟随符号链接。不要递归探索 .git、.venv、node_modules、工具缓存和生产数据目录。维护 CI 时定向读取 .github 中相关工作流。
+
+发现范围用于减少检索和上下文消耗，不授予或撤销访问权限。Git 忽略规则只影响版本管理。实际读写、外部调用和发布仍须核对任务授权与运行环境权限。
+
 ## 按问题发现资产
 
 | 需要确认什么 | 从哪里开始 | 维护边界 |
@@ -21,7 +37,7 @@
 4. CLI 只解析参数、组合资产和展示。受控执行由 [Jobs](jobs/README.md) 限制入口、参数与副作用。按 [Result Contract](jobs/result_contract.py) 返回 scope、result、followup_context 和错误。检查外层执行状态与内层业务状态，部分成功须列明缺口。
 5. 研究与实验在 [workspace](workspace/AGENTS.md)。一次性研究可只交付结果。发现可复用缺口时按上表选择资产，更新唯一来源、使用说明和相应验证。不得另建平行实现或在 CLI、Job、宿主配置内堆积业务规则。
 
-口径冲突时列明来源与影响，解决前不得合并结果。历史案例只能作为线索。城市拆分要注明上牌城市或门店城市，并将未知城市计入总量核对。可用 `.venv/bin/python workspace/utility_scripts/data_dictionary.py --metric 锁单 --format json` 反查指标，此为迁移中的字典命令。
+口径冲突时列明来源与影响，解决前不得合并结果。历史案例只能作为线索。城市拆分要注明上牌城市或门店城市，并将未知城市计入总量核对。可用 `.venv/bin/python apps/cli/data_dictionary.py --metric 锁单 --format json` 反查指标。
 
 ## 授权和运行安全
 
@@ -30,6 +46,6 @@
 - DSH-superagent 与自建飞书应用负责外部任务的身份、审批和工单。只按该任务授权运行已有契约。外部业务任务不得修改代码、配置、规则、依赖或测试。遇阻说明原因，交由独立开发任务处理。
 - 用户直接授权的开发或研究仅覆盖指定范围。生产写入、数据刷新、飞书发送、常驻调度和权限变更须另有明确授权。发送前执行对应 dry-run，核验新鲜度、口径、收件范围和预览，过期数据默认阻断。预览不授予发送权限。
 - 保留 .env、.venv、原始数据及运行目录。禁止提交密钥、会话、下载原件或生产数据。MIIT 采集归平级 mashang-miit。Hub 和两代旧 Runtime 已退役。
-- 从根目录先运行 `make verify-scope` 再运行 `make verify`。有并行改动时两步传入相同的 VERIFY_CHANGED 文件列表。按 [验证契约](.opencode/verification/README.md) 限定范围，避免重复执行。改动发布入口时核对旧调用与新入口的业务结果和错误契约。
+- 从根目录先运行 `make verify-scope` 再运行 `make verify`。有并行改动时两步传入相同的 VERIFY_CHANGED 文件列表。按 [验证契约](support/verification/README.md) 限定范围，避免重复执行。改动发布入口时核对旧调用与新入口的业务结果和错误契约。
 
 兼容路径的使用范围和退出条件见 [维护说明](README.md#兼容与退出)。新增引用直接使用上表中的资产。

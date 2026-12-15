@@ -17,7 +17,7 @@ from typing import Optional
 _REPO_ROOT = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 )
-DEFAULT_CACHE_DIR = os.path.join(_REPO_ROOT, "outputs", "search", "cache")
+DEFAULT_CACHE_DIR = os.path.join(_REPO_ROOT, ".local", "cache", "search")
 DEFAULT_TTL = 24 * 3600
 
 

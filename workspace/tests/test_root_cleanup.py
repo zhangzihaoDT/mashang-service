@@ -20,16 +20,6 @@ def _visible_items(directory: Path):
     )
 
 
-SCRIPTS_ALLOWLIST = frozenset({
-    "__init__.py",
-    "build_tp_and_mix_ways_dataset.py",
-    "render_official_document.py",
-    "smoke_test_official_document_render.py",
-    "analyze_nev_apeal_topic.py",
-    "explore_sav.py",
-    "parse_nev_apeal_questionnaire.py",
-    "verify_nev_apeal_2024.py",
-})
 TESTS_ALLOWLIST = frozenset({
     "test_tp_and_mix_ways_dataset_build.py",
     "test_tp_and_mix_ways_raw_guard.py",
@@ -67,20 +57,17 @@ def test_skill_discovery_uses_project_directory():
     assert len(inventory) == len(expected)
 
 
-def test_root_scripts_not_exists():
-    """根目录 scripts/ 仅含 service 级构建脚本，非 workspace 脚本。"""
-    scripts_dir = PROJECT_ROOT / "scripts"
-    if scripts_dir.exists():
-        items = _visible_items(scripts_dir)
-        unexpected = [f for f in items if f not in SCRIPTS_ALLOWLIST]
-        assert not unexpected, f"scripts/ 发现未允许文件: {unexpected}"
-        assert all(f.endswith(".py") for f in items if f != "__init__" or True), \
-            f"scripts/ 应仅含 .py 文件: {items}"
+def test_retired_roots():
+    for name in ("scripts", "capabilities"):
+        assert not (PROJECT_ROOT / name).exists()
+    assert (PROJECT_ROOT / "support/documents/render_official_document.py").is_file()
+    assert (PROJECT_ROOT / "data/builders/build_tp_and_mix_ways_dataset.py").is_file()
 
 
-def test_root_eval_not_exists():
-    """根目录 eval/ 不应存在。"""
-    assert not (PROJECT_ROOT / "eval").exists(), "根目录 eval/ 应该已归档"
+def test_root_eval():
+    assert EVAL_DIR == PROJECT_ROOT / "eval"
+    assert (EVAL_DIR / "run_eval.py").is_file()
+    assert not (WORKSPACE_ROOT / "eval").exists()
 
 
 def test_root_tests_not_exists():
@@ -146,11 +133,6 @@ def test_reports_dir_exists():
     assert REPORTS_DIR.exists(), f"reports 目录不存在: {REPORTS_DIR}"
 
 
-def test_workspace_eval_exists():
-    """workspace/eval/ 应存在。"""
-    assert EVAL_DIR.exists(), f"workspace eval 不存在: {EVAL_DIR}"
-
-
 def test_utils_paths_importable():
     """utils.paths 可导入且包含必需常量。"""
     from utils.paths import PROJECT_ROOT, WORKSPACE_ROOT, DATASET_DIR
@@ -187,26 +169,11 @@ def test_archive_removed():
 
 
 def test_path_resolution():
-    """核心标记：根目录清理状态 + workspace 路径正确。
-
-    Service 级目录允许存在（严格白名单）：
-      - scripts/   — 仅 SCRIPTS_ALLOWLIST 中的文件
-      - tests/     — 仅 TESTS_ALLOWLIST 中的文件
-    Workspace 级目录不应出现在根目录：
-      - eval/      — 应在 workspace/eval/
-      - utils/     — 应在 workspace/utils/
-    """
-    for name, allowlist in [("scripts", SCRIPTS_ALLOWLIST), ("tests", TESTS_ALLOWLIST)]:
-        d = PROJECT_ROOT / name
-        if d.exists():
-            items = _visible_items(d)
-            unexpected = [f for f in items if f not in allowlist]
-            assert not unexpected, f"根目录 {name}/ 发现未允许文件: {unexpected}"
-
+    assert EVAL_DIR.is_dir()
+    assert not (WORKSPACE_ROOT / "eval").exists()
     assert DOCS_DIR.exists()
     assert EVAL_DIR.exists()
     assert TESTS_DIR.exists()
-    assert not (PROJECT_ROOT / "eval").exists(), "根目录 eval/ 应该已归档到 workspace"
     assert not (WORKSPACE_ROOT / "scripts").exists(), "workspace scripts/ 应该已经删除"
     assert BUSINESS_SCRIPTS_DIR.exists()
     assert RESEARCH_SCRIPTS_DIR.exists()

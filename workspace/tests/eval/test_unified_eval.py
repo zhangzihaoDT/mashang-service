@@ -6,7 +6,7 @@ import subprocess, sys, json
 from pathlib import Path
 
 _WS_DIR = Path(__file__).resolve().parents[2]
-EVAL_RUNNER = _WS_DIR / "eval" / "run_eval.py"
+EVAL_RUNNER = _WS_DIR.parent / "eval" / "run_eval.py"
 
 
 def _run(args: list[str]) -> subprocess.CompletedProcess:

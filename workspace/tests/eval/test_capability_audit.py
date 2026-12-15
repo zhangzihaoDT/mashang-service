@@ -8,7 +8,7 @@ from pathlib import Path
 _WS_DIR = Path(__file__).resolve().parents[2]
 PROJECT_ROOT = _WS_DIR.parent
 REGISTRY_FILE = _WS_DIR / "registry" / "capability_registry.json"
-AUDIT_RUNNER = _WS_DIR / "eval" / "run_capability_audit.py"
+AUDIT_RUNNER = _WS_DIR.parent / "eval" / "run_capability_audit.py"
 
 VALID_TIERS = {"business", "research", "utility", "legacy"}
 VALID_STATUSES = {"active", "partial", "experimental", "deprecated", "retired"}
@@ -116,7 +116,7 @@ def test_audit_all_passed():
 
 def test_eval_suite_capability():
     """run_eval.py --suite capability 正常运行。"""
-    runner = _WS_DIR / "eval" / "run_eval.py"
+    runner = _WS_DIR.parent / "eval" / "run_eval.py"
     r = subprocess.run(
         [sys.executable, str(runner), "--suite", "capability", "--format", "json"],
         capture_output=True, text=True, timeout=30,

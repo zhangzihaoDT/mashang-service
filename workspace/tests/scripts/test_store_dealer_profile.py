@@ -9,7 +9,7 @@ import pytest
 
 _PRJ = Path(__file__).resolve().parents[3]
 _WS_DIR = _PRJ / "workspace"
-SCRIPT = _WS_DIR / "business_scripts" / "store_dealer_profile.py"
+SCRIPT = _WS_DIR.parent / "apps/stores/store_dealer_profile.py"
 
 sys.path.insert(0, str(_PRJ))
 from data.loaders import store_info_loader as sl  # noqa: E402

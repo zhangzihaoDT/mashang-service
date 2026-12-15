@@ -300,7 +300,7 @@ def write_markdown(data: dict, skills: list[dict], path: Path):
         ]
     lines += [
         "- `utility_scripts/build_workspace_skills_catalog.py` — 本页生成脚本",
-        "- `utility_scripts/render_html_report.py` — 品牌化报告渲染脚本",
+        "- `support/reports/render_html_report.py` — 品牌化报告渲染脚本",
         "- `templates/` — Jinja2 报告模板 + CSS",
         "- `assets/brand/` — Raccoon Research 品牌资产",
         "",
@@ -314,7 +314,7 @@ def write_markdown(data: dict, skills: list[dict], path: Path):
 def _ep_display(ep: str) -> str:
     """Shorten entrypoint to a human-readable label."""
     if "render_html_report.py" in ep:
-        return "utility_scripts/render_html_report.py"
+        return "support/reports/render_html_report.py"
     if "eval_report.json" in ep or "eval" in ep:
         return "eval/eval_report.json"
     return ep.split(" --")[0].strip("$ ").strip() if ep else "—"

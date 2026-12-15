@@ -9,7 +9,7 @@ import pytest
 
 _PRJ = Path(__file__).resolve().parents[3]
 _WS_DIR = _PRJ / "workspace"
-SCRIPT = _WS_DIR / "utility_scripts" / "store_operation_observation.py"
+SCRIPT = _WS_DIR.parent / "apps/stores/store_operation_observation.py"
 
 COLUMNS = ["门店", "门店类型", "门店形态", "关联门店", "近7日下发线索", "近7日锁单", "CM3小订", "小订/线索"]
 LEADS_CSV = _PRJ / "dataset" / "store_daily_leads.csv"

@@ -111,7 +111,7 @@ Agent: <输出>
 
 ## 上下文解析器
 
-对应 `workspace/eval/context_parser.py`。
+对应 `eval/context_parser.py`。
 
 ### 支持的输出字段
 
@@ -237,7 +237,7 @@ parser 支持通过 `previous_result_context` 参数解析结果引用：
 
 ## 脚本调度验证
 
-对应 `workspace/eval/run_followup_eval.py`。
+对应 `eval/run_followup_eval.py`。
 
 ### Runner 模式
 
@@ -257,11 +257,11 @@ parser 支持通过 `previous_result_context` 参数解析结果引用：
 
 ```bash
 # Expected Context 模式 (默认)
-python workspace/eval/run_followup_eval.py
+python eval/run_followup_eval.py
 
 # Parse Text 模式
-python workspace/eval/run_followup_eval.py --parse-text
-python workspace/eval/run_followup_eval.py --parse-text --format json --output outputs/tables/parse_result.json
+python eval/run_followup_eval.py --parse-text
+python eval/run_followup_eval.py --parse-text --format json --output outputs/tables/parse_result.json
 ```
 
 ### Context → Script 映射

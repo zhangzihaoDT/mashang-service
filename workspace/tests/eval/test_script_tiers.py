@@ -6,7 +6,7 @@ import subprocess, sys, json
 from pathlib import Path
 
 _WS_DIR = Path(__file__).resolve().parents[2]
-EVAL_RUNNER = _WS_DIR / "eval" / "run_eval.py"
+EVAL_RUNNER = _WS_DIR.parent / "eval" / "run_eval.py"
 
 
 def _run(args: list[str]) -> subprocess.CompletedProcess:
@@ -31,7 +31,7 @@ def test_research_suite_works():
 
 def test_numeric_cases_have_tier():
     """所有 numeric cases 有 tier 字段。"""
-    cases_path = _WS_DIR / "eval" / "cases" / "numeric_cases.json"
+    cases_path = _WS_DIR.parent / "eval" / "cases" / "numeric_cases.json"
     cases = json.loads(cases_path.read_text())
     for c in cases:
         assert "tier" in c, f"Case {c['case_id']} missing tier"
@@ -41,8 +41,8 @@ def test_numeric_cases_have_tier():
 def test_core_numeric_excludes_research():
     """core numeric 不包含 research cases。"""
     # Run numeric with --tier core
-    runner = _WS_DIR / "eval" / "run_numeric_eval.py"
-    cases = _WS_DIR / "eval" / "cases" / "numeric_cases.json"
+    runner = _WS_DIR.parent / "eval" / "run_numeric_eval.py"
+    cases = _WS_DIR.parent / "eval" / "cases" / "numeric_cases.json"
     r = subprocess.run(
         [sys.executable, str(runner), "--cases", str(cases), "--tier", "core", "--format", "json"],
         capture_output=True, text=True, timeout=120,

@@ -6,8 +6,8 @@ import subprocess, sys, json
 from pathlib import Path
 
 _WS_DIR = Path(__file__).resolve().parents[2]
-NUMERIC_RUNNER = _WS_DIR / "eval" / "run_numeric_eval.py"
-NUMERIC_CASES = _WS_DIR / "eval" / "cases" / "numeric_cases.json"
+NUMERIC_RUNNER = _WS_DIR.parent / "eval" / "run_numeric_eval.py"
+NUMERIC_CASES = _WS_DIR.parent / "eval" / "cases" / "numeric_cases.json"
 
 
 def _run(args: list[str]) -> subprocess.CompletedProcess:

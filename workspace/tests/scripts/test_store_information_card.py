@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 import pytest
-from workspace.business_scripts.store_information_card import (
+from apps.stores.store_information_card import (
     percentile_summary, histogram_data, build_population,
 )
 

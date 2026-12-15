@@ -159,7 +159,7 @@ df = load_tp_and_mix_ways_table_duckdb("market_energy_monthly")
 1. workspace 中探索 → `research_scripts/`
 2. 验证稳定、口径明确 → `business_scripts/`
 3. runtimeV2 消费 → 注册为 tool / operator
-4. TP&MIX-ways 的数据构建始终在 service 级（`scripts/build_tp_and_mix_ways_dataset.py`）
+4. TP&MIX-ways 的数据构建始终在 service 级（`data/builders/build_tp_and_mix_ways_dataset.py`）
 
 ## 构建与测试
 

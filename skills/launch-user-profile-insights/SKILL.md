@@ -24,7 +24,7 @@ metadata:
 
 - 订单事实源：`dataset/order_data.parquet`
 - 正式上市日期定义：`knowledge/rules/business_definition.json`
-- 用户画像/城市线级口径：`workspace/business_scripts/user_profile.py`
+- 用户画像/城市线级口径：`apps/orders/user_profile.py`
 - 版型/电池容量映射参考：`workspace/outputs/reports/LS8Neo_数据口径与差异计算说明.md`（关注版本映射段落）
 
 如上述文件改名或发生口径差异，先定位仓库内权威定义，记录实际采用的文件与字段；**不要凭经验猜列名、版本或上市日期**。不创建假数据作为实际结果。不可访问事实源时说明阻断，禁止宣称已完成取数。

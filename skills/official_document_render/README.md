@@ -55,14 +55,14 @@
 
 ```bash
 # 完整生成（自动检测可用格式）
-python scripts/render_official_document.py \
+python support/documents/render_official_document.py \
   --input skills/official_document_render/examples/project_application_sample.md \
   --output-dir outputs/submission \
   --basename 项目申报书_示例 \
   --formats html,pdf,docx
 
 # 仅 HTML + PDF
-python scripts/render_official_document.py \
+python support/documents/render_official_document.py \
   --input path/to/doc.md \
   --output-dir outputs/submission \
   --formats html,pdf

@@ -8,8 +8,8 @@ import json
 from pathlib import Path
 
 _WS_DIR = Path(__file__).resolve().parents[2]
-FOLLOWUP_RUNNER = _WS_DIR / "eval" / "run_followup_eval.py"
-FOLLOWUP_CASES = _WS_DIR / "eval" / "cases" / "followup_cases.json"
+FOLLOWUP_RUNNER = _WS_DIR.parent / "eval" / "run_followup_eval.py"
+FOLLOWUP_CASES = _WS_DIR.parent / "eval" / "cases" / "followup_cases.json"
 
 
 def _run_runner(args: list[str]) -> subprocess.CompletedProcess:

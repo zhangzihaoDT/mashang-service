@@ -65,7 +65,7 @@ Tableau 表头别名由 `COLUMN_ALIASES` 归一化，不依赖列出现顺序。
 > 正式 raw；2026-11-04 已从备份恢复为 81 个月。为杜绝再次发生，正式 raw 写入统一
 > 走下面的 staging → 校验 → 原子发布契约。
 
-构建脚本 `scripts/build_tp_and_mix_ways_dataset.py` 自动完成 pivot widen、字段清洗、类型转换。
+构建脚本 `data/builders/build_tp_and_mix_ways_dataset.py` 自动完成 pivot widen、字段清洗、类型转换。
 
 ---
 
@@ -213,7 +213,7 @@ make update-tp-and-mix-ways-dataset
 等价命令：
 
 ```bash
-.venv/bin/python scripts/build_tp_and_mix_ways_dataset.py
+.venv/bin/python data/builders/build_tp_and_mix_ways_dataset.py
 .venv/bin/python dataset/updater/update_tp_and_mix_ways_tableau.py --skip-export
 .venv/bin/python dataset/updater/update_tp_and_mix_ways_tableau.py
 ```
@@ -255,6 +255,6 @@ pytest tests/test_tp_and_mix_ways_raw_guard.py -q
 ## 相关文档
 
 - **workspace 使用指南**: `docs/业务能力/市场与竞争/tp_and_mix_ways_usage.md` — 6 张表的适用场景、字段速查、workspace 消费规范
-- **数据集构建**: `scripts/build_tp_and_mix_ways_dataset.py` — service 级构建脚本
+- **数据集构建**: `data/builders/build_tp_and_mix_ways_dataset.py` — service 级构建脚本
 - **schema 定义**: `data/contracts/tp_and_mix_ways_schema.py` — grain / dimensions / metrics
 - **loader**: `data/loaders/tp_and_mix_ways_loader.py` — pandas / DuckDB 读取入口

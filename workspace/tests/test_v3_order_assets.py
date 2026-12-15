@@ -22,6 +22,15 @@ def test_single_asset_sources():
 
 def test_host_discovery_resolves_same_skill():
     plugin = PROJECT_ROOT / "plugins/automotive-order-analysis"
+    market = json.loads((PROJECT_ROOT / ".agents/plugins/marketplace.json").read_text())
+    assert any((PROJECT_ROOT / row["source"]["path"]).resolve() == plugin for row in market["plugins"])
+    for host in (".opencode", ".dsh"):
+        for link in (PROJECT_ROOT / host / "skills").iterdir():
+            if link.name in ("README.md", "diagram-design") or link.name.startswith("."):
+                continue
+            source = PROJECT_ROOT / "skills" / link.name
+            assert link.is_symlink() and link.resolve(strict=True) == source
+            assert (source / "SKILL.md").is_file()
     manifest = json.loads((plugin / ".codex-plugin/plugin.json").read_text())
     canonical = PROJECT_ROOT / "skills/order-analysis/SKILL.md"
     assert (plugin / manifest["skills"] / "order-analysis/SKILL.md").resolve() == canonical
@@ -61,7 +70,7 @@ def test_order_sample_preserves_family_and_missing_city():
     import pandas as pd
     from operators.lock_sample import count_locks, lock_distribution, lock_sample
 
-    fixture = PROJECT_ROOT / "workspace/eval/cases/cold_start_inputs.json"
+    fixture = PROJECT_ROOT / "eval/cases/cold_start_inputs.json"
     fields, *rows = json.loads(fixture.read_text())["orders"]
     sample = lock_sample(pd.DataFrame(rows, columns=fields),
                          "2026-11-30", "2026-12-07", series="LS8")

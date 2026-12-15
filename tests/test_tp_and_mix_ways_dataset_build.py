@@ -160,19 +160,19 @@ class TestRegistry:
 
 class TestBuildScript:
     def test_field_mappings_not_empty(self):
-        from scripts.build_tp_and_mix_ways_dataset import COLUMN_MAP
+        from data.builders.build_tp_and_mix_ways_dataset import COLUMN_MAP
         assert len(COLUMN_MAP) == 6
         for table_name, mappings in COLUMN_MAP.items():
             assert len(mappings) > 0, f"{table_name} has empty column mapping"
 
     def test_grain_defs_not_empty(self):
-        from scripts.build_tp_and_mix_ways_dataset import GRAIN_DEFS
+        from data.builders.build_tp_and_mix_ways_dataset import GRAIN_DEFS
         assert len(GRAIN_DEFS) == 6
         for table_name, grain in GRAIN_DEFS.items():
             assert len(grain) > 0, f"{table_name} has empty grain def"
 
     def test_no_merge_into_wide_table(self):
-        from scripts.build_tp_and_mix_ways_dataset import build_tp_and_mix_ways_dataset
+        from data.builders.build_tp_and_mix_ways_dataset import build_tp_and_mix_ways_dataset
         source = inspect.getsource(build_tp_and_mix_ways_dataset)
         assert "merge" not in source.lower(), (
             "Build script appears to merge tables into a wide table"
@@ -183,7 +183,7 @@ class TestBuildScript:
 
     @pytest.mark.skipif(not HAS_RAW_SNAPSHOT, reason=DATA_SKIP_REASON)
     def test_raw_csv_exists(self):
-        from scripts.build_tp_and_mix_ways_dataset import RAW_CSV_DIR, SOURCE_MAP
+        from data.builders.build_tp_and_mix_ways_dataset import RAW_CSV_DIR, SOURCE_MAP
         for csv_name in SOURCE_MAP:
             csv_path = RAW_CSV_DIR / csv_name
             assert csv_path.exists(), (
@@ -196,18 +196,18 @@ class TestBuildScript:
         reason="raw_csv directory does not exist",
     )
     def test_can_build_if_raw_csv_has_files(self):
-        from scripts.build_tp_and_mix_ways_dataset import RAW_CSV_DIR, SOURCE_MAP
+        from data.builders.build_tp_and_mix_ways_dataset import RAW_CSV_DIR, SOURCE_MAP
         raw_files = {f.name for f in RAW_CSV_DIR.iterdir() if f.is_file() and f.name.endswith(".csv")}
         expected = set(SOURCE_MAP.keys())
         if expected.issubset(raw_files):
-            from scripts.build_tp_and_mix_ways_dataset import build_tp_and_mix_ways_dataset
+            from data.builders.build_tp_and_mix_ways_dataset import build_tp_and_mix_ways_dataset
             reports = build_tp_and_mix_ways_dataset()
             assert len(reports) == 6
             for r in reports:
                 assert r["build_status"] in ("success", "error"), f"{r['table_name']} unexpected status"
 
     def test_error_if_raw_csv_missing(self):
-        from scripts.build_tp_and_mix_ways_dataset import RAW_CSV_DIR, SOURCE_MAP
+        from data.builders.build_tp_and_mix_ways_dataset import RAW_CSV_DIR, SOURCE_MAP
         raw_files = (
             {f.name for f in RAW_CSV_DIR.iterdir() if f.is_file() and f.name.endswith(".csv")}
             if RAW_CSV_DIR.is_dir()
@@ -217,7 +217,7 @@ class TestBuildScript:
         missing = expected - raw_files
         if missing:
             with pytest.raises(SystemExit):
-                from scripts.build_tp_and_mix_ways_dataset import main
+                from data.builders.build_tp_and_mix_ways_dataset import main
                 main()
 
 
@@ -227,7 +227,7 @@ class TestBuildScript:
 @pytest.mark.skipif(not HAS_PARQUET, reason=DATA_SKIP_REASON)
 class TestParquetOutput:
     def test_parquet_files_exist(self):
-        from scripts.build_tp_and_mix_ways_dataset import PARQUET_DIR
+        from data.builders.build_tp_and_mix_ways_dataset import PARQUET_DIR
         expected_parquets = [
             "market_energy_monthly.parquet",
             "brand_monthly.parquet",
@@ -245,7 +245,7 @@ class TestParquetOutput:
 
     def test_parquet_can_be_read(self):
         import pandas as pd
-        from scripts.build_tp_and_mix_ways_dataset import PARQUET_DIR
+        from data.builders.build_tp_and_mix_ways_dataset import PARQUET_DIR
         for name in PARQUET_DIR.iterdir():
             if name.suffix == ".parquet":
                 df = pd.read_parquet(name)

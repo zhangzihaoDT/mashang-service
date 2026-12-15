@@ -30,14 +30,14 @@ jobs:
 
       - name: Run unified eval (CI-safe suites)
         run: |
-          python workspace/eval/run_eval.py \
+          python eval/run_eval.py \
             --suite ci \
             --format json \
             --output workspace/outputs/tables/unified_eval_result.json
 
       - name: Run pytest (data-independent tests only)
         run: |
-          pytest .opencode/verification/tests/test_architecture_guidance.py \
+          pytest support/verification/tests/test_architecture_guidance.py \
                  workspace/tests/test_cold_start.py \
                  workspace/tests/test_root_cleanup.py \
                  workspace/tests/test_schema_docs_sync.py \

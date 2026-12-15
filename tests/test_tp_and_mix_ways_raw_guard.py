@@ -31,7 +31,7 @@ import pytest
 from connectors.tableau import tableau_export
 from dataset.updater import tp_and_mix_ways_raw_guard as guard
 from dataset.updater import update_tp_and_mix_ways_tableau as updater
-from scripts.build_tp_and_mix_ways_dataset import (
+from data.builders.build_tp_and_mix_ways_dataset import (
     COLUMN_MAP,
     GRAIN_DEFS,
     PARQUET_FILENAMES,

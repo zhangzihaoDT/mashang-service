@@ -1,7 +1,7 @@
 # 车型预售与上市｜统一入口与业务边界
 
 > **登记不是执行授权。** 本页描述现有能力及真实 CLI；不修改算法、不创建 Job、不触发数据刷新或飞书推送。
-> 机器可读专题入口：[`workspace/registry/vehicle_launch_capabilities.json`](../../../workspace/registry/vehicle_launch_capabilities.json)。
+> 机器可读专题入口：[`knowledge/methodologies/vehicle_launch_capabilities.json`](../../../knowledge/methodologies/vehicle_launch_capabilities.json)。
 > 能力成熟度仍由全局 `workspace/registry/capability_registry.json` 管理，生产 Job 仍由 `jobs/config/jobs_config.json` 管理。
 
 ## 一套口径（SSOT）

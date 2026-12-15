@@ -40,7 +40,7 @@
 | 用途 | 文档 |
 |---|---|
 | 运行维护 | [项目工作协议](../AGENTS.md) · [Jobs 契约](../jobs/README.md) |
-| 工程工具 | [既有适配器](../capabilities/README.md) · [静态站点发布](数据获取/miaoda_static_deployment_adapter.md) |
+| 工程工具 | [既有适配器](../support/README.md) · [静态站点发布](数据获取/miaoda_static_deployment_adapter.md) |
 | Agent 执行 | [Result Contract](共享规范/result_contract.md) · [追问规则](共享规范/followup_rules.md) |
 
 报告交付参照 [视觉与 HTML 渲染规范](共享规范/report_visual_system.md)。

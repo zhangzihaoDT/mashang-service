@@ -1,12 +1,12 @@
 # 门店信息手卡与全国分布
 
-Canonical 入口：`workspace/business_scripts/store_information_card.py`。
+Canonical 入口：`apps/stores/store_information_card.py`。
 生成 PNG 手卡、标准 Result Contract JSON、可审计的全国门店 CSV。每张手卡包含下发线索与用户车锁单两个等宽频数直方图，以及本店值、全国分位数、中位数和低于/同值/高于本店的门店数。
 
 ```bash
-.venv/bin/python workspace/business_scripts/store_information_card.py 深圳kkmall 深圳壹方城 --as-of 2026-11-01 --output workspace/outputs/reports/store_cards_distribution_20261102
+.venv/bin/python apps/stores/store_information_card.py 深圳kkmall 深圳壹方城 --as-of 2026-11-01 --output workspace/outputs/reports/store_cards_distribution_20261102
 # 默认截至上海时区昨天，近7个完整日；JSON模式只分析，不生成PNG。
-.venv/bin/python workspace/business_scripts/store_information_card.py --store 深圳壹方城 --window-days 7 --format json
+.venv/bin/python apps/stores/store_information_card.py --store 深圳壹方城 --window-days 7 --format json
 ```
 
 ## 全国样本（active_store 固定算子）

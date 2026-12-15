@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from workspace.eval.cold_start import GROUPS, REPEATS, read_cases, summarize
+from eval.cold_start import GROUPS, REPEATS, read_cases, summarize
 from workspace.utils.orders.classification import apply_series_group_logic
 
 

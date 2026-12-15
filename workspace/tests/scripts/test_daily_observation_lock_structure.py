@@ -3,9 +3,9 @@ from datetime import date
 
 import pandas as pd
 
-from workspace.utility_scripts import skills_order_observation_daily as entry
-from utils.monitors import daily
-from utils.monitors.presenters import daily as presenter
+from apps.sales_monitor import skills_order_observation_daily as entry
+from operators.orders import daily
+from apps.sales_monitor import daily_card as presenter
 
 
 def test_versions_preserve_seats_unknowns_and_deduplicate():
@@ -49,7 +49,7 @@ def test_retail_count_uses_same_date_and_test_exclusion(monkeypatch):
 
 
 def test_shared_definition_controls_new_versions_and_unknowns():
-    from utils.business import classify_product_names
+    from operators.orders.product_names import classify_product_names
     frame = pd.DataFrame({'product_name': ['智己 LS8 新版 5座', 'LS8 未定义版本 6座', None]})
     definitions = {
         'product_version_logic': {'LS8': {

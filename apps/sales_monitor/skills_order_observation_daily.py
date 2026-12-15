@@ -1,0 +1,441 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+
+"""
+每日锁单数据观察脚本
+功能：
+1. 读取 order_data.parquet 数据
+2. 计算昨日（T-1）的锁单数
+3. 统计指定车型（CM2, DM1, LS8, LS9）的锁单情况
+4. 发送飞书通知
+"""
+
+import os
+import sys
+import argparse
+from functools import partial
+import time
+import pandas as pd
+from datetime import datetime, timedelta
+import requests
+from dotenv import load_dotenv
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO_ROOT))
+
+
+from operators.mature_lock_prediction import run_mature_lock_prediction_operator
+from knowledge.rules.definitions import load_business_definition as read_business_definition
+from operators.orders.daily import (
+    analyze_daily_invoice_orders,
+    analyze_daily_lock_orders,
+    compute_cumulative_stats,
+    compute_mtd_mom,
+)
+from apps.sales_monitor.daily_card import build_bitable_values, build_card, print_summary
+from connectors.notify.notify_service import notify
+load_dotenv(REPO_ROOT / ".env")
+
+# 配置常量
+PARQUET_FILE = str(REPO_ROOT / "dataset" / "order_data.parquet")
+BUSINESS_DEF_FILE = REPO_ROOT / "knowledge/rules/business_definition.json"
+WEBHOOK_URL = os.getenv("FS_WEBHOOK_URL")
+BITABLE_APP_TOKEN = os.getenv("BITABLE_APP_TOKEN")
+BITABLE_TABLE_ID = os.getenv("BITABLE_TABLE_ID")
+BITABLE_APP_ID = os.getenv("BITABLE_APP_ID") or os.getenv("FEISHU_APP_ID")
+BITABLE_APP_SECRET = os.getenv("BITABLE_APP_SECRET") or os.getenv("FEISHU_APP_SECRET")
+
+BITABLE_FIELD_DATE = os.getenv("BITABLE_FIELD_DATE") or "日期"
+BITABLE_FIELD_START_DATE = os.getenv("BITABLE_FIELD_START_DATE") or "开始日期"
+BITABLE_FIELD_END_DATE = os.getenv("BITABLE_FIELD_END_DATE") or "结束日期"
+BITABLE_FIELD_LOCK_TOTAL = os.getenv("BITABLE_FIELD_LOCK_TOTAL") or "锁单数"
+BITABLE_FIELD_INVOICE_TOTAL = os.getenv("BITABLE_FIELD_INVOICE_TOTAL") or "开票数"
+BITABLE_FIELD_INVOICE_USER_TOTAL = os.getenv("BITABLE_FIELD_INVOICE_USER_TOTAL") or "开票用户车数"
+BITABLE_FIELD_PRED_LOCK = os.getenv("BITABLE_FIELD_PRED_LOCK") or "预测锁单数"
+BITABLE_FIELD_ATTAINMENT_RATE = os.getenv("BITABLE_FIELD_ATTAINMENT_RATE") or "达成率"
+BITABLE_FIELD_IS_WARNING = os.getenv("BITABLE_FIELD_IS_WARNING") or "是否预警"
+BITABLE_FIELD_LOCK_DETAIL = os.getenv("BITABLE_FIELD_LOCK_DETAIL") or "锁单明细"
+BITABLE_FIELD_INVOICE_DETAIL = os.getenv("BITABLE_FIELD_INVOICE_DETAIL") or "开票明细"
+BITABLE_FIELD_GENERATED_AT = os.getenv("BITABLE_FIELD_GENERATED_AT") or "生成时间"
+
+_TENANT_TOKEN_CACHE = {"token": None, "expire_at": 0.0}
+_LAST_BITABLE_ERROR = ""
+_BITABLE_FIELDS_CACHE = {"loaded_at": 0.0, "types": {}}
+
+def parse_arguments():
+    """解析命令行参数"""
+    parser = argparse.ArgumentParser(description='每日锁单数据观察脚本')
+    parser.add_argument('--start', type=str, help='开始日期 (YYYY-MM-DD)')
+    parser.add_argument('--end', type=str, help='结束日期 (YYYY-MM-DD)')
+    parser.add_argument('--mtd', action='store_true', help='当月1日累计至今')
+    parser.add_argument('--dry-run', action='store_true', help='仅输出统计结果，不发送飞书通知')
+
+    # 预处理 sys.argv 以支持 -N 这种非标准参数
+    days_back = 1  # 默认昨天
+
+    # 检查是否有负数参数 (如 -1, -2, -7)
+    args_to_remove = []
+    for arg in sys.argv[1:]:
+        if arg.startswith('-') and len(arg) > 1 and arg[1:].isdigit():
+            days_back = int(arg[1:])
+            args_to_remove.append(arg)
+
+    # 从 sys.argv 中移除这些参数，以免 argparse 报错
+    for arg in args_to_remove:
+        sys.argv.remove(arg)
+
+    args = parser.parse_args()
+
+    end_date = datetime.now().date() - timedelta(days=1)
+    start_date = end_date
+    is_mtd = False
+
+    if args.start and args.end:
+        try:
+            start_date = datetime.strptime(args.start, '%Y-%m-%d').date()
+            end_date = datetime.strptime(args.end, '%Y-%m-%d').date()
+        except ValueError:
+            print("❌ 日期格式错误，请使用 YYYY-MM-DD")
+            sys.exit(1)
+    elif args.mtd:
+        # 仅当未显式指定 --start/--end 时，--mtd 决定运行模式语义
+        is_mtd = True
+        end_date = datetime.now().date() - timedelta(days=1)
+        start_date = end_date.replace(day=1)
+    elif args_to_remove:
+        # 如果使用了 -N 参数
+        start_date = datetime.now().date() - timedelta(days=days_back)
+        end_date = datetime.now().date() - timedelta(days=1)
+
+    return start_date, end_date, args.dry_run, is_mtd
+
+def load_business_definition(file_path):
+    """加载业务定义文件"""
+    try:
+        return read_business_definition(file_path)
+    except (OSError, ValueError) as exc:
+        print(f"❌ 加载业务定义失败: {exc}")
+        return None
+
+
+def load_data(file_path):
+    """加载 Parquet 数据"""
+    if not os.path.exists(file_path):
+        print(f"❌ 错误: 文件不存在 - {file_path}")
+        return None
+
+    try:
+        print(f"正在加载数据: {file_path}")
+        df = pd.read_parquet(file_path)
+        print(f"✅ 数据加载成功，共 {len(df)} 行")
+        return df
+    except Exception as e:
+        print(f"❌ 数据加载失败: {e}")
+        return None
+
+def get_predicted_lock(assign_date_str: str) -> tuple[float | None, float | None, str | None]:
+    """
+    获取指定日期的预测锁单数。
+    returns (pred30, actual_locks_on_date, warning)
+    """
+    csv_path = REPO_ROOT / "dataset" / "assign_data.csv"
+    if not csv_path.exists():
+        return None, None, None
+    try:
+        df = pd.read_csv(str(csv_path))
+        end_dt = pd.Timestamp(assign_date_str) + pd.Timedelta(days=1)
+        result = run_mature_lock_prediction_operator(df, assign_date_str, end_dt.strftime("%Y-%m-%d"))
+        rows = result.get("daily_rows", [])
+        if not rows:
+            return None, None, None
+        r = rows[0]
+        pred = r.get("预测30日锁单数")
+        return pred, None, None
+    except Exception as e:
+        return None, None, str(e)
+
+
+def _get_tenant_access_token() -> str | None:
+    if not BITABLE_APP_ID or not BITABLE_APP_SECRET:
+        return None
+    now = time.time()
+    token = _TENANT_TOKEN_CACHE.get("token")
+    expire_at = float(_TENANT_TOKEN_CACHE.get("expire_at") or 0.0)
+    if token and now + 60 < expire_at:
+        return str(token)
+    try:
+        resp = requests.post(
+            "https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal",
+            json={"app_id": BITABLE_APP_ID, "app_secret": BITABLE_APP_SECRET},
+            timeout=20,
+        )
+        resp.raise_for_status()
+        payload = resp.json() if resp.content else {}
+        if int(payload.get("code", -1)) != 0:
+            return None
+        t = payload.get("tenant_access_token")
+        if not t:
+            return None
+        expires_in = float(payload.get("expire") or payload.get("expires_in") or 0)
+        _TENANT_TOKEN_CACHE["token"] = t
+        _TENANT_TOKEN_CACHE["expire_at"] = now + max(expires_in, 0.0)
+        return str(t)
+    except Exception:
+        return None
+
+
+def _bitable_request(method: str, url: str, token: str, payload: dict | None = None) -> dict:
+    global _LAST_BITABLE_ERROR
+    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json; charset=utf-8"}
+    try:
+        r = requests.request(method, url, headers=headers, json=payload, timeout=30)
+        r.raise_for_status()
+        data = r.json() if r.content else {}
+        if isinstance(data, dict) and int(data.get("code", 0) or 0) != 0:
+            _LAST_BITABLE_ERROR = f"code={data.get('code')} msg={data.get('msg')}"
+        else:
+            _LAST_BITABLE_ERROR = ""
+        return data
+    except requests.HTTPError as e:
+        resp = getattr(e, "response", None)
+        body = ""
+        try:
+            body = (resp.text or "")[:800] if resp is not None else ""
+        except Exception:
+            body = ""
+        _LAST_BITABLE_ERROR = body or str(e)
+        raise
+
+
+def _bitable_find_record_id(app_token: str, table_id: str, token: str, date_key: str) -> str | None:
+    url = f"https://open.feishu.cn/open-apis/bitable/v1/apps/{app_token}/tables/{table_id}/records/search"
+    payload = {
+        "page_size": 10,
+        "filter": {
+            "conjunction": "and",
+            "conditions": [
+                {
+                    "field_name": BITABLE_FIELD_DATE,
+                    "operator": "is",
+                    "value": [date_key],
+                }
+            ],
+        },
+        "field_names": [BITABLE_FIELD_DATE],
+    }
+    data = _bitable_request("POST", url, token, payload)
+    records = ((data.get("data") or {}).get("items")) or []
+    if not records:
+        return None
+    rid = records[0].get("record_id")
+    return str(rid) if rid else None
+
+
+def _bitable_get_field_types(app_token: str, table_id: str, token: str) -> dict:
+    now = time.time()
+    cached = _BITABLE_FIELDS_CACHE.get("types")
+    loaded_at = float(_BITABLE_FIELDS_CACHE.get("loaded_at") or 0.0)
+    if isinstance(cached, dict) and cached and (now - loaded_at) < 600:
+        return cached
+
+    headers = {"Authorization": f"Bearer {token}"}
+    url = f"https://open.feishu.cn/open-apis/bitable/v1/apps/{app_token}/tables/{table_id}/fields"
+    page_token = None
+    out: dict = {}
+    for _ in range(10):
+        params = {}
+        if page_token:
+            params["page_token"] = page_token
+        r = requests.get(url, headers=headers, params=params, timeout=20)
+        r.raise_for_status()
+        payload = r.json() if r.content else {}
+        if int(payload.get("code", -1)) != 0:
+            break
+        data = payload.get("data") or {}
+        items = data.get("items") or []
+        for it in items:
+            name = it.get("field_name")
+            ftype = it.get("type")
+            if name:
+                out[str(name)] = ftype
+        if not data.get("has_more"):
+            break
+        page_token = data.get("page_token")
+        if not page_token:
+            break
+
+    if out:
+        _BITABLE_FIELDS_CACHE["types"] = out
+        _BITABLE_FIELDS_CACHE["loaded_at"] = now
+    return out
+
+
+def _to_bitable_datetime_ms(value) -> int | None:
+    if value is None:
+        return None
+    if isinstance(value, (int, float)):
+        v = float(value)
+        if v <= 0:
+            return None
+        if v < 10_000_000_000:
+            return int(v * 1000)
+        return int(v)
+    if isinstance(value, datetime):
+        return int(value.timestamp() * 1000)
+    try:
+        import datetime as _dt
+        if isinstance(value, _dt.date) and not isinstance(value, datetime):
+            dt = datetime(value.year, value.month, value.day, 0, 0, 0)
+            return int(dt.timestamp() * 1000)
+    except Exception:
+        pass
+    if isinstance(value, str):
+        s = value.strip()
+        if "~" in s:
+            s = s.split("~", 1)[0].strip()
+        for fmt in ("%Y-%m-%d %H:%M:%S", "%Y/%m/%d %H:%M:%S", "%Y-%m-%d", "%Y/%m/%d"):
+            try:
+                dt = datetime.strptime(s, fmt)
+                return int(dt.timestamp() * 1000)
+            except Exception:
+                continue
+    return None
+
+
+def _bitable_normalize_fields_for_write(fields: dict, field_types: dict) -> dict:
+    if not isinstance(fields, dict) or not fields:
+        return fields
+    if not isinstance(field_types, dict) or not field_types:
+        return fields
+    out = dict(fields)
+    for k, v in list(out.items()):
+        ftype = field_types.get(k)
+        if int(ftype or 0) == 5:
+            out[k] = _to_bitable_datetime_ms(v)
+    return out
+
+
+def upsert_bitable_observation(lock_stats, invoice_stats, pred_lock: float | None) -> bool:
+    global _LAST_BITABLE_ERROR
+    if not BITABLE_APP_TOKEN or not BITABLE_TABLE_ID:
+        return False
+    token = _get_tenant_access_token()
+    if not token:
+        _LAST_BITABLE_ERROR = "tenant_access_token 获取失败（请检查 BITABLE_APP_ID/BITABLE_APP_SECRET 或 FEISHU_APP_ID/FEISHU_APP_SECRET）"
+        return False
+
+    values = build_bitable_values(lock_stats, invoice_stats, pred_lock, generated_at=datetime.now())
+    field_names = {
+        "date": BITABLE_FIELD_DATE,
+        "start_date": BITABLE_FIELD_START_DATE,
+        "end_date": BITABLE_FIELD_END_DATE,
+        "lock_total": BITABLE_FIELD_LOCK_TOTAL,
+        "invoice_total": BITABLE_FIELD_INVOICE_TOTAL,
+        "invoice_user_total": BITABLE_FIELD_INVOICE_USER_TOTAL,
+        "pred_lock": BITABLE_FIELD_PRED_LOCK,
+        "attainment_rate": BITABLE_FIELD_ATTAINMENT_RATE,
+        "is_warning": BITABLE_FIELD_IS_WARNING,
+        "lock_detail": BITABLE_FIELD_LOCK_DETAIL,
+        "invoice_detail": BITABLE_FIELD_INVOICE_DETAIL,
+        "generated_at": BITABLE_FIELD_GENERATED_AT,
+    }
+    fields = {name: values[key] for key, name in field_names.items()}
+    date_key = values["date"]
+    start_date = lock_stats["start_date"]
+    field_types = _bitable_get_field_types(BITABLE_APP_TOKEN, BITABLE_TABLE_ID, token)
+    if int(field_types.get(BITABLE_FIELD_DATE, 0) or 0) == 5 and "~" in str(fields.get(BITABLE_FIELD_DATE) or ""):
+        fields[BITABLE_FIELD_DATE] = str(start_date)
+    fields = _bitable_normalize_fields_for_write(fields, field_types)
+
+    try:
+        rid = _bitable_find_record_id(BITABLE_APP_TOKEN, BITABLE_TABLE_ID, token, date_key)
+        if rid:
+            url = f"https://open.feishu.cn/open-apis/bitable/v1/apps/{BITABLE_APP_TOKEN}/tables/{BITABLE_TABLE_ID}/records/batch_update"
+            payload = {"records": [{"record_id": rid, "fields": fields}]}
+            data = _bitable_request("POST", url, token, payload)
+            return int(data.get("code", -1)) == 0
+        url = f"https://open.feishu.cn/open-apis/bitable/v1/apps/{BITABLE_APP_TOKEN}/tables/{BITABLE_TABLE_ID}/records/batch_create"
+        payload = {"records": [{"fields": fields}]}
+        data = _bitable_request("POST", url, token, payload)
+        return int(data.get("code", -1)) == 0
+    except Exception as e:
+        if not _LAST_BITABLE_ERROR:
+            _LAST_BITABLE_ERROR = str(e)
+        return False
+
+
+def send_feishu_notification(lock_stats, invoice_stats, pred_lock=None, mom=None, is_mtd=False,
+                             lock_cumulative=None, invoice_cumulative=None):
+    """发送飞书通知
+
+    lock_cumulative / invoice_cumulative: compute_cumulative_stats 结果，
+    在锁单/开票明细之后各追加一行「本月累计X｜本年累计X」；为 None 时不追加。
+    仅单日观察（昨日）模式下追加，MTD / 阶段性窗口本身已是累计口径，不重复追加。
+    """
+    if not WEBHOOK_URL:
+        print("❌ 错误: 未设置 FS_WEBHOOK_URL 环境变量，跳过发送消息")
+        return
+
+    card_content = build_card(
+        lock_stats, invoice_stats, pred_lock, mom, is_mtd,
+        lock_cumulative, invoice_cumulative, generated_at=datetime.now(),
+    )
+
+    # 传输收敛至 connectors.notify（重试/频率限制/错误语义由能力统一处理）
+    result = notify(raw_payload=card_content, provider_name="feishu_webhook")
+    if result.ok:
+        print("✅ 飞书消息发送成功")
+    else:
+        print(f"❌ 飞书消息发送失败: {result.error}")
+
+def main():
+    # 0. 解析参数
+    start_date, end_date, dry_run, is_mtd = parse_arguments()
+
+    # 1. 加载数据
+    df = load_data(PARQUET_FILE)
+    if df is None:
+        return
+
+    # 2. 分析数据
+    business_def = load_business_definition(BUSINESS_DEF_FILE) or {}
+    lock_analyzer = partial(analyze_daily_lock_orders, business_def=business_def)
+    lock_stats = lock_analyzer(df, start_date, end_date)
+    invoice_stats = analyze_daily_invoice_orders(df, start_date, end_date)
+
+    # 3. 获取预测锁单数
+    pred_lock = None
+    if start_date == end_date:
+        pred_lock, _, pred_err = get_predicted_lock(str(start_date))
+        if pred_err:
+            print(f"⚠️ 预测锁单计算失败: {pred_err}")
+
+    if lock_stats and invoice_stats:
+        # MTD 模式下计算上月同周期环比
+        mom = compute_mtd_mom(df, lock_stats, invoice_stats, is_mtd=is_mtd, lock_analyzer=lock_analyzer)
+        # 单日观察模式追加 本月累计 / 本年累计（MTD / 阶段性窗口本身即累计口径，不重复计算）
+        lock_cumulative = invoice_cumulative = None
+        if not is_mtd and start_date == end_date:
+            lock_cumulative = compute_cumulative_stats(df, end_date, lock_analyzer)
+            invoice_cumulative = compute_cumulative_stats(df, end_date, analyze_daily_invoice_orders)
+
+        print_summary(
+            lock_stats, invoice_stats, pred_lock, mom, is_mtd,
+            lock_cumulative, invoice_cumulative,
+        )
+
+        if dry_run:
+            print("🧪 dry-run: 已跳过飞书通知发送")
+            return
+        bitable_ok = upsert_bitable_observation(lock_stats, invoice_stats, pred_lock)
+        if bitable_ok:
+            print("✅ 已写入多维表格记录")
+        elif BITABLE_APP_TOKEN and BITABLE_TABLE_ID:
+            msg = str(_LAST_BITABLE_ERROR or "").strip()
+            print("⚠️ 多维表格写入失败或未授权，已跳过" + (f"（{msg[:200]}）" if msg else ""))
+        send_feishu_notification(lock_stats, invoice_stats, pred_lock, mom=mom, is_mtd=is_mtd,
+                                 lock_cumulative=lock_cumulative, invoice_cumulative=invoice_cumulative)
+
+if __name__ == "__main__":
+    main()

@@ -81,7 +81,7 @@ def test_backtest_contract_fields():
 def test_contract_gate_includes_new():
     """run_eval.py 的 CONTRACT_SCRIPTS 包含新增脚本。"""
     import ast
-    runner_path = _WS_DIR / "eval" / "run_eval.py"
+    runner_path = _WS_DIR.parent / "eval" / "run_eval.py"
     src = runner_path.read_text()
     assert "atp_price_report.py" in src
     assert "lock_predict_backtest.py" in src
@@ -89,7 +89,7 @@ def test_contract_gate_includes_new():
 
 def test_numeric_cases_includes_new():
     """numeric_cases.json 包含新增 cases。"""
-    cases_path = _WS_DIR / "eval" / "cases" / "numeric_cases.json"
+    cases_path = _WS_DIR.parent / "eval" / "cases" / "numeric_cases.json"
     cases = json.loads(cases_path.read_text())
     ids = [c["case_id"] for c in cases]
     assert "numeric_atp_price_006" in ids

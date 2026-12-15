@@ -13,7 +13,7 @@ mashang-service 当前提供两套报告视觉主题，共用同一套 HTML 组�
 
 ### 主题边界
 
-- 默认主题定义在 `workspace/templates/report_style.css`，保持 Raccoon 蓝金配色。
+- 默认主题定义在 `support/reports/templates/report_style.css`，保持 Raccoon 蓝金配色。
 - 智己报告版是企业发布主题，不改变默认主题；专属 token 和图表颜色在报告生成层集中定义，避免分散的页面级硬编码。
 - 主题名称为“智己报告版”；品牌区固定为左侧“IM”字标、右侧“IMM Research”。“IM”是字标，“IMM Research”是品牌文字，两者不得合并成“IM Research”。
 - 视觉特征：白色页面底色、暖灰文字与边界、陶土橙作为主强调色，浅暖灰用于面板与表头；保持清晰、克制、适合企业级发布的研究报告排版。
@@ -146,7 +146,7 @@ align_dual_zero(fig, y1=y1_data, y2=y2_data)
 6. 普通背景、斑马纹、表格分栏不得使用浅蓝（`--zh-blue-100`）。
 7. 金色只用于重点、事件、警示、6座标记、关键进度条。
 8. y=0 zeroline 对净流入/净流出/正负变化图表必须显著。
-9. **静态资源路径约定**：报告落在 `workspace/outputs/reports/`，模板/资产在 `workspace/templates/` 与 `assets/`，因此 `<link>/<img>` 必须用 **`../../templates/report_style.css`、`../../assets/brand/...`**（`report_base.html` 的 `static_prefix` 传 `../..`）。用 `../` 会指向不存在的 `outputs/templates/`，导致 CSS 不渲染——`market_state_observation` 曾踩此坑。
+9. **静态资源路径约定**：报告落在 `workspace/outputs/reports/`，模板/资产在 `support/reports/templates/` 与 `assets/`，因此 `<link>/<img>` 必须用 **`../../templates/report_style.css`、`../../assets/brand/...`**（`report_base.html` 的 `static_prefix` 传 `../..`）。用 `../` 会指向不存在的 `outputs/templates/`，导致 CSS 不渲染——`market_state_observation` 曾踩此坑。
 9. 超过 6 个系列时，高亮本品/事件车型，其余竞品降为低饱和灰蓝或透明度。
 
 ## 品牌 HTML 报告渲染
@@ -156,7 +156,7 @@ align_dual_zero(fig, y1=y1_data, y2=y2_data)
 ## 品牌资产
 
 ```
-workspace/assets/brand/
+support/reports/assets/brand/
 ├── brand_palette.json
 ├── raccoon_avatar_light.png
 └── zihao_signature_transparent.png
@@ -165,7 +165,7 @@ workspace/assets/brand/
 ## 模板
 
 ```
-workspace/templates/
+support/reports/templates/
 ├── report_base.html         # Jinja2 基模板
 ├── report_style.css         # 品牌 CSS
 ├── report_generic.html      # 通用报告
@@ -182,11 +182,11 @@ workspace/outputs/reports/
 
 ```bash
 # 从 Result Contract JSON 渲染
-python workspace/utility_scripts/render_html_report.py \
+python support/reports/render_html_report.py \
   --input workspace/outputs/tables/result.json \
   --output workspace/outputs/reports/report.html
 
 # 从 pipe 渲染（分析脚本 → 报告）
 python workspace/business_scripts/daily_lock_count.py --format json \
-  | python workspace/utility_scripts/render_html_report.py
+  | python support/reports/render_html_report.py
 ```

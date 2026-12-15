@@ -49,7 +49,7 @@ description: 将 Markdown 文档转换为正式通知/申报材料风格的 Word
 
 ```bash
 # Python 脚本方式
-python scripts/render_official_document.py \
+python support/documents/render_official_document.py \
   --input <markdown_file> \
   --output-dir <output_dir> \
   --basename <output_basename> \
@@ -70,7 +70,7 @@ make render-official-doc-smoke
 1. 定位输入 Markdown 文件路径
 2. 确认输出目录（默认 `outputs/submission/`）
 3. 如用户未指定格式，默认输出 html,pdf,docx
-4. 调用 `scripts/render_official_document.py`
+4. 调用 `support/documents/render_official_document.py`
 5. 检查生成文件是否存在
 6. 检查 PDF 是否小于 5MB
 7. 输出生成路径和文件大小
@@ -102,8 +102,8 @@ project_application_print.html
 
 | 文件 | 用途 |
 |------|------|
-| `scripts/render_official_document.py` | 核心渲染脚本 |
-| `scripts/smoke_test_official_document_render.py` | Smoke test |
+| `support/documents/render_official_document.py` | 核心渲染脚本 |
+| `support/documents/smoke_test_official_document_render.py` | Smoke test |
 | `skills/official_document_render/README.md` | 人类开发者文档 |
 | `skills/official_document_render/templates/official_print.css` | 正式排版 CSS 模板 |
 | `skills/official_document_render/examples/project_application_sample.md` | 示例 Markdown |

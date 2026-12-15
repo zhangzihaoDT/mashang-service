@@ -3,7 +3,7 @@
 """
 门店「线索 × 小订转化」四象限散点图
 
-读 `outputs/tables/store_operation_observation.csv`（由 utility_scripts/store_operation_observation.py
+读 `outputs/tables/store_operation_observation.csv`（由 apps/stores/store_operation_observation.py
 生成），以「近7日下发线索」为 X、「小订/线索」为 Y，按中位数切四象限：
   高线索·高转化 / 高线索·低转化 / 低线索·高转化 / 低线索·低转化
 输出品牌化 HTML 报告。
@@ -63,7 +63,7 @@ def parse_args(argv: list[str] | None = None):
 
 def load_data(path: Path) -> pd.DataFrame:
     if not path.exists():
-        raise SystemExit(f"❌ 找不到 {path}\n   请先运行：python utility_scripts/store_operation_observation.py --format csv")
+        raise SystemExit(f"❌ 找不到 {path}\n   请先运行：python apps/stores/store_operation_observation.py --format csv")
     df = pd.read_csv(path, encoding="utf-8-sig", dtype=str, keep_default_na=False)
     df["近7日下发线索"] = pd.to_numeric(df["近7日下发线索"], errors="coerce").fillna(0).astype(int)
     df["CM3小订"] = pd.to_numeric(df["CM3小订"], errors="coerce").fillna(0).astype(int)

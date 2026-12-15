@@ -22,7 +22,7 @@ from typing import Optional
 import httpx
 
 from connectors.feishu.auth import FeishuAPIError, api_base, tenant_access_token
-from capabilities.formatting.markdown import to_markdown
+from support.formatting.markdown import to_markdown
 
 DEFAULT_TENANT_HOST = "r4i0myjr3j.feishu.cn"
 IMAGE_BLOCK_TYPE = 27

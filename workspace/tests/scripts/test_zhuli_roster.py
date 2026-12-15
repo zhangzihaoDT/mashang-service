@@ -2,7 +2,7 @@
 import pandas as pd
 import pytest
 from dataset.updater import store_daily_zhuli_to_csv as updater
-from workspace.business_scripts.store_dealer_profile import _zhuli_count
+from apps.stores.store_dealer_profile import _zhuli_count
 
 
 def test_filter_before_dedupe_and_preserve_namesakes(tmp_path):

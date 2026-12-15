@@ -5,7 +5,7 @@ import sys
 
 import pytest
 
-from workspace.utils import business_knowledge as kb
+from knowledge import lookup as kb
 
 
 def cli(*args):

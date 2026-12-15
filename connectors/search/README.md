@@ -32,7 +32,7 @@
 
 ## outputs / 缓存
 
-- 默认缓存目录：仓库 `outputs/search/cache/`（`SearchRequest.cache_dir` / CLI 可覆盖），已 gitignore（可重建）。
+- 默认缓存目录：仓库 `.local/cache/search/`（`SearchRequest.cache_dir` / CLI 可覆盖），已 gitignore（可重建）。
 - cache key = sha256(provider:query:limit:snippet_length)；`refresh=True` 绕过缓存；`use_cache=False` 禁用缓存（library 场景由调用方自行缓存）。
 
 ## tests
