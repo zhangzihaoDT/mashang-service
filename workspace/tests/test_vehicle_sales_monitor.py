@@ -25,7 +25,7 @@ for _p in (str(_PRJ_DIR), str(_WS_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from utils.monitors import freshness  # noqa: E402
+from data.loaders import order_freshness as freshness  # noqa: E402
 from utils.monitors.phase import (  # noqa: E402
     detect_active,
     is_key_day,
@@ -38,11 +38,11 @@ from utils.monitors.phase import (  # noqa: E402
     presale_cohort_start_parts,
     phase_of,
 )
-from utils.monitors.launch import build_card as launch_build_card  # noqa: E402
-from utils.monitors.launch import compute as launch_compute  # noqa: E402
-from utils.monitors.presale import build_card as presale_build_card  # noqa: E402
-from utils.monitors.presale import build_waiting_card as presale_build_waiting_card  # noqa: E402
-from utils.monitors.presale import compute as presale_compute  # noqa: E402
+from apps.sales_monitor.launch_card import build_card as launch_build_card  # noqa: E402
+from operators.orders.launch import compute as launch_compute  # noqa: E402
+from apps.sales_monitor.presale_card import build_card as presale_build_card  # noqa: E402
+from apps.sales_monitor.presale_card import build_waiting_card as presale_build_waiting_card  # noqa: E402
+from operators.orders.presale import compute as presale_compute  # noqa: E402
 from utils.monitors.order_filter import is_fake_identity, flag_test_orders  # noqa: E402
 from business_scripts.presale_intention_funnel import resolve_window  # noqa: E402
 

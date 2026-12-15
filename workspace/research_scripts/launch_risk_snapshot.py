@@ -36,7 +36,7 @@ if str(_WS_ROOT) not in sys.path:
 import pandas as pd
 import numpy as np
 from workspace.research_scripts.backlog_rate_trend_report import compute_history
-from utils.data_loader import load_order_data as load_data
+from data.loaders.orders import load_order_data as load_data
 
 BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
 

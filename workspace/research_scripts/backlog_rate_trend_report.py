@@ -49,7 +49,7 @@ import pandas as pd
 import numpy as np
 import argparse
 from utils.paths import ensure_project_on_path
-from utils.data_loader import load_order_data as load_data
+from data.loaders.orders import load_order_data as load_data
 
 # ELOE 生产核心直接消费共享算子，不再经由 stalled_order_forecast.py 中转
 ensure_project_on_path()

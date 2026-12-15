@@ -199,3 +199,28 @@ def run_assign_conversion_operator(df: pd.DataFrame, start: str, end: str) -> di
         "summary_rates": summary,
         "daily_rows": daily_rows,
     }
+
+
+def conversion_metrics(df, t_start, t_end):
+    """Compute same-day drive and 7/30 day lock rates on a half-open assignment window."""
+    df = df.copy()
+    df["_date"] = _parse_cn_date(df["Assign Time 年/月/日"])
+    df = df[df["_date"].notna()].copy()
+    mask = (df["_date"] >= t_start) & (df["_date"] < t_end)
+    w = df[mask]
+
+    total_leads = int(w["下发线索数"].sum())
+    store_leads = int(w["下发线索数 (门店)"].sum())
+    test_drive = int(w["下发线索当日试驾数"].sum())
+    lock_7d = int(w["下发线索 7 日锁单数"].sum())
+    lock_30d = int(w["下发线索 30 日锁单数"].sum())
+
+    store_ratio = round(store_leads / total_leads * 100, 1) if total_leads else 0
+    drive_rate = round(test_drive / total_leads * 100, 1) if total_leads else 0
+    lock7_rate = round(lock_7d / total_leads * 100, 1) if total_leads else 0
+    lock30_rate = round(lock_30d / total_leads * 100, 1) if total_leads else 0
+
+    return {
+        "total_leads": total_leads, "store_ratio_pct": store_ratio,
+        "drive_rate_pct": drive_rate, "lock7_rate_pct": lock7_rate, "lock30_rate_pct": lock30_rate,
+    }

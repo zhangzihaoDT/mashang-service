@@ -55,7 +55,7 @@
       "dependencies": [
         "workspace/research_scripts/backlog_rate_trend_report.py",
         "operators/effective_locked_orders.py",
-        "workspace/utils/data_loader.py"
+        "data/loaders/orders.py"
       ],
       "outputs": {
         "terminal": "终端表",
@@ -220,10 +220,10 @@
       "knowledge/rules/business_definition.json"
     ],
     "dependencies": [
-      "workspace/utils/monitors/presale.py",
-      "workspace/utils/monitors/launch.py",
+      "operators/orders/presale.py",
+      "operators/orders/launch.py",
       "workspace/utils/monitors/phase.py",
-      "workspace/utils/monitors/freshness.py"
+      "data/loaders/order_freshness.py"
     ],
     "cli": {
       "safe_preview": ".venv/bin/python workspace/business_scripts/vehicle_sales_monitor.py --series CM3 --phase launch --dry-run --format json",

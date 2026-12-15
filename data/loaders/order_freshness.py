@@ -13,9 +13,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from utils.paths import DATASET_DIR
+from data.loaders.orders import ORDER_PARQUET as ORDER_DATA_PARQUET
 
-ORDER_DATA_PARQUET = DATASET_DIR / "order_data.parquet"
 DEFAULT_MAX_REFRESH_AGE_MINUTES = 2
 
 

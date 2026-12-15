@@ -2,7 +2,7 @@
 """统一预售/上市监控 runner。
 
 读 knowledge/rules/business_definition.json → 判定 active 代际 + phase（支持多代际）
-→ order_data 新鲜度 gate → 调 utils/monitors.{presale,launch} compute/card → notify。
+→ order_data 新鲜度 gate → 调 operators/orders 计算和 apps/sales_monitor 制卡 → notify。
 
 脚本本身不知道 CM3/DM2/LS6 的含义，一切口径来自 business_definition。
 
@@ -43,19 +43,20 @@ except ImportError:
 
 from connectors.notify.notify_service import notify  # noqa: E402
 from jobs.snapshot import read_snapshot_inputs  # noqa: E402
-from utils.monitors import freshness  # noqa: E402
-from utils.monitors import launch as launch_monitor  # noqa: E402
-from utils.monitors import presale as presale_monitor  # noqa: E402
-from utils.monitors.phase import (  # noqa: E402
+from data.loaders import order_freshness as freshness  # noqa: E402
+from apps.sales_monitor import launch_card, presale_card
+from operators.orders import launch as launch_monitor  # noqa: E402
+from operators.orders import presale as presale_monitor  # noqa: E402
+from knowledge.rules.sales_phase import (  # noqa: E402
     detect_active,
     model_series_of,
     phase_of,
     presale_open_ended_window_days,
     series_label,
 )
-from utils.business_definition import load_business_definition  # noqa: E402
-from utils.orders.classification import apply_series_group_logic  # noqa: E402
-from utils.result_contract import (  # noqa: E402
+from knowledge.rules.order_scope import local_rules as load_business_definition  # noqa: E402
+from operators.series_group_logic import apply_series_group_logic  # noqa: E402
+from jobs.result_contract import (  # noqa: E402
     build_error_contract,
     build_partial_contract,
     build_success_contract,
@@ -254,9 +255,9 @@ def run(args) -> int:
                 if snapshot:
                     card = None
                 elif metrics.get("data_before_open"):
-                    card = presale_monitor.build_waiting_card(metrics)
+                    card = presale_card.build_waiting_card(metrics)
                 else:
-                    card = presale_monitor.build_card(metrics, show_notes=args.dry_run)
+                    card = presale_card.build_card(metrics, show_notes=args.dry_run)
             elif phase == "launch":
                 if snapshot:
                     metrics = launch_monitor.compute(df, bdef, today, gen, include_checks=True)
@@ -265,7 +266,7 @@ def run(args) -> int:
                     card = None
                 else:
                     metrics = launch_monitor.compute(df, bdef, today, gen)
-                    card = launch_monitor.build_card(metrics, show_notes=args.dry_run)
+                    card = launch_card.build_card(metrics, show_notes=args.dry_run)
             else:
                 continue
             monitors.append({"generation": gen, "phase": phase, "label": a["label"], "metrics": metrics})

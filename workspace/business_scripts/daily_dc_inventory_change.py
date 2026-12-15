@@ -31,8 +31,8 @@ import importlib.util
 import pandas as pd
 import numpy as np
 from datetime import datetime, timedelta
-from utils.result_contract import build_success_contract, save_contract_json
-from utils.business import is_corporate_owner
+from jobs.result_contract import build_success_contract, save_contract_json
+from operators.orders.owner import is_corporate_owner
 from connectors.notify.notify_service import notify
 
 spec = importlib.util.spec_from_file_location(

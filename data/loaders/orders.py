@@ -32,3 +32,15 @@ def read_presale_orders() -> pd.DataFrame:
         if col in df.columns:
             df[col] = pd.to_datetime(df[col], errors="coerce")
     return df
+
+
+def load_order_data() -> pd.DataFrame:
+    """加载 order_data.parquet，并解析核心时间字段为 datetime。
+
+    返回的 DataFrame 可直接用于 operators/effective_locked_orders.py
+    的纯函数（build_outcome_frame / score_current_pool 等）。
+    """
+    df = pd.read_parquet(ORDER_PARQUET)
+    for c in ["lock_time", "invoice_upload_time", "apply_refund_time", "actual_refund_time"]:
+        df[c] = pd.to_datetime(df[c], errors="coerce")
+    return df

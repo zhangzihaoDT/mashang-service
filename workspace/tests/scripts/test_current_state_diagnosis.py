@@ -53,7 +53,7 @@ def test_current_state_diagnosis_historical_as_of():
     assert 0 <= ytd["at_risk"] <= ytd["pending"]
     # 与 compute_history（当年累计, Age-only）同口径交叉校验
     import pandas as pd
-    from workspace.utils.data_loader import load_order_data
+    from data.loaders.orders import load_order_data
     from workspace.research_scripts.backlog_rate_trend_report import compute_history
     rdf = compute_history(pd.Timestamp("2025-04-17"), frequency="monthly",
                           df=load_order_data())

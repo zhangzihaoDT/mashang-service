@@ -66,7 +66,7 @@ from operators.effective_locked_orders import (  # noqa: E402
     _open_stats,
 )
 
-from utils.data_loader import ORDER_DATA_PARQUET, load_order_data as load_data
+from data.loaders.orders import ORDER_PARQUET as ORDER_DATA_PARQUET, load_order_data as load_data
 
 LANDMARK_AGES = [7, 30, 60, 90]
 

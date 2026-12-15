@@ -149,8 +149,8 @@
       "id": "monitor-runtime",
       "match": [
         "workspace/utils/monitors/__init__.py",
-        "workspace/utils/monitors/freshness.py",
-        "workspace/utils/monitors/presale.py"
+        "data/loaders/order_freshness.py",
+        "operators/orders/presale.py", "apps/sales_monitor/**"
       ],
       "targets": [
         "pytest.monitor-runtime"
@@ -161,7 +161,7 @@
     {
       "id": "order-semantics",
       "match": [
-        "workspace/utils/monitors/launch.py",
+        "operators/orders/launch.py", "workspace/utils/monitors/launch.py", "knowledge/rules/sales_phase.py",
         "workspace/utils/monitors/phase.py",
         "workspace/utils/monitors/order_filter.py",
         "workspace/utils/monitors/series_group.py",

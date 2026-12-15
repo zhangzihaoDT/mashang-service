@@ -60,7 +60,7 @@ for p in (str(REPO_ROOT), str(_WS)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from utils.monitors.launch import _norm_product_name  # noqa: E402
+from operators.orders.launch import _norm_product_name  # noqa: E402
 from utils.monitors.order_filter import flag_test_orders  # noqa: E402
 from utils.monitors.phase import load_business_definition  # noqa: E402
 from utils.monitors.series_group import apply_series_group_logic  # noqa: E402

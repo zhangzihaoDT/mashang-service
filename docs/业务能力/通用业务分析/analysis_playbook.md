@@ -203,7 +203,7 @@ python workspace/business_scripts/atp_price_report.py 2026-05 --output outputs/r
 1. **仅用户车**：`order_type == '用户车'`（严格零售，不含空值/试驾车/员工等）。
 2. **上市至今**：锁单时刻必须 ≥ **开放时刻 `open_t`**。
    - `open_t` = 上市当天数据中**首个真实锁单的精确时刻**，不是上市日 00:00。
-   - 复用 `workspace/utils/monitors/launch.py::resolve_launch_open_from_data()`，与车型上市监控同口径。
+   - 复用 `operators/orders/launch.py::resolve_launch_open_from_data()`，与车型上市监控同口径。
    - 实测各代际开放时刻均在上市当天白天/晚间（如 LS8 = 上市日 10:04、LS9 = 16:53），上市当天开售前的订单不计入。
 3. **剔除测试单**：复用 `workspace/utils/monitors/order_filter.py::flag_test_orders()`，判据为
    总部主理店 + 假身份号，**或** buyer/owner 身份号为占位号（`9999999`）。

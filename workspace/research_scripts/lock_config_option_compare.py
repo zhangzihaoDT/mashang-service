@@ -53,7 +53,7 @@ for _p in (str(REPO_ROOT), str(_WS)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from utils.monitors.launch import resolve_launch_date, resolve_launch_open_from_data  # noqa: E402
+from operators.orders.launch import resolve_launch_date, resolve_launch_open_from_data  # noqa: E402
 from utils.monitors.order_filter import filter_test_orders  # noqa: E402
 from utils.monitors.phase import load_business_definition  # noqa: E402
 from utils.monitors.series_group import apply_series_group_logic  # noqa: E402

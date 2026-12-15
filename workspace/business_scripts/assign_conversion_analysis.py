@@ -13,15 +13,11 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
-_WS_ROOT = Path(__file__).resolve().parents[1]
-if str(_WS_ROOT) not in sys.path:
-    sys.path.insert(0, str(_WS_ROOT))
 
 import pandas as pd
 from datetime import datetime, timedelta
-from utils.paths import ensure_project_on_path
-ensure_project_on_path()
-from utils.result_contract import build_success_contract, save_contract_json, contract_to_terminal
+from operators.assign_conversion import conversion_metrics
+from jobs.result_contract import build_success_contract, save_contract_json, contract_to_terminal
 
 ASSIGN_CSV = REPO_ROOT / "dataset" / "assign_data.csv"
 
@@ -52,22 +48,7 @@ def main():
     cmd = "python " + " ".join(sys.argv)
 
     df = pd.read_csv(str(ASSIGN_CSV))
-    from operators.assign_conversion import _parse_cn_date
-    df["_date"] = _parse_cn_date(df["Assign Time 年/月/日"])
-    df = df[df["_date"].notna()].copy()
-    mask = (df["_date"] >= t_start) & (df["_date"] < t_end)
-    w = df[mask]
-
-    total_leads = int(w["下发线索数"].sum())
-    store_leads = int(w["下发线索数 (门店)"].sum())
-    test_drive = int(w["下发线索当日试驾数"].sum())
-    lock_7d = int(w["下发线索 7 日锁单数"].sum())
-    lock_30d = int(w["下发线索 30 日锁单数"].sum())
-
-    store_ratio = round(store_leads / total_leads * 100, 1) if total_leads else 0
-    drive_rate = round(test_drive / total_leads * 100, 1) if total_leads else 0
-    lock7_rate = round(lock_7d / total_leads * 100, 1) if total_leads else 0
-    lock30_rate = round(lock_30d / total_leads * 100, 1) if total_leads else 0
+    metrics = conversion_metrics(df, t_start, t_end)
 
     scope = {
         "data_source": str(ASSIGN_CSV),
@@ -77,19 +58,14 @@ def main():
     }
     result = {
         "summary": f"{t_label} 下发线索转化率",
-        "metrics": {
-            "total_leads": total_leads, "store_ratio_pct": store_ratio,
-            "drive_rate_pct": drive_rate, "lock7_rate_pct": lock7_rate, "lock30_rate_pct": lock30_rate,
-        },
+        "metrics": metrics,
     }
     artifacts = {}
     out_dir = Path(args.output) if args.output else REPO_ROOT / "outputs" / "tables"
     if args.format == "csv" or (args.output and args.format == "terminal"):
         out_dir.mkdir(parents=True, exist_ok=True)
         fname = f"{t_label}_assign_conversion.csv"
-        pd.DataFrame([{"time": t_label, "total_leads": total_leads, "store_ratio_pct": store_ratio,
-                       "drive_rate_pct": drive_rate, "lock7_rate_pct": lock7_rate, "lock30_rate_pct": lock30_rate}]
-        ).to_csv(out_dir / fname, index=False)
+        pd.DataFrame([{"time": t_label, **metrics}]).to_csv(out_dir / fname, index=False)
         artifacts["csv"] = str(out_dir / fname)
 
     contract = build_success_contract(
