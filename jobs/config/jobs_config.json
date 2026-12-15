@@ -288,7 +288,7 @@
       "cwd": "{repo_root}",
       "argv_template": [
         "{python}",
-        "workspace/business_scripts/daily_lock_count.py",
+        "apps/cli/orders/daily_lock_count.py",
         "--date",
         "{date}",
         "--format",

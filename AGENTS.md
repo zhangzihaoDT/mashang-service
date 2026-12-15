@@ -4,6 +4,10 @@
 
 订单研究先按事实、定义、判断经验和计算定位资料。当前落点见 [数据路径契约](data/contracts/data_path.md)、[指标口径](knowledge/metrics/metric_definitions.md)、[订单技能](skills/order-analysis/SKILL.md)、[业务算子](operators/)、[飞书鉴权连接器](connectors/feishu/auth.py)及[订单插件](plugins/automotive-order-analysis/README.md)。稳定每日锁单命令位于 `apps/cli/orders/daily_lock_count.py`。已发布的旧命令继续转发。生产数据仍按现有 `dataset/` 路径读取，业务定义 JSON 和受管快照契约保持有效。工作区用于研究与孵化，交付研究可只保留结果。按有效授权操作。
 
+`apps/cli/` 只负责参数解析、调用资产和结果呈现。可独立复用的计算进入 `operators/`，口径进入 `knowledge/`，事实与读取契约进入 `data/`，判断经验进入 `skills/`。外部访问、能力交付和受控执行分别由 `connectors/`、`plugins/` 和 `jobs/` 承担。一次性研究和候选资产留在 `workspace/`。每次迁移按职责拆解，禁止批量搬运旧业务脚本。回归验证覆盖受影响的调用契约、口径和兼容退出条件。
+
+现有桥接按[首批兼容入口退出条件](docs/architecture/agent-first-architecture-migration-v3.md#首批兼容入口退出条件)管理。新增调用直接引用权威入口。
+
 > **MIIT 已于 2026-10-15 迁出至独立仓库 [`mashang-miit`](../mashang-miit)**，与 mashang-service 平级。公告采集、解析、归档、车型结构化数据及其管线报告均由该仓库维护。Service 负责利用汽车行业数据开展业务分析与产品战略研究；后续通过约定的数据产物或接口消费 MIIT 数据，对接尚未实现。Service 中残留的历史分析产物不作为 MIIT 的维护入口。
 
 ## 启动位置与宿主层
