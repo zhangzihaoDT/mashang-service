@@ -86,7 +86,7 @@ data-dict:
 
 ## 锁单分析 Demo
 lock-demo:
-	$(PYTHON) workspace/business_scripts/lock_by_model.py --date 2026-06-10 --format json
+	$(PYTHON) apps/cli/orders/lock_distribution.py model --date 2026-06-10 --format json
 
 ## Context Parser Demo
 parser-demo:

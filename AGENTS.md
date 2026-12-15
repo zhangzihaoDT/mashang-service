@@ -203,9 +203,9 @@ Runner 功能:
 
 | expected_context | 脚本 |
 |-----------------|------|
-| lock_count + group_by=model/series | `workspace/business_scripts/lock_by_model.py` |
-| lock_count + group_by=city | `workspace/business_scripts/lock_city_distribution.py` |
-| lock_count (无分组) | `workspace/business_scripts/daily_lock_count.py` |
+| lock_count + group_by=model/series | `apps/cli/orders/lock_distribution.py model` |
+| lock_count + group_by=city | `apps/cli/orders/lock_distribution.py city` |
+| lock_count (无分组) | `apps/cli/orders/daily_lock_count.py` |
 | lock_forecast/cohort_forecast | `workspace/research_scripts/cohort_forecast.py` |
 | release_curve | `workspace/research_scripts/release_curve_analysis.py` |
 | voc_theme/jtbd_theme | `workspace/utility_scripts/voc_theme_analysis.py` |
@@ -269,7 +269,7 @@ python workspace/eval/run_followup_eval.py --parse-text --as-of-date 2026-06-11
 ```json
 {
   "status": "success | partial_success | error",
-  "script": "workspace/business_scripts/lock_by_model.py",
+  "script": "scripts/lock_by_model.py",
   "scope": { "data_source": "...", "time_window": {...}, "filters": {...}, "metric_definition": "..." },
   "result": { "summary": "...", "metrics": {...}, "dimensions": [...], "tables": [...] },
   "artifacts": { "csv": "...", "json": "..." },
@@ -280,9 +280,9 @@ python workspace/eval/run_followup_eval.py --parse-text --as-of-date 2026-06-11
 ```
 
 已支持 Contract 的脚本 (6个):
-- `workspace/business_scripts/daily_lock_count.py`
-- `workspace/business_scripts/lock_by_model.py`
-- `workspace/business_scripts/lock_city_distribution.py`
+- `apps/cli/orders/daily_lock_count.py`
+- `apps/cli/orders/lock_distribution.py model`
+- `apps/cli/orders/lock_distribution.py city`
 - `workspace/research_scripts/cohort_forecast.py`
 - `workspace/business_scripts/assign_conversion_analysis.py`
 - `workspace/business_scripts/attribute_penetration_report.py`
@@ -415,9 +415,9 @@ mashang-service/
 | 查询类型 | CLI 方式 |
 |----------|----------|
 | 执行 service job | `make jobs-run JOB=daily_lock_count JOB_PARAMS="--job-param date=YYYY-MM-DD"` 或 `python -m jobs.cli --job daily_lock_count --job-param date=YYYY-MM-DD` | jobs |
-| 锁单总览 | `python workspace/business_scripts/daily_lock_count.py` | runtime |
-| 车型拆分 | `python workspace/business_scripts/lock_by_model.py --limit 5` | runtime |
-| 城市分布 | `python workspace/business_scripts/lock_city_distribution.py` | runtime |
+| 锁单总览 | `python apps/cli/orders/daily_lock_count.py` | runtime |
+| 车型拆分 | `python apps/cli/orders/lock_distribution.py model --limit 5` | runtime |
+| 城市分布 | `python apps/cli/orders/lock_distribution.py city` | runtime |
 | 线索转化 | `python workspace/business_scripts/assign_conversion_analysis.py` | runtime |
 | 配置渗透率 | `python workspace/business_scripts/attribute_penetration_report.py` | runtime |
 | ATP 月报 | `python workspace/business_scripts/atp_price_report.py 2026-05` | runtime |

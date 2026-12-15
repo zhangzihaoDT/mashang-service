@@ -231,6 +231,7 @@ P1 按文件及必要的函数拆分记录「来源、动作、目标、调用�
 | `.opencode/skills/order-analysis` | OpenCode 能在干净环境中从权威技能目录发现该技能后移除投影 |
 | `plugins/automotive-order-analysis/skills/order-analysis` | 经安装验收的插件交付方式能从权威源生成技能交付物后移除当前链接。插件发现入口本身继续承担交付 |
 | `workspace/business_scripts/daily_lock_count.py` | 已迁的本地 Job 保持原 ID、参数和回执。确认外部直接调用、文档及调度均已改用新入口后移除转发 |
+| `workspace/business_scripts/lock_by_model.py`、`lock_city_distribution.py` | 追问路由、专题脚本和外部调用者切到 `apps/cli/orders/lock_distribution.py model 或 city` 后，核对分组键、空值分母、TopN 和追问上下文，P5 前移除两个转发 |
 | `capabilities.feishu.auth` | 仓内和仓外 Python 消费者均迁入连接器入口后移除转发。用 mock 检查缓存和错误形状，沿用现有授权 |
 
 `apps/cli/` 的迁入条件是存在明确的稳定调用者，并能说清命令使用哪些权威资产。命令内保留该入口所需的参数、调用编排和交付逻辑。若需要沉淀新增定义、经验或专有计算，写入对应资产，再由命令引用。回归只验证本批会改变的接口、数据范围和指标结果。

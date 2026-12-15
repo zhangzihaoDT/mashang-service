@@ -14,13 +14,15 @@
 - 城市默认 license_city，门店城市另用 store_city。分布脚本默认 Top 10，分组会跳过缺失值。全量分析核对未知组、跨组重复和总体分母。车型脚本指定车系后按 product_name 分组，优先读 result.dimensions，表格列名可能仍为 series。
 - presale_intention_funnel.py 按代际、预售窗口和截止日重建，默认剔除测试单。这里的纯留存指未退意向金且未锁单，可能含已转大定。不可直接套用其他留存指标。
 
+按同一批订单追问时，使用 `operators.lock_sample.lock_sample` 固定时间、车系或代际与筛选条件。按代际传入 `selector="generation"` 和对应版本的 rules。用 `count_locks(sample)` 核对总量，用 `lock_distribution(sample, "license_city", include_unknown=True)` 保留空城市。跨城市重复须先查明再解释贡献。两个发布分布入口沿用已知组分母。
+
 ## 本地只读示例
 
 从仓库根使用 .venv，按问题替换参数。检查退出码、status、errors、warnings、scope 与 result，异常或部分成功须说明缺口。无 --output 时只消费标准输出。
 
 ```bash
 .venv/bin/python apps/cli/orders/daily_lock_count.py --date 2026-12-13 --series LS8 --format json
-.venv/bin/python workspace/business_scripts/lock_city_distribution.py --start-date 2026-12-07 --end-date 2026-12-13 --series LS8 --limit 500 --format json
-.venv/bin/python workspace/business_scripts/lock_by_model.py --date 2026-12-13 --series LS8 --format json
+.venv/bin/python apps/cli/orders/lock_distribution.py city --start-date 2026-12-07 --end-date 2026-12-13 --series LS8 --limit 500 --format json
+.venv/bin/python apps/cli/orders/lock_distribution.py model --date 2026-12-13 --series LS8 --format json
 .venv/bin/python workspace/business_scripts/presale_intention_funnel.py --series LS8 --as-of 2026-12-13 --format json
 ```

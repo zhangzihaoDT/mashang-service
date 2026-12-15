@@ -9,7 +9,7 @@
 | 业务问题 | 从根目录执行的示例 | 结果 |
 |---|---|---|
 | 指定日期锁了多少单？ | `make jobs-run JOB=daily_lock_count JOB_PARAMS="--job-param date=2026-11-03"` | Job 返回执行状态和业务摘要 |
-| 当天锁单最多的是哪些车型？ | `.venv/bin/python workspace/business_scripts/lock_by_model.py --date 2026-11-03 --limit 5` | 终端列出前五车型 |
+| 当天锁单最多的是哪些车型？ | `.venv/bin/python apps/cli/orders/lock_distribution.py model --date 2026-11-03 --limit 5` | 终端列出前五车型 |
 | 哪个经销商经营这家店？近期线索和锁单如何？ | `.venv/bin/python workspace/business_scripts/store_dealer_profile.py --store 遵义吾悦广场城市展厅` | 终端返回门店、经销商及经营指标 |
 | 某日库存和待开票锁单情况如何？ | `make state-diagnosis AS_OF=2026-11-03 SERIES=LS8` | 按历史时点重建库存与风险暴露，输出到终端 |
 | 某代际预售小订有多少留存、转大定或锁单？ | `make presale-funnel SERIES=CM3 AS_OF=2026-11-03` | 终端返回预售小订漏斗 |

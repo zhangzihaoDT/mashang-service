@@ -56,3 +56,17 @@ runpy.run_path(sys.argv[0], run_name='__main__')
     assert reports[0]["scope"] == reports[1]["scope"]
     assert reports[0]["result"] == reports[1]["result"]
     assert reports[0]["script"] == reports[1]["script"]
+
+
+def test_order_sample_preserves_family_and_missing_city():
+    import pandas as pd
+    from operators.lock_sample import count_locks, lock_distribution, lock_sample
+
+    fixture = PROJECT_ROOT / "workspace/eval/cases/cold_start_inputs.json"
+    fields, *rows = json.loads(fixture.read_text())["orders"]
+    sample = lock_sample(pd.DataFrame(rows, columns=fields),
+                         "2026-11-30", "2026-12-07", series="LS8")
+    assert count_locks(sample) == 4
+    assert lock_distribution(sample, "license_city").sum() == 3
+    assert lock_distribution(sample, "license_city", include_unknown=True).sum() == 4
+    assert lock_distribution(sample, "product_name").to_dict() == {"LS8": 2, "LS8NEO": 2}
