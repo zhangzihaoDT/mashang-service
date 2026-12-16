@@ -18,13 +18,13 @@
 
 发现范围用于减少检索和上下文消耗，不授予或撤销访问权限。Git 忽略规则只影响版本管理。实际读写、外部调用和发布仍须核对任务授权与运行环境权限。
 
-数据目录边界：`data/production/` 为活跃生产数据及必要的生产支持资料，是默认发现范围；`data/archive/` 为历史冻结数据，不属于默认发现范围，历史数据不得用于当前业务判断；`data/production/TP&MIX-ways/staging/` 为内部事务和备份资料，不属于普通业务发现范围。生产与归档实际数据均不进入 Git。
+数据目录边界：`data/production/` 为活跃生产数据及必要的生产支持资料，是默认发现范围；`data/archive/` 为历史冻结数据，不属于默认发现范围，历史数据不得用于当前业务判断；`data/production/TP&MIX-ways/staging/` 为内部事务和备份资料，不属于普通业务发现范围。`data/production/dataset_registry.json` 是每次刷新后生成的运行时登记表，记录登记数据集的新鲜度与刷新状态，可直接读取；它和实际数据均不进入 Git。
 
 ## 按问题发现资产
 
 | 需要确认什么 | 从哪里开始 | 维护边界 |
 |---|---|---|
-| Data 有哪些事实，能否读取 | [数据登记](data/contracts/dataset_registry.py)、[读取器](data/loaders/) | 字段、粒度、来源、完整性、版本 |
+| Data 有哪些事实，能否读取 | 先读运行时登记表 `data/production/dataset_registry.json`；静态定义看[数据登记](data/contracts/dataset_registry.py)和[读取器](data/loaders/) | 字段、粒度、来源、完整性、版本 |
 | Knowledge 如何定义 | [业务规则](knowledge/rules/)、[指标](knowledge/metrics/) | 实体、术语、规则、方法及适用范围 |
 | Skill 怎样判断 | [订单分析](skills/order-analysis/SKILL.md)、[上险查询](skills/automotive-sales-query/SKILL.md) | 分析顺序、证据要求、歧义与反例 |
 | Operator 怎样计算 | [代际识别](operators/series_group_logic.py)、[订单](operators/orders/)、[上险](operators/market/) | 可复用计算与异常语义 |
@@ -34,7 +34,7 @@
 
 ## 执行与取证
 
-1. 先核对数据新鲜度、可用月份、字段和去重粒度。生产文件位于 `data/production/`，按登记路径只读，禁止猜路径、移动原件或从工作区拼接数据路径。历史冻结数据位于 `data/archive/`，仅在历史复现、审计或明确授权的任务中显式使用，并注明历史口径。
+1. 先核对数据新鲜度、可用月份、字段和去重粒度。消费登记数据集前，先读取 `data/production/dataset_registry.json` 中对应 key 的 `data_asof`、`file_mtime` 和 `refresh_status`；登记表不存在或字段缺失时再用 `make data-status` 核对。生产文件位于 `data/production/`，按登记路径只读，禁止猜路径、移动原件或从工作区拼接数据路径。历史冻结数据位于 `data/archive/`，仅在历史复现、审计或明确授权的任务中显式使用，并注明历史口径。
 2. 订单区分车系和代际。按 [业务定义](knowledge/rules/business_definition.json) 的 series_group_logic 归类，time_periods 下对应代际的 start 为预售日、end 为正式上市日。禁止用最早锁单推断上市日。核对 [指标](knowledge/metrics/metrics.json) 和 [选配语义](knowledge/rules/config_semantics.json)。受管查询先验证快照和定义版本，只用随快照固定的规则，缺失即报错。
 3. 优先复用现有只读命令。追问沿用未被替换的时间、实体和过滤条件，口径有歧义时澄清。上险缺月与无匹配分别报告，不补零。结论附数据来源、统计截止、窗口、过滤、口径和局限，区分事实与推断。
 4. CLI 只解析参数、组合资产和展示。受控执行由 [Jobs](jobs/README.md) 限制入口、参数与副作用。按 [Result Contract](jobs/result_contract.py) 返回 scope、result、followup_context 和错误。检查外层执行状态与内层业务状态，部分成功须列明缺口。

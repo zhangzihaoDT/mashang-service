@@ -7,11 +7,13 @@
 本脚本负责按 step 刷新，并在结束（无论成败）打印逐数据集结论：
 
 - 本次是否更新 / 状态 / 行数 / 文件更新时间 / 数据最新时点
+- 刷新结束后原子更新运行时登记表 `data/production/dataset_registry.json`
 
 行为约定：
 - 单个 step 失败不再中断全链路（continue-on-error），最终整体返回非 0。
 - `--fail-fast` 可恢复「首个失败即停」的旧行为。
 - `--status-only` 只读查看现状，不触发任何数据源/写操作。
+- `--write-registry` 仅按当前文件状态写运行时登记表，不触发数据源刷新。
 - `--scope full`（默认）刷新全部数据集；`--scope daily` 仅刷新订单数据 + 下发线索，
   供 Daily pipeline 使用（试驾数据 / 锁单归因只在 full 或独立更新时维护）。
 
@@ -35,7 +37,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from data.contracts.dataset_registry import DATASETS, describe_all, format_report  # noqa: E402
+from data.contracts.dataset_registry import (  # noqa: E402
+    DATASETS,
+    REGISTRY_SNAPSHOT_PATH,
+    describe_all,
+    format_report,
+    write_registry_snapshot,
+)
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from connectors.tableau.tableau_export import load_env_file, select_tableau_mobile  # noqa: E402
 
@@ -289,12 +297,26 @@ def main(argv: list[str] | None = None) -> int:
         help="只读查看各数据集现状（行数 / 文件更新时间 / 数据最新时点），不触发更新",
     )
     parser.add_argument(
+        "--write-registry",
+        action="store_true",
+        help="仅按当前文件状态写入运行时登记表，不刷新数据源",
+    )
+    parser.add_argument(
         "--scope",
         choices=["full", "daily", "tableau-hs", *DATASET_UPDATERS],
         default="full",
         help="full=全量数据集更新（默认）；daily=仅订单数据 + 下发线索（Daily pipeline 使用）；tableau-hs=订单、选配、锁单归因、交付库存；数据集 ID=只刷新对应数据集",
     )
     args = parser.parse_args(argv)
+
+    if args.write_registry:
+        write_registry_snapshot(
+            scope="current_state",
+            engine="data/updater/update_all_datasets.py --write-registry",
+            refresh_ok=True,
+        )
+        print(f"📋 数据集登记表已更新: {REGISTRY_SNAPSHOT_PATH}", flush=True)
+        return 0
 
     if args.status_only:
         print(format_report(describe_all(), status_only=True), flush=True)
@@ -332,8 +354,24 @@ def main(argv: list[str] | None = None) -> int:
 
     print("\n" + format_report(describe_all(), run_started=run_started, failed_steps=failed_steps), flush=True)
 
+    snapshot_error: OSError | None = None
+    try:
+        write_registry_snapshot(
+            run_started=run_started,
+            scope=args.scope,
+            failed_steps=failed_steps,
+            refresh_ok=not failed_steps,
+            engine="data/updater/update_all_datasets.py",
+        )
+        print(f"\n📋 数据集登记表已更新: {REGISTRY_SNAPSHOT_PATH}", flush=True)
+    except OSError as exc:
+        snapshot_error = exc
+        print(f"\n⚠️ 数据集登记表写入失败: {exc}", flush=True)
+
     if failed_steps:
         print(f"\n❌ 失败 step: {', '.join(failed_steps)}", flush=True)
+        return 1
+    if snapshot_error:
         return 1
     print("\n✅ 全部 step 完成", flush=True)
     return 0

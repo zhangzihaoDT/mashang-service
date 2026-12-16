@@ -10,6 +10,8 @@ registry JSON, and quality reports.
 
 Usage:
     python data/builders/build_tp_and_mix_ways_dataset.py
+
+默认生产目录构建成功后更新运行时登记表 `data/production/dataset_registry.json`。
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ import csv
 import json
 import os
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -27,6 +30,10 @@ SERVICE_ROOT = Path(__file__).resolve().parents[2]
 if str(SERVICE_ROOT) not in sys.path:
     sys.path.insert(0, str(SERVICE_ROOT))
 
+from data.contracts.dataset_registry import (  # noqa: E402
+    REGISTRY_SNAPSHOT_PATH,
+    write_registry_snapshot,
+)
 from data.contracts.tp_and_mix_ways_schema import (  # noqa: E402
     TP_AND_MIX_WAYS_TABLES,
 )
@@ -40,6 +47,7 @@ QUALITY_DIR = SERVICE_ROOT / "data/production" / "TP&MIX-ways" / "quality"
 REGISTRY_PATH = REGISTRY_DIR / "tp_and_mix_ways_tables.json"
 QUALITY_MD_PATH = QUALITY_DIR / "tp_and_mix_ways_dataset_quality.md"
 QUALITY_JSON_PATH = QUALITY_DIR / "tp_and_mix_ways_dataset_quality.json"
+_DEFAULT_OUTPUT_DIRS = (RAW_CSV_DIR, PARQUET_DIR, REGISTRY_DIR, QUALITY_DIR)
 
 
 # ---- source mapping (actual filename → internal table name) ----
@@ -529,6 +537,7 @@ def build_tp_and_mix_ways_dataset(
 
 
 def main():
+    run_started = time.time()
     print("=" * 60)
     print("TP&MIX-ways Dataset Builder")
     print("=" * 60)
@@ -542,6 +551,18 @@ def main():
     print(f"Build complete: {success} success, {errors} error(s), {warnings} warning(s)")
     if warnings > 0:
         print("Warnings: duplicate grain rows found in some tables (see quality report).")
+    if errors == 0 and (RAW_CSV_DIR, PARQUET_DIR, REGISTRY_DIR, QUALITY_DIR) == _DEFAULT_OUTPUT_DIRS:
+        try:
+            write_registry_snapshot(
+                run_started=run_started,
+                scope="tp_mix_build",
+                refresh_ok=True,
+                engine="data/builders/build_tp_and_mix_ways_dataset.py",
+            )
+            print(f"\n📋 数据集登记表已更新: {REGISTRY_SNAPSHOT_PATH}")
+        except OSError as exc:
+            print(f"\n⚠️ 数据集登记表写入失败: {exc}")
+            sys.exit(1)
     if errors > 0:
         sys.exit(1)
 

@@ -14,6 +14,7 @@ make data-pipeline
   │       - data/production/assign_data.csv（下发线索）
   │     数据集清单唯一来源于 data/contracts/dataset_registry.py
   │     结束（无论成败）打印逐数据集结论：本次是否更新 / 状态 / 行数 / 文件更新时间 / 数据最新时点
+  │     并更新 data/production/dataset_registry.json（运行时登记表）
   │     → 写操作（continue-on-error：单个 step 失败不中断，整体返回非 0）
   │
   │     > 边界：Daily pipeline 只负责订单 + 下发线索。试驾数据 / 锁单归因等其余数据集
@@ -85,8 +86,8 @@ make observe-dry-run            # 预检观察结果
 make data-pipeline-dry-run      # data-validate + observe-dry-run
 ```
 
-> `make data-status` 只读，不触发数据源；等价于 `python data/updater/update_all_datasets.py --status-only`。
-> `data-refresh` 结束也会打印同一张逐数据集结论表（含「本次已更新 N/8」）。
+> `make data-status` 只读，不触发数据源；等价于 `python data/updater/update_all_datasets.py --status-only`。Agent 消费前优先读 `data/production/dataset_registry.json`，只有登记表缺失或字段不完整时才重算现状。
+> `data-refresh` 结束也会打印同一张逐数据集结论表（含「本次已更新 N/8」），并原子更新运行时登记表。
 
 ### 完整执行流程（写操作）
 

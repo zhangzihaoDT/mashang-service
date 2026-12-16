@@ -15,6 +15,7 @@
    os.replace；任一失败恢复本次事务已修改的全部文件。os.replace 只提供文件级
    原子性，不保证整个数据集的一致可见性；transaction manifest 是恢复依据。
 5. 运行锁防止并发更新；启动时自动回滚上次中断留下的 publishing manifest。
+6. 发布成功或失败后更新运行时登记表 `data/production/dataset_registry.json`；dry-run 不写。
 
 用法:
     python data/updater/update_tp_and_mix_ways_tableau.py
@@ -30,6 +31,7 @@ import argparse
 import io
 import os
 import sys
+import time
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -45,6 +47,11 @@ if str(REPO_ROOT) not in sys.path:
 
 from data.builders.build_tp_and_mix_ways_dataset import (  # noqa: E402
     build_tp_and_mix_ways_dataset,
+)
+from data.contracts.dataset_registry import (  # noqa: E402
+    DATASETS,
+    REGISTRY_SNAPSHOT_PATH,
+    write_registry_snapshot,
 )
 from connectors.tableau.tableau_export import (  # noqa: E402
     load_env_file,
@@ -580,8 +587,9 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--max-month-deletion-ratio 必须在 [0, 1]")
 
     load_env_file(REPO_ROOT / ".env")
+    run_started = time.time()
     try:
-        return run_update(
+        return_code = run_update(
             dataset_root=args.dataset_root,
             export=not args.skip_export,
             mobile=args.mobile,
@@ -591,7 +599,31 @@ def main(argv: list[str] | None = None) -> int:
         )
     except RawContractError as exc:
         print(f"\n❌ 数据契约校验失败: {exc}")
-        return 1
+        return_code = 1
+
+    if (
+        not args.dry_run
+        and args.dataset_root.resolve() == DATASET_ROOT.resolve()
+    ):
+        failed_datasets = (
+            ()
+            if return_code == 0
+            else tuple(spec.key for spec in DATASETS if spec.step_id == "tp_mix")
+        )
+        try:
+            write_registry_snapshot(
+                run_started=run_started,
+                scope="tp_mix",
+                failed_datasets=failed_datasets,
+                refresh_ok=return_code == 0,
+                engine="data/updater/update_tp_and_mix_ways_tableau.py",
+            )
+            print(f"\n📋 数据集登记表已更新: {REGISTRY_SNAPSHOT_PATH}")
+        except OSError as exc:
+            print(f"\n⚠️ 数据集登记表写入失败: {exc}")
+            if return_code == 0:
+                return_code = 1
+    return return_code
 
 
 if __name__ == "__main__":

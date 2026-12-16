@@ -2,7 +2,7 @@
 
 2026-12-16 · 本轮按供给方明确数据责任与退出范围。退出项停止活跃入口，历史数据已迁入 `data/archive/`，只读冻结、不再维护。
 
-本页记录**管理归属与生命周期**；活跃数据集的读取、校验清单以 [dataset_registry.py](../../data/contracts/dataset_registry.py) 为单一来源，更新操作见 [数据集获取与更新操作手册](../数据获取/dataset_operations.md)，外部关系与运行状态见 [external-relations.md](external-relations.md)。三者范围不同，不互相替代。
+本页记录**管理归属与生命周期**；活跃数据集的读取、校验清单以 [dataset_registry.py](../../data/contracts/dataset_registry.py) 为单一来源，更新操作见 [数据集获取与更新操作手册](../数据获取/dataset_operations.md)，外部关系与运行状态见 [external-relations.md](external-relations.md)。三者范围不同，不互相替代。刷新后的新鲜度快照写入 `data/production/dataset_registry.json`；它由刷新入口生成，不是静态登记源。
 
 ## 1. 活跃管理归属
 
@@ -94,7 +94,7 @@ CPCA 已有独立只读出口契约；MIIT 当前仍由 MIIT Monitor 直接读�
 
 ## 6. Phase 2 物理归档（2026-12-16）
 
-- `data/production/`：保留 44 个数据文件，其中 41 个活跃包文件和 3 个订单历史重建输入；`TP&MIX-ways/staging/` 的 54 个内部事务文件保持原状。
+- `data/production/`：保留 44 个数据文件，其中 41 个活跃包文件和 3 个订单历史重建输入；`TP&MIX-ways/staging/` 的 54 个内部事务文件保持原状。另有运行时元数据 `data/production/dataset_registry.json`，由刷新入口生成，不属于数据文件。
 - `data/archive/`：接收 73 个历史冻结数据文件和 5 个支持文件；与迁移前相比 78/78 个文件 SHA-256 一致。
 - 16 个登记数据集范围不变；未调整 Tableau 活跃数据的物理结构，未拆分 TP&MIX-ways，未移动 `store_info.csv` 和 SAIC 原始 Excel。
 - 归档目录与生产目录均不进入 Git；索引、逐文件哈希、迁移报告和回滚说明见 [data-archive.md](data-archive.md)、[data-archive-manifest.json](data-archive-manifest.json)、[data-archive-migration-2026-12-16.md](data-archive-migration-2026-12-16.md)。

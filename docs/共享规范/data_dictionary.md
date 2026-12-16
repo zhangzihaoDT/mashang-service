@@ -13,7 +13,7 @@
 ```
 
 - `--semantics` 只读定义。`--dataset`、`--metric`、`--check-schema` 均隐含此模式。指标名或别名精确匹配，可与数据集 ID 同时指定。没有登记指标的表仍可查用途。上险表在 measures 中列出度量，不能仅凭同名 sales 跨表相加。
-- JSON 使用 Result Contract，数据集见 `result.tables[0].rows`。未检查显示 unchecked。显式检查只读所选 CSV 表头或 Parquet schema，无筛选则检查所有登记表，包括外部配置的门店主表。仅在有权访问时检查。缺列或文件不可读返回 partial_success 和非零退出码，未知指标或归属冲突返回 error。表头通过不保证数据新鲜、唯一或完整。另用 `make data-status` 和具体事件时间核实覆盖。
+- JSON 使用 Result Contract，数据集见 `result.tables[0].rows`。未检查显示 unchecked。显式检查只读所选 CSV 表头或 Parquet schema，无筛选则检查所有登记表，包括外部配置的门店主表。仅在有权访问时检查。缺列或文件不可读返回 partial_success 和非零退出码，未知指标或归属冲突返回 error。表头通过不保证数据新鲜、唯一或完整。消费前先读 `data/production/dataset_registry.json` 中的 `data_asof`、`file_mtime` 和 `refresh_status`；登记表缺失或字段不完整时再用 `make data-status` 和具体事件时间核实覆盖。
 - [数据集登记](../../data/contracts/dataset_registry.py) 维护位置、更新步骤、时间候选、用途和粒度。[上险定义](../../data/contracts/tp_and_mix_ways_schema.py) 单独提供六张月表的维度和度量。key_fields 表示检查字段，不保证为唯一键。
 - [指标声明](../../knowledge/metrics/metrics.json) 中 distinct_by 是去重依据，source_fields 是派生字段所需的物理列。保留已有 agg 便于兼容。计算时须结合过滤条件、算子及[业务口径](../../knowledge/metrics/metric_definitions.md)。declared_fields 仅覆盖显式声明，不自动推断算子内部使用的所有字段。
 

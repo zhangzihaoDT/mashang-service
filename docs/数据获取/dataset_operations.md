@@ -4,11 +4,13 @@
 
 | 操作 | 入口 | 范围与影响 |
 |---|---|---|
-| 查看当前数据 | `.venv/bin/python data/updater/update_all_datasets.py --status-only` | 只读，查看文件、行数和可用的数据时点 |
+| 查看当前数据 | 先读 `data/production/dataset_registry.json`；需要重算时运行 `.venv/bin/python data/updater/update_all_datasets.py --status-only`；按当前文件重建登记表用 `make data-registry` | 登记表为刷新后快照；status-only 只读重算，不写登记表；data-registry 只写本地元数据 |
 | 每日刷新 | `make data-refresh-daily` | 写入订单和全局下发线索 |
 | 全量更新并校验 | `make allupdate` | 执行注册表对应的全量更新流程并校验 |
 | 校验本地数据 | `make data-validate` | 只读，检查数据集完整性 |
 | 每日观察同步 | `make data-pipeline` | 刷新后写入飞书，先按每日管道手册预检 |
+
+登记数据集刷新后，`data/production/dataset_registry.json` 会原子更新，记录静态登记字段、行数、文件时间、数据最新时点、`refresh_status` 和本次刷新结果。统一编排、上险更新/重建/构建与竞争 PK 同步均会写入；`--status-only`、`make data-validate` 和 dry-run 不写。Agent 消费前直接读取该文件，不必逐个打开数据文件。
 
 ## 按业务数据更新
 

@@ -54,6 +54,8 @@ def parse_args():
 
 
 SUPPORTED_EXTS = {".parquet", ".csv", ".xlsx", ".json"}
+# 运行时登记表是元数据，不是业务数据表；不纳入数据字典扫描。
+NON_DATA_FILES = {"dataset_registry.json"}
 
 
 def _safe_read(path: Path, ext: str, max_sample: int) -> pd.DataFrame | None:
@@ -94,6 +96,7 @@ def build_dictionary(input_dir: Path, max_sample: int) -> list[dict]:
         f for f in input_dir.rglob("*")
         if f.suffix.lower() in SUPPORTED_EXTS
         and not f.name.startswith(".")
+        and f.name not in NON_DATA_FILES
         and "__pycache__" not in f.parts
     )
 

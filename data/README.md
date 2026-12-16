@@ -2,6 +2,16 @@
 
 [数据登记](contracts/dataset_registry.py) 维护读取契约。管理归属、生命周期和退出项以 [数据供给与生命周期治理](../docs/architecture/data-governance.md) 为准；历史归档索引见 [数据归档](../docs/architecture/data-archive.md)，逐文件迁移清单与哈希见 [data-archive-manifest.json](../docs/architecture/data-archive-manifest.json)。
 
+## 运行时登记表
+
+每次登记数据集刷新完成后，`data/production/dataset_registry.json` 会被原子更新。它合并了静态登记字段（路径、粒度、用途、时间列）和当前文件状态（行数、大小、`file_mtime`、`data_asof`、`refresh_status`），Agent 消费前直接读取即可，不必逐个打开数据文件。
+
+- 写入方：`update_all_datasets.py`、`update_tp_and_mix_ways_tableau.py`、`build_tp_and_mix_ways_dataset.py`、`competition_pk_to_csv.py`；分别覆盖统一编排、上险更新/重建/构建和竞争 PK 手工同步。
+- 只读命令 `make data-status`、`make data-validate` 和 dry-run 不写该文件；需要按当前文件状态单独重建登记表时运行 `make data-registry`。
+- 顶层 `refresh` 记录本次引擎、scope、失败 step/数据集和刷新状态；`datasets` 为 16 个登记数据集的逐项快照。顶层 `generated_at` 为登记表生成时间。
+- 逐项 `refresh_status` 取值为 `refreshed`、`unchanged`、`manual`、`failed`、`missing` 或 `observed`。`data_asof` 为空表示该数据集没有可用日期列，此时以 `file_mtime` 作为文件写入时点。
+- 该文件是运行时元数据，不是业务数据集，不进入 Git。文件不存在或字段不完整时，用 `make data-status` 核对当前状态，或运行 `make data-registry` 按当前文件重建。
+
 ## 目录边界
 
 | 路径 | 定位 | 发现边界 |

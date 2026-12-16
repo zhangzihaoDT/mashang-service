@@ -10,3 +10,5 @@
 | 公共组件 | [数据登记](../contracts/dataset_registry.py)、[Tableau 导出](../../connectors/tableau/tableau_export.py)、`tableau_views.json`、`tp_and_mix_ways_raw_guard.py` |
 
 各脚本的输入、产物、适用范围和校验见 [数据集获取与更新操作手册](../../docs/数据获取/dataset_operations.md)。退出管理的资产见 [数据供给与生命周期治理](../../docs/architecture/data-governance.md)。
+
+统一编排和独立刷新完成后会原子更新生产数据登记表 `data/production/dataset_registry.json`；读取方式和字段见 [数据资产索引](../README.md)。`--status-only`、`data-validate` 和 dry-run 不写登记表；需要按当前文件状态单独重建时运行 `make data-registry` 或 `update_all_datasets.py --write-registry`。

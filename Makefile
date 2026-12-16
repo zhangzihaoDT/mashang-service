@@ -4,7 +4,7 @@ PYTHON ?= .venv/bin/python
 	lock-forecast invoice-forecast lock-attribution lock-attribution-compare \
 	inventory-status inventory-trend inventory-report \
 	jobs-list jobs-run \
-	data-refresh data-refresh-daily data-refresh-tableau-hs allupdate data-validate observe-dry-run observe-sync data-pipeline-dry-run data-pipeline daily-ops \
+	data-refresh data-refresh-daily data-refresh-tableau-hs allupdate data-registry data-validate observe-dry-run observe-sync data-pipeline-dry-run data-pipeline daily-ops \
 	sales-monitor sales-monitor-dry-run presale-snapshot presale-funnel monitor-sync sales-scheduler \
 	dc-inventory-change dc-inventory-change-date state-diagnosis \
 	shock-scan shock-backtest shock-research shock-check market-observe \
@@ -227,6 +227,10 @@ allupdate: data-refresh data-validate
 ## 数据集现状（只读）：逐数据集 行数 / 文件更新时间 / 数据最新时点，不触发数据源
 data-status:
 	$(PYTHON) data/updater/update_all_datasets.py --status-only
+
+## 生成/更新运行时登记表（本地元数据；不刷新数据源）
+data-registry:
+	$(PYTHON) data/updater/update_all_datasets.py --write-registry
 
 ## 数据集完整性校验（只读）
 data-validate:
@@ -488,6 +492,7 @@ help:
 	@echo "make data-refresh-daily      仅刷新订单数据 + 下发线索（写操作；Daily pipeline 用）"
 	@echo "make data-refresh            全量刷新 dataset（写操作；含试驾 / 锁单归因）"
 	@echo "make allupdate               全量更新 + 校验 = data-refresh + data-validate（写操作）"
+	@echo "make data-registry           生成/更新运行时登记表（本地元数据；不刷新数据源）"
 	@echo "make data-validate           校验 dataset（只读）"
 	@echo "make observe-dry-run         每日观察预检（只读）"
 	@echo "make observe-sync            每日观察同步（写操作：飞书多维表 + 机器人）"

@@ -8,12 +8,18 @@
 - data/contracts/dataset_validate.py（完整性校验）
 
 每个数据集声明：所属更新 step、是否必需、关键字段、用于表示「数据最新时点」的日期列。
+
+本模块还负责生成运行时登记表 `data/production/dataset_registry.json`：
+静态登记与新鲜度快照合并为一份供 Agent 读取，刷新入口在完成写入后调用
+`write_registry_snapshot()`。静态字段仍以本文件为准。
 """
 
 from __future__ import annotations
 
 import csv
+import json
 import os
+import tempfile
 import unicodedata
 import warnings
 from dataclasses import dataclass
@@ -23,6 +29,9 @@ from typing import Iterable
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATASET_DIR = REPO_ROOT / "data/production"
+REGISTRY_SNAPSHOT_PATH = DATASET_DIR / "dataset_registry.json"
+REGISTRY_SNAPSHOT_CONTRACT = "mashang-service.dataset-registry"
+REGISTRY_SNAPSHOT_SCHEMA_VERSION = 1
 
 # 门店主数据落在仓库外的 original 目录；允许用环境变量覆盖，默认保持历史路径。
 STORE_INFO_CSV = Path(
@@ -306,6 +315,181 @@ def describe(spec: DatasetSpec) -> dict:
 
 def describe_all() -> list[dict]:
     return [describe(spec) for spec in DATASETS]
+
+
+def _refresh_status(
+    spec: DatasetSpec,
+    described: dict,
+    *,
+    run_started: float | None,
+    failed_steps: set[str],
+    failed_datasets: set[str],
+) -> str:
+    if not described["exists"]:
+        return "missing"
+    refreshed = bool(run_started is not None and described["file_mtime"])
+    if refreshed:
+        refreshed = (
+            datetime.fromisoformat(described["file_mtime"]).timestamp()
+            >= run_started
+        )
+    if spec.key in failed_datasets:
+        return "failed"
+    if spec.step_id in failed_steps and not refreshed:
+        return "failed"
+    if spec.step_id == "manual" and not refreshed:
+        return "manual"
+    if refreshed:
+        return "refreshed"
+    if run_started is None:
+        return "observed"
+    return "unchanged"
+
+
+def build_registry_snapshot(
+    *,
+    specs: Iterable[DatasetSpec] | None = None,
+    observed_at: datetime | None = None,
+    run_started: float | None = None,
+    scope: str | None = None,
+    failed_steps: Iterable[str] = (),
+    failed_datasets: Iterable[str] = (),
+    refresh_ok: bool = True,
+    engine: str = "",
+) -> dict:
+    """生成运行时登记表快照；不修改任何业务数据。"""
+    selected = DATASETS if specs is None else tuple(specs)
+    failed_steps_set = set(failed_steps)
+    failed_datasets_set = set(failed_datasets)
+    observed = observed_at or datetime.now()
+
+    entries: list[dict] = []
+    for spec in selected:
+        described = describe(spec)
+        status = _refresh_status(
+            spec,
+            described,
+            run_started=run_started,
+            failed_steps=failed_steps_set,
+            failed_datasets=failed_datasets_set,
+        )
+        entries.append(
+            {
+                "key": spec.key,
+                "label": spec.label,
+                "path": spec.display_path,
+                "step_id": spec.step_id,
+                "required": spec.required,
+                "grain": spec.grain,
+                "purpose": spec.purpose,
+                "note": spec.note,
+                "key_fields": list(spec.key_fields),
+                "date_columns": list(spec.date_columns),
+                "exists": described["exists"],
+                "rows": described["rows"],
+                "size_bytes": described["size_bytes"],
+                "file_mtime": described["file_mtime"],
+                "data_asof": described["data_asof"],
+                "data_asof_column": described["data_asof_column"],
+                "refresh_status": status,
+                "columns": described["columns"],
+            }
+        )
+
+    def keys_with_status(value: str) -> list[str]:
+        return [entry["key"] for entry in entries if entry["refresh_status"] == value]
+
+    refresh = {
+        "engine": engine,
+        "scope": scope,
+        "started_at": (
+            datetime.fromtimestamp(run_started).isoformat(timespec="seconds")
+            if run_started is not None
+            else None
+        ),
+        "finished_at": observed.isoformat(timespec="seconds"),
+        "ok": bool(refresh_ok),
+        "failed_steps": sorted(failed_steps_set),
+        "failed_datasets": keys_with_status("failed"),
+        "refreshed_datasets": keys_with_status("refreshed"),
+        "unchanged_datasets": keys_with_status("unchanged"),
+        "manual_datasets": keys_with_status("manual"),
+        "missing_datasets": keys_with_status("missing"),
+        "observed_datasets": keys_with_status("observed"),
+    }
+    counts = {
+        "total": len(entries),
+        "refreshed": len(refresh["refreshed_datasets"]),
+        "unchanged": len(refresh["unchanged_datasets"]),
+        "manual": len(refresh["manual_datasets"]),
+        "failed": len(keys_with_status("failed")),
+        "missing": len(refresh["missing_datasets"]),
+        "observed": len(refresh["observed_datasets"]),
+    }
+    return {
+        "schema_version": REGISTRY_SNAPSHOT_SCHEMA_VERSION,
+        "contract": REGISTRY_SNAPSHOT_CONTRACT,
+        "generated_at": observed.isoformat(timespec="seconds"),
+        "source_registry": "data/contracts/dataset_registry.py",
+        "refresh": refresh,
+        "counts": counts,
+        "datasets": entries,
+    }
+
+
+def write_registry_snapshot(
+    *,
+    path: Path | None = None,
+    specs: Iterable[DatasetSpec] | None = None,
+    observed_at: datetime | None = None,
+    run_started: float | None = None,
+    scope: str | None = None,
+    failed_steps: Iterable[str] = (),
+    failed_datasets: Iterable[str] = (),
+    refresh_ok: bool = True,
+    engine: str = "",
+) -> dict:
+    """原子写入运行时登记表，避免读取到半写文件。"""
+    snapshot = build_registry_snapshot(
+        specs=specs,
+        observed_at=observed_at,
+        run_started=run_started,
+        scope=scope,
+        failed_steps=failed_steps,
+        failed_datasets=failed_datasets,
+        refresh_ok=refresh_ok,
+        engine=engine,
+    )
+    destination = Path(path or REGISTRY_SNAPSHOT_PATH)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary_name = tempfile.mkstemp(
+        prefix=f".{destination.name}.", suffix=".tmp", dir=destination.parent
+    )
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(snapshot, handle, ensure_ascii=False, indent=2)
+            handle.write("\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.chmod(temporary_name, 0o644)
+        os.replace(temporary_name, destination)
+    except BaseException:
+        Path(temporary_name).unlink(missing_ok=True)
+        raise
+    return snapshot
+
+
+def load_registry_snapshot(path: Path | None = None) -> dict:
+    """读取运行时登记表；供 Agent 或只读校验调用。"""
+    source = Path(path or REGISTRY_SNAPSHOT_PATH)
+    snapshot = json.loads(source.read_text(encoding="utf-8"))
+    if not isinstance(snapshot, dict) or snapshot.get("contract") != REGISTRY_SNAPSHOT_CONTRACT:
+        raise ValueError(f"不是有效的 dataset registry snapshot: {source}")
+    if snapshot.get("schema_version") != REGISTRY_SNAPSHOT_SCHEMA_VERSION:
+        raise ValueError(f"不支持的 registry schema_version: {snapshot.get('schema_version')}")
+    if not isinstance(snapshot.get("datasets"), list):
+        raise ValueError(f"registry snapshot 缺少 datasets: {source}")
+    return snapshot
 
 
 def _width(text: str) -> int:

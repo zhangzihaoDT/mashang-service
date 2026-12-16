@@ -10,6 +10,7 @@
     - 本脚本对飞书**只读**，只写本地 `data/production/competition_pk_weekly.csv`
     - 该数据集在 registry 中为 `step_id="manual"`，不参与 `make allupdate`；
       需要刷新时单独运行本脚本
+    - 写入默认 CSV 成功后更新运行登记表 `data/production/dataset_registry.json`
     - 字段原样镜像（`PK次数` 在源表是文本，保留千分位；`series`/`Week`/`车系` 为文本）
     - 行序稳定：series → 周起始日 → PK次数降序 → 车系
 
@@ -38,6 +39,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import httpx
@@ -50,6 +52,10 @@ OUTPUT_CSV = DATASET_DIR / "competition_pk_weekly.csv"
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from data.contracts.dataset_registry import (  # noqa: E402
+    REGISTRY_SNAPSHOT_PATH,
+    write_registry_snapshot,
+)
 from connectors.feishu.auth import api_base as feishu_api_base, tenant_access_token  # noqa: E402
 
 DEFAULT_APP_TOKEN = "BkeHbtbZHa9HyrsYFzRcXgFln0b"
@@ -250,6 +256,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--format", choices=("terminal", "json"), default="terminal")
     args = parser.parse_args(argv)
 
+    run_started = time.time()
     load_env_file(REPO_ROOT / ".env")
     cfg = _config()
     report: dict = {
@@ -320,6 +327,19 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     report["status"] = "partial_success" if report["warnings"] else "success"
+    if args.csv.resolve() == OUTPUT_CSV.resolve():
+        try:
+            write_registry_snapshot(
+                run_started=run_started,
+                scope="competition_pk_weekly",
+                refresh_ok=True,
+                engine="data/updater/competition_pk_to_csv.py",
+            )
+            if args.format != "json":
+                print(f"\n📋 数据集登记表已更新: {REGISTRY_SNAPSHOT_PATH}")
+        except OSError as exc:
+            report["warnings"].append(f"数据集登记表写入失败: {exc}")
+            report["status"] = "partial_success"
     _emit(report, args.format)
     return 0
 
