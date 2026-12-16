@@ -58,6 +58,11 @@ def test_all_derived_and_relations_documented():
 
 def test_reference_doc_paths_exist():
     """reference 文档中引用的脚本/代码路径必须存在；`scripts/` 已删除，出现即失败。"""
+    # CI 不携带生产文件。按登记与 ATP 原始导出契约核对，避免拼错路径被忽略。
+    from apps.pricing.atp_price_report import PRICE_DATA_CSV
+    from data.contracts.dataset_registry import DATASETS
+
+    inputs = {spec.path for spec in DATASETS} | {PRICE_DATA_CSV}
     token_re = re.compile(r"`([^`]+)`")
     problems: list[str] = []
     for md in sorted(_DOCS.values()):
@@ -70,10 +75,12 @@ def test_reference_doc_paths_exist():
                 continue  # glob / 占位符不检查
             if token.startswith("scripts/"):
                 problems.append(f"{md.name}: 已删除的 scripts/ 路径 {token}")
+            elif token.startswith("data/production/"):
+                if _PRJ / token not in inputs:
+                    problems.append(f"{md.name}: 未登记的生产输入 {token}")
             elif token.startswith(("workspace/", "shared/", "data/", "knowledge/", "operators/", "apps/")):
                 if not (_PRJ / token).exists():
                     problems.append(f"{md.name}: 路径不存在 {token}")
-            # data/production/ 可能未在本机检出，只要求前缀正确
     assert not problems, "reference 文档路径检查失败:\n" + "\n".join(problems)
 
 
