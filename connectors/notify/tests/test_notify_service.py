@@ -28,8 +28,8 @@ class TestEnvelopeBuilders:
     def test_build_feishu_markdown_post_preserves_markdown(self):
         markdown = "# Heading\\n\\n| A | B |\\n| --- | --- |\\n| 1 | 2 |"
         payload = build_feishu_markdown_post(markdown, title="Digest")
-        assert payload["msg_type"] == "post"
-        nodes = payload["content"]["zh_cn"]["content"]
+        assert "msg_type" not in payload and "content" not in payload
+        nodes = payload["zh_cn"]["content"]
         md_nodes = [node for row in nodes for node in row if node.get("tag") == "md"]
         assert len(md_nodes) == 1
         assert md_nodes[0]["text"] == markdown

@@ -92,6 +92,8 @@ def test_post_markdown_preview_preserves_full_markdown_in_single_md_node(tmp_pat
     assert len(md_nodes) == 1
     assert md_nodes[0]["text"] == markdown
     assert "| --- | ---: | ---: |" in md_nodes[0]["text"]
+    assert len(nodes) == 2  # separate title node + one unchanged Markdown node
+    assert nodes[0][0]["tag"] == "text"
 
 
 def test_markdown_rejects_text_type_without_fallback(tmp_path):

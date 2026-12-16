@@ -25,13 +25,14 @@ def build_feishu_markdown_post(markdown: str, *, title: Optional[str] = None) ->
 
     Markdown is passed through unchanged. Rendering support is defined by the
     current Feishu message-content contract (CommonMark 0.31 + selected GFM).
+    The payload is a message body fragment; the Notify transport serializes it.
     """
     if not isinstance(markdown, str) or not markdown.strip():
         raise ValueError("markdown content must be a non-empty string")
     elements = [[{"tag": "md", "text": markdown}]]
     if title:
         elements.insert(0, [{"tag": "text", "text": f"{title}\n\n"}])
-    return {"msg_type": "post", "content": {"zh_cn": {"content": elements}}}
+    return {"zh_cn": {"content": elements}}
 
 
 def build_interactive_card(

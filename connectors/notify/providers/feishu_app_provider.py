@@ -22,6 +22,8 @@ from connectors.feishu.auth import FeishuAPIError, api_base, tenant_access_token
 from connectors.notify.providers import BaseNotifyProvider
 from connectors.notify.schemas import NotifyRequest, NotifyResult, build_feishu_markdown_post
 
+_ALLOWED_POST_NODE_TAGS = {"text", "md"}
+
 DEFAULT_ALLOWLIST_ENV = "FEISHU_APP_RECIPIENTS_FILE"
 DEFAULT_TIMEOUT = 15.0
 
@@ -112,18 +114,39 @@ class FeishuAppProvider(BaseNotifyProvider):
             if not isinstance(content, str) or not content.strip():
                 raise ValueError("Markdown post body must be a non-empty string")
             markdown_post = build_feishu_markdown_post(content)
-            content_nodes = markdown_post["content"]["zh_cn"]["content"]
+            content_nodes = markdown_post["zh_cn"]["content"]
             if request.title:
-                content_nodes.insert(0, [{"tag": "text", "text": f"{request.title}\\n\\n"}])
-            return "post", markdown_post["content"]
+                content_nodes.insert(0, [{"tag": "text", "text": f"{request.title}\n\n"}])
+            FeishuAppProvider._validate_post_content(markdown_post)
+            return "post", markdown_post
         if request.content_type == "post":
             if not isinstance(content, dict) or not content:
                 raise ValueError("post content must be a non-empty Feishu post object")
             # Accept either the full {zh_cn: {...}} post content or one locale object.
             if "zh_cn" not in content:
                 content = {"zh_cn": content}
+            FeishuAppProvider._validate_post_content(content)
             return "post", content
         raise ValueError("content_type must be 'text' or 'post'")
+
+    @staticmethod
+    def _validate_post_content(content: dict) -> None:
+        for locale_key, locales in content.items():
+            if locale_key not in {"zh_cn", "en_us", "ja_jp", "zh_hk", "zh_tw"}:
+                raise ValueError(f"Unsupported Feishu post locale: {locale_key}")
+            if not isinstance(locales, dict) or not isinstance(locales.get("content"), list):
+                raise ValueError("Post content locale must contain content as rows of rich-text nodes")
+            rows = locales["content"]
+            for row in rows:
+                if not isinstance(row, list) or not row:
+                    raise ValueError("Post content rows must be non-empty arrays of nodes")
+                for node in row:
+                    if not isinstance(node, dict) or node.get("tag") not in _ALLOWED_POST_NODE_TAGS:
+                        raise ValueError("Post content contains an unsupported node; allowed tags: text, md")
+                    if not isinstance(node.get("text"), str):
+                        raise ValueError("Post text/md node requires a string text field")
+                    if node["tag"] == "md" and not node["text"].strip():
+                        raise ValueError("Markdown node must not be empty")
 
     @staticmethod
     def _response_diagnostics(response, data: dict | None = None) -> dict:
@@ -203,6 +226,7 @@ class FeishuAppProvider(BaseNotifyProvider):
             msg_type, content = self._resolve_content(request)
             if msg_type == "post":
                 message = {"msg_type": "post", "content": content}
+                self._validate_post_content(message["content"])
             else:
                 message = {"msg_type": "text", "content": content}
             uuid_value = request.uuid or str(uuid_lib.uuid4())

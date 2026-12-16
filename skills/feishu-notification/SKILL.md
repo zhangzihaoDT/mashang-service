@@ -67,7 +67,7 @@ Markdown 表格 dry-run 用 `--content-type post --markdown`；CLI 从文件输�
 .venv/bin/python -m connectors.notify.notify_service \
   --provider feishu_app --recipient sales-team --content-type post --markdown \
   --content-file /path/to/brief.md --dry-run
-`````
+```
 
 富文本 Post 可用 UTF-8 JSON 文件，例如：
 
