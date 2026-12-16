@@ -2,6 +2,7 @@
 
 **日期**：2026-12-16  
 **范围**：仓库内部生产能力消费链路；审查 Canonical Skills、CLI、Jobs、Connectors、OpenCode 与 DSH 投影、插件发现和路径/配置契约。  
+> **复核更正**：独立新 Session 发现 `monthly-market-report` 的 runner/config 实际存在且测试通过；本文已将其从误判的 retired 更正为 active（修复路径并补 DSH 投影）。`refresh-and-analyze` 仍为 retired。
 **明确排除**：不恢复 Scheduler 或 DSH-superagent 外部运行关系；不以 Connector 重构为目标。
 
 > 本文是先行审计基线，不记录后续修复。本文件提交后，修复需另一个提交，以保留“先审计、后改造”的边界。
@@ -31,7 +32,7 @@
 | 图表/图示路由 | `support/diagram`、`skills/mashang-diagram`、OpenCode `/diagram` | 是 | 是 | OpenCode 是；DSH 未声明 | 部分 | OpenCode 是 | 未验证 | `.opencode/skills/diagram-design` 是仓外链接；`.opencode/integrations/diagram-design.md` 中目录示意与真实结构不完全一致；非仓内依赖需显式外部可用性检查。 |
 | 外部网页搜索 | `connectors/search`、`skills/doubao-search` | 是 | 是 | OpenCode 是；DSH 未声明 | 部分 | 是 | 未验证 | Skill 标记 `compatibility: opencode`，DSH 不可消费；API key 和 endpoint 依赖本机 `.env`，CI 不可验证真实联网。 |
 | 用户画像洞察 | `apps/orders/user_profile.py`、`skills/launch-user-profile-insights` | 是 | 部分 | OpenCode 是；DSH 未声明 | 部分 | 是 | 未验证 | Skill 指向已有报告和脚本，但需运行时订单数据；没有单独入口验收矩阵。 |
-| 月度市场报告 | workspace runner、`skills/monthly-market-report` | 部分/待核 | 否/未核 | OpenCode 是；DSH 未声明 | **否** | **否** | 未验证 | Skill 引用的 `workspace/configs/monthly_market_report_queries.yaml`、`workspace/research_scripts/market_report/run_monthly_market_report.py`、`utils/*` 未见于 V3 布局；疑似失效旧路径，入口不能保证可调用。 |
+| 月度市场报告 | `workspace/research_scripts/market_report/run_monthly_market_report.py`、`workspace/configs/monthly_market_report_queries.yaml`、`skills/monthly-market-report` | 是 | 是（`tests/service/test_monthly_market_report.py`） | OpenCode 是；DSH 未声明 | 部分 | 是 | 未验证 | runner/config 实际存在，dry-run 与测试可运行；Skill 仍引用过时相对路径（`configs/`、`utils/*`），需修正后补 DSH 投影。原审计误判为缺失，已按独立 Session 复核更正。 |
 | 品牌化 HTML 报告 | `support/reports/render_html_report.py`、`skills/branded_html_report` | 是 | 是 | OpenCode 是；DSH 未声明 | 部分 | 是 | 未验证 | README/Skill 用裸 `python`，与 `.venv/bin/python` 根协议不一致；Skill 的 `support/reports/assets/brand/brand_palette.json` 子路径可能不存在，真实资源需以 canonical 定位。 |
 | 正式文件渲染 | `support/documents/render_official_document.py`、Makefile、`skills/official_document_render` | 是 | 是 | OpenCode 是；DSH 未声明 | 部分 | 是 | 未验证 | 同一 Skill 提供 CLI 和 Makefile 两套调用；默认依赖可选系统级 pandoc/字体，未在宿主发现声明中标出环境前提。 |
 | 飞书应用消息通知 | `connectors/notify`、`skills/feishu-notification`、若干消费 App | 是 | 是 | OpenCode 是；DSH 未声明 | 未验证（本机 allowlist 未配置） | 是 | 未验证 | Canonical Skill 明确要求 allowlist；本机 `FEISHU_APP_RECIPIENTS_FILE` 当前缺失。不得把 Connector 可导入视为可发送。 |
@@ -42,15 +43,15 @@
 
 ### P0 — DSH 发现投影不完整
 
-- 12 个 Canonical Skills 中 `.dsh/skills/` 仅投影 3 个：`automotive-sales-query`、`cpca-market-retail-poster`、`vehicle-launch-deep-dive`。
-- 缺失 9 个：`branded_html_report`、`doubao-search`、`feishu-notification`、`launch-user-profile-insights`、`mashang-diagram`、`monthly-market-report`、`official_document_render`、`order-analysis`、`refresh-and-analyze`。
-- OpenCode 投影 11 个仓内 Skills，唯一缺少 `feishu-notification`；另有一个有效仓外上游 `diagram-design`，不能和仓内 Canonical 列表混淆。
+- 12 个 Canonical Skills 中，11 个 active、1 个 retired（`refresh-and-analyze`）。
+- `.dsh/skills/` 在审计时仅投影 3 个：“`automotive-sales-query`、`cpca-market-retail-poster`、`vehicle-launch-deep-dive`”，缺 8 个 active 投影。
+- OpenCode 投影 11 个仓内 Skills，唯一缺少 active 的 `feishu-notification`；另有一个有效仓外上游 `diagram-design`，不能和仓内 Canonical 列表混淆。
 - 当前没有统一投影生成/一致性检查脚本；链接历史上人工创建，后续新增 Skill 容易复发消费断层。
 
 ### P0 — 失效/过时调用契约
 
 - `skills/refresh-and-analyze/SKILL.md` 要求 `business_job`、`refresh_snapshot` 和 Ticket `snapshot_path`，但 `docs/releases/v3.0.0.md` 明确 Scheduler 与 DSH-superagent 已断开。仓内现有 `jobs.production` 与 `jobs.snapshot` 不能直接满足该 Skill 的外部组合协议，Skill 在当前宿主不可调用。
-- `skills/monthly-market-report/SKILL.md` 指向旧 `workspace/configs/`、`workspace/research_scripts/market_report/`、`utils/` 和旧输出配置；关键 spec/runner 未找到。应复核是否退休/迁移，而不是自动暴露失效 Skill。
+- `skills/monthly-market-report/SKILL.md` 的 runner/config 实际存在且测试通过；Skill 仍有过时的 `configs/` 与 `utils/*` 引用，且缺 DSH 投影。应修正路径后纳入投影，而不是退休或重建。
 - OpenCode 海报 command 使用裸 `python`，不符合仓内明确使用 `.venv/bin/python` 的调用约定。
 
 ### P1 — 配置/运行依赖语义不清
@@ -72,7 +73,7 @@
 2. 用生成器创建 `.dsh/skills` 和 `.opencode/skills` 的仓内链接；保留明确 allow/deny/exception 列表（如 upstream `diagram-design`），生成结果可重复且不改写 canonical Skill。
 3. 建立 checker：检查全部 Canonical Skills 投影、链接内容/位置、Manifest 引用目标存在、Job/CLI/Make target 存在、Skill 声明的关键配置路径可解析；外部私密/仓外依赖标记为 `runtime-only`，不得要求 CI 暴露凭证。
 4. 在 `make verify` 中增设静态能力消费目标；在 AGENTS 中规定新增能力必须先登记 manifest、再生成宿主投影、最后添加/继承验证。
-5. 逐个修正过时 Skill/Command：刷新后分析需迁移到仓内 snapshot/job 契约或明确降级为不可调用/退休；月报失效 Skill 要以实际 runner 状态决定迁移或移出发现；海报 command 固定项目 Python。
+5. 逐个修正过时 Skill/Command：刷新后分析需迁移到仓内 snapshot/job 契约或明确降级为不可调用/退休；月报 Skill 保留 active 并修正路径后投影；海报 command 固定项目 Python。
 6. 最终使用隔离的新 Session 读取一个 OpenCode canonical Skill 与一个 DSH 已投影 Skill，并执行只读/无副作用的 smoke；外部发送/刷新仍不得自动执行。
 
 ## 5. 提交边界
