@@ -12,6 +12,10 @@
 
 [2027 Agent-first 业务生产资料架构 V2](architecture/agent-first-business-asset-architecture-2027-v2.md)（规划归档）
 
+## 正式版本
+
+[mashang-service V3.0.0 · Independent Rebuild](releases/v3.0.0.md)（正式基线、回滚边界与 Release Notes）
+
 ## 业务能力
 
 | 业务问题 | 专题入口 |

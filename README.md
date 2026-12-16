@@ -2,6 +2,12 @@
 
 面向汽车业务的 AI-first 生产资料库。Agent 是第一消费者，应用也可直接复用同一套数据、定义、分析经验和计算。
 
+## V3.0.0 正式基线
+
+V3 Independent Rebuild 已完成，`main` 以 V3 独立架构作为正式建设基线，并进入 Usage-driven Development。六类核心资产为 Data、Knowledge、Skill、Operator、Connector 和 Plugin；Agent 按 Discovery Scope 从权威目录发现资产，应用复用同一份实现。
+
+旧架构与临时兼容层已退出。项目可从仓库独立安装、验证和运行；Scheduler 与 DSH-superagent 尚未重新接入，真实外部数据刷新和发布也尚未完成新架构下的生产验收。宿主发现链接不启动任务。
+
 ## 从业务问题开始
 
 分析「最近两周 LS8 锁单是否下降」时，先确定 LS8 指车系还是代际，选择两个等长且数据完整的窗口。用订单主表核对总量，再按车型和城市拆分贡献。仅有订单分布时，无法确认渠道投放或竞品变动的因果影响。

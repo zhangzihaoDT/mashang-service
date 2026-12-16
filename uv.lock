@@ -1013,7 +1013,7 @@ wheels = [
 
 [[package]]
 name = "mashang-service"
-version = "0.8.0"
+version = "3.0.0"
 source = { virtual = "." }
 dependencies = [
     { name = "duckdb" },

@@ -1,6 +1,6 @@
 [project]
 name = "mashang-service"
-version = "0.8.0"
+version = "3.0.0"
 description = "Mashang AI-native automotive business assets"
 readme = "README.md"
 requires-python = ">=3.11"
