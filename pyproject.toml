@@ -5,8 +5,37 @@ description = "Mashang AI-native automotive business assets"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "duckdb>=1.4,<2",
+    "httpx",
+    "jinja2",
+    "kaleido",
+    "lxml",
+    "markdownify",
+    "matplotlib",
+    "numpy",
+    "openpyxl",
+    "pandas",
+    "pdfplumber",
+    "pillow",
+    "plotly",
+    "pyarrow",
+    "pyreadstat",
+    "python-dotenv",
+    "pyyaml",
+    "requests",
+    "scipy",
+    "statsmodels",
     "volcengine>=1.0.224",
+    "weasyprint",
 ]
+
+[dependency-groups]
+dev = ["pytest", "ruff==0.11.4"]
+study-validation = ["jsonschema"]
+data-recovery = ["tableauhyperapi"]
+
+[tool.uv]
+package = false
 
 [tool.pytest.ini_options]
 testpaths = [

@@ -227,6 +227,8 @@
     {
       "id": "workspace-ci-guidance",
       "match": [
+        "pyproject.toml",
+        "uv.lock",
         ".github/workflows/workspace-ci.yml"
       ],
       "targets": [

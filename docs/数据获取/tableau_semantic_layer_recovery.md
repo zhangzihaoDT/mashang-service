@@ -45,5 +45,4 @@ Power BI 对应物：`.pbix` 里的 Power Query（M）、计算列/度量（DAX�
   历史数据只存在于 .hyper extract 或逐月累积的 parquet 中。
 - 恢复链路应保留为可重复的脚本（下载 extract → 提取语义 → SQL 聚合 → 验证 → 重建），
   而不是一次性临时脚本。
-- `tableauhyperapi` 属于低频恢复工具，不应进入主 `requirements.txt`；若恢复路径产品化，
-  建议单独维护 `requirements-data-recovery.txt` 或 optional dependency。
+- 低频恢复工具 `tableauhyperapi` 按需安装，使用 `uv sync --locked --group data-recovery`。

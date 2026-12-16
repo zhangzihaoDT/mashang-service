@@ -2,7 +2,7 @@ name: Workspace CI
 
 on:
   push:
-    branches: ["main", "0.7", "master"]
+    branches: ["main", "0.7", "master", "codex/v3-independent-rebuild"]
   pull_request:
     branches: ["main", "0.7", "master"]
 
@@ -21,9 +21,11 @@ jobs:
 
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-          pip install pytest
+          python -m pip install uv==0.7.9
+          uv lock --check
+          uv sync --locked --python "$(command -v python)"
+          uv pip check --python .venv/bin/python
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
 
       - name: Ensure output directory
         run: mkdir -p .local/eval
@@ -55,4 +57,5 @@ jobs:
         if: always()
         with:
           name: unified-eval-result
+          include-hidden-files: true
           path: .local/eval/unified_eval_result.json

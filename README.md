@@ -15,6 +15,23 @@
 | Connector | [飞书鉴权](connectors/feishu/auth.py) | 本地只读查询无需外部连接 |
 | Plugin | [订单分析](plugins/automotive-order-analysis/README.md) | 目前通过 Job 和本地命令交付 |
 
+## Python 环境
+
+[pyproject.toml](pyproject.toml) 声明直接依赖和 Python 版本，[uv.lock](uv.lock) 固定解析结果。CI 使用 uv 0.7.9 和 Python 3.11，本机也验证 Python 3.13。项目按源码目录运行。先安装 uv 和目标 Python 解释器。全新检出后，在根目录执行以下命令。
+
+```sh
+uv lock --check
+uv sync --locked --python 3.11
+uv pip check --python .venv/bin/python
+```
+
+已有可用的 `.venv` 时，先设置 `export UV_PROJECT_ENVIRONMENT="$PWD/.local/envs/locked"`，再运行前两条命令。检查与执行都用 `"$UV_PROJECT_ENVIRONMENT/bin/python"` 替换 `.venv/bin/python`。Make 命令传入 `PYTHON="$UV_PROJECT_ENVIRONMENT/bin/python"`。同步会调整目标环境中的包。
+
+- 默认安装业务依赖及开发工具 pytest、Ruff。仅运行应用时可加 `--no-dev`。
+- 严格研究格式校验可加 `--group study-validation`，Tableau Hyper 恢复可加 `--group data-recovery`。安装工具不授予数据访问或更新权限。
+- 修改声明后运行 `uv lock`，审查版本差异并一同提交声明和锁文件。常规安装使用 `--locked`，禁止隐式更新锁文件。
+- 按任务另备系统工具。静态图导出需要 Chrome，正式文档渲染需要 Pandoc 与 WeasyPrint 的系统库，部分发布入口使用 lark-cli。数据文件、凭证和浏览器均不随 Python 环境安装。
+
 ## 只读使用
 
 从仓库根目录使用已配置的 Python 环境和获授权的本地数据。以下命令不会刷新数据或推送消息。
