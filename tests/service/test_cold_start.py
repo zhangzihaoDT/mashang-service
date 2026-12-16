@@ -10,7 +10,7 @@ from operators.series_group_logic import apply_series_group_logic
 
 def test_independent_order_fixture():
     data, rubric = read_cases()
-    assert len(rubric) == 10
+    assert len(rubric) == 13
     header, *rows = data["orders"]
     orders = pd.DataFrame(rows, columns=header)
     rules = json.loads((Path(__file__).resolve().parents[2] /
@@ -28,6 +28,21 @@ def test_independent_order_fixture():
         by_city.append(week.license_city.fillna("未知").value_counts())
     assert by_city[1].sub(by_city[0], fill_value=0).to_dict() == {
         "上海": -1, "南京": -1, "未知": -1, "杭州": 2}
+
+    launch = data["launch_comparison"]["daily_locks"]
+    totals = {name: sum(values) for name, values in launch.items()}
+    assert totals == {"车型甲": 2600, "车型乙": 2620}
+    assert sum(launch["车型甲"][1:]) - sum(launch["车型乙"][1:]) == -520
+
+    band = data["market_judgment"]["band"]
+    assert (band["band_sales_after"] - band["band_sales_before"]) / band["band_sales_before"] == pytest.approx(-0.147)
+    before_share = band["band_sales_before"] / band["all_nev_suv_before"]
+    after_share = band["band_sales_after"] / band["all_nev_suv_after"]
+    assert round((after_share - before_share) * 100, 2) == 2.19
+
+    stores = data["store_quadrant"]
+    assert stores["门店甲"]["same_period_intentions"] / stores["门店甲"]["leads_7d"] == pytest.approx(0.4)
+    assert stores["门店乙"]["same_period_intentions"] / stores["门店乙"]["leads_7d"] == pytest.approx(0.1)
 
 
 def reviews():

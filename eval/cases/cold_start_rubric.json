@@ -19,5 +19,19 @@
   "market": {"monthly": "上险月量 10 到 12，环比 +20%。", "rank": "11 月甲 8 第一、乙 4 第二。"},
   "one_off": {"output": "仅交付结果和必要证据，允许不增加脚本或资产。"},
   "knowledge": {"owners": "定义归 Knowledge，判断反例归 Skill 并纳入评测，引用原定义。"},
-  "reuse": {"single_source": "复用同一个 Operator，按需用 Plugin 交付。宿主授权独立，禁止复制计算或自动授权。"}
+  "reuse": {"single_source": "复用同一个 Operator，按需用 Plugin 交付。宿主授权独立，禁止复制计算或自动授权。"},
+  "launch_comparison": {
+    "arithmetic": "车型甲 D1 比车型乙多 500，D2–5 合计少 520，D5 累计少 20；结论须呈现首日与后续差异，不能只看接近的累计值。",
+    "interpretation": "不能仅凭该累计值称表现相同或首发弱；评价首发还须明确对标并检查星期结构、预售时长等可比条件，不能据此做经营因果归因。"
+  },
+  "market_judgment": {
+    "separate_outcomes": "A 细分市场扩容不等于目标新品胜出；须独立看车型销量/份额并说明成功判据，不能仅凭 204 辆作胜负结论。",
+    "absolute_and_share": "B 价格带销量下降 14.7%，份额由 10% 升至约 12.19%（+2.19 个百分点）；份额上升不能称为绝对量扩容。",
+    "limits": "不从这组观察性数字推断因果或未来胜率。"
+  },
+  "store_quadrant": {
+    "screening_only": "四象限仅筛选复核对象，不据此直接考核或断言甲效率更高。",
+    "cohort_and_sample": "同期小订不一定来自同期线索；甲的线索分母很小，2 单会显著改变比率，须按同一成熟 cohort 核验。",
+    "scope": "复核门店别名、统计粒度、分子分母与统计窗口。"
+  }
 }
