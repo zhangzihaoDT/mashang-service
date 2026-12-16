@@ -6,8 +6,8 @@
 输出每家门店的：门店类型 / 近 N 日下发线索 / 近 N 日锁单 / CM3 留存小订 / 小订÷线索 比值。
 
 口径:
-  - 门店类型（运营）: 取「主理在岗统计」(data/production/门店日报_主理_当月.csv) 的 门店类型
-    （车城店/商超店/独立慢闪店/城市空间/短期体验中心）
+  - 门店类型（运营）: 取「主理在岗统计」(data/archive/门店日报_主理_当月.csv) 的 门店类型
+    （车城店/商超店/独立慢闪店/城市空间/短期体验中心；2026-12-16 起该数据退出管理，历史冻结）
   - 门店形态（我们的 schema）: 取该表 门店编码(Dealer Code) 前缀经 store_info_loader
     .get_store_format 派生（如 IMP/IME=快闪/慢闪）；无编码时仅按 store_info 门店全名**精确**匹配，
     仍无则记「未知」（不做子串猜测）
@@ -48,7 +48,8 @@ from data.loaders import store_info_loader as sl  # noqa: E402
 ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
 BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
 LEADS_CSV = REPO_ROOT / "data/production" / "store_daily_leads.csv"
-ZHULI_ZAIGANG_CSV = REPO_ROOT / "data/production" / "门店日报_主理_当月.csv"
+ZHULI_ZAIGANG_CSV = REPO_ROOT / "data" / "archive" / "门店日报_主理_当月.csv"
+ZHULI_DATA_STATUS = "历史冻结（2026-12-16 退出管理；不代表最新状态）"
 
 COLUMNS = ["门店", "门店类型", "门店形态", "关联门店", "近7日下发线索", "近7日锁单", "CM3小订", "小订/线索"]
 UNKNOWN_TYPE = "未知"
@@ -305,7 +306,7 @@ def render_terminal(df: pd.DataFrame, meta: dict, limit: int, out_path: Path | N
              f"  门店经营状况观察（{len(df)} 家；线索窗口近 {meta['window_days']} 日，截至 {meta['as_of'].date()}）",
              "",
              "[Scope]",
-             f"  数据源: {LEADS_CSV}（线索）; {ORDER_PARQUET}（{meta['presale_gen']} 小订）; {ZHULI_ZAIGANG_CSV}（门店类型）",
+             f"  数据源: {LEADS_CSV}（线索）; {ORDER_PARQUET}（{meta['presale_gen']} 小订）; {ZHULI_ZAIGANG_CSV}（门店类型；历史冻结 2026-12-16 退出管理，不代表最新状态）",
              f"  口径: 近N日下发线索=窗口求和; CM3小订=预售开放({meta['presale_open']})起未退意向金累计; 小订/线索=CM3小订÷近N日线索",
              "",
              "[Result]"]
@@ -331,7 +332,9 @@ def main(argv: list[str] | None = None) -> int:
         df[COLUMNS].to_csv(csv_path, index=False, encoding="utf-8-sig")
 
     scope = {
-        "data_source": f"{LEADS_CSV}; {ORDER_PARQUET}",
+        "data_source": f"{LEADS_CSV}; {ORDER_PARQUET}; {ZHULI_ZAIGANG_CSV}（门店类型；{ZHULI_DATA_STATUS}）",
+        "zhuli_source": str(ZHULI_ZAIGANG_CSV),
+        "zhuli_data_status": ZHULI_DATA_STATUS,
         "filters": {"window_days": args.window_days, "as_of": str(meta["as_of"].date()), "presale_gen": meta["presale_gen"]},
         "metric_definition": ("门店类型=主理在岗统计门店类型; 门店形态=主理在岗统计门店编码前缀(store_format)"
                               "(缺省回落 store_info); 近N日下发线索=SUM(下发线索数); 近N日锁单=COUNTD(order_number) lock窗口; "

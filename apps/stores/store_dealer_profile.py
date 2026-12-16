@@ -15,8 +15,8 @@
   - 门店数 = 按 Dealer Name Fc 去重（同门店名可有多个职能 Dealer Code）
   - 在营 = Store Create Status Desc ∈ --status（默认『开业』；可传『开业,暂停』放宽）
   - 城市分布 = 该主体在营门店按 City Name 去重计数
-  - 近期主理 = 主理名册（data/production/主理信息表.csv，由 data/updater/store_daily_zhuli_to_csv.py
-    更新）中该店在职主理域账号数；无独立主理的门店（如 popup 城市展厅）回落同主体同城市车城店
+  - 近期主理 = 主理名册（data/archive/主理信息表.csv；2026-12-16 起退出管理，历史冻结）中该店
+    在职主理域账号数；无独立主理的门店（如 popup 城市展厅）回落同主体同城市车城店
   - 锁单/留存小订 = order_data.parquet；锁单窗口 = 截至 --as-of（默认订单最大锁单日）的近
     --window-days 日；留存小订 = series_group=CM3 且意向金时间 ∈ [预售开放, 截止) 且未退意向金；
     无独立订单口径的门店回落关联车城店
@@ -60,10 +60,11 @@ DEFAULT_IN_OPERATION = "开业"
 UNMATCHED = "未匹配"
 NO_OWN_ZHULI = "无独立主理"
 
-# 主理数据（Tableau 导出；data/updater/store_daily_zhuli_to_csv.py）
-#   主理信息表 = 主理名册（权威主理数量）；门店日报_主理_当月 = 主理在岗统计（门店类型）
-ZHULI_ROSTER_CSV = REPO_ROOT / "data/production" / "主理信息表.csv"
-ZHULI_ZAIGANG_CSV = REPO_ROOT / "data/production" / "门店日报_主理_当月.csv"
+# 主理数据（2026-12-16 退出管理；历史冻结，不再刷新）
+#   主理信息表 = 主理名册（历史冻结）；门店日报_主理_当月 = 主理在岗统计（门店类型，历史冻结）
+ZHULI_ROSTER_CSV = REPO_ROOT / "data" / "archive" / "主理信息表.csv"
+ZHULI_ZAIGANG_CSV = REPO_ROOT / "data" / "archive" / "门店日报_主理_当月.csv"
+ZHULI_DATA_STATUS = "历史冻结（2026-12-16 退出管理；不代表最新状态）"
 
 # 订单数据（近 N 日锁单 / CM3 预售留存小订）
 ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
@@ -350,7 +351,7 @@ def build_rows(stores: list[str], net: dict[str, dict], zhuli=None, om: dict | N
         info = sl.resolve_dealer_info(store)
         if zhuli_missing:
             z = {"own": False, "count": None, "store_kind": "", "parent_store": None, "parent_count": None}
-            qty, note = "数据缺失", "未找到主理数据集（请运行 data/updater/store_daily_zhuli_to_csv.py）"
+            qty, note = "数据缺失", "未找到主理历史冻结数据集（主理数据已退出管理，不再刷新）"
         else:
             z = resolve_zhuli(store, info, zhuli)
             qty, note = _zhuli_cells(z)
@@ -411,7 +412,7 @@ def render_terminal(rows: list[dict], statuses: list[str], zhuli_loaded: bool,
     lines.append("")
     lines.append("[Scope]")
     lines.append(f"  数据源: {sl.get_store_info_csv_path()}")
-    lines.append(f"          {ZHULI_ROSTER_CSV}（主理名册，{'有' if zhuli_loaded else '缺失'}）")
+    lines.append(f"          {ZHULI_ROSTER_CSV}（主理名册，{'有' if zhuli_loaded else '缺失'}；{ZHULI_DATA_STATUS}）")
     lines.append(f"          {ORDER_PARQUET}（订单，{'有' if om else '缺失'}）")
     lines.append(f"          {LEADS_CSV}（下发线索，{'有' if lm else '缺失'}）")
     lines.append("  口径: 经销商主体=Bloc Name; 门店数按 Dealer Name Fc 去重; 在营状态=" + "/".join(statuses))
@@ -432,7 +433,7 @@ def render_terminal(rows: list[dict], statuses: list[str], zhuli_loaded: bool,
             str(r["城市分布"]),
         ]))
     lines.append("")
-    lines.append("[主理]")
+    lines.append("[主理]（历史冻结，仅历史参考）")
     lines.append("\t".join(ZHULI_COLUMNS))
     for r in rows:
         lines.append("\t".join([str(r["门店"]), str(r["近期主理数量"]), str(r["主理归属说明"])]))
@@ -544,6 +545,7 @@ def main(argv: list[str] | None = None) -> int:
     scope = {
         "data_source": str(sl.get_store_info_csv_path()),
         "zhuli_source": str(ZHULI_ROSTER_CSV),
+        "zhuli_data_status": ZHULI_DATA_STATUS,
         "order_source": str(ORDER_PARQUET),
         "leads_source": str(LEADS_CSV),
         "filters": {"stores": stores, "in_operation_status": statuses,

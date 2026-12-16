@@ -551,7 +551,9 @@ order_phone_map.lead_phone_md5 → lock_attribution_data.lc_user_phone_md5
 
 ## 3. 微信群聊消息 (wechat_sync)
 
-由外部工具 `获取微信群聊记录` 定期同步生成，每个群聊一个独立 Parquet 文件。`dataset` 参数为群聊名称（即文件名不含 `.parquet` 的部分）。
+> 状态：2026-12-16 退出管理，历史归档；不再维护同步。历史文件位于 `data/archive/wechat/`；以下保留历史字段说明。
+
+历史上由外部工具 `获取微信群聊记录` 同步生成，每个群聊一个独立 Parquet 文件。`dataset` 参数为群聊名称（即文件名不含 `.parquet` 的部分）。
 
 ### 3.1 可用字段
 

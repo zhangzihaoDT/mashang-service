@@ -33,15 +33,6 @@ Canonical 入口：`apps/stores/store_information_card.py`。
 
 `<门店全名>_门店信息手卡.png`、`store_information_card.json`、`national_store_population.csv`，默认落在 `workspace/outputs/reports/store_information_cards/`。
 
-## 主理名册来源与清洗
+## 主理名册（已退出管理）
 
-`data/production/主理信息表-全.csv` 保留原始全量名册；通过以下入口生成手卡消费的规范在职表 `data/production/主理信息表.csv`：
-
-```bash
-.venv/bin/python data/updater/store_daily_zhuli_to_csv.py --roster-input data/production/主理信息表-全.csv --dry-run
-.venv/bin/python data/updater/store_daily_zhuli_to_csv.py --roster-input data/production/主理信息表-全.csv
-```
-
-规则：删除 `Unnamed: 20`，筛选 `在职状态=在职`，再按 `域账号` 去重（重复保留输入首条），最后原子写入UTF-8规范名册；缺列、在职空账号、在职人数异常过少时拒绝覆盖。计数使用域账号，不以姓名去重；同名不同账号各计一人。原全表不修改。
-
-已有 `store_daily_zhuli_to_csv.py --with-roster` 的 Tableau 导出也执行相同清洗。手卡显示规范名册文件更新时间。门店类型仍来自独立的主理在岗统计快照，其日期不随名册导入而刷新。
+主理名册与主理在岗统计已于 2026-12-16 退出管理，`store_daily_zhuli_to_csv.py` 已移除；`data/archive/主理信息表-全.csv`、`data/archive/主理信息表.csv`、`data/archive/门店日报_主理_当月.csv` 已迁入归档，不再刷新。门店经营应用仍可读取这些冻结文件，但不得表述为最新状态。历史清洗规则（删除 `Unnamed: 20`、筛选在职、按域账号去重）仅用于追溯，不再是当前维护入口。详见[数据供给与生命周期治理](../../architecture/data-governance.md)。

@@ -30,9 +30,10 @@ except ImportError:
     pyreadstat = None
 
 SERVICE_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_PDF = SERVICE_ROOT / "data/production" / "research" / "nev_apeal" / "2024年中国新能源汽车产品魅力指数研究 (NEV-APEAL)_问卷.pdf"
-DEFAULT_SAV = SERVICE_ROOT / "data/production" / "research" / "nev_apeal" / "24 NEV-APEAL数据片段.sav"
+DEFAULT_PDF = SERVICE_ROOT / "data/archive" / "research" / "nev_apeal" / "2024年中国新能源汽车产品魅力指数研究 (NEV-APEAL)_问卷.pdf"
+DEFAULT_SAV = SERVICE_ROOT / "data/archive" / "research" / "nev_apeal" / "24 NEV-APEAL数据片段.sav"
 DEFAULT_OUTPUT = SERVICE_ROOT / "outputs" / "reports" / "nev_apeal_questionnaire_map.md"
+DATA_STATUS = "NEV-APEAL 数据已于 2026-12-16 退出管理；本输出基于历史冻结数据，不代表当前状态。"
 
 # 题型关键词（中英文混合，用于从题干尾部识别）
 SINGLE_MARKERS = ["单选"]
@@ -166,8 +167,9 @@ def render_md(questions: List[Dict[str, Any]], sav: Dict[str, Any],
         stats[match_qid(q["qid"], cols)] += 1
 
     lines = ["# NEV-APEAL 2024 问卷结构与 SAV 变量映射", ""]
+    lines.append(f"> 数据状态：{DATA_STATUS}")
     lines.append(f"> 问卷：2024 年中国新能源汽车产品魅力指数研究 (NEV-APEAL)_问卷.pdf")
-    lines.append(f"> SAV：data/production/research/nev_apeal/24 NEV-APEAL数据片段.sav（{len(cols)} 个变量）")
+    lines.append(f"> SAV：data/archive/research/nev_apeal/24 NEV-APEAL数据片段.sav（{len(cols)} 个变量）")
     lines.append(f"> 问卷题数：{total} | 完全匹配 {stats['exact']} | 部分匹配 {stats['partial']} | SAV 中缺失 {stats['missing']}")
     lines.append("")
 
@@ -218,6 +220,7 @@ def main() -> None:
     sav = load_sav_vars(args.sav)
     qid2cols = {q["qid"]: get_matched_cols(q["qid"], sav["columns"]) for q in questions}
 
+    print(f"数据状态: {DATA_STATUS}")
     md = render_md(questions, sav, qid2cols)
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -226,6 +229,7 @@ def main() -> None:
     # JSON 结构数据
     json_out = out.with_suffix(".json")
     payload = {
+        "data_status": DATA_STATUS,
         "questions": questions,
         "qid2cols": qid2cols,
         "n_sav_vars": len(sav["columns"]),

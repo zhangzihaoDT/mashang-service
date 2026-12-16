@@ -98,7 +98,7 @@ def build_steps(args: argparse.Namespace, mobile: bool, scope: str = "full") -> 
     """按 step 组织更新命令；cmd=None 表示跳过。
 
     scope:
-    - full（默认）：全量数据集更新（订单 / 选配 / assign / test_drive / 锁单归因 / 交付-库存 / 门店 / 门店下发线索）。
+    - full（默认）：全量数据集更新（订单 / 选配 / 订单手机号映射 / assign / test_drive / 锁单归因 / 交付-库存 / 门店 / 门店下发线索）。
     - daily：Daily pipeline 最小范围——仅订单数据 + 下发线索（assign）。
     """
     steps: list[dict] = []

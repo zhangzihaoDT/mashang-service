@@ -1,15 +1,14 @@
 # CPCA Weekly Data Capture Dataset Contract
 
+> **状态：2026-12-16 退出管理，历史归档。** FeedCoop 周度早源快照不再维护；`skills/cpca-weekly-data-capture`、OpenCode 发现链接和 Makefile 早源目标已移除。下方记录的是历史方法与历史产物，不再作为当前运行入口。当前官方周度口径使用 `mashang-data/exports/cpca/briefing.v1.json`。
+
 ## 归属与角色
 
-- `cpca-weekly-data-capture` 是 **workspace Skill**（正式注册）。
-- Skill 定义位置：
-  `skills/cpca-weekly-data-capture/SKILL.md`
-- `data/production/market/cpca_weekly/` 是 **service-level runtime dataset asset**。
-- dataset 由 `workspace` 的 `cpca-weekly-data-capture` Skill 管理和更新。
-- 底层脚本：`workspace/research_scripts/cpca_weekly_early_signal.py`
+- `cpca-weekly-data-capture` 曾为 workspace Skill；2026-12-16 起退出管理。
+- `data/archive/market/cpca_weekly/` 保留为历史快照。
+- 底层研究脚本：`workspace/research_scripts/cpca_weekly_early_signal.py` 保留为历史方法，数据输出路径已迁至 `data/archive/market/cpca_weekly/`；不再作为维护入口。
 
-## 运行入口
+## 历史运行入口（已停用）
 
 ```bash
 make cpca-weekly-data-capture WEEK=2026-W26
@@ -45,12 +44,12 @@ make cpca-weekly-data-capture WEEK=2026-W26
 | `final_confirmed` | CADA 发布且数据一致 |
 | `conflict` | CADA 发布但数据不一致 |
 
-## Runtime JSON 提交策略
+## 历史 JSON 归档策略
 
-- `data/production/market/cpca_weekly/*.json` 是运行时产物
-- 默认不提交 Git（`data/production/` 在 `.gitignore` 中）
-- 无需修改 `.gitignore`
-- README 已在 workspace docs 中，不依赖 dataset 目录
+- `data/archive/market/cpca_weekly/*.json` 是已冻结的历史产物
+- `data/archive/` 在 `.gitignore` 中，实际数据不进入 Git
+- 本页是历史方法说明，不再对应活跃运行入口
+- README 与 JSON 均由历史归档保存
 
 ## Quality Gates
 

@@ -59,10 +59,10 @@ def test_unmatched_store():
     assert row["该主体门店数(在营)"] is None
 
 
-ZHULI_ROSTER = _PRJ / "data/production" / "主理信息表.csv"
+ZHULI_ROSTER = _PRJ / "data/archive" / "主理信息表.csv"
 
 
-@pytest.mark.skipif(not ZHULI_ROSTER.exists(), reason="data/production/主理信息表.csv 不存在（需先运行 updater）")
+@pytest.mark.skipif(not ZHULI_ROSTER.exists(), reason="data/archive/主理信息表.csv 不存在")
 def test_zhuli_section_fallback():
     r = _run("遵义吾悦广场城市展厅", "重庆万州万达城市展厅", "--format", "json")
     assert r.returncode == 0, r.stderr[-2000:]

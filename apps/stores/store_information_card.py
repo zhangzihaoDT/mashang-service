@@ -229,15 +229,15 @@ def render_card(path, info, master_row, profile_row, stats, histograms, start, e
     text(64, 1270, f"主体内：线索 {profile_row['线索主体内排名']}  /  锁单 {profile_row['锁单主体内排名']}", 27)
     text(64, 1316, f"锁单车系：{profile_row['车系分布']}", 26, 'muted')
     draw.rounded_rectangle((64, 1383, 1136, 1492), radius=18, fill='white')
-    text(88, 1401, f"主理配置：{profile_row['近期主理数量']} 人", 28)
-    text(88, 1446, f"名册文件快照 {roster_date} · 当前人数需以最新名册为准", 23, 'orange')
+    text(88, 1401, f"主理配置（历史冻结）：{profile_row['近期主理数量']} 人", 28)
+    text(88, 1446, f"历史冻结名册（2026-12-16 退出管理）· 不代表当前人数 · 快照 {roster_date}", 23, 'orange')
     notes = [
         '样本：近30日有订单创建活动，且建店日期不晚于统计截止日。',
         '线索按日求和；用户车锁单按 lock_time 窗口去重订单号。',
         '分位数 =（低于本店的门店数 + 同值门店数 × 0.5）÷ 全部门店数。',
         '同值门店数包含本店。P 值越高，表示该指标在样本中的相对位置越高。',
         '直方图纵轴为门店频数；横轴为每店指标值，保留零值与完整长尾。',
-        '来源：门店主数据、store_daily_leads.csv、order_data.parquet、主理名册。',
+        '来源：门店主数据、store_daily_leads.csv、order_data.parquet、主理名册（历史冻结）。',
         '按原始门店名去重，保留档期别名及总部记录；近7日无记录计 0。',
     ]
     draw.line((64, 1527, 1136, 1527), fill='#DCE5EC', width=2)
@@ -335,6 +335,8 @@ def main(argv=None):
                 render_card(path, info, mr, details, stats, histograms, start, as_of, roster_date)
                 artifacts[name] = str(path.resolve())
         scope = {'data_source': [str(sl.get_store_info_csv_path()), str(LEADS), str(ORDERS)],
+                 'zhuli_source': str(profile.ZHULI_ROSTER_CSV),
+                 'zhuli_data_status': profile.ZHULI_DATA_STATUS,
                  'time_window': {'start': start, 'end': as_of, 'timezone': 'Asia/Shanghai'},
                  'filters': {'stores': names, 'population_operator': 'active_store', 'activity_days': 30, 'order_type': '用户车'},
                  'metric_definition': 'active_store原始门店名名单，近30日有订单创建且建店日不晚于截止日，无记录计0；线索按日求和，锁单订单号去重；分位数=(低于+0.5同值)/N*100'}
@@ -344,7 +346,8 @@ def main(argv=None):
             {'summary': f'{len(cards)} 家门店手卡，全国样本 {len(population)} 家',
              'metrics': {'population_count': len(population)}, 'cards': cards, 'audit': audit}, artifacts,
             {'stores': names, 'as_of': as_of, 'window_days': args.window_days},
-            warnings=['样本原样使用active_store名单，含档期别名和总部记录；近7日无记录计0。'])
+            warnings=['样本原样使用active_store名单，含档期别名和总部记录；近7日无记录计0。',
+                      f'主理名册与在岗统计为{profile.ZHULI_DATA_STATUS}。'])
         (out / 'store_information_card.json').write_text(json.dumps(contract, ensure_ascii=False, indent=2), encoding='utf-8')
         print(json.dumps(contract, ensure_ascii=False, indent=2) if args.format == 'json'
               else f"[Summary]\n{contract['result']['summary']}\n[Output]\n" + '\n'.join(artifacts.values()))

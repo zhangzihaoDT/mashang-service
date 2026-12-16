@@ -117,17 +117,18 @@ make daily-ops                  # data-pipeline + sales-monitor（数据更新 +
 
 ### 数据集清单（update-all 覆盖范围）
 
-清单在 `data/contracts/dataset_registry.py` 维护，`update_all_datasets.py`（刷新/汇总）与 `dataset_validate.py`（校验）同源消费，共 8 个。
+清单在 `data/contracts/dataset_registry.py` 维护，`update_all_datasets.py`（刷新/汇总）与 `dataset_validate.py`（校验）同源消费，共 9 个。
 
 `update_all_datasets.py --scope` 控制实际刷新范围：
 
-- `--scope full`（默认，`make data-refresh` / `make allupdate`）：按 step 1–6 刷新全部 8 个数据集。
+- `--scope full`（默认，`make data-refresh` / `make allupdate`）：按 step 1–6 刷新全部 9 个数据集。
 - `--scope daily`（`make data-refresh-daily`，供 Daily pipeline）：只刷新 step 1（订单数据）与 step 3 的 `assign_data`（下发线索）。
 
 | step | 数据集 | 文件 | 必需 | 数据最新时点口径 | daily 是否刷新 |
 |------|--------|------|------|------------------|----------------|
 | 1 | 订单数据 | `data/production/order_data.parquet` | ✅ | `lock_time` 等业务时间列 | ✅ |
 | 2 | 选配信息 | `data/production/config_attribute.parquet` | ✅ | 无日期列（看文件更新时间） | ❌ |
+| 2 | 订单-手机号映射 | `data/production/order_phone_map.parquet` | | 无日期列 | ❌ |
 | 3 | 下发线索 | `data/production/assign_data.csv` | ✅ | `Assign Time 年/月/日` | ✅ |
 | 3 | 试驾数据 | `data/production/test_drive_data.csv` | | `create_date 年/月/日` | ❌ |
 | 3 | 锁单归因 | `data/production/lock_attribution_data.parquet` | | `lc_order_lock_time_min` | ❌ |
@@ -141,12 +142,15 @@ make daily-ops                  # data-pipeline + sales-monitor（数据更新 +
 |--------|----------|
 | 订单数据 | `data/updater/order_data_to_parquet.py` |
 | 选配信息 | `data/updater/order_config_to_parquet.py` |
+| 订单-手机号映射 | `data/updater/order_phone_map_to_parquet.py` |
 | 下发线索 | `data/updater/assign_data_to_csv.py` |
 | 试驾数据 | `data/updater/test_drive_data_to_csv.py` |
 | 锁单归因 | `data/updater/lock_attribution_data_to_parquet.py` |
 | 交付-库存 | `data/updater/delivery_inventory_to_parquet.py` |
 | 门店主数据 | `data/updater/store_info_to_csv.py` |
 | 每日下发线索（by门店） | `data/updater/store_daily_leads_to_csv.py` |
+
+主理数据等已退出管理；历史文件保留但不再刷新，见[数据供给与生命周期治理](../architecture/data-governance.md)。
 
 > Tableau REST 导出能力统一抽到 `connectors/tableau/tableau_export.py`，各 updater 复用，不再彼此反向依赖。
 

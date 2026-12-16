@@ -92,17 +92,19 @@ python workspace/research_scripts/release_curve_analysis.py --output outputs/rep
 
 ## VOC 分析 (Voice of Customer)
 
+> 数据状态：微信群聊数据已于 2026-12-16 退出管理，历史文件仅作参考；下方命令是历史方法，不再作为活跃数据入口。
+
 ```
 原文 → issue → JTBD → need_theme → 证据
 ```
 
-1. 获取微信群聊/调研原文数据（`data/production/wechat/*.parquet`）
+1. 获取微信群聊/调研原文数据（`data/archive/wechat/*.parquet`）
 2. 提取用户反馈的具体 issue
 3. 归类为 JTBD（Jobs To Be Done）
 4. 聚合为 need_theme
 5. 输出典型原文证据
 
-**数据源**：`data/production/wechat/销售全员群.parquet` 等
+**数据源**：`data/archive/wechat/销售全员群.parquet` 等
 
 **参考脚本**：`apps/market/voc_theme_analysis.py`（当前为骨架，含基本词频统计）
 

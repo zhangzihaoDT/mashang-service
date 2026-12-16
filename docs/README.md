@@ -6,6 +6,12 @@
 
 [外部关系清单](architecture/external-relations.md)（以 `a112c8b` 为基线，记录数据源、外部接口、Agent 宿主、部署渠道、平级项目与外部消费关系）
 
+[数据供给与生命周期治理](architecture/data-governance.md)（供给方责任、活跃资产与 2026-12-16 退出管理范围）
+
+[数据归档索引](architecture/data-archive.md)（历史冻结资产、原路径、归档路径、覆盖时点与消费者）
+
+[物理归档迁移报告](architecture/data-archive-migration-2026-12-16.md)（迁移清单、哈希核验、依赖变更与回滚）
+
 ## 历史规划与基线（仅供追溯）
 
 [Agent-first 架构换代方案 V3](architecture/agent-first-architecture-migration-v3.md) · [P0 执行记录](architecture/migration-v3-p0.md)（基线、门禁与待验项）
@@ -31,7 +37,7 @@
 
 ## 数据获取
 
-[数据获取目录](数据获取/README.md) 汇总 Tableau 上险数据构建、乘联会官方简报出口与周度采集、飞书文档采集、智己官网配置与指导价、懂车帝月销量，以及 Tableau 语义层恢复。乘联会文档也包含官方简报出口读取和市场观察框架。
+[数据获取目录](数据获取/README.md) 汇总 Tableau 上险数据构建、乘联会官方简报出口、飞书文档采集、智己指导价、懂车帝月销量，以及 Tableau 语义层恢复。乘联会文档也包含官方简报出口读取和市场观察框架。
 
 ## 共享规范
 

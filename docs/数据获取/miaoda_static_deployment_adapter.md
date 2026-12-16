@@ -76,7 +76,11 @@ python -m connectors.static_web_publishing.cli deploy --app apps/MIIT_Monitor --
 
 默认身份文件是相邻仓库 `/Users/zihao_/Documents/github/mashang-data/.env`；可用 `--identity-file` 或 `MIAODA_IDENTITY_FILE` 覆盖。支持 `App ID: ...` / `App Secret: ...` 和 `FEISHU_APP_ID=...` / `FEISHU_APP_SECRET=...` 格式。凭证只用于配置 lark-cli 独立 profile，App Secret 通过 stdin 传递，不写入项目源码或命令行参数。
 
-此前身份文件检查时，App Secret 曾意外出现在终端工具结果中。**使用前先在飞书开放平台轮换 App Secret 并更新身份文件。** 完成轮换后可初始化独立配置档：
+此前身份文件检查时，App Secret 曾意外出现在终端工具结果中。**使用前先在飞书开放平台轮换 App Secret 并更新身份文件。**
+
+**2026-12-16 收口检查：用户确认 App Secret 已更换并更新身份文件，发布门禁解除。** 如果 lark-cli 独立 profile 是在轮换前创建的，需要重新执行 `setup-provider --acknowledge-rotated-secret` 以刷新 profile 中保存的凭据。
+
+完成轮换后可初始化独立配置档：
 
 ```sh
 python -m connectors.static_web_publishing.cli \

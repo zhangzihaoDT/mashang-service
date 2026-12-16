@@ -9,7 +9,7 @@ VOC 主题分析 — 微信群聊情感/主题挖掘
     python scripts/voc_theme_analysis.py --format csv --output outputs/tables/
 
 说明: 此脚本为 VOC 分析骨架。当前阶段读取微信群聊数据并输出基础统计。
-      后续可集成 NLP/JTBD 分类模块。
+      微信群聊数据已于 2026-12-16 退出管理，历史文件为冻结数据；输出须按历史口径解读。
 """
 
 import sys
@@ -26,7 +26,8 @@ if str(_WS_ROOT) not in sys.path:
 import pandas as pd
 from datetime import datetime, timedelta
 
-WECHAT_DIR = REPO_ROOT / "data/production" / "wechat"
+WECHAT_DIR = REPO_ROOT / "data" / "archive" / "wechat"
+DATA_STATUS = "历史冻结（2026-12-16 退出管理；不代表当前群聊状态）"
 
 
 def parse_args():
@@ -101,6 +102,7 @@ def main():
     print()
     print("[Scope]")
     print(f"  数据源: {group_file}")
+    print(f"  数据状态: {DATA_STATUS}")
     print(f"  时间窗口: {t_label}")
     print(f"  关键词过滤 (series/model): {args.series or '-'} / {args.model or '-'}")
     print()
@@ -124,6 +126,7 @@ def main():
         if len(keyword_counts) > 0:
             kdf = keyword_counts.reset_index()
             kdf.columns = ["keyword", "count"]
+            kdf["data_status"] = DATA_STATUS
             fname = f"{t_label}_voc_keywords_{args.group}.csv"
             kdf.to_csv(out_dir / fname, index=False)
             print()
@@ -137,7 +140,7 @@ def main():
     if args.format == "json":
         result = {
             "summary": {"group": args.group, "message_count": total_msgs, "time_window": t_label},
-            "scope": {"data_source": str(group_file)},
+            "scope": {"data_source": str(group_file), "data_status": DATA_STATUS},
             "result": [{"keyword": k, "count": int(v)} for k, v in keyword_counts.items()] if len(keyword_counts) > 0 else [],
         }
         if args.output:

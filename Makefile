@@ -12,7 +12,6 @@ PYTHON ?= .venv/bin/python
 	update-regional-registration-dataset match-regional-registration \
 	watchlist-brand-monthly-report watchlist-brand-trend watchlist-brand-driver \
 	render-official-doc render-official-doc-smoke \
-	cpca-weekly-early-signal cpca-weekly-early-signal-html cpca-weekly-early-signal-json cpca-weekly-data-capture \
 	tesla-report tesla-report-json \
 	app-check app-deploy \
 	help
@@ -437,19 +436,6 @@ render-official-doc:
 # 正式材料排版渲染 Smoke Test
 render-official-doc-smoke:
 	$(PYTHON) support/documents/smoke_test_official_document_render.py
-
-# === CPCA Weekly Early Signal ===
-cpca-weekly-early-signal:  ## 乘联分会周度数据早源监控（终端输出）WEEK=目标数据周（默认自动计算最近周日所在周）
-	$(PYTHON) workspace/research_scripts/cpca_weekly_early_signal.py $(if $(WEEK),--week $(WEEK)) --format terminal
-
-cpca-weekly-early-signal-html:  ## 乘联分会周度数据早源监控（HTML 报告）WEEK=目标数据周（默认自动计算）
-	$(PYTHON) workspace/research_scripts/cpca_weekly_early_signal.py $(if $(WEEK),--week $(WEEK)) --format html
-
-cpca-weekly-early-signal-json:  ## 乘联分会周度数据早源监控（JSON 输出）WEEK=目标数据周（默认自动计算）
-	$(PYTHON) workspace/research_scripts/cpca_weekly_early_signal.py $(if $(WEEK),--week $(WEEK)) --format json
-
-cpca-weekly-data-capture:  ## 捕捉乘联分会周度早源数据并生成 fact_result JSON（WEEK=目标数据周，默认自动计算）
-	$(PYTHON) workspace/research_scripts/cpca_weekly_early_signal.py $(if $(WEEK),--week $(WEEK)) --format html --capture-json --write-fact-result
 
 # === Tesla 月度批发/零售/出口 ===
 tesla-report:  ## Tesla 月度批发/零售/出口报告（HTML，SOURCE_URL=最新月份数据来源）

@@ -4,6 +4,7 @@
 .env.*
 
 /data/production/
+/data/archive/
 /data/updater/*
 !/data/updater/README.md
 !/data/updater/*.py

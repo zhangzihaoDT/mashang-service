@@ -11,7 +11,6 @@
 - data/updater/lock_attribution_data_to_parquet.py
 - data/updater/store_info_to_csv.py
 - data/updater/store_daily_leads_to_csv.py
-- data/updater/store_daily_zhuli_to_csv.py
 
 Tableau PAT 从仓库根目录 .env 读取:
 - TABLEAU_TOKEN_NAME="..."

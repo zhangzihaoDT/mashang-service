@@ -6,11 +6,10 @@
 
 - **乘联会官方口径**：批发（厂家批发）、国内零售、出口（含出口占比）。
 - **本地数据落点**：
-  - `data/production/market/cpca/` — CPCA 数据资产根目录。
-  - `data/production/market/cpca/AKShare/` — AKShare 拉取脚本（`fetch_cpca_data.py`、`calc_nev_penetration.py`）及其生成的 CSV。
   - `data/production/market/cpca/tesla_monthly_wholesale_retail_export.csv` — **Tesla** 月度批发/零售/出口明细（手动整理数据）。数据来源：乘联会《全国乘用车市场分析》月报，2026-07 拆分值来自 2026-08-11 发布（https://www.cada.cn/Trends/info_91_10550.html），2026-08 拆分值来自 2026-09-09 发布（https://www.cada.cn/Trends/info_91_10566.html）。
-  - `data/production/market/cpca_weekly/` — 周度数据捕捉 JSON（`cpca_weekly_data_capture.json`、`cpca_weekly_fact_result.json`）。
-  - `workspace/research_scripts/cpca_weekly_early_signal.py` — 周度数据早源监控脚本。
+  - `data/archive/market/cpca_weekly/`、`workspace/research_scripts/cpca_weekly_early_signal.py` — FeedCoop 周度早源历史快照与研究脚本，已于 2026-12-16 退出管理，不再维护。
+
+月度乘用车零售、新能源零售简报以 `mashang-data/exports/cpca/briefing.v1.json` 为权威消费出口；已退役旧的 AKShare 本地月度 CSV、采集脚本与 FeedCoop 早源链路，勿再依赖旧目录。
 
 ## 官方简报出口（平台契约）
 
@@ -39,7 +38,7 @@ week = get_cpca_briefing_section(edition, "week")
 print(week["metrics"]["passenger_retail"]["value"])
 ```
 
-契约字段与版本策略见 `mashang-data/docs/cpca-briefing.md`。出口只含乘用车零售和新能源零售；批发、渗透率、生产仍在 CPCA 审计 JSON 中。非首周 `week` 是累计反推值，`estimated=True`；早源捕捉 JSON 仍用于时效监控，不替代官方出口。
+契约字段与版本策略见 `mashang-data/docs/cpca-briefing.md`。出口只含乘用车零售和新能源零售；批发、渗透率、生产仍在 CPCA 审计 JSON 中。非首周 `week` 是累计反推值，`estimated=True`；FeedCoop 早源历史快照已退出管理，不再用于时效监控，统一使用官方出口。
 
 出口文件不存在时，在 `mashang-data` 根目录运行：
 
@@ -89,4 +88,4 @@ make export-cpca-briefing
 1. **先分内销/外销再看总量**：出口占比超过 30% 的月份，总量增长可能主要由出口驱动，不代表国内终端走强。反之如 2026-08，出口占比回落至 41.9%（出口环比 -45.5%），国内零售 50,047 辆、环比 +83.7%（低基数反弹），结构阶段性向内销回摆，但同比仍 -12.4%。
 2. **批零剪刀差预警**：批发持续高于零售说明渠道在累库，反之在去库。
 3. **Tesla 动作先行**：观察 Tesla 交付/价格变化后，再回看自主品牌同价位带车型的批发零售响应。
-4. **周度早源优先**：周度数据比月度官方数据更早可得，适合做提前信号，见 `cpca_weekly_early_signal.py`。
+4. **周度数据优先看官方出口**：乘联会周度数据使用 `mashang-data` 的 `briefing.v1.json`；FeedCoop 早源历史快照已退出管理。

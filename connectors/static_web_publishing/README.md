@@ -54,6 +54,8 @@ Repository candidates under `apps/` can declare a small `deploy.json` next to th
 
 Provider-specific authentication remains inside the adapter. The default identity file is the sibling `mashang-data/.env`, overridable with `--identity-file` or `MIAODA_IDENTITY_FILE`. App Secret is sent to `lark-cli profile add` through stdin. Rotate that secret before using the setup command because a prior inspection accidentally exposed it in tool output.
 
+**Publication gate (2026-12-16): the user confirmed the App Secret was rotated and the identity file updated; the gate is lifted. If the lark-cli profile predates the rotation, re-run `setup-provider --acknowledge-rotated-secret` to refresh the stored credential.**
+
 ## Side effects and publication gate
 
 - `check`: local read-only validation.

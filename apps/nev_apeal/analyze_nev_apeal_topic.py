@@ -24,9 +24,10 @@ except ImportError as exc:  # pragma: no cover - dependency check for CLI users
     raise SystemExit("缺少 scipy，请先安装项目依赖") from exc
 
 SERVICE_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_INPUT = SERVICE_ROOT / "data/production" / "research" / "nev_apeal" / "24 NEV-APEAL数据片段.sav"
+DEFAULT_INPUT = SERVICE_ROOT / "data/archive" / "research" / "nev_apeal" / "24 NEV-APEAL数据片段.sav"
 DEFAULT_OUTPUT = SERVICE_ROOT / "outputs" / "reports" / "nev_apeal_signal_topic_report.html"
 DEFAULT_MARKDOWN_OUTPUT = SERVICE_ROOT / "outputs" / "reports" / "nev_apeal_signal_topic_report.md"
+DATA_STATUS = "NEV-APEAL 数据已于 2026-12-16 退出管理；本报告基于历史冻结数据，不代表当前状态。"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import explore_sav as explorer  # noqa: E402
@@ -195,7 +196,7 @@ def render_html(df: pd.DataFrame, meta: Any, vardict: pd.DataFrame, qc: dict[str
 .table-wrap{{overflow-x:auto}} table{{width:100%;border-collapse:collapse;font-size:13px}} th{{text-align:left;background:#F6F8FA;color:var(--deep);padding:9px 10px;border-bottom:2px solid var(--blue);white-space:nowrap}} td{{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}} tr:nth-child(even){{background:#FAFAFA}} .bar{{height:8px;background:var(--light);border-radius:8px;overflow:hidden;margin-top:4px}} .bar i{{display:block;height:100%;background:var(--blue);border-radius:8px}} .columns{{display:grid;grid-template-columns:1fr 1fr;gap:18px}} ul{{padding-left:21px}} footer{{text-align:center;color:var(--muted);font-size:12px;padding:15px}}
 @media(max-width:720px){{.grid{{grid-template-columns:repeat(2,1fr)}}.columns{{grid-template-columns:1fr}}header{{padding:25px 22px}}h1{{font-size:23px}}.card{{padding:19px}}}}
 </style></head><body><div class="wrap">
-<header><h1>NEV-APEAL 2024 · Signal to Topic 研究报告</h1><div class="sub">从数据事实出发，验证“购买任务是否对应不同的产品魅力期待”</div><div class="meta"><span>数据源：<b>24 NEV-APEAL数据片段.sav</b></span><span>样本：<b>{len(df):,}</b></span><span>变量：<b>{len(df.columns)}</b></span><span>权重：<b>APEAL_WT</b></span></div></header>
+<header><h1>NEV-APEAL 2024 · Signal to Topic 研究报告</h1><div class="sub">从数据事实出发，验证“购买任务是否对应不同的产品魅力期待”</div><div class="meta"><span>数据源：<b>24 NEV-APEAL数据片段.sav</b></span><span>样本：<b>{len(df):,}</b></span><span>变量：<b>{len(df.columns)}</b></span><span>权重：<b>APEAL_WT</b></span><span>数据状态：<b>历史冻结（2026-12-16 退出管理）</b></span></div></header>
 <div class="grid"><div class="kpi"><div class="v">{overall:.1f}</div><div class="l">总体 APEAL 加权均值</div></div><div class="kpi"><div class="v">{highest['label']}</div><div class="l">最高购买任务 · {highest['APEAL_Index']:.1f}</div></div><div class="kpi"><div class="v">{delta:+.1f}</div><div class="l">最高与最低任务差异</div></div><div class="kpi"><div class="v">{topic['anova_p']:.2g}</div><div class="l">购买任务 ANOVA p 值</div></div></div>
 <section class="card topic"><h2>Executive Topic</h2><p class="fact">增购用户的总体产品魅力评价最高，但这一优势并非简单的能源类型差异；购买任务本身可能是理解用户期待与产品体验差异的关键切片。</p><p>在当前横截面样本中，增购用户 APEAL 为 <b>{highest['APEAL_Index']:.1f}</b>，比换购用户高 {topic['main_rows'][1]['APEAL_Index']-topic['main_rows'][0]['APEAL_Index']:+.1f} 分，比首购用户高 {topic['main_rows'][1]['APEAL_Index']-topic['main_rows'][2]['APEAL_Index']:+.1f} 分。该结果是关联性证据，不代表购买任务导致满意度变化。</p><div class="callout"><b>研究状态：REFINED</b>。原始假设“购买任务决定整体满意度”过强；更稳妥的表述是“购买任务与用户感知的产品魅力结构存在稳定差异，增购用户整体评价更高”。</div></section>
 <section class="card"><h2>1 · Measurement & Data Contract</h2><div class="columns"><div><p><b>数据范围</b></p><ul><li>SPSS SAV，{len(df):,} 行 × {len(df.columns)} 列。</li><li>读取方式：pyreadstat，保留值标签；评分题中的 N/A 按缺失处理。</li><li>所有指数比较使用 APEAL_WT 加权；样本量 N 为未加权有效记录数。</li><li>题型识别：{type_summary}。</li></ul></div><div><p><b>QC 结果</b></p><ul><li>高缺失变量（&gt;20%）：{len(qc['checks'][0]['items'])} 个。</li><li>单值变量/标签异常等警告：{qc['n_warnings']} 条。</li><li>问卷映射：使用既有 `nev_apeal_questionnaire_map.json` 作为 Measurement Contract 参考。</li></ul><div class="warning">数据片段是横截面样本，不能支持“增长、下降、趋势、市场份额变化”等跨年结论。</div></div></div></section>
@@ -204,7 +205,7 @@ def render_html(df: pd.DataFrame, meta: Any, vardict: pd.DataFrame, qc: dict[str
 <section class="card"><h2>4 · Statistical Validation & Robustness</h2><p>三组总体差异：Welch/ANOVA F = {topic['anova_f']:.2f}，p = {topic['anova_p']:.3g}。两两检验如下，作为方向性验证；未对全量扫描结果做多重比较校正，因此不把单个 p 值当作最终证明。</p>{pair_table}<h3 style="margin-top:20px">按能源类型分层</h3>{energy_table}<p class="note">如果购买任务差异只由 BEV/PHEV 构成，分层后应消失。当前 BEV 与 PHEV 内部仍可观察到相同排序方向，支持“购买任务是有价值的解释切片”，但仍需控制价格、品牌与车型结构。</p></section>
 <section class="card"><h2>5 · Insight、边界与产品问题</h2><div class="columns"><div><h3>Fact · 数据直接支持</h3><ul><li>增购组总体 APEAL 加权均值最高。</li><li>差异同时出现在多个体验子指数，而非单一题目。</li><li>在 BEV/PHEV 分层后，增购组仍保持较高方向。</li></ul></div><div><h3>Inference · 待验证解释</h3><ul><li>增购用户可能具备更成熟的新能源使用经验或更明确的产品筛选标准。</li><li>他们对产品的评价可能同时受到价格、品牌与配置结构影响。</li><li>当前数据不能区分“用户类型效应”与“车型/品牌组合效应”。</li></ul></div></div><div class="callout"><b>下一步业务问题：</b>在控制价格带、品牌阵营和车型后，增购用户仍然更重视哪些可感知体验？产品应优先优化“基本满意度”，还是为已有车辆的用户提供可感知的升级价值？</div></section>
 <section class="card"><h2>6 · Other Signals / 后续候选</h2><ul><li>城市层级与 APEAL 子指数存在差异，可研究不同城市用户的体验基准。</li><li>BEV/PHEV 在补能续航与动力性能上方向不同，适合做能源类型 Topic。</li><li>配置有/无扫描出现较大效应量，但强烈可能混合了价格、品牌和车型结构，必须先做分层或回归验证。</li><li>品牌阵营与价位段结构可用于样本画像，不可当作市场份额。</li></ul></section>
-<section class="card"><h2>方法与可追溯性</h2><p class="note">脚本：<code>apps/nev_apeal/analyze_nev_apeal_topic.py</code>；框架：<code>docs/archive/research/sav_exploratory_analysis_v2.md</code>；输入：<code>data/production/research/nev_apeal/24 NEV-APEAL数据片段.sav</code>；输出：本报告。主 Topic 使用 YPV_01 × APEAL_Index，Welch ANOVA/两两 Welch t-test，效应量为 Cohen's d。所有结论均限于当前数据片段与横截面口径。</p></section>
+<section class="card"><h2>方法与可追溯性</h2><p class="note">脚本：<code>apps/nev_apeal/analyze_nev_apeal_topic.py</code>；框架：<code>docs/archive/research/sav_exploratory_analysis_v2.md</code>；输入：<code>data/archive/research/nev_apeal/24 NEV-APEAL数据片段.sav</code>；输出：本报告。主 Topic 使用 YPV_01 × APEAL_Index，Welch ANOVA/两两 Welch t-test，效应量为 Cohen's d。所有结论均限于当前数据片段与横截面口径。</p></section>
 <footer>Raccoon Research · 用数据、AI 和一点点常识，研究复杂世界。</footer></div></body></html>"""
 
 
@@ -215,13 +216,14 @@ def render_markdown(df: pd.DataFrame, vardict: pd.DataFrame, qc: dict[str, Any],
     type_summary = "；".join(f"{k} {v}" for k, v in vardict["type"].value_counts().to_dict().items())
     lines = [
         "# NEV-APEAL 2024 · Signal to Topic 研究报告", "",
+        f"> 数据状态：{DATA_STATUS}", "",
         "> 从数据事实出发，验证“购买任务是否对应不同的产品魅力期待”。", "",
         "## Executive Topic", "",
         "增购用户的总体产品魅力评价最高，但这一优势并非简单的能源类型差异；购买任务本身可能是理解用户期待与产品体验差异的关键切片。", "",
         f"在当前横截面样本中，增购用户 APEAL 为 **{highest['APEAL_Index']:.1f}**，比最低组（{lowest['label']}）高 **{highest['APEAL_Index'] - lowest['APEAL_Index']:+.1f}** 分。总体 APEAL 加权均值为 **{overall:.1f}**。该结果是关联性证据，不代表购买任务导致满意度变化。", "",
         "> **研究状态：REFINED。** 原始假设“购买任务决定整体满意度”过强；更稳妥的表述是“购买任务与用户感知的产品魅力结构存在稳定差异，增购用户整体评价更高”。", "",
         "## 1. Measurement & Data Contract", "",
-        f"- 数据源：`data/production/research/nev_apeal/24 NEV-APEAL数据片段.sav`；样本：{len(df):,} 行 × {len(df.columns)} 列。",
+        f"- 数据源：`data/archive/research/nev_apeal/24 NEV-APEAL数据片段.sav`；样本：{len(df):,} 行 × {len(df.columns)} 列。",
         "- 权重：`APEAL_WT`；指数均值使用加权均值，样本量 N 为未加权有效记录数。",
         f"- 题型识别：{type_summary}。",
         f"- QC：高缺失变量（>20%）{len(qc['checks'][0]['items'])} 个；警告 {qc['n_warnings']} 条。",
@@ -247,6 +249,7 @@ def main() -> None:
     parser.add_argument("--markdown-output", default=str(DEFAULT_MARKDOWN_OUTPUT), help="Markdown 输出路径")
     args = parser.parse_args()
 
+    print(f"数据状态: {DATA_STATUS}")
     df, meta = explorer.load_sav(args.input)
     multi = explorer.detect_multi_groups(df, meta)
     rating_cols = [c for c in df.columns if explorer.infer_var_type(c, meta.variable_value_labels.get(c)) == "rating"]

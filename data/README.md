@@ -1,14 +1,36 @@
 # 数据资产索引
 
-[数据登记](contracts/dataset_registry.py) 维护读取契约。本地文件位于 production/，不提交到 Git。数据资产按正式业务表、原始与增量输入、市场数据、专题样本、历史归档和群聊数据分类。文件位置、更新方式和校验见 [数据集获取与更新操作手册](../docs/数据获取/dataset_operations.md)。更新程序见 [updater 索引](updater/README.md)。
+[数据登记](contracts/dataset_registry.py) 维护读取契约。管理归属、生命周期和退出项以 [数据供给与生命周期治理](../docs/architecture/data-governance.md) 为准；历史归档索引见 [数据归档](../docs/architecture/data-archive.md)，逐文件迁移清单与哈希见 [data-archive-manifest.json](../docs/architecture/data-archive-manifest.json)。
+
+## 目录边界
+
+| 路径 | 定位 | 发现边界 |
+|---|---|---|
+| `data/production/` | 活跃生产数据及必要的生产支持资料 | 按登记路径读取，是默认发现范围 |
+| `data/production/TP&MIX-ways/staging/` | 上险数据的内部事务、回滚和备份文件 | 内部事务资料，不属于普通业务发现范围 |
+| `data/archive/` | 已退出活跃管理的历史冻结数据及其支持文件 | 历史归档，不属于默认发现范围，不得用于当前业务判断 |
+| `data/contracts/`、`data/loaders/`、`data/builders/`、`data/updater/` | 契约、读取、构建和更新代码 | 不是业务数据目录 |
+
+`data/production/` 和 `data/archive/` 下的实际数据均不进入 Git。
+
+## 活跃数据（production/）
 
 | 相对 production/ 的路径 | 内容 |
 |---|---|
-| `tableau-hs/` | 订单、选配、归因和库存的原始或增量 CSV，ATP 价格导出位于 `orders/price_data_view.csv` |
-| `market/` | 盖世汽车和乘联会数据 |
-| `research/` | A3 流转、人群研究和 NEV-APEAL 样本 |
-| `TP&MIX-ways/` | 独立上险数据包 |
+| `tableau-hs/` | 订单、选配、归因和库存的活跃原始/增量 CSV；ATP 价格导出位于 `orders/price_data_view.csv` |
+| `market/cpca/` | Tesla 月报（本项目负责的外部数据源） |
+| `TP&MIX-ways/` | 独立上险数据包：raw、parquet、registry、quality；`staging/` 为内部事务层 |
 | `regional_registration/` | [区域上险量](../docs/数据获取/regional_registration.md)月度原始快照及与 TIPMIX 的匹配明细 |
-| `archive/official_config/` | LS8、LS9 官网配置原始文件归档 |
-| `wechat/` | 群聊历史数据 |
 | 根目录 CSV / Parquet | 共享业务消费入口及门店运营产物 |
+
+## 历史归档（archive/）
+
+2026-12-16 已将 73 个历史冻结数据文件和 5 个支持文件迁入 `data/archive/`，不再位于 `data/production/`。归档资产包括主理数据、微信群聊、人群画像（audience）、A3、NEV-APEAL、FeedCoop 周度早源、Gasgoo、官网配置及旧交付 raw。
+
+归档目录只读冻结，不参与默认发现、生产更新、Jobs 或生产校验。资产级路径、冻结日期、实际数据覆盖时点和仍存在的消费者见 [数据归档索引](../docs/architecture/data-archive.md)；逐文件哈希见 [data-archive-manifest.json](../docs/architecture/data-archive-manifest.json)。
+
+## 其他边界
+
+- `original` 中的 `store_info.csv` 是门店活跃依赖、SAIC 集团订单日报是活跃外部数据源、`order_data_2023/2024/2025/2026_0428.csv` 是 Tableau-HS 订单域的历史重建输入，均不在 `data/archive/`。
+- `store_region_business_definition_data.csv` 已从数据登记改为知识资料，见 [智己大区分布](../knowledge/entities/store_region_business_definition.md)。
+- CPCA Weekly、MIIT 数据由 `mashang-data` 负责，Service 只消费其出口，不复制到本项目 `data/`。

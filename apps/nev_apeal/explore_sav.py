@@ -51,9 +51,10 @@ except ImportError:
     stats = None
 
 SERVICE_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_INPUT = SERVICE_ROOT / "data/production" / "research" / "nev_apeal" / "24 NEV-APEAL数据片段.sav"
+DEFAULT_INPUT = SERVICE_ROOT / "data/archive" / "research" / "nev_apeal" / "24 NEV-APEAL数据片段.sav"
 DEFAULT_OUTPUT = SERVICE_ROOT / "outputs" / "sav_apeal"
 WEIGHT_COL = "APEAL_WT"
+DATA_STATUS = "NEV-APEAL 数据已于 2026-12-16 退出管理；本目录输出基于历史冻结数据，不代表当前状态。"
 
 # ---- 题型常量 ----
 RATING_NA_LABELS = {"N/A", "n/a", "NA"}
@@ -801,6 +802,12 @@ def main() -> None:
     sp.set_defaults(func=cmd_preference)
 
     args = p.parse_args()
+    outdir = Path(args.output)
+    outdir.mkdir(parents=True, exist_ok=True)
+    (outdir / "DATA_STATUS.md").write_text(
+        f"# 数据状态\n\n{DATA_STATUS}\n", encoding="utf-8"
+    )
+    print(f"数据状态: {DATA_STATUS}")
     args.func(args)
 
 

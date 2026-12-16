@@ -18,6 +18,8 @@
 
 发现范围用于减少检索和上下文消耗，不授予或撤销访问权限。Git 忽略规则只影响版本管理。实际读写、外部调用和发布仍须核对任务授权与运行环境权限。
 
+数据目录边界：`data/production/` 为活跃生产数据及必要的生产支持资料，是默认发现范围；`data/archive/` 为历史冻结数据，不属于默认发现范围，历史数据不得用于当前业务判断；`data/production/TP&MIX-ways/staging/` 为内部事务和备份资料，不属于普通业务发现范围。生产与归档实际数据均不进入 Git。
+
 ## 按问题发现资产
 
 | 需要确认什么 | 从哪里开始 | 维护边界 |
@@ -32,7 +34,7 @@
 
 ## 执行与取证
 
-1. 先核对数据新鲜度、可用月份、字段和去重粒度。生产文件位于 `data/production/`，按登记路径只读，禁止猜路径、移动原件或从工作区拼接数据路径。
+1. 先核对数据新鲜度、可用月份、字段和去重粒度。生产文件位于 `data/production/`，按登记路径只读，禁止猜路径、移动原件或从工作区拼接数据路径。历史冻结数据位于 `data/archive/`，仅在历史复现、审计或明确授权的任务中显式使用，并注明历史口径。
 2. 订单区分车系和代际。按 [业务定义](knowledge/rules/business_definition.json) 的 series_group_logic 归类，time_periods 下对应代际的 start 为预售日、end 为正式上市日。禁止用最早锁单推断上市日。核对 [指标](knowledge/metrics/metrics.json) 和 [选配语义](knowledge/rules/config_semantics.json)。受管查询先验证快照和定义版本，只用随快照固定的规则，缺失即报错。
 3. 优先复用现有只读命令。追问沿用未被替换的时间、实体和过滤条件，口径有歧义时澄清。上险缺月与无匹配分别报告，不补零。结论附数据来源、统计截止、窗口、过滤、口径和局限，区分事实与推断。
 4. CLI 只解析参数、组合资产和展示。受控执行由 [Jobs](jobs/README.md) 限制入口、参数与副作用。按 [Result Contract](jobs/result_contract.py) 返回 scope、result、followup_context 和错误。检查外层执行状态与内层业务状态，部分成功须列明缺口。
@@ -46,5 +48,5 @@
 
 - Scheduler 和 DSH-superagent 已断开。独立运行从 apps 或 jobs 进入，不得自动恢复宿主调用。外部业务任务不得修改代码、配置、规则、依赖或测试。遇阻说明原因，交由独立开发任务处理。
 - 用户直接授权的开发或研究仅覆盖指定范围。生产写入、数据刷新、飞书发送、常驻调度和权限变更须另有明确授权。发送前执行对应 dry-run，核验新鲜度、口径、收件范围和预览，过期数据默认阻断。预览不授予发送权限。
-- 保留 .env、.venv、原始数据及运行目录。禁止提交密钥、会话、下载原件或生产数据。MIIT 采集归平级 mashang-miit。Hub 和两代旧 Runtime 已退役。
+- 保留 .env、.venv、原始数据及运行目录（含 `data/archive/`）。禁止提交密钥、会话、下载原件、生产数据或归档数据。MIIT 采集归平级 mashang-miit。Hub 和两代旧 Runtime 已退役。
 - 从根目录先运行 `make verify-scope` 再运行 `make verify`。有并行改动时两步传入相同的 VERIFY_CHANGED 文件列表。按 [验证契约](support/verification/README.md) 限定范围，避免重复执行。改动发布入口时核对旧调用与新入口的业务结果和错误契约。

@@ -30,7 +30,8 @@ if str(_ROOT) not in sys.path:
 _REPORT_DIR = _ROOT / "outputs" / "reports"
 _REPORT_DIR.mkdir(parents=True, exist_ok=True)
 _CONFIG_PATH = _ROOT / "configs" / "cpca_weekly_sources.json"
-_DATASET_DIR = Path(__file__).resolve().parents[2] / "data/production" / "market" / "cpca_weekly"
+# 历史冻结：默认输出到 archive；本脚本不再作为活跃采集入口。
+_DATASET_DIR = Path(__file__).resolve().parents[2] / "data" / "archive" / "market" / "cpca_weekly"
 _DATASET_DIR.mkdir(parents=True, exist_ok=True)
 
 
