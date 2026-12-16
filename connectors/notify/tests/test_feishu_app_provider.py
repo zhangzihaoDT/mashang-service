@@ -22,6 +22,21 @@ def _allowlist(tmp_path: Path) -> Path:
     return path
 
 
+def _user_allowlist(tmp_path: Path) -> Path:
+    path = tmp_path / "user_recipients.json"
+    path.write_text(
+        json.dumps(
+            {
+                "users": {
+                    "self": {"receive_id": "ou_test_user", "receive_id_type": "open_id"}
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    return path
+
+
 def _request(tmp_path: Path, **kwargs) -> NotifyRequest:
     values = {"recipient": "team", "body": "hello", "allowlist_path": str(_allowlist(tmp_path))}
     values.update(kwargs)
@@ -70,6 +85,69 @@ def test_unknown_alias_rejected_offline(tmp_path):
     result = FeishuAppProvider(http=http).send(_request(tmp_path, recipient="unlisted"))
     assert result.status == "failed" and "not allowlisted" in result.error
     http.request.assert_not_called()
+
+
+def test_open_id_user_allowlist_preview(tmp_path):
+    http = Mock()
+    result = FeishuAppProvider(http=http).send(
+        NotifyRequest(
+            channel="feishu_app",
+            recipient="self",
+            body="hello",
+            allowlist_path=str(_user_allowlist(tmp_path)),
+        )
+    )
+    assert result.status == "dry_run" and result.ok
+    assert result.payload["receive_id_type"] == "open_id"
+    assert result.payload["receive_id"] == "ou_test_user"
+    http.request.assert_not_called()
+    http.post.assert_not_called()
+
+
+def test_open_id_user_allowlist_explicit_send_uses_open_id(tmp_path, monkeypatch):
+    http = Mock()
+    http.post.return_value = _response()
+    monkeypatch.setattr(
+        "connectors.notify.providers.feishu_app_provider.tenant_access_token",
+        lambda **kwargs: "tenant-token",
+    )
+    result = FeishuAppProvider(http=http).send(
+        NotifyRequest(
+            channel="feishu_app",
+            recipient="self",
+            body="hello",
+            send=True,
+            dry_run=False,
+            uuid="7cc1cb8e-d6f5-4db4-bf12-1fd5ef427f9c",
+            allowlist_path=str(_user_allowlist(tmp_path)),
+        )
+    )
+    assert result.status == "sent" and result.ok
+    assert http.post.call_args.kwargs["params"] == {"receive_id_type": "open_id"}
+    assert http.post.call_args.kwargs["json"]["receive_id"] == "ou_test_user"
+
+
+def test_duplicate_alias_between_groups_and_users_is_rejected(tmp_path):
+    path = tmp_path / "duplicate.json"
+    path.write_text(
+        json.dumps(
+            {
+                "groups": {"self": {"receive_id": "oc_test_chat", "receive_id_type": "chat_id"}},
+                "users": {"self": {"receive_id": "ou_test_user", "receive_id_type": "open_id"}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    result = FeishuAppProvider().send(
+        NotifyRequest(
+            channel="feishu_app",
+            recipient="self",
+            body="hello",
+            allowlist_path=str(path),
+        )
+    )
+    assert result.status == "failed"
+    assert "duplicate recipient alias" in result.error
 
 
 def test_post_markdown_preview_preserves_full_markdown_in_single_md_node(tmp_path):

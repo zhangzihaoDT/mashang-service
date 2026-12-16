@@ -9,8 +9,8 @@ description: 通过既有 Notify Connector 将文本或富文本单向发送到�
 
 所有发送均调用仓库根目录 `connectors/notify` 的 `feishu_app` Provider；不得另写飞书 API 客户端，不直接使用凭证或自造 HTTP 请求。
 
-- Provider 默认完全离线 dry-run。只有在用户明确授权真实发送、收件群已在本地白名单、并核对最终预览后，才可显式设置 `send=True` / CLI `--send`。
-- 真实发送前必须展示并核对：群聊别名、目标内容、类型、附件/收件人范围（本 Provider 不支持文件），以及 UUID。不能从用户提供的 open_id/chat_id 猜测或绕过白名单。
+- Provider 默认完全离线 dry-run。只有在用户明确授权真实发送、收件目标已在本地白名单、并核对最终预览后，才可显式设置 `send=True` / CLI `--send`。
+- 真实发送前必须展示并核对：收件别名、目标内容、类型、附件/收件人范围（本 Provider 不支持文件），以及 UUID。不能把用户提供的 open_id/chat_id 直接当作目标绕过白名单；两者必须先显式登记在本地白名单。
 - 不检查、读取、打印、复制或提交 `.env` 中的凭证；鉴权仅由共享 `connectors.feishu.auth` 完成。
 - 当前支持 `text`、结构化 `post` 和 `post` 内 Markdown (`tag=md`)。表格简报必须选 `content_type="post", markdown=True`；不得把表格拆成 text 节点，不得静默降级。其它不支持交互卡片、文件、接收消息、LLM-chatbot 对话、MCP、事件订阅或后台调度。
 - `unknown` 表示发送结果不确定。不得用新 UUID 盲目重发；只能在确认上次未送达后，使用相同 UUID 重试。Provider 对网络错误和限流不自动重试。
@@ -112,10 +112,10 @@ CLI 发送需 `--send`；没有它时即使未写 `--dry-run` 也只会返回预
 运维在 `.env` 外的本地受控路径创建 allowlist JSON，通过 `FEISHU_APP_RECIPIENTS_FILE` 指向；不要提交白名单文件：
 
 ```json
-{"groups":{"sales-team":{"receive_id":"oc_…","receive_id_type":"chat_id"}}}
+{"groups":{"sales-team":{"receive_id":"oc_…","receive_id_type":"chat_id"}},"users":{"self":{"receive_id":"ou_…","receive_id_type":"open_id"}}}
 ```
 
-只支持 chat_id。应用须被添加到群聊，并由飞书管理员发布具有消息发送 scope 的版本。凭证存在不代表 scope 已授权。白名单只授权目标映射，不授予凭证权限。
+`groups` 只接受 `chat_id`，`users` 只接受 `open_id`；两组共用别名命名空间，重复别名会被拒绝。群聊目标须让应用加入该群；用户目标须在应用可见范围内，且由飞书管理员发布具有消息发送 scope 的版本。凭证存在不代表 scope 已授权。白名单只授权目标映射，不授予凭证权限。
 
 ## 错误处理
 

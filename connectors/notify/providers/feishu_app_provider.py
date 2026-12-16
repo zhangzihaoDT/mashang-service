@@ -82,17 +82,30 @@ class FeishuAppProvider(BaseNotifyProvider):
             data = json.loads(allowlist_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             raise ValueError(f"recipient allowlist unreadable: {allowlist_path}") from exc
-        groups = data.get("groups") if isinstance(data, dict) else None
-        if not isinstance(groups, dict):
-            raise ValueError("recipient allowlist must contain an object field 'groups'")
+        if not isinstance(data, dict):
+            raise ValueError("recipient allowlist must be a JSON object")
+        groups = data.get("groups", {})
+        users = data.get("users", {})
+        if not isinstance(groups, dict) or not isinstance(users, dict):
+            raise ValueError("recipient allowlist fields 'groups' and 'users' must be objects")
         normalized: dict[str, dict[str, str]] = {}
-        for alias, item in groups.items():
-            if not isinstance(alias, str) or not alias.strip() or not isinstance(item, dict):
-                continue
-            receive_id = item.get("receive_id")
-            receive_id_type = item.get("receive_id_type", "chat_id")
-            if isinstance(receive_id, str) and receive_id.strip() and receive_id_type == "chat_id":
-                normalized[alias] = {"receive_id": receive_id.strip(), "receive_id_type": "chat_id"}
+        for section, expected_type in (("groups", "chat_id"), ("users", "open_id")):
+            for alias, item in data.get(section, {}).items():
+                if not isinstance(alias, str) or not alias.strip() or not isinstance(item, dict):
+                    continue
+                receive_id = item.get("receive_id")
+                receive_id_type = item.get("receive_id_type", expected_type)
+                if (
+                    isinstance(receive_id, str)
+                    and receive_id.strip()
+                    and receive_id_type == expected_type
+                ):
+                    if alias in normalized:
+                        raise ValueError(f"duplicate recipient alias across allowlist sections: {alias}")
+                    normalized[alias] = {
+                        "receive_id": receive_id.strip(),
+                        "receive_id_type": expected_type,
+                    }
         return normalized
 
     @staticmethod
@@ -181,7 +194,7 @@ class FeishuAppProvider(BaseNotifyProvider):
             groups = self._load_allowlist(request.allowlist_path)
             if not groups:
                 return self._result(
-                    "failed", False, error="recipient allowlist has no valid chat_id entries"
+                    "failed", False, error="recipient allowlist has no valid recipients"
                 )
             target = groups.get(alias)
             if target is None:

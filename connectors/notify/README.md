@@ -16,7 +16,7 @@
   - feishu_app 禁止 `raw_payload`，以限制消息类型和绕过 allowlist 的可能。
 - CLI: `python -m connectors.notify.notify_service --provider feishu_app --recipient <alias> --body <text> [--dry-run] [--send]`
   - `--content-type post --content-file <utf8-json>` 可发送结构化富文本 post。
-  - Markdown 简报/表格使用 `--content-type post --markdown --body-file <utf8-md>`，或 Python API 的 `markdown=True` + `body`；Markdown 必须整体保留为一个 `tag=md` 节点。
+  - Markdown 简报/表格使用 `--content-type post --markdown --content-file <utf8-md>`，或 Python API 的 `markdown=True` + `body`；Markdown 必须整体保留为一个 `tag=md` 节点。
   - 普通 Post 内容文件 JSON 示例：`{"zh_cn":{"title":"标题","content":[[{"tag":"text","text":"正文"}]]}}`。
   - `--send` 为应用机器人真实写操作的显式确认；缺省永远只 dry-run。
 
@@ -29,7 +29,7 @@
 ## providers
 
 - `feishu_webhook`：既有真实 provider（httpx POST 群机器人 Webhook），不要求 allowlist；原调用不迁移。
-- `feishu_app`：飞书应用单向消息 Provider，通过 tenant token 和 `/im/v1/messages` 向 allowlist 群发送 text/post；`markdown=True` / `--markdown` 使 post 正文按 `tag=md` 原样渲染。
+- `feishu_app`：飞书应用单向消息 Provider，通过 tenant token 和 `/im/v1/messages` 向显式 allowlist 的群聊或用户发送 text/post；`markdown=True` / `--markdown` 使 post 正文按 `tag=md` 原样渲染。
 - `mock`：离线桩，无需网络/密钥，供测试与冒烟。
 
 ### feishu_app 收件白名单
@@ -40,11 +40,14 @@
 {
   "groups": {
     "sales-team": {"receive_id": "oc_…", "receive_id_type": "chat_id"}
+  },
+  "users": {
+    "self": {"receive_id": "ou_…", "receive_id_type": "open_id"}
   }
 }
 ```
 
-只接受 `chat_id`。allowlist 位置本身不授予应用权限，应用必须已在目标群聊中且获批消息发送 scope。当前仓库不会探测/列举群聊或自动邀请机器人。
+`groups` 只接受 `chat_id`，`users` 只接受 `open_id`；两者共用别名命名空间，跨分组重复别名会被拒绝。allowlist 位置本身不授予应用权限：群聊目标须已加入该群，用户目标须在应用可见范围内，且应用已获批消息发送 scope。当前仓库不会探测/列举群聊或自动邀请机器人。
 
 ## 信封 builder（schemas.py）
 
