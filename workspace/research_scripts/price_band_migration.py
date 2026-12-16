@@ -243,7 +243,7 @@ def write_report(band_df, gravity_df, pos_df, verdict, path: Path) -> None:
             f"|{r.body_type}|{r.fuel_type_group}|{r.freeze}|{r.price_bucket}|{r.sales:,.0f}|{_fmt(r.growth_pct,'%')}|{_fmt(r.share_pct, ndigits=1)}|{_fmt(r.share_delta_pp, ndigits=1)}|"
         )
     lines += ["", "## 口径与限制", "",
-              "- 数据源：`dataset/TP&MIX-ways`，乘用车上险量。",
+              "- 数据源：`data/production/TP&MIX-ways`，乘用车上险量。",
               "- Price Gravity 价格带中值：5万以下=2.5万，5-10万=7.5万，…，60万以上=65万。",
               "- 判别取三期首尾（2023-03→2025-03 观测窗口）对比；扩容带 = 份额上升且销量≥该单位总量5%。",
               "- TOP3 位置 = 本带 TOP3 车型加权均价在价格带内的位置（0=下沿，1=上沿）。",

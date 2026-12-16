@@ -4,9 +4,9 @@
 
 `TP&MIX-ways` 是 **service 级共享数据资产**，不属于 workspace 私有数据。
 
-- 数据资产本体：`../dataset/TP&MIX-ways/`（项目根目录）
+- 数据资产本体：`data/production/TP&MIX-ways/`（项目根目录）
 - 资产构建：`make build-tp-and-mix-ways-dataset`
-- 所有 raw CSV 位于 `dataset/TP&MIX-ways/raw_csv/`
+- 所有 raw CSV 位于 `data/production/TP&MIX-ways/raw_csv/`
 - workspace 只消费 Parquet / registry，不直接接触 raw CSV
 
 ## workspace 如何读取

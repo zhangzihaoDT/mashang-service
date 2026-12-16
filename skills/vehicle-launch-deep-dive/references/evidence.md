@@ -12,4 +12,4 @@
 6. CM3 与 LS8Neo 原始数据独立复算、所有保留能力、表格实际值、错误注入与两次运行文件比对。允许差异仅生成时间。
 7. 不删除失败测试，不以停用业务专题为由撤掉有效质量门禁。已有测试目录没有 launch-deep-dive 专项测试，本轮新增覆盖旧错误和阻断行为。
 
-完整矩阵见 [verified-capabilities.md](verified-capabilities.md)，可执行测试 `workspace/tests/test_launch_deep_dive_stable.py`。
+完整矩阵见 [verified-capabilities.md](verified-capabilities.md)，可执行测试 `tests/service/test_launch_deep_dive_stable.py`。

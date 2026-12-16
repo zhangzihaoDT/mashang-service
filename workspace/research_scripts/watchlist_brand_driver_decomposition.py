@@ -194,7 +194,7 @@ def build_html(anomalies: list[dict], decomps: dict, months: dict,
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{month_label} watchlist 异常品牌 · 车型贡献拆解</title>
-<link rel="stylesheet" href="../../templates/report_style.css">
+<link rel="stylesheet" href="../../../support/reports/templates/report_style.css">
 <style>
   .report-page {{ font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }}
   .report-section {{ margin-bottom: 28px; }}
@@ -216,7 +216,7 @@ def build_html(anomalies: list[dict], decomps: dict, months: dict,
 <div class="report-section">
   <h2 class="section-title">口径说明</h2>
   <div class="scope-box"><ul style="margin:0;padding-left:18px;color:var(--zh-muted);font-size:13px;line-height:1.9;">
-    <li>数据源：dataset/TP&MIX-ways/parquet/brand_monthly.parquet、model_monthly.parquet（经 data/loaders/tp_and_mix_ways_loader 读取）</li>
+    <li>数据源：data/production/TP&MIX-ways/parquet/brand_monthly.parquet、model_monthly.parquet（经 data/loaders/tp_and_mix_ways_loader 读取）</li>
     <li>时间窗口：{cur_label} 环比 {prev_label}（单月）</li>
     <li>异常判定：|环比| ≥ {threshold:.0%}（--threshold 可调，默认 0.20）；按 |变化量| 降序</li>
     <li>车型口径：model_monthly 的 model 维度（groupby-sum）；贡献% = 车型变化量 / 品牌变化量</li>

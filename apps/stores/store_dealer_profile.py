@@ -15,7 +15,7 @@
   - 门店数 = 按 Dealer Name Fc 去重（同门店名可有多个职能 Dealer Code）
   - 在营 = Store Create Status Desc ∈ --status（默认『开业』；可传『开业,暂停』放宽）
   - 城市分布 = 该主体在营门店按 City Name 去重计数
-  - 近期主理 = 主理名册（dataset/主理信息表.csv，由 dataset/updater/store_daily_zhuli_to_csv.py
+  - 近期主理 = 主理名册（data/production/主理信息表.csv，由 data/updater/store_daily_zhuli_to_csv.py
     更新）中该店在职主理域账号数；无独立主理的门店（如 popup 城市展厅）回落同主体同城市车城店
   - 锁单/留存小订 = order_data.parquet；锁单窗口 = 截至 --as-of（默认订单最大锁单日）的近
     --window-days 日；留存小订 = series_group=CM3 且意向金时间 ∈ [预售开放, 截止) 且未退意向金；
@@ -44,7 +44,6 @@ from typing import Any
 import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-_WS_ROOT = Path(__file__).resolve().parents[2] / "workspace"
 for _p in (str(REPO_ROOT),):
     if _p not in sys.path:
         sys.path.insert(0, _p)
@@ -61,19 +60,19 @@ DEFAULT_IN_OPERATION = "开业"
 UNMATCHED = "未匹配"
 NO_OWN_ZHULI = "无独立主理"
 
-# 主理数据（Tableau 导出；dataset/updater/store_daily_zhuli_to_csv.py）
+# 主理数据（Tableau 导出；data/updater/store_daily_zhuli_to_csv.py）
 #   主理信息表 = 主理名册（权威主理数量）；门店日报_主理_当月 = 主理在岗统计（门店类型）
-ZHULI_ROSTER_CSV = REPO_ROOT / "dataset" / "主理信息表.csv"
-ZHULI_ZAIGANG_CSV = REPO_ROOT / "dataset" / "门店日报_主理_当月.csv"
+ZHULI_ROSTER_CSV = REPO_ROOT / "data/production" / "主理信息表.csv"
+ZHULI_ZAIGANG_CSV = REPO_ROOT / "data/production" / "门店日报_主理_当月.csv"
 
 # 订单数据（近 N 日锁单 / CM3 预售留存小订）
-ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
+ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
 BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
 LOCK_COLUMNS = ["门店", "近7日锁单", "车系分布", "该主体近7日锁单", "锁单主体内排名", "锁单主体内占比", "水平"]
 PRESALE_COLUMNS = ["门店", "统计门店", "CM3留存小订", "该主体CM3留存小订", "CM3主体内占比", "小订/线索"]
 
-# 每日下发线索（by门店；增量库；dataset/updater/store_daily_leads_to_csv.py）
-LEADS_CSV = REPO_ROOT / "dataset" / "store_daily_leads.csv"
+# 每日下发线索（by门店；增量库；data/updater/store_daily_leads_to_csv.py）
+LEADS_CSV = REPO_ROOT / "data/production" / "store_daily_leads.csv"
 LEADS_COLUMNS = ["门店", "近7日下发线索", "该主体近7日下发线索", "线索主体内排名", "线索主体内占比"]
 
 
@@ -351,7 +350,7 @@ def build_rows(stores: list[str], net: dict[str, dict], zhuli=None, om: dict | N
         info = sl.resolve_dealer_info(store)
         if zhuli_missing:
             z = {"own": False, "count": None, "store_kind": "", "parent_store": None, "parent_count": None}
-            qty, note = "数据缺失", "未找到主理数据集（请运行 dataset/updater/store_daily_zhuli_to_csv.py）"
+            qty, note = "数据缺失", "未找到主理数据集（请运行 data/updater/store_daily_zhuli_to_csv.py）"
         else:
             z = resolve_zhuli(store, info, zhuli)
             qty, note = _zhuli_cells(z)
@@ -607,14 +606,14 @@ def main(argv: list[str] | None = None) -> int:
     }
 
     artifacts: dict = {}
-    out_dir = Path(args.output) if args.output else _WS_ROOT / "outputs" / "tables"
+    out_dir = Path(args.output) if args.output else REPO_ROOT / "outputs" / "tables"
     if args.format in ("csv", "json") or args.output:
         out_dir.mkdir(parents=True, exist_ok=True)
         if args.format == "csv":
             artifacts["csv"] = str(write_csv(rows, out_dir / "store_dealer_profile.csv"))
 
     contract = build_success_contract(
-        script="business_scripts/store_dealer_profile.py",
+        script="apps/stores/store_dealer_profile.py",
         command="python " + " ".join(sys.argv),
         scope=scope,
         result=result,

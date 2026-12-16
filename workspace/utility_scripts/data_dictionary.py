@@ -1,1 +1,0 @@
-../../apps/cli/data_dictionary.py

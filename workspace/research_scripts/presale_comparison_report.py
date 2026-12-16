@@ -6,7 +6,7 @@
 数据源：
   - 集团重点车型预售时间与 N 日小订：knowledge/rules/business_definition.json (presale_periods)
     + outputs/tables/重点车型（订单）.csv（全历史快照合并，最新快照优先取数）
-  - 智己各代际（CM0/CM1/CM2/DM0/DM1/LS8/LS9）小订：dataset/order_data.parquet
+  - 智己各代际（CM0/CM1/CM2/DM0/DM1/LS8/LS9）小订：data/production/order_data.parquet
     按 series_group_logic 归类，对齐 time_periods.start
 
 输出：outputs/reports/presale_small_deposit_compare.html（Raccoon 视觉风格）
@@ -28,9 +28,9 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 _WS = _REPO_ROOT / "workspace"
 _BUSINESS_DEF = _REPO_ROOT / "knowledge/rules/business_definition.json"
 _ORDER_CSV = _WS / "outputs" / "tables" / "重点车型（订单）.csv"
-_ORDER_DATA = _REPO_ROOT / "dataset" / "order_data.parquet"
+_ORDER_DATA = _REPO_ROOT / "data/production" / "order_data.parquet"
 _OUTPUT_HTML = _WS / "outputs" / "reports" / "presale_small_deposit_compare.html"
-_STATIC = "../.."
+_STATIC = "../../../support/reports"
 
 GROUP_KEYS = ["CM0", "CM1", "CM2", "DM0", "DM1", "LS8", "LS9"]
 N_DAYS = 4
@@ -389,7 +389,7 @@ def render_html(group_curves: dict, zhiji_curves: dict) -> str:
   <h2 class="section-title">口径与数据来源</h2>
   <div class="method-grid">
     <div class="method-item"><div class="method-icon" style="background:var(--zh-blue-100);color:var(--zh-blue);">D</div>
-      <div class="method-body"><strong>数据源</strong><br/>business_definition.json (presale_periods)<br/>outputs/tables/重点车型（订单）.csv<br/>dataset/order_data.parquet</div></div>
+      <div class="method-body"><strong>数据源</strong><br/>business_definition.json (presale_periods)<br/>outputs/tables/重点车型（订单）.csv<br/>data/production/order_data.parquet</div></div>
     <div class="method-item"><div class="method-icon" style="background:var(--zh-gold-100);color:var(--zh-gold-700);">T</div>
       <div class="method-body"><strong>时间对齐</strong><br/>集团车型：presale_periods.start 为 N=0<br/>智己代际：time_periods.{{series}}.start 为 N=0</div></div>
     <div class="method-item"><div class="method-icon" style="background:#E8F8FD;color:#2D6FA3;">F</div>

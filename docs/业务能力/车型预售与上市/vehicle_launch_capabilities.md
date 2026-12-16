@@ -2,7 +2,7 @@
 
 > **登记不是执行授权。** 本页描述现有能力及真实 CLI；不修改算法、不创建 Job、不触发数据刷新或飞书推送。
 > 机器可读专题入口：[`knowledge/methodologies/vehicle_launch_capabilities.json`](../../../knowledge/methodologies/vehicle_launch_capabilities.json)。
-> 能力成熟度仍由全局 `workspace/registry/capability_registry.json` 管理，生产 Job 仍由 `jobs/config/jobs_config.json` 管理。
+> 生产 Job 由 `jobs/config/jobs_config.json` 管理。
 
 ## 一套口径（SSOT）
 
@@ -26,7 +26,7 @@
 | `launch_cumulative_lock_compare` | `workspace/research_scripts/launch_cumulative_lock_compare.py` | **上市表现评估**：最新代际相较前代的累计锁单、转化、画像、网络变化？ | `end`，上市后 D1..DN | 默认 DM0/DM1/DM2，`--gens` 可改 |
 | `launch_rhythm_incremental_analysis` | `workspace/research_scripts/launch_rhythm_incremental_analysis.py` | **节奏增量归因**：预售、上市爆发、权益期分别贡献多少增量？ | `start/end/finish` | 当前固定七代际 + DM2 参照；无 `--gens` |
 | `launch_group_order_compare` | `workspace/research_scripts/group_order_launch_compare.py` | **集团横向对标**：不同车型在同上市后天数的每日和累计订单？ | 各车型比较 `t0` | 观星台全渠道订单，且 MG 07 / ID.ERA 5S 的 `t0` 为近似基准 |
-| `vehicle_sales_monitor` | `workspace/business_scripts/vehicle_sales_monitor.py` | **运营监控**：当前预售／上市阶段锁单、新鲜度和飞书卡片？ | 预售 `start`，上市 `end` | 生产运行可能对外推送；先 `--dry-run` |
+| `vehicle_sales_monitor` | `apps/sales_monitor/vehicle_sales_monitor.py` | **运营监控**：当前预售／上市阶段锁单、新鲜度和飞书卡片？ | 预售 `start`，上市 `end` | 生产运行可能对外推送；先 `--dry-run` |
 
 前四条属于 **research_reports 研究分析能力**，最后一条属于 **monitoring 业务监控能力**。不是五份报告。`launch_rhythm_incremental_html.py` 为渲染依赖，而非独立报告入口。`presale_cumulative_order_compare.py` 是预售上游分析，不算本专题四报告；`workspace/scratch/launch_*.py` 为临时脚本，不纳入稳定入口。
 
@@ -48,7 +48,7 @@
 .venv/bin/python workspace/research_scripts/group_order_launch_compare.py --html
 
 # 5. 仅预览监控卡片，无刷新、无飞书发送
-.venv/bin/python workspace/business_scripts/vehicle_sales_monitor.py --series CM3 --phase launch --dry-run --format json
+.venv/bin/python apps/sales_monitor/vehicle_sales_monitor.py --series CM3 --phase launch --dry-run --format json
 ```
 
 重要差异：`launch_rhythm_incremental_analysis.py --format json` 输出 CSV 和 JSON 契约，但**只有显式加 `--html` 才生成 HTML**。风险报告的 `--format json` 则打印 JSON 到 stdout，不是自动落盘。监控不生产 HTML，`--output` 可以保存 Result Contract。

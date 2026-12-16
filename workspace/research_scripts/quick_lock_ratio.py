@@ -38,7 +38,7 @@ _WS_ROOT = Path(__file__).resolve().parents[1]
 if str(_WS_ROOT) not in sys.path:
     sys.path.insert(0, str(_WS_ROOT))
 
-from utils.plotly_theme import ZH, apply_zh_theme, GRID_COLOR, ZERO_LINE, AXIS_LINE, AXIS_TEXT, AXIS_TITLE
+from support.reports.plotly_theme import ZH, apply_zh_theme, GRID_COLOR, ZERO_LINE, AXIS_LINE, AXIS_TEXT, AXIS_TITLE
 
 from utils.paths import ensure_project_on_path  # noqa: E402
 
@@ -47,7 +47,7 @@ from operators.product_attributes import product_type_of  # noqa: E402
 
 COLOR_DARK = "#1F2933"
 
-DEFAULT_INPUT = REPO_ROOT / "dataset" / "order_data.parquet"
+DEFAULT_INPUT = REPO_ROOT / "data/production" / "order_data.parquet"
 _REPORT_DIR = _WS_ROOT / "outputs" / "reports"
 _REPORT_DIR.mkdir(parents=True, exist_ok=True)
 DEFAULT_OUT = _REPORT_DIR / "quick_lock_ratio.html"

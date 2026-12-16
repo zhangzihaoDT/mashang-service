@@ -26,26 +26,26 @@ jobs:
           pip install pytest
 
       - name: Ensure output directory
-        run: mkdir -p workspace/outputs/tables
+        run: mkdir -p .local/eval
 
       - name: Run unified eval (CI-safe suites)
         run: |
           python eval/run_eval.py \
             --suite ci \
             --format json \
-            --output workspace/outputs/tables/unified_eval_result.json
+            --output .local/eval/unified_eval_result.json
 
       - name: Run pytest (data-independent tests only)
         run: |
           pytest support/verification/tests/test_architecture_guidance.py \
-                 workspace/tests/test_cold_start.py \
-                 workspace/tests/test_root_cleanup.py \
-                 workspace/tests/test_schema_docs_sync.py \
-                 workspace/tests/test_model_positioning_loader.py \
-                 workspace/tests/scripts/test_result_contract.py \
-                 workspace/tests/eval/test_context_parser.py \
-                 workspace/tests/eval/test_followup_runner.py \
-                 workspace/tests/eval/test_result_reference.py \
+                 tests/service/test_cold_start.py \
+                 tests/service/test_root_cleanup.py \
+                 tests/service/test_schema_docs_sync.py \
+                 tests/service/test_model_positioning_loader.py \
+                 tests/service/scripts/test_result_contract.py \
+                 tests/service/eval/test_context_parser.py \
+                 tests/service/eval/test_followup_runner.py \
+                 tests/service/eval/test_result_reference.py \
                  tests/test_tp_and_mix_ways_dataset_build.py \
                  tests/test_tp_and_mix_ways_raw_guard.py \
                  -q
@@ -55,4 +55,4 @@ jobs:
         if: always()
         with:
           name: unified-eval-result
-          path: workspace/outputs/tables/unified_eval_result.json
+          path: .local/eval/unified_eval_result.json

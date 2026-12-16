@@ -16,5 +16,5 @@ description: Run an authorized dataset refresh and a read-only query on the resu
 
 ### Launch lock orders by generation
 
-- Use `order_data` and, for an authorized order refresh, `data-refresh-daily`. Run `.venv/bin/python -B workspace/business_scripts/vehicle_sales_monitor.py --snapshot "<snapshot_path>" --series "<generation>" --phase launch --force-phase` from the business checkout. For LS8 NEO, use generation `LS8Neo`. Pass `--as-of YYYY-MM-DD` only for a requested observation day.
+- Use `order_data` and, for an authorized order refresh, `data-refresh-daily`. Run `.venv/bin/python -B apps/sales_monitor/vehicle_sales_monitor.py --snapshot "<snapshot_path>" --series "<generation>" --phase launch --force-phase` from the business checkout. For LS8 NEO, use generation `LS8Neo`. Pass `--as-of YYYY-MM-DD` only for a requested observation day.
 - Select the requested generation from `result.monitors`. For 上市以来锁单数 report `cumulative_lock_count`; for 留存锁单 use `retention_kept`. The former includes approved refunds and the latter excludes them. Both use the launch opening window, exclude test orders and count distinct order numbers. Use `lock_cutoff` as the metric cutoff. Check `metrics.checks` before reporting.

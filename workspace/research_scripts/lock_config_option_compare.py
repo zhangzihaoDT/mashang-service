@@ -54,13 +54,13 @@ for _p in (str(REPO_ROOT), str(_WS)):
         sys.path.insert(0, _p)
 
 from operators.orders.launch import resolve_launch_date, resolve_launch_open_from_data  # noqa: E402
-from utils.monitors.order_filter import filter_test_orders  # noqa: E402
-from utils.monitors.phase import load_business_definition  # noqa: E402
-from utils.monitors.series_group import apply_series_group_logic  # noqa: E402
+from operators.orders.filters import filter_test_orders  # noqa: E402
+from knowledge.rules.definitions import load_business_definition  # noqa: E402
+from operators.series_group_logic import apply_series_group_logic  # noqa: E402
 
 _BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
-_ORDER_DATA = REPO_ROOT / "dataset" / "order_data.parquet"
-_CONFIG_DATA = REPO_ROOT / "dataset" / "config_attribute.parquet"
+_ORDER_DATA = REPO_ROOT / "data/production" / "order_data.parquet"
+_CONFIG_DATA = REPO_ROOT / "data/production" / "config_attribute.parquet"
 _DEFAULT_OUT = _WS / "outputs" / "tables"
 
 # (展示名, 解析 token)；token 依次支持 代际键 / series_labels / 业务术语
@@ -833,7 +833,7 @@ def render_html(rc: dict, out_path: Path) -> None:
              "<h1>5 车型 · 用户车锁单配置选装比例</h1>",
              f"<div class='sub2'>数据截至 {e(rc['as_of'])} ｜ 分母 = 该组全部用户车锁单 ｜ "
              f"排除 {'/'.join(cells[0]['attributes_excluded'])} ｜ "
-             "数据源 dataset/order_data.parquet + dataset/config_attribute.parquet</div>",
+             "数据源 data/production/order_data.parquet + data/production/config_attribute.parquet</div>",
              "<div class='kpis'>"]
     for c in cells:
         parts.append(f"<div class='kpi'><div class='l'>{e(c['label'])}</div>"

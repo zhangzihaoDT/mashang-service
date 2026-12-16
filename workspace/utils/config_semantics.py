@@ -1,1 +1,0 @@
-../../knowledge/rules/config_semantics.py

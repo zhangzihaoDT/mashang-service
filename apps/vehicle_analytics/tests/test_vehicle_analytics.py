@@ -22,7 +22,7 @@ from apps.vehicle_analytics.data import (
     tint_color,
 )
 from connectors.static_web_publishing.publishing_service import validate_static_site
-from utils.orders.monthly_lock import DEFAULT_ORDER_PATH
+from operators.orders.monthly_lock import DEFAULT_ORDER_PATH
 
 MINIMAL_PAYLOAD = {
     "meta": {"month": "2026-11", "danger": "</script><b>x</b>"},

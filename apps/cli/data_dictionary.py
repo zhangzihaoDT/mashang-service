@@ -3,8 +3,8 @@
 数据字典生成 — 扫描目录下的数据文件，输出字段级元信息
 
 用法:
-    python apps/cli/data_dictionary.py                                             # 默认扫描 dataset/
-    python apps/cli/data_dictionary.py --input dataset --output outputs/tables/data_dictionary.csv
+    python apps/cli/data_dictionary.py                                             # 默认扫描 data/production/
+    python apps/cli/data_dictionary.py --input data/production --format csv --output outputs/tables/
     python apps/cli/data_dictionary.py --format json --output outputs/tables/
 
 说明:
@@ -19,15 +19,15 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
-_DEFAULT_OUTPUT = str(REPO_ROOT / "workspace/outputs/tables")
+_DEFAULT_OUTPUT = str(REPO_ROOT / "outputs/tables")
 
 import pandas as pd
 
 
 def parse_args():
     parser = argparse.ArgumentParser(description="数据字典生成")
-    parser.add_argument("--input", type=str, default="dataset",
-                        help="扫描目录 (默认 dataset)")
+    parser.add_argument("--input", type=str, default="data/production",
+                        help="扫描目录 (默认 data/production)")
     parser.add_argument("--output", type=str, default=_DEFAULT_OUTPUT,
                         help=f"输出目录 (默认 {_DEFAULT_OUTPUT})")
     parser.add_argument("--format", type=str, default="terminal", choices=["terminal", "csv", "json"],
@@ -48,7 +48,7 @@ def parse_args():
         args.semantics = True
     if args.knowledge and args.semantics:
         parser.error("知识查询用 --query，不能与数据集筛选或表头检查混用")
-    if (args.semantics or args.knowledge) and (args.format == "csv" or args.input != "dataset" or args.output != _DEFAULT_OUTPUT):
+    if (args.semantics or args.knowledge) and (args.format == "csv" or args.input != "data/production" or args.output != _DEFAULT_OUTPUT):
         parser.error("语义查询只支持登记数据集及 terminal/json 标准输出")
     return args
 
@@ -139,8 +139,8 @@ def main():
     out_dir = Path(args.output)
     if not out_dir.is_absolute():
         out_dir = (REPO_ROOT / args.output).resolve()
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out_dir.mkdir(parents=True, exist_ok=True)
+    if args.format != "terminal":
+        out_dir.mkdir(parents=True, exist_ok=True)
 
     print(f"数据字典生成", file=sys.stderr)
     print(f"  扫描目录: {input_dir}", file=sys.stderr)
@@ -171,7 +171,7 @@ def main():
                 sample = row["sample_values"][:30] if row["sample_values"] else "-"
                 print(f"  {row['column_name']:25s} {row['dtype']:12s} {row['non_null_count']:6d} {row['null_count']:6d}  {sample}")
 
-    if args.format in ("csv", "terminal"):
+    if args.format == "csv":
         csv_path = out_dir / "data_dictionary.csv"
         result_df.to_csv(csv_path, index=False)
         print(f"\n[Output] CSV: {csv_path} ({len(records)} records)")

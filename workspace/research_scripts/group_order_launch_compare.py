@@ -34,7 +34,7 @@ for p in (str(REPO_ROOT), str(_WS)):
         sys.path.insert(0, p)
 
 from research_scripts.model_order_monthly_compare_report import NAME2CANON  # noqa: E402
-from utils.plotly_theme import get_series_color  # noqa: E402
+from support.reports.plotly_theme import get_series_color  # noqa: E402
 
 _GROUP_ORDER_CSV = _WS / "outputs" / "tables" / "重点车型（订单）.csv"
 _DEFAULT_REPORT = _WS / "outputs" / "reports"
@@ -217,14 +217,14 @@ def render_html(gc: dict) -> str:
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>集团订单上市对比 · {' / '.join(latest_by)}</title>
-<link rel="stylesheet" href="../../templates/report_style.css"/>
+<link rel="stylesheet" href="../../../support/reports/templates/report_style.css"/>
 <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
 </head>
 <body>
 <header>
   <div class="container">
     <div class="brand">
-      <img class="brand-avatar" src="../../assets/brand/raccoon_avatar_light.png" alt=""/>
+      <img class="brand-avatar" src="../../../support/reports/assets/brand/raccoon_avatar_light.png" alt=""/>
       <span class="brand-name">Raccoon Research</span>
     </div>
     <span class="header-meta">集团订单上市对比</span>
@@ -264,7 +264,7 @@ def render_html(gc: dict) -> str:
 </main>
 
 <footer>
-  <img class="brand-sig" src="../../assets/brand/zihao_signature_transparent.png" alt="Raccoon Research"/>
+  <img class="brand-sig" src="../../../support/reports/assets/brand/zihao_signature_transparent.png" alt="Raccoon Research"/>
   <div class="brand-sentence">用数据、AI 和一点点常识，研究复杂世界。</div>
 </footer>
 

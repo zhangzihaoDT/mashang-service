@@ -1,1 +1,0 @@
-../../jobs/result_contract.py

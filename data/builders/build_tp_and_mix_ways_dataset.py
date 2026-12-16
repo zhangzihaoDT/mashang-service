@@ -2,7 +2,7 @@
 """
 Build TP&MIX-ways dataset from raw Tableau CSV exports.
 
-Reads 6 pivot-format CSVs from dataset/TP&MIX-ways/raw_csv/. Stored raw
+Reads 6 pivot-format CSVs from data/production/TP&MIX-ways/raw_csv/. Stored raw
 snapshots are UTF-8 (no BOM), comma-delimited, CRLF; the reader also accepts
 legacy UTF-16 LE / tab-delimited exports. Widens pivot format
 (度量名称/度量值 → columns), cleans & validates, then outputs Parquet,
@@ -32,10 +32,10 @@ from data.contracts.tp_and_mix_ways_schema import (  # noqa: E402
 )
 
 # ---- paths ----
-RAW_CSV_DIR = SERVICE_ROOT / "dataset" / "TP&MIX-ways" / "raw_csv"
-PARQUET_DIR = SERVICE_ROOT / "dataset" / "TP&MIX-ways" / "parquet"
-REGISTRY_DIR = SERVICE_ROOT / "dataset" / "TP&MIX-ways" / "registry"
-QUALITY_DIR = SERVICE_ROOT / "dataset" / "TP&MIX-ways" / "quality"
+RAW_CSV_DIR = SERVICE_ROOT / "data/production" / "TP&MIX-ways" / "raw_csv"
+PARQUET_DIR = SERVICE_ROOT / "data/production" / "TP&MIX-ways" / "parquet"
+REGISTRY_DIR = SERVICE_ROOT / "data/production" / "TP&MIX-ways" / "registry"
+QUALITY_DIR = SERVICE_ROOT / "data/production" / "TP&MIX-ways" / "quality"
 
 REGISTRY_PATH = REGISTRY_DIR / "tp_and_mix_ways_tables.json"
 QUALITY_MD_PATH = QUALITY_DIR / "tp_and_mix_ways_dataset_quality.md"

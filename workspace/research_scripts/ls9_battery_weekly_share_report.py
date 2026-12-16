@@ -21,11 +21,11 @@ if str(_WS_ROOT) not in sys.path:
 
 import pandas as pd
 import plotly.graph_objects as go
-from utils.plotly_theme import ZH, apply_zh_theme, GRID_COLOR, ZERO_LINE, AXIS_LINE, AXIS_TEXT, AXIS_TITLE
+from support.reports.plotly_theme import ZH, apply_zh_theme, GRID_COLOR, ZERO_LINE, AXIS_LINE, AXIS_TEXT, AXIS_TITLE
 
 HERE = REPO_ROOT / "workspace"
-ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
-CONFIG_PARQUET = REPO_ROOT / "dataset" / "config_attribute.parquet"
+ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
+CONFIG_PARQUET = REPO_ROOT / "data/production" / "config_attribute.parquet"
 BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
 AVATAR = HERE / "assets" / "brand" / "raccoon_avatar_light.png"
 SIGNATURE = HERE / "assets" / "brand" / "zihao_signature_transparent.png"

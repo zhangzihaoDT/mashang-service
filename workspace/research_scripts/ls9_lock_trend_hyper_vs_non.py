@@ -20,7 +20,7 @@ _WORKSPACE = str(_ROOT)
 if _WORKSPACE not in sys.path:
     sys.path.insert(0, _WORKSPACE)
 
-from utils.plotly_theme import ZH, apply_zh_theme
+from support.reports.plotly_theme import ZH, apply_zh_theme
 
 
 def _resolve_dates(args):
@@ -38,7 +38,7 @@ def _resolve_dates(args):
 
 
 def _load_data(start, end):
-    df = pd.read_parquet(_PROJECT_ROOT / "dataset" / "order_data.parquet")
+    df = pd.read_parquet(_PROJECT_ROOT / "data/production" / "order_data.parquet")
     df = df[df["lock_time"].notna()].copy()
     df = df[df["order_type"] == "用户车"].copy()
     df["lock_date"] = pd.to_datetime(df["lock_time"]).dt.normalize()
@@ -316,7 +316,7 @@ def main():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{page_title}</title>
-<link rel="stylesheet" href="../../templates/report_style.css">
+<link rel="stylesheet" href="../../../support/reports/templates/report_style.css">
 <style>
 body{{margin:24px;background:var(--zh-bg);color:var(--zh-text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;}}
 h1{{margin:0 0 12px 0;font-size:20px;color:var(--zh-blue);border-left:4px solid var(--zh-blue);padding-left:12px;}}

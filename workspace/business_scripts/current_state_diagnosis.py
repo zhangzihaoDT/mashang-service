@@ -1,1 +1,0 @@
-../../apps/sales_monitor/current_state_diagnosis.py

@@ -88,7 +88,7 @@ def generate_smoke_report(rows):
         f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
         f"Loader: `data.loaders.tp_and_mix_ways_loader`",
         f"Schema: `data.contracts.tp_and_mix_ways_schema`",
-        f"Registry: `dataset/TP&MIX-ways/registry/tp_and_mix_ways_tables.json`",
+        f"Registry: `data/production/TP&MIX-ways/registry/tp_and_mix_ways_tables.json`",
         "",
         "---",
         "",

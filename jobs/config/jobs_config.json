@@ -265,11 +265,11 @@
       "timeout_seconds": 120
     },
     "cpca-market-retail-poster": {
-      "module": "workspace",
+      "module": "apps",
       "label": "全国乘用车市场零售简报海报",
       "cwd": "{repo_root}",
       "argv_template": [
-        "{python}", "-m", "workspace.business_scripts.cpca_market_retail_poster",
+        "{python}", "-m", "apps.market.cpca_market_retail_poster",
         "--date", "{date}", "--mode", "{mode}", "--redraw", "{redraw}"
       ],
       "params": {
@@ -278,12 +278,12 @@
         "redraw": {"type": "pattern", "pattern": "none|[0-9a-f]{32}", "default": "none"}
       },
       "summary": "json",
-      "summary_artifact_root": "workspace/outputs/charts/cpca_market_retail_poster",
+      "summary_artifact_root": "outputs/charts/cpca_market_retail_poster",
       "pending_summary_status": "partial_success",
       "timeout_seconds": 240
     },
     "daily_lock_count": {
-      "module": "workspace",
+      "module": "apps",
       "label": "Daily Lock Count",
       "cwd": "{repo_root}",
       "argv_template": [
@@ -304,7 +304,7 @@
       "timeout_seconds": 120
     },
     "data_refresh_daily": {
-      "module": "dataset",
+      "module": "data",
       "label": "Data refresh daily + status",
       "cwd": "{repo_root}",
       "argv_template": [
@@ -321,7 +321,7 @@
       "timeout_seconds": 2100
     },
     "data_refresh_tableau_hs": {
-      "module": "dataset",
+      "module": "data",
       "label": "Tableau HS refresh + status",
       "cwd": "{repo_root}",
       "argv_template": [
@@ -340,7 +340,7 @@
       "timeout_seconds": 3900
     },
     "data_refresh_order_data": {
-      "module": "dataset",
+      "module": "data",
       "label": "Refresh order_data + status",
       "cwd": "{repo_root}",
       "argv_template": [
@@ -357,7 +357,7 @@
       "timeout_seconds": 2100
     },
     "data_refresh_assign_data": {
-      "module": "dataset",
+      "module": "data",
       "label": "Refresh assign_data + status",
       "cwd": "{repo_root}",
       "argv_template": [
@@ -374,7 +374,7 @@
       "timeout_seconds": 2100
     },
     "data_refresh_config_attribute": {
-      "module": "dataset",
+      "module": "data",
       "label": "Refresh config_attribute + status",
       "cwd": "{repo_root}",
       "argv_template": [
@@ -391,7 +391,7 @@
       "timeout_seconds": 2100
     },
     "data_refresh_lock_attribution": {
-      "module": "dataset",
+      "module": "data",
       "label": "Refresh lock_attribution + status",
       "cwd": "{repo_root}",
       "argv_template": [
@@ -408,7 +408,7 @@
       "timeout_seconds": 2100
     },
     "update_tp_and_mix_ways_dataset": {
-      "module": "dataset",
+      "module": "data",
       "label": "Refresh and verify TP&MIX-ways",
       "cwd": "{repo_root}",
       "argv_template": [
@@ -425,7 +425,7 @@
       "timeout_seconds": 2100
     },
     "data_refresh_delivery_inventory": {
-      "module": "dataset",
+      "module": "data",
       "label": "Refresh delivery_inventory + status",
       "cwd": "{repo_root}",
       "argv_template": [
@@ -442,7 +442,7 @@
       "timeout_seconds": 2100
     },
     "data_refresh_test_drive_data": {
-      "module": "dataset",
+      "module": "data",
       "label": "Refresh test_drive_data + status",
       "cwd": "{repo_root}",
       "argv_template": [

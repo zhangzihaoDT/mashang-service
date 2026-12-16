@@ -38,15 +38,15 @@ configs/
 
 **校验**:
 ```bash
-python workspace/utility_scripts/validate_study_spec.py
-python workspace/utility_scripts/validate_study_spec.py --spec <path> --json
+python support/verification/validate_study_spec.py
+python support/verification/validate_study_spec.py --spec <path> --json
 ```
 内置结构校验（必需字段/类型/枚举/语义一致性），若环境安装 `jsonschema` 则额外按 `studies/schema.json` 严格校验。
 
 **约定**:
 - 分析意图优先沉淀为研究实例，脚本只保留实现（`analyses[].script_fn` 对应实现函数）
 - 扩展新能力域时遵循同构：`studies/specs/`、`classifiers/` 等作为 `studies/` 的子域
-- 每次修改实例或校验器后运行 `pytest workspace/tests/test_study_spec_validator.py -q`
+- 每次修改实例或校验器后运行 `pytest tests/service/test_study_spec_validator.py -q`
 
 ---
 

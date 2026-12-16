@@ -55,7 +55,7 @@ ensure_project_on_path()
 # ---------------------------------------------------------------------------
 # Imports after path setup
 # ---------------------------------------------------------------------------
-from utils.result_contract import build_success_contract, build_error_contract, save_contract_json
+from jobs.result_contract import build_success_contract, build_error_contract, save_contract_json
 from data.loaders.tp_and_mix_ways_loader import load_tp_and_mix_ways_table, list_tp_and_mix_ways_tables
 
 

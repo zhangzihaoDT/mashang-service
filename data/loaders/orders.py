@@ -44,3 +44,22 @@ def load_order_data() -> pd.DataFrame:
     for c in ["lock_time", "invoice_upload_time", "apply_refund_time", "actual_refund_time"]:
         df[c] = pd.to_datetime(df[c], errors="coerce")
     return df
+
+
+def read_order_timeline() -> pd.DataFrame:
+    """按订单事件时间读取预售到交付的完整订单。"""
+    df = pd.read_parquet(ORDER_PARQUET)
+    for column in [
+        "intention_payment_time",
+        "intention_refund_time",
+        "deposit_payment_time",
+        "deposit_refund_time",
+        "first_assign_time",
+        "lock_time",
+        "invoice_upload_time",
+        "delivery_date",
+        "order_create_date",
+    ]:
+        if column in df.columns:
+            df[column] = pd.to_datetime(df[column], errors="coerce")
+    return df

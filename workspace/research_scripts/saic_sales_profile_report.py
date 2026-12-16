@@ -11,7 +11,7 @@ _ROOT = Path(__file__).resolve().parents[1]
 _REPORT_DIR = _ROOT / 'outputs' / 'reports'
 _REPORT_DIR.mkdir(parents=True, exist_ok=True)
 OUTPUT_HTML = str(_REPORT_DIR / '上汽销售库存流转探查.html')
-STATIC = '../..'
+STATIC = '../../../support/reports'
 
 
 def _series_badge(v):

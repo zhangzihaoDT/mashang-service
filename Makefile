@@ -3,26 +3,24 @@ PYTHON ?= .venv/bin/python
 	data-dict lock-demo parser-demo followup-demo numeric-eval reference-eval atp-demo backtest-demo \
 	lock-forecast invoice-forecast lock-attribution lock-attribution-compare \
 	inventory-status inventory-trend inventory-report \
-	capability-audit shared-audit \
 	jobs-list jobs-run \
-	data-refresh data-refresh-daily data-refresh-tableau-hs allupdate updateall data-validate observe-dry-run observe-sync data-pipeline-dry-run data-pipeline daily-ops \
-	dataset-update dataset-validate daily-observation-dry-run daily-observation-sync daily-data-pipeline-dry-run daily-data-pipeline \
-	sales-monitor sales-monitor-dry-run presale-snapshot presale-funnel monitor monitor-dry-run monitor-sync sales-scheduler scheduler \
+	data-refresh data-refresh-daily data-refresh-tableau-hs allupdate data-validate observe-dry-run observe-sync data-pipeline-dry-run data-pipeline daily-ops \
+	sales-monitor sales-monitor-dry-run presale-snapshot presale-funnel monitor-sync sales-scheduler \
 	dc-inventory-change dc-inventory-change-date state-diagnosis \
 	shock-scan shock-backtest shock-research shock-check market-observe \
-	daily-sync-dry-run update-tp-and-mix-ways-dataset rebuild-tp-and-mix-ways-dataset build-tp-and-mix-ways-dataset \
+	update-tp-and-mix-ways-dataset rebuild-tp-and-mix-ways-dataset build-tp-and-mix-ways-dataset \
 	update-regional-registration-dataset match-regional-registration \
 	watchlist-brand-monthly-report watchlist-brand-trend watchlist-brand-driver \
 	render-official-doc render-official-doc-smoke \
 	cpca-weekly-early-signal cpca-weekly-early-signal-html cpca-weekly-early-signal-json cpca-weekly-data-capture \
 	tesla-report tesla-report-json \
 	app-check app-deploy \
-	build-workspace-skills-catalog build-workspace-capability-inventory clean-outputs help
+	help
 
 ## 生成 Eval 结果（显式产物 unified_eval_result.json）
 ## 用法: make eval [SUITE=default|ci|all|research|core]
 eval:
-	$(PYTHON) eval/run_eval.py --suite $(or $(SUITE),default) --format terminal --output workspace/outputs/tables/unified_eval_result.json
+	$(PYTHON) eval/run_eval.py --suite $(or $(SUITE),default) --format terminal --output .local/eval/unified_eval_result.json
 
 ## 完整 Eval（含 research）
 full-eval:
@@ -38,20 +36,20 @@ research-eval:
 
 ## 完整测试
 test:
-	$(PYTHON) -m pytest workspace/tests support/ocr/tests connectors/notify/tests connectors/search/tests support/diagram/tests connectors/feishu/tests connectors/static_web_publishing/tests connectors/dataset_publishing/tests support/verification/tests jobs/tests -q
+	$(PYTHON) -m pytest tests/service support/ocr/tests connectors/notify/tests connectors/search/tests support/diagram/tests connectors/feishu/tests connectors/static_web_publishing/tests connectors/dataset_publishing/tests support/verification/tests jobs/tests -q
 
 ## CI 门禁 = 复用 eval(CI-safe) + 数据无关测试
 ci:
 	$(MAKE) eval SUITE=ci
-	$(PYTHON) -m pytest workspace/tests/test_root_cleanup.py \
-		workspace/tests/test_schema_docs_sync.py \
-		workspace/tests/test_model_positioning_loader.py \
-		workspace/tests/scripts/test_result_contract.py \
-		workspace/tests/eval/test_context_parser.py \
-		workspace/tests/eval/test_followup_runner.py \
-		workspace/tests/eval/test_numeric_eval.py \
-		workspace/tests/eval/test_result_reference.py \
-		workspace/tests/eval/test_unified_eval.py \
+	$(PYTHON) -m pytest tests/service/test_root_cleanup.py \
+		tests/service/test_schema_docs_sync.py \
+		tests/service/test_model_positioning_loader.py \
+		tests/service/scripts/test_result_contract.py \
+		tests/service/eval/test_context_parser.py \
+		tests/service/eval/test_followup_runner.py \
+		tests/service/eval/test_numeric_eval.py \
+		tests/service/eval/test_result_reference.py \
+		tests/service/eval/test_unified_eval.py \
 		support/ocr/tests \
 		connectors/notify/tests \
 		connectors/search/tests \
@@ -82,7 +80,7 @@ app-deploy:  ## 发布 apps/ 候选的静态包（轮询 release 完成）
 
 ## 数据字典
 data-dict:
-	$(PYTHON) apps/cli/data_dictionary.py --input dataset --output workspace/outputs/tables/data_dictionary.csv
+	$(PYTHON) apps/cli/data_dictionary.py --input data/production --output outputs/tables --format csv
 
 ## 锁单分析 Demo
 lock-demo:
@@ -166,7 +164,7 @@ lock-attribution-compare:
 
 ## 库存核心指标查询
 inventory-status:
-	$(PYTHON) -c "import pandas as pd, importlib.util; from pathlib import Path; REPO_ROOT=Path('.'); spec=importlib.util.spec_from_file_location('d', REPO_ROOT/'operators/dealer_unsold_inventory.py'); d=importlib.util.module_from_spec(spec); spec.loader.exec_module(d); inv=pd.read_parquet(REPO_ROOT/'dataset/delivery_inventory.parquet'); odf=pd.read_parquet(REPO_ROOT/'dataset/order_data.parquet'); df=d.compute(inv, odf); r=d.report(df); core=r.get('国内DC在库_未开票',0); series_map={'LSJEL':'LS8','LSJEH':'LS9','LSJWL':'LS7','LSJWR':'LS6','LSJWT':'L6','LSJE3':'L7'}; df['series']=df['vin'].str[:5].map(series_map).fillna('其他'); print('========================================'); print('  核心库存监控指标'); print('========================================'); print(f'  国内DC在库_未开票: {core:,}'); print(); [print(f'  {s}: {len(df[(df.series==s)&(df.is_dc_domestic_uninvoiced==1)]):>5,}') for s in ['LS8','LS6','LS9','L6','LS7','L7']]; print('========================================')"
+	$(PYTHON) -c "import pandas as pd, importlib.util; from pathlib import Path; REPO_ROOT=Path('.'); spec=importlib.util.spec_from_file_location('d', REPO_ROOT/'operators/dealer_unsold_inventory.py'); d=importlib.util.module_from_spec(spec); spec.loader.exec_module(d); inv=pd.read_parquet(REPO_ROOT/'data/production/delivery_inventory.parquet'); odf=pd.read_parquet(REPO_ROOT/'data/production/order_data.parquet'); df=d.compute(inv, odf); r=d.report(df); core=r.get('国内DC在库_未开票',0); series_map={'LSJEL':'LS8','LSJEH':'LS9','LSJWL':'LS7','LSJWR':'LS6','LSJWT':'L6','LSJE3':'L7'}; df['series']=df['vin'].str[:5].map(series_map).fillna('其他'); print('========================================'); print('  核心库存监控指标'); print('========================================'); print(f'  国内DC在库_未开票: {core:,}'); print(); [print(f'  {s}: {len(df[(df.series==s)&(df.is_dc_domestic_uninvoiced==1)]):>5,}') for s in ['LS8','LS6','LS9','L6','LS7','L7']]; print('========================================')"
 
 ## 库存趋势 HTML 报告
 inventory-trend:
@@ -177,13 +175,7 @@ inventory-report:
 	$(PYTHON) apps/inventory/generate_delivery_inventory_report.py
 
 ## Capability Audit
-capability-audit:
-	$(PYTHON) eval/run_capability_audit.py --format json --output workspace/outputs/tables/capability_audit_result.json
-
 ## Shared Audit
-shared-audit:
-	$(PYTHON) -c "from workspace.utils.paths import BUSINESS_DEFINITION_PATH, ensure_project_on_path; ensure_project_on_path(); import operators; print('shared ok:', BUSINESS_DEFINITION_PATH)"
-
 ## jobs — 列出已声明确定性 job
 jobs-list:
 	$(PYTHON) -m jobs.cli --list
@@ -203,49 +195,39 @@ jobs-run:
 ##   make observe-dry-run    每日观察预检（read-only）
 ##   make observe-sync       每日观察同步（external write：飞书多维表 + 机器人）
 ##   make allupdate          全量更新 + 校验 = data-refresh + data-validate（local write）
-##   make updateall          allupdate 兼容别名
 ##   make data-pipeline      data-refresh-daily → data-validate → observe-sync（local + external write；不含销售监控）
 ##   make daily-ops          data-pipeline + sales-monitor（local + external write；含飞书推送）
 ##
 ## 边界：Daily pipeline 只负责订单 + 下发线索；试驾数据 / 锁单归因只在 `make allupdate`
 ##       或各自独立更新入口维护（走“更新 + 整理”路径）。
 ##
-## 兼容别名（保留向后兼容，新文档请引用 canonical 名）：
-##   dataset-update → data-refresh
-##   dataset-validate → data-validate
-##   daily-observation-dry-run → observe-dry-run
-##   daily-observation-sync → observe-sync
-##   daily-data-pipeline → data-pipeline
-##   daily-data-pipeline-dry-run → data-pipeline-dry-run
 
 ## Daily pipeline 数据刷新（canonical；写操作）：仅订单数据 + 下发线索
 ## 办公网不可达时自动回退移动链路；可用 MOBILE=1 显式强制
 data-refresh-daily:
-	$(PYTHON) dataset/updater/update_all_datasets.py --scope daily $(if $(MOBILE),--mobile)
+	$(PYTHON) data/updater/update_all_datasets.py --scope daily $(if $(MOBILE),--mobile)
 
 data-refresh-tableau-hs:
-	$(PYTHON) dataset/updater/update_all_datasets.py --scope tableau-hs $(if $(MOBILE),--mobile)
+	$(PYTHON) data/updater/update_all_datasets.py --scope tableau-hs $(if $(MOBILE),--mobile)
 
 DATASET_REFRESH_TARGETS := data-refresh-order-data data-refresh-assign-data data-refresh-config-attribute data-refresh-lock-attribution data-refresh-delivery-inventory data-refresh-test-drive-data
 .PHONY: $(DATASET_REFRESH_TARGETS)
 $(DATASET_REFRESH_TARGETS): data-refresh-%:
-	$(PYTHON) dataset/updater/update_all_datasets.py --scope $(subst -,_,$*) $(if $(MOBILE),--mobile)
+	$(PYTHON) data/updater/update_all_datasets.py --scope $(subst -,_,$*) $(if $(MOBILE),--mobile)
 
 ## 全量数据集刷新（写操作）：含试驾 / 锁单归因等其余数据集
 ## 办公网不可达时自动回退移动链路；可用 MOBILE=1 显式强制（如 make data-refresh MOBILE=1）
 data-refresh:
-	$(PYTHON) dataset/updater/update_all_datasets.py $(if $(MOBILE),--mobile)
+	$(PYTHON) data/updater/update_all_datasets.py $(if $(MOBILE),--mobile)
 
 ## 全量更新 + 校验（allupdate；写操作）：data-refresh + data-validate
 ## canonical 全量更新入口：一次完成 full scope 全量数据集刷新
 allupdate: data-refresh data-validate
 
-## 全量更新兼容别名（与 allupdate 等价）
-updateall: allupdate
 
 ## 数据集现状（只读）：逐数据集 行数 / 文件更新时间 / 数据最新时点，不触发数据源
 data-status:
-	$(PYTHON) dataset/updater/update_all_datasets.py --status-only
+	$(PYTHON) data/updater/update_all_datasets.py --status-only
 
 ## 数据集完整性校验（只读）
 data-validate:
@@ -253,11 +235,11 @@ data-validate:
 
 ## 每日观察预检 dry-run（只读，仅本地计算，不写外部系统）
 observe-dry-run:
-	$(PYTHON) workspace/utility_scripts/skills_order_observation_daily.py --dry-run
+	$(PYTHON) apps/sales_monitor/skills_order_observation_daily.py --dry-run
 
 ## 每日观察同步（写操作：飞书多维表格 + 机器人）
 observe-sync:
-	$(PYTHON) workspace/utility_scripts/skills_order_observation_daily.py
+	$(PYTHON) apps/sales_monitor/skills_order_observation_daily.py
 
 ## 数据管道 dry-run（安全预检，不含写操作）
 data-pipeline-dry-run: data-validate observe-dry-run
@@ -269,20 +251,13 @@ data-pipeline: data-refresh-daily data-validate observe-sync
 ## 每日运营：数据管道 + 销售监控（写操作，会发送飞书）
 ## 监控注入本轮 refresh_ts（管道刚完成），避免 freshness gate 用 parquet mtime 误判 stale
 daily-ops: data-pipeline
-	$(PYTHON) workspace/business_scripts/vehicle_sales_monitor.py \
+	$(PYTHON) apps/sales_monitor/vehicle_sales_monitor.py \
 		$(if $(AS_OF),--as-of $(AS_OF)) \
 		$(if $(SERIES),--series $(SERIES)) \
 		$(if $(PHASE),--phase $(PHASE)) \
 		$(if $(FORMAT),--format $(FORMAT)) \
 		--refresh-ts "$$(/bin/date +%Y-%m-%dT%H:%M:%S)"
 
-## ─── 兼容别名（已废弃命名，保留向后兼容）──────────────────────────
-dataset-update: data-refresh
-dataset-validate: data-validate
-daily-observation-dry-run: observe-dry-run
-daily-observation-sync: observe-sync
-daily-data-pipeline-dry-run: data-pipeline-dry-run
-daily-data-pipeline: data-pipeline
 
 ## ─── Vehicle Sales Monitor（预售/上市监控，canonical 入口）─────────
 ##
@@ -295,7 +270,7 @@ daily-data-pipeline: data-pipeline
 ## 统一预售/上市监控（自动判定 active 代际 + phase；写操作：飞书卡片）
 ## 用法: make sales-monitor [AS_OF=2026-09-10] [SERIES=CM3] [PHASE=presale] [FORMAT=json]
 sales-monitor:
-	$(PYTHON) workspace/business_scripts/vehicle_sales_monitor.py \
+	$(PYTHON) apps/sales_monitor/vehicle_sales_monitor.py \
 		$(if $(AS_OF),--as-of $(AS_OF)) \
 		$(if $(SERIES),--series $(SERIES)) \
 		$(if $(PHASE),--phase $(PHASE)) \
@@ -303,7 +278,7 @@ sales-monitor:
 
 ## 预售/上市监控 dry-run（只打印卡片，不发送飞书）
 sales-monitor-dry-run:
-	$(PYTHON) workspace/business_scripts/vehicle_sales_monitor.py --dry-run \
+	$(PYTHON) apps/sales_monitor/vehicle_sales_monitor.py --dry-run \
 		$(if $(AS_OF),--as-of $(AS_OF)) \
 		$(if $(SERIES),--series $(SERIES)) \
 		$(if $(PHASE),--phase $(PHASE))
@@ -312,7 +287,7 @@ sales-monitor-dry-run:
 ## 用法: make presale-snapshot SERIES=CM3            # 正式发送
 ##       make presale-snapshot SERIES=CM3 DRY=1      # 仅预览，不发送
 presale-snapshot:
-	$(PYTHON) workspace/research_scripts/presale_metrics_to_feishu.py \
+	$(PYTHON) apps/sales_monitor/vehicle_sales_monitor.py --presale-snapshot \
 		$(if $(SERIES),--series $(SERIES)) \
 		$(if $(AS_OF),--as-of $(AS_OF)) \
 		$(if $(REFRESH_TS),--refresh-ts $(REFRESH_TS)) \
@@ -341,8 +316,8 @@ presale-funnel:
 ##   - 显式 SERIES+PHASE 时加 --force-phase：代际已进入 launch 后仍可按预售口径出快照
 ##   - 正式推送前建议先 DRY=1 预览；ALLOW_STALE=1 可跳过 freshness gate
 monitor-sync:
-	$(PYTHON) dataset/updater/order_data_to_parquet.py $(if $(MOBILE),--mobile) && \
-	$(PYTHON) workspace/business_scripts/vehicle_sales_monitor.py \
+	$(PYTHON) data/updater/order_data_to_parquet.py $(if $(MOBILE),--mobile) && \
+	$(PYTHON) apps/sales_monitor/vehicle_sales_monitor.py \
 		$(if $(SERIES),--series $(SERIES)) \
 		$(if $(PHASE),--phase $(PHASE)) \
 		$(if $(and $(SERIES),$(PHASE)),--force-phase) \
@@ -350,22 +325,16 @@ monitor-sync:
 		$(if $(ALLOW_STALE),--allow-stale) \
 		$(if $(REFRESH_TS),--refresh-ts $(REFRESH_TS),--refresh-ts "$$(/bin/date +%Y-%m-%dT%H:%M:%S)")
 
-## 兼容别名
-monitor: sales-monitor
-monitor-dry-run: sales-monitor-dry-run
-sales-monitor-sync: monitor-sync
 
 ## 常驻定时器：08:50 每日管道（刷新订单+下发线索→校验→同步→监控）+ key day 17-23 高频刷新/监控（配合 caffeinate -i）
 ## 注意：常驻进程，会刷新数据、同步飞书并发送监控卡片；08:50 仅刷新订单+下发线索（试驾/锁单归因走 allupdate）
 ## 监控默认仅针对 CM3（SERIES 可覆盖，如 SERIES=DM2 或 SERIES="" 恢复全部 active 代际）
 sales-scheduler: SERIES ?= CM3
 sales-scheduler:
-	$(PYTHON) workspace/utility_scripts/sales_scheduler.py \
+	$(PYTHON) jobs/scheduling/sales_scheduler.py \
 		$(if $(SERIES),--series $(SERIES)) \
 		$(if $(PHASE),--phase $(PHASE))
 
-## 兼容别名
-scheduler: sales-scheduler
 
 ## 单日 DC 库存变动分析（默认昨天）
 dc-inventory-change:
@@ -416,18 +385,14 @@ shock-check:
 	$(MAKE) shock-backtest
 	$(MAKE) shock-research
 
-## [废弃] 请使用 daily-observation-dry-run 替代
-daily-sync-dry-run:
-	@echo "[DEPRECATED] Use 'make daily-observation-dry-run' instead."
-	$(MAKE) daily-observation-dry-run
 
 ## 增量更新 TP&MIX-ways 数据集（从 Tableau 拉取 → CSV → parquet）
 update-tp-and-mix-ways-dataset:
-	$(PYTHON) dataset/updater/update_tp_and_mix_ways_tableau.py
+	$(PYTHON) data/updater/update_tp_and_mix_ways_tableau.py
 
 ## 仅重新构建（不上 Tableau 下载，使用已有 CSV）
 rebuild-tp-and-mix-ways-dataset:
-	$(PYTHON) dataset/updater/update_tp_and_mix_ways_tableau.py --skip-export
+	$(PYTHON) data/updater/update_tp_and_mix_ways_tableau.py --skip-export
 
 ## 完整重建（从 raw_csv 全量重建 parquet，build 脚本模式）
 build-tp-and-mix-ways-dataset:
@@ -436,12 +401,12 @@ build-tp-and-mix-ways-dataset:
 ## 更新区域上险量的 Tableau 月度原始快照
 ## 用法: make update-regional-registration-dataset [MONTH=2026-10] [INPUT=tableau.csv] [MOBILE=1]
 update-regional-registration-dataset:
-	$(PYTHON) dataset/updater/update_regional_registration.py $(if $(MONTH),--month "$(MONTH)",) $(if $(INPUT),--input "$(INPUT)",) $(if $(filter 1,$(MOBILE)),--mobile,)
+	$(PYTHON) data/updater/update_regional_registration.py $(if $(MONTH),--month "$(MONTH)",) $(if $(INPUT),--input "$(INPUT)",) $(if $(filter 1,$(MOBILE)),--mobile,)
 
 ## 复算指定月份与本地 TIPMIX 的车型匹配和销量未匹配率
 ## 用法: make match-regional-registration MONTH=2026-10 [FORMAT=json] [OUTPUT=matches.csv]
 match-regional-registration:
-	$(PYTHON) workspace/utility_scripts/match_regional_registration.py --month "$(MONTH)" $(if $(FORMAT),--format "$(FORMAT)",) $(if $(OUTPUT),--output "$(OUTPUT)",)
+	$(PYTHON) apps/market/match_regional_registration.py --month "$(MONTH)" $(if $(FORMAT),--format "$(FORMAT)",) $(if $(OUTPUT),--output "$(OUTPUT)",)
 
 ## watchlist 品牌销量月报（本品智己对标 + 行业 benchmark；默认报告月=上月）
 ## 用法: make watchlist-brand-monthly-report MONTH=2026-07
@@ -494,15 +459,6 @@ tesla-report-json:  ## Tesla 月度批发/零售/出口（JSON Result Contract�
 	$(PYTHON) workspace/research_scripts/tesla_wholesale_export_report.py --format json $(if $(SOURCE_URL),--source-url $(SOURCE_URL))
 
 # Workspace Skills Catalog
-build-workspace-skills-catalog:
-	$(PYTHON) workspace/utility_scripts/build_workspace_skills_catalog.py
-
-# Workspace Capability Inventory
-build-workspace-capability-inventory:
-	$(PYTHON) workspace/utility_scripts/build_workspace_capability_inventory.py
-
-clean-outputs:
-	find workspace/outputs -type f ! -name "README.md" -delete
 
 ## 帮助
 help:
@@ -537,36 +493,29 @@ help:
 	@echo "make inventory-report     生成库存详细分析报告"
 	@echo ""
 	@echo "=== Audit ==="
-	@echo "make capability-audit  Capability Audit"
-	@echo "make shared-audit     Shared Layer Audit"
 	@echo ""
 	@echo "=== jobs（确定性执行契约；按调用方授权）==="
 	@echo "make jobs-list        列出已声明确定性 job"
 	@echo "make jobs-run         JOB=daily_lock_count JOB_PARAMS=--job-param\ date=YYYY-MM-DD"
 	@echo ""
-	@echo "=== Daily Data Pipeline（canonical；旧名为兼容别名）==="
+	@echo "=== Daily Data Pipeline==="
 	@echo "make data-refresh-daily      仅刷新订单数据 + 下发线索（写操作；Daily pipeline 用）"
 	@echo "make data-refresh            全量刷新 dataset（写操作；含试驾 / 锁单归因）"
 	@echo "make allupdate               全量更新 + 校验 = data-refresh + data-validate（写操作）"
-	@echo "make updateall               allupdate 兼容别名"
 	@echo "make data-validate           校验 dataset（只读）"
 	@echo "make observe-dry-run         每日观察预检（只读）"
 	@echo "make observe-sync            每日观察同步（写操作：飞书多维表 + 机器人）"
 	@echo "make data-pipeline-dry-run   管道 dry-run（安全预检，不含写操作）"
 	@echo "make data-pipeline           数据管道（订单+下发线索→校验→同步；写操作，不含销售监控）"
 	@echo "make daily-ops               每日运营 = data-pipeline + sales-monitor（写操作）"
-	@echo "  兼容别名: dataset-update / dataset-validate / daily-observation-dry-run /"
-	@echo "            daily-observation-sync / daily-data-pipeline[-dry-run]"
-	@echo "make daily-sync-dry-run      [DEPRECATED]"
 	@echo ""
-	@echo "=== Vehicle Sales Monitor（canonical；旧名为兼容别名）==="
+	@echo "=== Vehicle Sales Monitor==="
 	@echo "make sales-monitor           当前 active 代际预售/上市监控（自动判定 phase；写操作）"
 	@echo "make sales-monitor-dry-run   监控 dry-run（只打印卡片）"
 	@echo "make monitor-sync            数据更新+监控走廊 SERIES=CM3 [PHASE=launch|presale] [DRY=1]（仅刷新订单表）"
 	@echo "make presale-snapshot        指定代际预售小订快照推送 SERIES=CM3 [DRY=1] [ALLOW_STALE=1]（写操作）"
 	@echo "make presale-funnel          预售小订转化漏斗（泛化，任意代际）SERIES=CM3 [AS_OF=] [FORMAT=]（只读）"
 	@echo "make sales-scheduler         常驻定时器（08:50 订单+下发线索刷新 + key day 高频订单刷新/监控；SERIES=CM3 限定代际）"
-	@echo "  兼容别名: monitor / monitor-dry-run / sales-monitor-sync / scheduler"
 	@echo ""
 	@echo "=== Render ==="
 	@echo "make render-official-doc       正式材料排版渲染（Markdown→PDF/HTML/DOCX）"
@@ -574,8 +523,5 @@ help:
 	@echo ""	@echo ""
 	@echo ""
 	@echo "=== Catalog ==="
-	@echo "make build-workspace-skills-catalog         生成 workspace skills catalog（JSON/MD/HTML）"
-	@echo "make build-workspace-capability-inventory  生成 workspace capability inventory（JSON/MD/HTML）"
 	@echo ""
 	@echo "=== Utility ==="
-	@echo "make clean-outputs     清理输出文件"

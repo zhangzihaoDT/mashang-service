@@ -4,8 +4,8 @@
 
 被两处共同消费，避免「更新清单 / 校验清单 / 汇总清单」三处漂移：
 
-- dataset/updater/update_all_datasets.py（刷新 + 逐数据集汇总）
-- workspace/utility_scripts/dataset_validate.py（完整性校验）
+- data/updater/update_all_datasets.py（刷新 + 逐数据集汇总）
+- data/contracts/dataset_validate.py（完整性校验）
 
 每个数据集声明：所属更新 step、是否必需、关键字段、用于表示「数据最新时点」的日期列。
 """
@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Iterable
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DATASET_DIR = REPO_ROOT / "dataset"
+DATASET_DIR = REPO_ROOT / "data/production"
 
 # 门店主数据落在仓库外的 original 目录；允许用环境变量覆盖，默认保持历史路径。
 STORE_INFO_CSV = Path(
@@ -157,8 +157,8 @@ DATASETS: tuple[DatasetSpec, ...] = (
         key_fields=("series", "Week", "车系"),
         date_columns=("Week",),
         note="飞书多维表格手工维护（step_id=manual，不参与 data-refresh）；"
-        "同步 dataset/updater/competition_pk_to_csv.py（对飞书只读），"
-        "深检 workspace/utility_scripts/validate_competition_pk.py；"
+        "同步 data/updater/competition_pk_to_csv.py（对飞书只读），"
+        "深检 data/contracts/validate_competition_pk.py；"
         "series=我方车系，车系=对比竞品，Week 为周区间标签",
     ),
     *(

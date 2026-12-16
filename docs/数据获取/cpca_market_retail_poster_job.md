@@ -50,7 +50,7 @@ redraw_id=$(.venv/bin/python -c 'import uuid; print(uuid.uuid4().hex)')
 | 控制项 | 契约 |
 | --- | --- |
 | 数据权限 | 读取 `MASHANG_DATA_CPCA_BRIEFING` 指定出口或平级仓库的 `exports/cpca/briefing.v1.json` |
-| 文件权限 | 写入 Service 内的正式产物目录和 `logs/production-jobs/` |
+| 文件权限 | 写入 Service 内的正式产物目录和 `.local/logs/production-jobs/` |
 | 付费权限 | `render` 在需要发起新请求时，使用获准访问 OpenCode Console 的网络及模型凭证。凭证由现有 Skill 从 `OPENCODE_API_KEY` 或 OpenCode 配置读取。调用方须授权本次生成或重绘 |
 | 并发及超时 | Service 生产文件锁保护同一工作区内的预检、生成和验收。Job 默认超时 240 秒，模型连接超时 180 秒 |
 | 人工权限 | 本地审核员须具备产物写入权限，验收参数由独立本地 CLI 接收 |
@@ -79,12 +79,12 @@ redraw_id=$(.venv/bin/python -c 'import uuid; print(uuid.uuid4().hex)')
 核对后，使用返回的期次、`attempt` 和 `candidate_sha256` 记录结果。两种决定分别为 `approve` 和 `reject`。
 
 ```bash
-.venv/bin/python -m workspace.business_scripts.cpca_market_retail_poster \
+.venv/bin/python -m apps.market.cpca_market_retail_poster \
   --date YYYY-MM-DD --review approve --attempt "$attempt" \
   --sha256 "$candidate_sha256" --note '填写实际数据和视觉核验结果'
 ```
 
-正式路径为 `workspace/outputs/charts/cpca_market_retail_poster/YYYY-MM-DD/`。`briefing.json` 保存原始 `business`、canonical `export` 版本、实际待排版字段 `layout` 和独立 `execution` 元数据。批准后发布 `poster.png`，消费者可用 JSON 中的 `execution.image_sha256` 核对图文是否属于同一版本。若写入过程被终止，同一期 `render` 可从已验收日志恢复文件。候选图、失败图片及运行记录保存在 `logs/production-jobs/cpca-market-retail-poster/`；早期实验输出已于 2026-12-11 清理，不再保留在 `workspace/outputs/`。
+正式路径为 `workspace/outputs/charts/cpca_market_retail_poster/YYYY-MM-DD/`。`briefing.json` 保存原始 `business`、canonical `export` 版本、实际待排版字段 `layout` 和独立 `execution` 元数据。批准后发布 `poster.png`，消费者可用 JSON 中的 `execution.image_sha256` 核对图文是否属于同一版本。若写入过程被终止，同一期 `render` 可从已验收日志恢复文件。候选图、失败图片及运行记录保存在 `.local/logs/production-jobs/cpca-market-retail-poster/`；早期实验输出已于 2026-12-11 清理，不再保留在 `workspace/outputs/`。
 
 ## Fast Path 离线验收
 

@@ -2,7 +2,7 @@
 """
 锁单归因分析 / 锁单归因对比分析
 
-基于 dataset/lock_attribution_data.parquet 输出指定时间窗口内锁单用户的归因指标；
+基于 data/production/lock_attribution_data.parquet 输出指定时间窗口内锁单用户的归因指标；
 支持对比两个任意锁单样本（时间窗口 / 渠道 / 车系均可不同），输出差异高亮的对比分析报告。
 归因指标计算参考 26W06_Tool_calls/index_summary.py 的 _calc_attribution_metrics
 （等价实现于 scripts/lock_attribution.py:_calc_attribution_metrics_for_range）。
@@ -44,12 +44,12 @@ _WS_ROOT = Path(__file__).resolve().parents[1]
 if str(_WS_ROOT) not in sys.path:
     sys.path.insert(0, str(_WS_ROOT))
 
-from utils.result_contract import build_success_contract, contract_to_terminal, save_contract_json
-from utils.monitors.phase import load_business_definition
-from utils.monitors.series_group import apply_series_group_logic
+from jobs.result_contract import build_success_contract, contract_to_terminal, save_contract_json
+from knowledge.rules.definitions import load_business_definition
+from operators.series_group_logic import apply_series_group_logic
 
-ATTRIBUTION_PARQUET = REPO_ROOT / "dataset" / "lock_attribution_data.parquet"
-ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
+ATTRIBUTION_PARQUET = REPO_ROOT / "data/production" / "lock_attribution_data.parquet"
+ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
 
 
 def _safe_ratio(numer: float | int, denom: float | int) -> float | None:
@@ -978,10 +978,8 @@ def parse_args():
 
 
 def _compute_static_prefix(output_dir: Path) -> str:
-    try:
-        return str(Path(_WS_ROOT).resolve().relative_to(output_dir.resolve())).replace("\\", "/")
-    except ValueError:
-        return "../.."
+    import os
+    return os.path.relpath(Path(__file__).resolve().parents[2] / "support/reports", output_dir)
 
 
 def _pct_to_float(v) -> float | None:

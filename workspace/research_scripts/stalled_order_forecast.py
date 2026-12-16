@@ -54,7 +54,7 @@ if str(_WS_ROOT) not in sys.path:
 
 import pandas as pd
 import numpy as np
-from utils.result_contract import build_success_contract, save_contract_json, contract_to_terminal
+from jobs.result_contract import build_success_contract, save_contract_json, contract_to_terminal
 from utils.paths import ensure_project_on_path
 
 # 生产核心（条件开票曲线 + ELOE 累加）已沉淀为共享算子 operators/effective_locked_orders.py，

@@ -441,7 +441,7 @@ def write_report(market: pd.DataFrame, primary: pd.DataFrame, price_body: pd.Dat
         "",
         "## 口径与限制",
         "",
-        "- 数据源：`dataset/TP&MIX-ways`，通过 `data.loaders.tp_and_mix_ways_loader` 读取。",
+        "- 数据源：`data/production/TP&MIX-ways`，通过 `data.loaders.tp_and_mix_ways_loader` 读取。",
         "- 销量为乘用车上险量，不等同于批发量或订单量。",
         "- 车型表没有直接价格段字段，使用车型 `weighted_tp` 映射到 5 万元价格带；价格重心缺失/无效的车型未强行归入价格段。",
         "- 新能源渗透率为 `price_segment_monthly` 精确口径；纯电渗透率基于车型 `weighted_tp` 映射，属于近似口径，映射总量与价格段表校验一致（各档比例≈1.0）。",

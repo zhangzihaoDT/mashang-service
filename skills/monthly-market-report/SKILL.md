@@ -172,6 +172,6 @@ python .../run_monthly_market_report.py --month 2026-05 --execute
 
 - 不承载指标计算逻辑（由 runner 脚本实现）
 - 不修改 TP&MIX-ways 数据资产
-- 不复制或移动 dataset/ 下的原始数据
+- 不复制或移动 data/production/ 下的原始数据
 - 不修改 mashang_runtime/ 中的任何文件
 - 不引用具体历史报告名称

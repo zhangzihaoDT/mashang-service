@@ -3,7 +3,7 @@
   "description": "门店/经销商主数据。Tableau store_info_1 视图导出（每行 = 一个门店业务代码 Dealer Code；同一门店名 Dealer Name Fc 可对应多个业务代码）。该表是「门店 → 经销商集团(Bloc)」归属的唯一事实源，order_data 只有门店简称(store_name)，需经归一化映射关联到本表后才能获得经销商名/集团/类型/区域。",
   "data_path_key": "门店信息",
   "source_view": "https://tableau-hs.immotors.com/#/views/7/store_info_1",
-  "updater_script": "dataset/updater/store_info_to_csv.py",
+  "updater_script": "data/updater/store_info_to_csv.py",
   "grain": {
     "key": "Dealer Code",
     "note": "每行 = 一个 Dealer Code（门店业务代码）。同 Dealer Name Fc 可映射 1~8 个 Dealer Code，对应同一门店的不同业务职能代码（销售/交付/体验/售后等）。",

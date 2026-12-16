@@ -46,7 +46,7 @@ def main():
     print(f"  锁单释放曲线分析")
     print()
     print("[Scope]")
-    print(f"  数据源: dataset/order_data.parquet")
+    print(f"  数据源: data/production/order_data.parquet")
     print(f"  分析窗口: first_assign_time → lock_time 的 day_after (0~60d)")
     print(f"  指标口径: cumulative lock rate by assign_date cohort")
     print()

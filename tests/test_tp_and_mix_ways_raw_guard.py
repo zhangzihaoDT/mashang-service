@@ -1,7 +1,7 @@
 """Regression tests for the TP&MIX-ways raw staging / publish contract.
 
 These tests are data-independent: every snapshot is generated in ``tmp_path``
-so they can run in CI without the local ``dataset/TP&MIX-ways`` asset.
+so they can run in CI without the local ``data/production/TP&MIX-ways`` asset.
 
 Coverage:
 * incremental export cannot replace historical raw months
@@ -29,8 +29,8 @@ import pandas as pd
 import pytest
 
 from connectors.tableau import tableau_export
-from dataset.updater import tp_and_mix_ways_raw_guard as guard
-from dataset.updater import update_tp_and_mix_ways_tableau as updater
+from data.updater import tp_and_mix_ways_raw_guard as guard
+from data.updater import update_tp_and_mix_ways_tableau as updater
 from data.builders.build_tp_and_mix_ways_dataset import (
     COLUMN_MAP,
     GRAIN_DEFS,
@@ -195,7 +195,7 @@ def assert_months(raw_dir: Path, months: set[str]) -> None:
 
 
 def _publish_fixture(tmp_path: Path):
-    dataset_root = tmp_path / "dataset"
+    dataset_root = tmp_path / "data/production"
     formal_raw = dataset_root / "raw_csv"
     write_snapshot(formal_raw, ["2026年1月", "2026年2月"])
     increment = tmp_path / "increment" / "raw_csv"
@@ -227,7 +227,7 @@ def _publish_fixture(tmp_path: Path):
 
 
 def test_incremental_export_cannot_replace_history(tmp_path: Path):
-    dataset_root = tmp_path / "dataset"
+    dataset_root = tmp_path / "data/production"
     formal_raw = dataset_root / "raw_csv"
     write_snapshot(formal_raw, ["2026年1月", "2026年2月"])
     formal_before = {
@@ -449,7 +449,7 @@ def test_atomic_publish_rolls_back_on_failure(tmp_path: Path, monkeypatch):
 
 
 def test_rebuild_preserves_history_and_is_deterministic(tmp_path: Path):
-    formal_raw = tmp_path / "dataset" / "raw_csv"
+    formal_raw = tmp_path / "data/production" / "raw_csv"
     write_snapshot(formal_raw, ["2026年1月", "2026年2月"])
     base_out = tmp_path / "base_out"
     build_tp_and_mix_ways_dataset(
@@ -465,7 +465,7 @@ def test_rebuild_preserves_history_and_is_deterministic(tmp_path: Path):
         ["2026年2月", "2026年3月"],
         sales_override={"2026年2月": "888"},
     )
-    merged = tmp_path / "dataset" / "staging" / "runs" / "r" / "merged" / "raw_csv"
+    merged = tmp_path / "data/production" / "staging" / "runs" / "r" / "merged" / "raw_csv"
     guard.merge_snapshot_to_staging(
         formal_raw,
         increment,
@@ -475,7 +475,7 @@ def test_rebuild_preserves_history_and_is_deterministic(tmp_path: Path):
     guard.publish_raw_snapshot(
         formal_raw_dir=formal_raw,
         staged_raw_dir=merged,
-        staging_root=tmp_path / "dataset" / "staging",
+        staging_root=tmp_path / "data/production" / "staging",
         run_id="r",
         required_months_by_table=_required(["2026年1月", "2026年2月"]),
     )
@@ -576,7 +576,7 @@ def test_required_months_from_parquet(tmp_path: Path):
 
 
 def test_rebuild_only_entrypoint_publishes_derived_layers(tmp_path: Path):
-    dataset_root = tmp_path / "dataset"
+    dataset_root = tmp_path / "data/production"
     raw = dataset_root / "raw_csv"
     write_snapshot(raw, ["2026年1月"])
     before = {path.name: guard.sha256_file(path) for path in raw.glob("*.csv")}
@@ -598,7 +598,7 @@ def test_rebuild_only_entrypoint_publishes_derived_layers(tmp_path: Path):
 
 
 def test_dry_run_does_not_publish_derived_layers(tmp_path: Path):
-    dataset_root = tmp_path / "dataset"
+    dataset_root = tmp_path / "data/production"
     write_snapshot(dataset_root / "raw_csv", ["2026年1月"])
     exit_code = updater.main(
         ["--skip-export", "--dry-run", "--dataset-root", str(dataset_root)]
@@ -682,7 +682,7 @@ def _hashes(dataset_root: Path) -> dict[str, str]:
 def test_build_failure_before_publish_leaves_formal_dataset_unchanged(
     tmp_path: Path, monkeypatch
 ):
-    dataset_root = tmp_path / "dataset"
+    dataset_root = tmp_path / "data/production"
     raw_dir = dataset_root / "raw_csv"
     write_snapshot(raw_dir, ["2026年1月"])
     _build_baseline(raw_dir, dataset_root)
@@ -733,7 +733,7 @@ def test_cross_layer_gate_rejects_missing_raw_month_in_parquet(tmp_path: Path):
 def test_cross_layer_publish_failure_rolls_back_every_modified_file(
     tmp_path: Path, monkeypatch
 ):
-    dataset_root = tmp_path / "dataset"
+    dataset_root = tmp_path / "data/production"
     raw_dir = dataset_root / "raw_csv"
     write_snapshot(raw_dir, ["2026年1月"])
     _build_baseline(raw_dir, dataset_root)
@@ -820,7 +820,7 @@ def _write_incomplete_manifest(
 
 
 def test_incomplete_publishing_manifest_is_recovered(tmp_path: Path):
-    dataset_root = tmp_path / "dataset"
+    dataset_root = tmp_path / "data/production"
     staging_root = dataset_root / "staging"
     manifest_path, destination, _ = _write_incomplete_manifest(
         dataset_root, staging_root
@@ -835,7 +835,7 @@ def test_incomplete_publishing_manifest_is_recovered(tmp_path: Path):
 
 
 def test_failed_recovery_marks_manifest_and_raises(tmp_path: Path):
-    dataset_root = tmp_path / "dataset"
+    dataset_root = tmp_path / "data/production"
     staging_root = dataset_root / "staging"
     manifest_path, destination, _ = _write_incomplete_manifest(
         dataset_root, staging_root, with_backup=False
@@ -849,7 +849,7 @@ def test_failed_recovery_marks_manifest_and_raises(tmp_path: Path):
 
 
 def test_update_recovers_incomplete_manifest_before_publishing(tmp_path: Path):
-    dataset_root = tmp_path / "dataset"
+    dataset_root = tmp_path / "data/production"
     raw_dir = dataset_root / "raw_csv"
     write_snapshot(raw_dir, ["2026年1月"])
     _build_baseline(raw_dir, dataset_root)
@@ -897,7 +897,7 @@ def test_update_recovers_incomplete_manifest_before_publishing(tmp_path: Path):
 
 
 def test_concurrent_update_is_blocked_by_run_lock(tmp_path: Path):
-    dataset_root = tmp_path / "dataset"
+    dataset_root = tmp_path / "data/production"
     write_snapshot(dataset_root / "raw_csv", ["2026年1月"])
     staging_root = dataset_root / "staging"
     staging_root.mkdir(parents=True)
@@ -914,7 +914,7 @@ def test_concurrent_update_is_blocked_by_run_lock(tmp_path: Path):
 
 
 def test_stale_run_lock_is_preserved_and_update_proceeds(tmp_path: Path):
-    dataset_root = tmp_path / "dataset"
+    dataset_root = tmp_path / "data/production"
     write_snapshot(dataset_root / "raw_csv", ["2026年1月"])
     staging_root = dataset_root / "staging"
     staging_root.mkdir(parents=True)
@@ -932,7 +932,7 @@ def test_stale_run_lock_is_preserved_and_update_proceeds(tmp_path: Path):
 
 
 def test_repeated_sequential_updates_succeed(tmp_path: Path):
-    dataset_root = tmp_path / "dataset"
+    dataset_root = tmp_path / "data/production"
     write_snapshot(dataset_root / "raw_csv", ["2026年1月"])
 
     assert updater.main(["--skip-export", "--dataset-root", str(dataset_root)]) == 0
@@ -994,7 +994,7 @@ def test_mass_month_deletion_blocks_by_default_and_is_configurable(tmp_path: Pat
 
 
 def test_missing_baseline_file_is_an_error(tmp_path: Path):
-    dataset_root = tmp_path / "dataset"
+    dataset_root = tmp_path / "data/production"
     raw_dir = dataset_root / "raw_csv"
     write_snapshot(raw_dir, ["2026年1月"])
     _build_baseline(raw_dir, dataset_root)

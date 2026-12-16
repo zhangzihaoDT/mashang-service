@@ -26,8 +26,8 @@ from jobs.production import JobBusy, JobLock, LOG_DIR, _append_event, _atomic_js
 from data.loaders import cpca_briefing_loader as cpca  # noqa: E402
 
 JOB = "cpca-market-retail-poster"
-SCRIPT = "workspace/business_scripts/cpca_market_retail_poster.py"
-OUTPUT = ROOT / "workspace/outputs/charts/cpca_market_retail_poster"
+SCRIPT = "apps/market/cpca_market_retail_poster.py"
+OUTPUT = ROOT / "outputs/charts/cpca_market_retail_poster"
 LOGS = ROOT / LOG_DIR / JOB
 PROMPT_VERSION = "V1.1"
 REFERENCE_VERSION = "2026-10-31"

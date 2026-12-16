@@ -21,7 +21,7 @@ operators/effective_locked_orders.py），order_data 经 utils/data_loader 加�
     python research_scripts/launch_risk_snapshot.py --format html --output outputs/reports/
 
 依赖:
-    dataset/order_data.parquet, knowledge/rules/business_definition.json
+    data/production/order_data.parquet, knowledge/rules/business_definition.json
 """
 
 import sys, argparse, json
@@ -152,10 +152,8 @@ def format_terminal(snap: dict) -> str:
 
 
 def _static_prefix(output_dir: Path) -> str:
-    try:
-        return str(Path(_WS_ROOT).resolve().relative_to(output_dir.resolve())).replace("\\", "/")
-    except ValueError:
-        return "../.."
+    import os
+    return os.path.relpath(Path(__file__).resolve().parents[2] / "support/reports", output_dir)
 
 
 def render_html(snap: dict, as_of: str, static_prefix: str) -> str:

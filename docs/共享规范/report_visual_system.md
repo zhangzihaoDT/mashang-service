@@ -97,7 +97,7 @@ mashang-service 当前提供两套报告视觉主题，共用同一套 HTML 组�
 统一主题函数在 `utils/plotly_theme.py`：
 
 ```python
-from utils.plotly_theme import ZH, apply_zh_theme, get_series_color
+from support.reports.plotly_theme import ZH, apply_zh_theme, get_series_color
 
 # 按业务角色取色
 color = get_series_color('own')           # 本品
@@ -187,6 +187,6 @@ python support/reports/render_html_report.py \
   --output workspace/outputs/reports/report.html
 
 # 从 pipe 渲染（分析脚本 → 报告）
-python workspace/business_scripts/daily_lock_count.py --format json \
+python apps/cli/orders/daily_lock_count.py --format json \
   | python support/reports/render_html_report.py
 ```

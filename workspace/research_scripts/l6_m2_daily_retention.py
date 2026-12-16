@@ -29,7 +29,9 @@ for p in (str(REPO_ROOT), str(_WS)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from research_scripts.l6_m2_presale_report import load_order  # noqa: E402
+from data.loaders.orders import read_order_timeline
+from knowledge.rules.definitions import load_business_definition
+from operators.series_group_logic import apply_series_group_logic  # noqa: E402
 
 START = pd.Timestamp("2026-08-18")
 OPEN_HOUR = 20
@@ -87,7 +89,7 @@ def main() -> int:
     args = p.parse_args()
 
     as_of = pd.Timestamp(args.as_of)
-    df = load_order(apply_group=True)
+    df = apply_series_group_logic(read_order_timeline(), load_business_definition())
     rows = compute_daily(df, as_of)
     total = {
         "xiaoding": sum(r["xiaoding"] for r in rows),
@@ -97,7 +99,7 @@ def main() -> int:
     }
 
     scope = {
-        "data_source": "dataset/order_data.parquet（series_group_logic.DM2）",
+        "data_source": "data/production/order_data.parquet（series_group_logic.DM2）",
         "time_window": {"start": f"{START.date()} {OPEN_HOUR}:00", "end": str(as_of.date()), "as_of": str(as_of.date())},
         "filters": {"series": "DM2", "refund": "从未退意向金"},
         "metric_definition": "小订=支付日新支付；留存=报告口径(20:00起且从未退)；限定=JimmyChoo高定限量版留存",

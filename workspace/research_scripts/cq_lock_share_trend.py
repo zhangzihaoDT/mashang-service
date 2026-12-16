@@ -6,7 +6,7 @@
 以「XX门店锁单数 / 全量锁单数」为日粒度指标，做 7 日移动平均平滑，
 绘制占比折线图（品牌化 HTML 报告）。默认绘制两条 MA7 折线：
 - 重庆（store_city 含「重庆」）
-- 川渝地区 = 西区-川云 + 西区-贵渝 两个大区的组合（parent_region_name 经 utils.regions.norm_region 归一后取并集，含四川+重庆+贵州）
+- 川渝地区 = 西区-川云 + 西区-贵渝 两个大区的组合（parent_region_name 经 knowledge.rules.regions.norm_region 归一后取并集，含四川+重庆+贵州）
 
 口径：
 - 锁单 = lock_time NOT NULL（COUNTD order_number），与 daily_lock_count 一致
@@ -36,10 +36,10 @@ for _p in (str(REPO_ROOT), str(_WS_ROOT)):
 import pandas as pd  # noqa: E402
 import plotly.graph_objects as go  # noqa: E402
 
-from utils.plotly_theme import ZH, apply_zh_theme  # noqa: E402
-from utils.regions import norm_region  # noqa: E402
+from support.reports.plotly_theme import ZH, apply_zh_theme  # noqa: E402
+from knowledge.rules.regions import norm_region  # noqa: E402
 
-ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
+ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
 DEFAULT_OUT = _WS_ROOT / "outputs" / "reports" / "cq_lock_share_trend.html"
 
 
@@ -119,7 +119,7 @@ def make_figure(daily: pd.DataFrame, days: int, cq_only: bool = False) -> go.Fig
 
 
 def render_html(fig: go.Figure, daily: pd.DataFrame, cq_only: bool = False) -> str:
-    static = "../.."
+    static = "../../../support/reports"
     latest = daily.index.max()
     latest_row = daily.loc[latest]
     n_days = len(daily)
@@ -161,7 +161,7 @@ def render_html(fig: go.Figure, daily: pd.DataFrame, cq_only: bool = False) -> s
 <main class="container">
   <section class="hero">
     <h1>重庆 / 川渝地区锁单占比日趋势（MA7）</h1>
-    <p>数据源：<code>dataset/order_data.parquet</code> · 锁单 = order_number 且 lock_time 非空 · 重庆门店 = store_city 含「重庆」· 川渝地区 = 「西区-川云」+「西区-贵渝」两个大区的组合（parent_region_name 归一后取并集，含四川+重庆+贵州）· 日占比 + 7 日移动平均</p>
+    <p>数据源：<code>data/production/order_data.parquet</code> · 锁单 = order_number 且 lock_time 非空 · 重庆门店 = store_city 含「重庆」· 川渝地区 = 「西区-川云」+「西区-贵渝」两个大区的组合（parent_region_name 归一后取并集，含四川+重庆+贵州）· 日占比 + 7 日移动平均</p>
   </section>
   <section class="summary-grid">
     {cards}

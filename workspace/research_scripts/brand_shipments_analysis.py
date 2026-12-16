@@ -27,8 +27,8 @@ import numpy as np
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
-DEFAULT_INV = REPO_ROOT / "dataset" / "delivery_inventory.parquet"
-DEFAULT_ODF = REPO_ROOT / "dataset" / "order_data.parquet"
+DEFAULT_INV = REPO_ROOT / "data/production" / "delivery_inventory.parquet"
+DEFAULT_ODF = REPO_ROOT / "data/production" / "order_data.parquet"
 
 EXPORT_BLOC_NAMES = frozenset({
     "上汽国际", "海外",

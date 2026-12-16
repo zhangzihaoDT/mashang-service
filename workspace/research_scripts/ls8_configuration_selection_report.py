@@ -29,19 +29,19 @@ WS_ROOT = REPO_ROOT / "workspace"
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(WS_ROOT))
 
-from utils.config_semantics import (
+from knowledge.rules.config_semantics import (
     load_config_semantics,
     get_attribute_spec,
     is_noise_attribute,
     resolve_value_code,
     code_is_selected,
 )
-from utils.result_contract import build_success_contract, save_contract_json
+from jobs.result_contract import build_success_contract, save_contract_json
 
-ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
-CONFIG_PARQUET = REPO_ROOT / "dataset" / "config_attribute.parquet"
+ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
+CONFIG_PARQUET = REPO_ROOT / "data/production" / "config_attribute.parquet"
 BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
-TEMPLATE_DIR = WS_ROOT / "templates"
+TEMPLATE_DIR = WS_ROOT.parent / "support/reports/templates"
 REPORT_TEMPLATE = "ls8_configuration_selection.html"
 OUTPUT_DIR = WS_ROOT / "outputs"
 SERIES = "LS8"

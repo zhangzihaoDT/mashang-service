@@ -8,8 +8,8 @@
 #     tp_and_mix_ways_market_volume 实例，仅改变研究目标与窗口
 #
 # 校验：
-#   python workspace/utility_scripts/validate_study_spec.py
-#   python workspace/utility_scripts/validate_study_spec.py --spec <path>
+#   python support/verification/validate_study_spec.py
+#   python support/verification/validate_study_spec.py --spec <path>
 #
 # 窗口：2023-04-01 ~ 2024-03-31（历史截面，先完整跑旧算法，不调整算法）
 # =============================================================================

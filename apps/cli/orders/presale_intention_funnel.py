@@ -175,7 +175,7 @@ def main():
         "top_entities": [{"field": "series", "value": r["generation"], "metrics": {"cohort_total": r["cohort_total"]}} for r in rows],
     }
     contract = build_success_contract(
-        script="business_scripts/presale_intention_funnel.py",
+        script="apps/cli/orders/presale_intention_funnel.py",
         command=cmd,
         scope=scope,
         result=result,

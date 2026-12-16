@@ -169,8 +169,8 @@ def main(argv=None):
     out_dir.mkdir(parents=True, exist_ok=True)
 
     print("📖 读取数据 ...")
-    inv = pd.read_parquet(REPO_ROOT / "dataset" / "delivery_inventory.parquet")
-    odf = pd.read_parquet(REPO_ROOT / "dataset" / "order_data.parquet")
+    inv = pd.read_parquet(REPO_ROOT / "data/production" / "delivery_inventory.parquet")
+    odf = pd.read_parquet(REPO_ROOT / "data/production" / "order_data.parquet")
     df = d.compute(inv, odf)
 
     print("📊 事件回放计算库存趋势 ...")

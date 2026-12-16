@@ -38,7 +38,7 @@ from connectors.notify.notify_service import notify
 load_dotenv(REPO_ROOT / ".env")
 
 # 配置常量
-PARQUET_FILE = str(REPO_ROOT / "dataset" / "order_data.parquet")
+PARQUET_FILE = str(REPO_ROOT / "data/production" / "order_data.parquet")
 BUSINESS_DEF_FILE = REPO_ROOT / "knowledge/rules/business_definition.json"
 WEBHOOK_URL = os.getenv("FS_WEBHOOK_URL")
 BITABLE_APP_TOKEN = os.getenv("BITABLE_APP_TOKEN")
@@ -139,7 +139,7 @@ def get_predicted_lock(assign_date_str: str) -> tuple[float | None, float | None
     获取指定日期的预测锁单数。
     returns (pred30, actual_locks_on_date, warning)
     """
-    csv_path = REPO_ROOT / "dataset" / "assign_data.csv"
+    csv_path = REPO_ROOT / "data/production" / "assign_data.csv"
     if not csv_path.exists():
         return None, None, None
     try:

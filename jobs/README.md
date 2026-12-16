@@ -1,29 +1,6 @@
-# jobs — 确定性执行契约层
+# Jobs · 受控执行
 
-Service 侧唯一的 **确定性 job 执行边界**（当前承载 workspace 业务能力）。
-
-```text
-DSH-superagent + 自建飞书应用  ──按授权调用──▶  jobs/ (确定性执行契约)
-```
-
-> mashang-Hub 已于 2026-12-02 退役，Hub Worker 已停止；旧 Hub → Worker → OpenCode 链路不再有效。OpenCode 是独立的开发、维护及研究入口。DSH-superagent 的身份、审批和任务授权规则由其自身维护，本 Service 契约不替代或放宽。
-
-## 定位
-
-- **只负责** job 的声明、参数校验与确定性执行，以及状态/摘要/artifact 契约。
-- **不负责** 外部身份授权、任务审批、自然语言路由、多轮会话、答案渲染或 UI；这些由 DSH-superagent + 自建飞书应用及其宿主规则承担。OpenCode 独立用于开发、维护及研究。
-- 业务逻辑留在各项目目录（当前为 `workspace/…`），不复制进本目录。
-
-## 结构
-
-```text
-jobs/
-├── adapter.py              # execution contract：load_jobs / validate_params / run_job
-├── cli.py                  # Service Job CLI（--job / --job-param / --list）
-├── production.py           # 受控生产写入：固定 job、主 checkout 校验、锁、超时、data-status 核验
-├── config/jobs_config.json # 声明式 job 定义（argv 模板 / cwd / 参数白名单 / artifact）
-└── tests/                  # hermetic 契约测试
-```
+从项目根目录调用。只执行 [配置](config/jobs_config.json) 声明的命令并校验参数与副作用。业务定义和计算由六类资产维护。调用方负责身份与审批。独立运行不需要启动调度或 DSH。
 
 ## 使用
 
@@ -40,7 +17,7 @@ python -m jobs.cli --job daily_lock_count --job-param date=2026-11-03 --format j
 返回 success / no_new_data / failed / timeout / verification_failed / busy。
 
 `data_refresh_tableau_hs` 通过 `make data-refresh-tableau-hs` 更新
-`dataset/tableau-hs/` 的订单、选配、锁单归因和交付库存导出及对应 Parquet。
+`data/production/tableau-hs/` 的订单、选配、锁单归因和交付库存导出及对应 Parquet。
 它复用主 checkout 校验、刷新前后状态核验，并与 `data_refresh_daily` 共用写入锁。
 该 Job 无可传入参数，刷新超时为 60 分钟。
 
@@ -113,5 +90,5 @@ Superagent 的 `refresh_snapshot` 组合操作按固定 Job 清单执行刷新�
 上市锁单监控沿用原有代际与锁单口径，也支持同一只读清单。该模式仅输出 JSON，无飞书通知：
 
 ```bash
-.venv/bin/python -B workspace/business_scripts/vehicle_sales_monitor.py --snapshot "/absolute/path/to/snapshot.json" --series LS8Neo --phase launch --force-phase
+.venv/bin/python -B apps/sales_monitor/vehicle_sales_monitor.py --snapshot "/absolute/path/to/snapshot.json" --series LS8Neo --phase launch --force-phase
 ```

@@ -49,7 +49,7 @@
         "as_of": "默认订单数据最新锁单日；仅纳入 start <= as_of 的预售事件"
       },
       "data_sources": [
-        "dataset/order_data.parquet",
+        "data/production/order_data.parquet",
         "knowledge/rules/business_definition.json"
       ],
       "dependencies": [
@@ -93,15 +93,15 @@
         "as_of": "默认当天；受锁单数据最新时点约束"
       },
       "data_sources": [
-        "dataset/order_data.parquet",
-        "dataset/assign_data.csv",
+        "data/production/order_data.parquet",
+        "data/production/assign_data.csv",
         "knowledge/rules/business_definition.json"
       ],
       "dependencies": [
         "workspace/research_scripts/store_network_compare.py",
         "workspace/research_scripts/lock_config_distribution.py",
         "apps/orders/user_profile.py",
-        "workspace/business_scripts/presale_intention_funnel.py",
+        "apps/cli/orders/presale_intention_funnel.py",
         "operators/repurchase.py"
       ],
       "outputs": {
@@ -140,7 +140,7 @@
         "as_of": "默认当天，按数据最新锁单日截断"
       },
       "data_sources": [
-        "dataset/order_data.parquet",
+        "data/production/order_data.parquet",
         "knowledge/rules/business_definition.json"
       ],
       "dependencies": [
@@ -211,22 +211,22 @@
     "id": "vehicle_sales_monitor",
     "name": "统一预售／上市监控",
     "capability_type": "monitoring",
-    "script": "workspace/business_scripts/vehicle_sales_monitor.py",
+    "script": "apps/sales_monitor/vehicle_sales_monitor.py",
     "business_question": "当前哪些代际处于预售或上市阶段，其小订／锁单是否变化，订单数据是否新鲜？",
     "anchor": "presale => start；launch => end（正式上市）",
     "scope": "动态 active 代际；可用 --series、--phase 过滤；已退出 active 的历史快照可用 --force-phase 指定",
     "data_sources": [
-      "dataset/order_data.parquet",
+      "data/production/order_data.parquet",
       "knowledge/rules/business_definition.json"
     ],
     "dependencies": [
       "operators/orders/presale.py",
       "operators/orders/launch.py",
-      "workspace/utils/monitors/phase.py",
+      "knowledge/rules/sales_phase.py",
       "data/loaders/order_freshness.py"
     ],
     "cli": {
-      "safe_preview": ".venv/bin/python workspace/business_scripts/vehicle_sales_monitor.py --series CM3 --phase launch --dry-run --format json",
+      "safe_preview": ".venv/bin/python apps/sales_monitor/vehicle_sales_monitor.py --series CM3 --phase launch --dry-run --format json",
       "flags": [
         "--series CM3,DM2",
         "--phase presale,launch",
@@ -274,7 +274,6 @@
   "governance": {
     "no_change_to_algorithms": true,
     "no_new_job_registration": true,
-    "global_maturity_registry": "workspace/registry/capability_registry.json（独立成熟度审计，当前不登记未通过其门禁的专题入口）",
     "canonical_topic_catalog": "knowledge/methodologies/vehicle_launch_capabilities.json",
     "known_gaps": [
       "launch_rhythm_incremental_analysis.py 的研究样本固定",

@@ -10,10 +10,10 @@
 
 | 层 | 路径 | 说明 |
 |----|------|------|
-| Raw Input | `dataset/TP&MIX-ways/raw_csv/` | Tableau 导出的 6 张 CSV（Pivot 格式；落盘为 UTF-8 无 BOM、逗号分隔、CRLF；读取器兼容旧 UTF-16 LE / Tab 导出） |
-| Parquet | `dataset/TP&MIX-ways/parquet/` | 6 张独立 grain 的 Parquet，由构建脚本生成 |
-| Registry | `dataset/TP&MIX-ways/registry/tp_and_mix_ways_tables.json` | 表清单、grain、行数、日期范围 |
-| Quality | `dataset/TP&MIX-ways/quality/` | 质量报告（Markdown + JSON） |
+| Raw Input | `data/production/TP&MIX-ways/raw_csv/` | Tableau 导出的 6 张 CSV（Pivot 格式；落盘为 UTF-8 无 BOM、逗号分隔、CRLF；读取器兼容旧 UTF-16 LE / Tab 导出） |
+| Parquet | `data/production/TP&MIX-ways/parquet/` | 6 张独立 grain 的 Parquet，由构建脚本生成 |
+| Registry | `data/production/TP&MIX-ways/registry/tp_and_mix_ways_tables.json` | 表清单、grain、行数、日期范围 |
+| Quality | `data/production/TP&MIX-ways/quality/` | 质量报告（Markdown + JSON） |
 | Schema | `data/contracts/tp_and_mix_ways_schema.py` | 表定义（grain / dimensions / metrics / purpose） |
 | Loader | `data/loaders/tp_and_mix_ways_loader.py` | pandas / DuckDB 数据加载器 |
 
@@ -156,7 +156,7 @@ from data.loaders.tp_and_mix_ways_loader import (
 df = load_tp_and_mix_ways_table("geo_monthly")
 ```
 
-上层 **不应直接引用** `dataset/TP&MIX-ways/raw_csv/` 下的原始 CSV，也不应自行维护另一份副本。
+上层 **不应直接引用** `data/production/TP&MIX-ways/raw_csv/` 下的原始 CSV，也不应自行维护另一份副本。
 
 ---
 
@@ -173,7 +173,7 @@ df = load_tp_and_mix_ways_table("geo_monthly")
 
 正式 `raw_csv` 是历史真源，**任何 Tableau 导出不得直接覆盖它**。视图只返回一个日期
 窗口且列顺序不固定，2026-11-03 的 2 个月导出覆盖 79 个月历史即由此触发。现在统一由
-`dataset/updater/tp_and_mix_ways_raw_guard.py` 执行，顺序是“staging 全部完成并校验
+`data/updater/tp_and_mix_ways_raw_guard.py` 执行，顺序是“staging 全部完成并校验
 后再一次性发布”：
 
 1. 导出写入 `staging/runs/<run_id>/increment/raw_csv/`。
@@ -214,8 +214,8 @@ make update-tp-and-mix-ways-dataset
 
 ```bash
 .venv/bin/python data/builders/build_tp_and_mix_ways_dataset.py
-.venv/bin/python dataset/updater/update_tp_and_mix_ways_tableau.py --skip-export
-.venv/bin/python dataset/updater/update_tp_and_mix_ways_tableau.py
+.venv/bin/python data/updater/update_tp_and_mix_ways_tableau.py --skip-export
+.venv/bin/python data/updater/update_tp_and_mix_ways_tableau.py
 ```
 
 构建流程（`build` 脚本，供全量重建与 updater 派生层共用）：
@@ -247,7 +247,7 @@ pytest tests/test_tp_and_mix_ways_raw_guard.py -q
 - 整月大规模删除审计与可配置阈值
 - 合并后重建的一致性 / 确定性，以及 grain 修复前后的重复率
 
-`test_tp_and_mix_ways_dataset_build.py` 中依赖 `dataset/TP&MIX-ways/` 的用例在没有
+`test_tp_and_mix_ways_dataset_build.py` 中依赖 `data/production/TP&MIX-ways/` 的用例在没有
 本地数据时跳过（数据目录被 `.gitignore` 排除），其余 schema/构建契约用例照常运行。
 
 ---

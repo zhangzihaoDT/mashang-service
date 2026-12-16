@@ -141,7 +141,7 @@ class AutomotiveQueryTests(unittest.TestCase):
         ])
         source = result["scope"]["data_source"]
         self.assertEqual(source["mode"], "service-local")
-        self.assertEqual(source["parquet_path"], "dataset/TP&MIX-ways/parquet/model_monthly.parquet")
+        self.assertEqual(source["parquet_path"], "data/production/TP&MIX-ways/parquet/model_monthly.parquet")
         self.assertNotIn("folder_url", source)
         self.assertEqual(uncovered["errors"][0]["code"], "DATA_NOT_AVAILABLE")
         self.assertEqual(uncovered["scope"]["time_window"]["data_coverage"]["end_month"], "2026-10")

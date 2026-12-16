@@ -31,8 +31,10 @@ for p in (str(REPO_ROOT), str(_WS)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from research_scripts.l6_m2_presale_report import load_order  # noqa: E402
-from utils.business import get_launch_date  # noqa: E402
+from data.loaders.orders import read_order_timeline
+from knowledge.rules.definitions import load_business_definition
+from operators.series_group_logic import apply_series_group_logic  # noqa: E402
+from knowledge.rules.launch_dates import get_launch_date  # noqa: E402
 
 
 def _is_limited(pname) -> bool:
@@ -78,7 +80,7 @@ def main() -> int:
     p.add_argument("--output", type=str, help="JSON 输出目录")
     args = p.parse_args()
 
-    df = load_order(apply_group=True)
+    df = apply_series_group_logic(read_order_timeline(), load_business_definition())
     start_date = pd.Timestamp(args.start_date)
     max_lock = pd.to_datetime(df.loc[df["series_group_logic"] == "DM2", "lock_time"],
                               errors="coerce").max()
@@ -94,7 +96,7 @@ def main() -> int:
     }
 
     scope = {
-        "data_source": "dataset/order_data.parquet（series_group_logic.DM2）",
+        "data_source": "data/production/order_data.parquet（series_group_logic.DM2）",
         "time_window": {"start": str(start_date.date()), "end": str(end_date.date())},
         "filters": {"series": "DM2", "lock": "lock_time 非空"},
         "metric_definition": "锁单数=COUNTD(order_number WHERE lock_time NOT NULL)；"

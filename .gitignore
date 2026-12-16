@@ -3,12 +3,10 @@
 .env
 .env.*
 
-/dataset/*
-!/dataset/README.md
-!/dataset/updater/
-/dataset/updater/*
-!/dataset/updater/README.md
-!/dataset/updater/*.py
+/data/production/
+/data/updater/*
+!/data/updater/README.md
+!/data/updater/*.py
 /daemon/
 
 

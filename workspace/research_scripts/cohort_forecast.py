@@ -21,9 +21,9 @@ import pandas as pd
 from datetime import datetime, timedelta
 from utils.paths import ensure_project_on_path
 ensure_project_on_path()
-from utils.result_contract import build_partial_contract, build_success_contract, save_contract_json, contract_to_terminal
+from jobs.result_contract import build_partial_contract, build_success_contract, save_contract_json, contract_to_terminal
 
-ASSIGN_CSV = REPO_ROOT / "dataset" / "assign_data.csv"
+ASSIGN_CSV = REPO_ROOT / "data/production" / "assign_data.csv"
 
 def parse_args():
     p = argparse.ArgumentParser(description="Cohort 预测锁单分析")

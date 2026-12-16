@@ -35,11 +35,11 @@ Canonical 入口：`apps/stores/store_information_card.py`。
 
 ## 主理名册来源与清洗
 
-`dataset/主理信息表-全.csv` 保留原始全量名册；通过以下入口生成手卡消费的规范在职表 `dataset/主理信息表.csv`：
+`data/production/主理信息表-全.csv` 保留原始全量名册；通过以下入口生成手卡消费的规范在职表 `data/production/主理信息表.csv`：
 
 ```bash
-.venv/bin/python dataset/updater/store_daily_zhuli_to_csv.py --roster-input dataset/主理信息表-全.csv --dry-run
-.venv/bin/python dataset/updater/store_daily_zhuli_to_csv.py --roster-input dataset/主理信息表-全.csv
+.venv/bin/python data/updater/store_daily_zhuli_to_csv.py --roster-input data/production/主理信息表-全.csv --dry-run
+.venv/bin/python data/updater/store_daily_zhuli_to_csv.py --roster-input data/production/主理信息表-全.csv
 ```
 
 规则：删除 `Unnamed: 20`，筛选 `在职状态=在职`，再按 `域账号` 去重（重复保留输入首条），最后原子写入UTF-8规范名册；缺列、在职空账号、在职人数异常过少时拒绝覆盖。计数使用域账号，不以姓名去重；同名不同账号各计一人。原全表不修改。

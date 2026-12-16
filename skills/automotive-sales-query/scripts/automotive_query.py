@@ -1,1 +1,0 @@
-../../../operators/market/automotive_query.py

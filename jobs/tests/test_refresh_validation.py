@@ -1,8 +1,8 @@
 import pandas as pd
 import pytest
 
-from dataset.updater import lock_attribution_data_to_parquet
-from dataset.updater.refresh_validation import inspect_dataset, publish_dataset
+from data.updater import lock_attribution_data_to_parquet
+from data.updater.refresh_validation import inspect_dataset, publish_dataset
 
 
 def _attribution(rows):

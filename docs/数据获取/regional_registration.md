@@ -1,6 +1,6 @@
 # 区域上险量
 
-区域上险量和 TIPMIX 是两个平级的数据资产。区域上险量从 Tableau 视图 `_17942928090430/1` 刷新到 `dataset/regional_registration/`，并通过独立命令运行。车型匹配读取同月本地 TIPMIX 的 `model_monthly`。 [Tableau 视图](https://tableau-hs.immotors.com/#/views/_17942928090430/1)
+区域上险量和 TIPMIX 是两个平级的数据资产。区域上险量从 Tableau 视图 `_17942928090430/1` 刷新到 `data/production/regional_registration/`，并通过独立命令运行。车型匹配读取同月本地 TIPMIX 的 `model_monthly`。 [Tableau 视图](https://tableau-hs.immotors.com/#/views/_17942928090430/1)
 
 ## 从仓库根目录运行
 
@@ -16,9 +16,9 @@ make -s match-regional-registration MONTH=2026-10 FORMAT=json
 
 | 路径 | 内容 |
 |---|---|
-| `dataset/regional_registration/raw_csv/YYYY-MM.csv` | 区域上险量 Tableau 原始字段的月度快照 |
-| `dataset/regional_registration/matches/YYYY-MM.csv` | 每个 CSV 品牌和车型名称的销量、匹配结论、TIPMIX 品牌及 `model`、候选列表 |
-| `workspace/configs/regional_registration_aliases.csv` | 按车型审定的别名及待复核候选、复核月份与证据标记 |
+| `data/production/regional_registration/raw_csv/YYYY-MM.csv` | 区域上险量 Tableau 原始字段的月度快照 |
+| `data/production/regional_registration/matches/YYYY-MM.csv` | 每个 CSV 品牌和车型名称的销量、匹配结论、TIPMIX 品牌及 `model`、候选列表 |
+| `knowledge/rules/regional_registration_aliases.csv` | 按车型审定的别名及待复核候选、复核月份与证据标记 |
 
 ## 匹配和覆盖率
 

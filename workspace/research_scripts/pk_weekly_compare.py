@@ -255,7 +255,7 @@ def _format_html_report(
         '<meta charset="utf-8" />',
         '<meta name="viewport" content="width=device-width, initial-scale=1" />',
         f"<title>{title}</title>",
-        '<link rel="stylesheet" href="../../templates/report_style.css">',
+        '<link rel="stylesheet" href="../../../support/reports/templates/report_style.css">',
         "<style>",
         "body{margin:24px;background:var(--zh-bg);color:var(--zh-text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;}",
         "h1{margin:0 0 12px 0;font-size:20px;color:var(--zh-blue);border-left:4px solid var(--zh-blue);padding-left:12px;}",

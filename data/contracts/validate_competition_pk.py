@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """竞争 PK 正反向排名数据校验（只读）。
 
-校验对象：`dataset/competition_pk_weekly.csv`（data_path.md 登记键「正反向对比」）。
-该数据为外部 BI 周度手工导出，登记在 `dataset/updater/dataset_registry.py`（step_id=manual），
+校验对象：`data/production/competition_pk_weekly.csv`（data_path.md 登记键「正反向对比」）。
+该数据为外部 BI 周度手工导出，登记在 `data/contracts/dataset_registry.py`（step_id=manual），
 不参与 data-refresh；本脚本补它缺的深检：
 
   1. 表结构：7 列齐备、`series` 非空
@@ -37,7 +37,7 @@ import pandas as pd
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_REPO_ROOT))
 
-DEFAULT_CSV = _REPO_ROOT / "dataset" / "competition_pk_weekly.csv"
+DEFAULT_CSV = _REPO_ROOT / "data/production" / "competition_pk_weekly.csv"
 REQUIRED_COLUMNS = ("Week", "车系", "品牌", "PK次数", "PK正向排名", "PK反向排名", "series")
 _WEEK_SEPARATORS = ("~", "～", "—", "–", "－")
 _DETAIL_LIMIT = 20
@@ -466,7 +466,7 @@ def main(argv: list[str] | None = None) -> int:
 
     report: dict = {
         "status": "error",
-        "script": "workspace/utility_scripts/validate_competition_pk.py",
+        "script": "data/contracts/validate_competition_pk.py",
         "scope": {
             "data_source": str(path),
             "as_of": as_of.isoformat(),

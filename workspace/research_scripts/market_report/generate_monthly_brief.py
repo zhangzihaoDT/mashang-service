@@ -1347,7 +1347,7 @@ def _load_css() -> str:
     global _CSS_CACHE
     if _CSS_CACHE is not None:
         return _CSS_CACHE
-    css_path = WORKSPACE_ROOT / "templates" / "report_style.css"
+    css_path = WORKSPACE_ROOT.parent / "support/reports/templates" / "report_style.css"
     if css_path.exists():
         _CSS_CACHE = css_path.read_text(encoding="utf-8")
     else:

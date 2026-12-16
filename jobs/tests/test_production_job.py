@@ -47,9 +47,9 @@ def _parse_dates(series):
 def describe_all():
     state = json.loads((Path(__file__).resolve().parents[2] / 'state.json').read_text())
     return [
-        asdict(Dataset('order_data', '订单数据', 'dataset/order_data.parquet', True,
+        asdict(Dataset('order_data', '订单数据', 'data/production/order_data.parquet', True,
                        state['order_rows'], state['order_mtime'], state['order_asof'], 'lock_time')),
-        asdict(Dataset('assign_data', '下发线索', 'dataset/assign_data.csv', True,
+        asdict(Dataset('assign_data', '下发线索', 'data/production/assign_data.csv', True,
                        state['assign_rows'], state['assign_mtime'], state['assign_asof'], 'Assign Time 年/月/日')),
     ]
 """
@@ -66,7 +66,7 @@ state = json.loads(Path("state.json").read_text())
 order_rows = state["order_rows"]
 keys = pd.Series([str(i) for i in range(order_rows)])
 order_time = pd.Timestamp(state["order_asof"])
-output = Path("dataset/order_data.parquet")
+output = Path("data/production/order_data.parquet")
 orders = pd.DataFrame({
     "order_number": keys, "lock_time": order_time, "order_create_date": order_time,
     "product_name": "智己LS9", "series": "LS9", "order_type": "用户车",
@@ -76,7 +76,7 @@ orders = pd.DataFrame({
 })
 if not output.exists() or len(pd.read_parquet(output)) != order_rows:
     orders.to_parquet(output, index=False)
-assign = Path("dataset/assign_data.csv")
+assign = Path("data/production/assign_data.csv")
 assign_csv = pd.DataFrame({
     "Assign Time 年/月/日": pd.date_range(end=state["assign_asof"], periods=state["assign_rows"]),
     "下发线索数": 1,
@@ -96,9 +96,10 @@ def make_repo(tmp_path: Path, recipe: str) -> Path:
     root = tmp_path / "service"
     (root / ".venv/bin").mkdir(parents=True)
     (root / ".venv/bin/python").symlink_to(sys.executable)
-    (root / "dataset/updater").mkdir(parents=True)
-    (root / "dataset/updater/update_all_datasets.py").write_text("# fixture\n", encoding="utf-8")
-    (root / "dataset/updater/dataset_registry.py").write_text(REGISTRY, encoding="utf-8")
+    for folder in ("data/updater", "data/contracts", "data/production"):
+        (root / folder).mkdir(parents=True, exist_ok=True)
+    (root / "data/updater/update_all_datasets.py").write_text("# fixture\n", encoding="utf-8")
+    (root / "data/contracts/dataset_registry.py").write_text(REGISTRY, encoding="utf-8")
     (root / "state.json").write_text(
         json.dumps(
             {
@@ -147,8 +148,8 @@ def test_success_records_new_data_and_status(tmp_path):
     assert record["before"]["order_data"]["rows"] == 100
     assert record["after"]["order_data"]["rows"] == 101
     assert Path(record["record_path"]).exists()
-    assert (root / "logs/production-jobs/latest.json").exists()
-    latest = json.loads((root / "logs/production-jobs/latest.json").read_text())
+    assert (root / ".local/logs/production-jobs/latest.json").exists()
+    latest = json.loads((root / ".local/logs/production-jobs/latest.json").read_text())
     assert latest["status"] == "success"
     assert "data-status-ok" in Path(record["log_path"]).read_text(errors="replace")
 
@@ -189,12 +190,12 @@ def test_linked_worktree_is_rejected_before_any_log_write(tmp_path):
     record = production.run_job(worktree, timeout=5)
     assert record["status"] == "failed"
     assert "Ticket worktree" in record["error"]
-    assert not (worktree / "logs/production-jobs").exists()
+    assert not (worktree / ".local/logs/production-jobs").exists()
 
 
 def test_second_process_is_busy(tmp_path):
     root = make_repo(tmp_path, "@true")
-    lock = root / "logs/production-jobs/data-refresh-daily.lock"
+    lock = root / ".local/logs/production-jobs/data-refresh-daily.lock"
     lock.parent.mkdir(parents=True, exist_ok=True)
     holder = subprocess.Popen(
         [
@@ -221,7 +222,7 @@ def test_check_action_is_read_only(tmp_path, capsys):
     assert production.main(["check", "data-refresh-daily", "--repo-root", str(root)]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload == {"status": "ok", "job": "data-refresh-daily", "repo_root": str(root)}
-    assert not (root / "logs").exists()
+    assert not (root / ".local/logs").exists()
 
 
 def test_unknown_job_is_refused(tmp_path, capsys):
@@ -293,12 +294,15 @@ def managed_repo(tmp_path, monkeypatch, outcomes):
     for name in TABLEAU_ENV_VARS:
         monkeypatch.delenv(name, raising=False)
     root = make_repo(tmp_path, "@true")
-    updater = root / "dataset/updater"
+    updater = root / "data/updater"
+    # Keep the fixture package ahead of the parent repository on PYTHONPATH.
+    (root / "data/__init__.py").write_bytes((_PRJ_ROOT / "data/__init__.py").read_bytes())
     tableau = Path("connectors/tableau/tableau_export.py")
     (root / tableau.parent).mkdir(parents=True)
     (root / tableau).write_bytes((_PRJ_ROOT / tableau).read_bytes())
-    for name in ("update_all_datasets.py", "dataset_registry.py"):
-        (updater / name).write_bytes((_PRJ_ROOT / "dataset/updater" / name).read_bytes())
+    (root / "data/contracts/dataset_registry.py").write_bytes((_PRJ_ROOT / "data/contracts/dataset_registry.py").read_bytes())
+    for name in ("update_all_datasets.py", "refresh_validation.py"):
+        (updater / name).write_bytes((_PRJ_ROOT / "data/updater" / name).read_bytes())
     date = "2026-11-05 10:00:00"
     for name, basename in (
         ("order_data_to_parquet", "order_data.parquet"),
@@ -308,20 +312,20 @@ def managed_repo(tmp_path, monkeypatch, outcomes):
         action = outcomes.get(name, "raise SystemExit(9)")
         (updater / f"{name}.py").write_text(
             f"import sys,time\nfrom pathlib import Path\nimport pandas as pd\n"
-            f"p=Path('dataset/{basename}')\nnew_time={date!r}\n{action}\n"
+            f"p=Path('data/production/{basename}')\nnew_time={date!r}\n{action}\n"
         )
     (root / "Makefile").write_text(
         "export MOBILE := 1\n"
-        "data-refresh-daily:\n\t@.venv/bin/python dataset/updater/update_all_datasets.py --mobile --scope daily\n"
-        "data-refresh-order-data:\n\t@.venv/bin/python dataset/updater/update_all_datasets.py --mobile --scope order_data\n"
-        "data-refresh-lock-attribution:\n\t@.venv/bin/python dataset/updater/update_all_datasets.py --mobile --scope lock_attribution\n"
-        "data-status:\n\t@.venv/bin/python dataset/updater/update_all_datasets.py --mobile --status-only\n"
+        "data-refresh-daily:\n\t@.venv/bin/python data/updater/update_all_datasets.py --mobile --scope daily\n"
+        "data-refresh-order-data:\n\t@.venv/bin/python data/updater/update_all_datasets.py --mobile --scope order_data\n"
+        "data-refresh-lock-attribution:\n\t@.venv/bin/python data/updater/update_all_datasets.py --mobile --scope lock_attribution\n"
+        "data-status:\n\t@.venv/bin/python data/updater/update_all_datasets.py --mobile --status-only\n"
     )
     assert root != _PRJ_ROOT
     assert root.is_relative_to(tmp_path)
     assert not (root / ".env").exists()
     monkeypatch.delenv("MASHANG_JOB_RUN_ID", raising=False)
-    monkeypatch.setenv("STORE_INFO_CSV", str(root / "dataset/store_info.csv"))
+    monkeypatch.setenv("STORE_INFO_CSV", str(root / "data/production/store_info.csv"))
     return root
 
 
@@ -343,21 +347,21 @@ def test_daily_actual_dispatch_reports_partial_write(tmp_path, monkeypatch):
 
 def test_order_job_is_single_table_and_can_detect_corruption(tmp_path, monkeypatch):
     root = managed_repo(tmp_path, monkeypatch, {"order_data_to_parquet": UPDATE_ORDER})
-    prior = (root / "dataset/assign_data.csv").read_bytes()
+    prior = (root / "data/production/assign_data.csv").read_bytes()
     options = {"job": "data-refresh-order-data"}
     result = production.run_job(root, run_id="fixture-order-update", **options)
     assert result["status"] == "success" and result["outcome"] == "all_succeeded"
     assert set(result["before"]) == set(result["after"]) == {"order_data"}
     assert result["after"]["order_data"]["validated_cutoff"] == "2026-11-05T10:00:00"
-    assert (root / "dataset/assign_data.csv").read_bytes() == prior
+    assert (root / "data/production/assign_data.csv").read_bytes() == prior
 
-    (root / "dataset/updater/order_data_to_parquet.py").write_text(
-        "from pathlib import Path\nPath('dataset/order_data.parquet').write_bytes(b'corrupt')\n"
+    (root / "data/updater/order_data_to_parquet.py").write_text(
+        "from pathlib import Path\nPath('data/production/order_data.parquet').write_bytes(b'corrupt')\n"
     )
     corrupt = production.run_job(root, run_id="fixture-order-corrupt", **options)
     assert corrupt["status"] == "verification_failed"
     assert corrupt["dataset_results"]["order_data"]["publish_status"] == "invalid"
-    assert (root / "dataset/assign_data.csv").read_bytes() == prior
+    assert (root / "data/production/assign_data.csv").read_bytes() == prior
 
 
 def test_attribution_job_reports_in_place_corrections_and_unchanged_replays(tmp_path, monkeypatch):
@@ -373,10 +377,10 @@ pd.DataFrame({
     'lc_main_code': ['lead'],
     'lc_order_lock_time_min': [pd.Timestamp('2026-11-02')],
     'channel': ['original'],
-}).to_parquet('dataset/lock_attribution_data.parquet',index=False)
+}).to_parquet('data/production/lock_attribution_data.parquet',index=False)
 """], cwd=root, check=True)
     job = "data-refresh-lock-attribution"
-    order_hash = production.inspect_dataset("order_data", root / "dataset/order_data.parquet")["sha256"]
+    order_hash = production.inspect_dataset("order_data", root / "data/production/order_data.parquet")["sha256"]
     corrected = production.run_job(root, job=job, run_id="fixture-attribution-corrected")
     assert corrected["status"] == "success" and corrected["outcome"] == "updated_existing"
     assert corrected["new_data"] is False
@@ -384,13 +388,19 @@ pd.DataFrame({
     assert corrected["dataset_results"]["lock_attribution"]["publish_status"] == "published"
     same = production.run_job(root, job=job, run_id="fixture-attribution-same-data")
     assert same["status"] == same["outcome"] == "no_new_data"
-    assert production.inspect_dataset("order_data", root / "dataset/order_data.parquet")["sha256"] == order_hash
+    assert production.inspect_dataset("order_data", root / "data/production/order_data.parquet")["sha256"] == order_hash
 
 def test_recover_interrupted_runner_without_repeating_refresh(tmp_path, monkeypatch):
     order_action = UPDATE_ORDER + "\nPath('ran').open('a').write('once\\n')\n"
     root = managed_repo(tmp_path, monkeypatch, {
         "order_data_to_parquet": order_action,
-        "assign_data_to_csv": "Path('waiting').touch(); time.sleep(1.5)",
+        "assign_data_to_csv": (
+            "Path('waiting').touch()\n"
+            "deadline = time.monotonic() + 30\n"
+            "while not Path('release').exists():\n"
+            "    if time.monotonic() > deadline: raise TimeoutError('test barrier')\n"
+            "    time.sleep(0.03)"
+        ),
     })
     run_id = "fixture-crash-recovery"
     env = {**os.environ, "PYTHONPATH": str(_PRJ_ROOT)}
@@ -399,7 +409,7 @@ def test_recover_interrupted_runner_without_repeating_refresh(tmp_path, monkeypa
         cwd=root, env=env, stdout=subprocess.DEVNULL,
     )
     try:
-        deadline = time.monotonic() + 12
+        deadline = time.monotonic() + 30
         while not (root / "waiting").exists() and time.monotonic() < deadline:
             time.sleep(0.03)
         assert (root / "waiting").exists()
@@ -407,6 +417,8 @@ def test_recover_interrupted_runner_without_repeating_refresh(tmp_path, monkeypa
         runner.wait(timeout=5)
         # Make keeps the production lock until the updater returns, even after the runner dies.
         assert production.run_record(root, production.JOB_ID, run_id, recover=True)["status"] == "running"
+        (root / "release").touch()
+        deadline = time.monotonic() + 30
         while time.monotonic() < deadline:
             recovered = production.run_record(root, production.JOB_ID, run_id, recover=True)
             if recovered["status"] != "running":
@@ -419,6 +431,7 @@ def test_recover_interrupted_runner_without_repeating_refresh(tmp_path, monkeypa
         assert production.run_job(root, run_id=run_id) == recovered
         assert (root / "ran").read_text() == "once\n"
     finally:
+        (root / "release").touch()
         if runner.poll() is None:
             runner.kill()
             runner.wait(timeout=5)

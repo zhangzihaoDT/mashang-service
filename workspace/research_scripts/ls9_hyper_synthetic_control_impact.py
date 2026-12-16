@@ -46,9 +46,9 @@ C_CREAM = "#FFFFFF"
 
 
 def load_data() -> tuple[pd.DataFrame, pd.DataFrame]:
-    odf = pd.read_parquet(ROOT.parent / "dataset" / "order_data.parquet")
+    odf = pd.read_parquet(ROOT.parent / "data/production" / "order_data.parquet")
     odf["lock_date"] = odf["lock_time"].dt.date
-    adf = pd.read_csv(ROOT.parent / "dataset" / "assign_data.csv")
+    adf = pd.read_csv(ROOT.parent / "data/production" / "assign_data.csv")
     adf["date"] = pd.to_datetime(adf["Assign Time 年/月/日"], format="%Y年%m月%d日")
     return odf, adf
 

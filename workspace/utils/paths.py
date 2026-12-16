@@ -5,9 +5,9 @@ workspace — 路径工具模块
 提供跨脚本统一的项目根目录和工作区目录定位。
 
 路径规则:
-  PROJECT_ROOT   = mashang-service 根目录 (含 dataset/ .env 等)
-   WORKSPACE_ROOT = workspace 目录 (含 business_scripts/ research_scripts/ 等)
-  DATASET_DIR    = PROJECT_ROOT / "dataset"
+  PROJECT_ROOT   = mashang-service 根目录 (含 data/production/ .env 等)
+   WORKSPACE_ROOT = workspace 目录 (含 research_scripts/ 等)
+  DATASET_DIR    = PROJECT_ROOT / "data/production"
   OUTPUTS_DIR    = WORKSPACE_ROOT / "outputs"
   DOCS_DIR       = PROJECT_ROOT / "docs"
 """
@@ -21,16 +21,13 @@ _PROJECT_ROOT = _WORKSPACE_ROOT.parent  # mashang-service/
 
 WORKSPACE_ROOT = _WORKSPACE_ROOT
 PROJECT_ROOT = _PROJECT_ROOT
-DATASET_DIR = _PROJECT_ROOT / "dataset"
+DATASET_DIR = _PROJECT_ROOT / "data/production"
 OUTPUTS_DIR = _WORKSPACE_ROOT / "outputs"
 DOCS_DIR = _PROJECT_ROOT / "docs"
-BUSINESS_SCRIPTS_DIR = _WORKSPACE_ROOT / "business_scripts"
 RESEARCH_SCRIPTS_DIR = _WORKSPACE_ROOT / "research_scripts"
-UTILITY_SCRIPTS_DIR = _WORKSPACE_ROOT / "utility_scripts"
-LEGACY_SCRIPTS_DIR = _WORKSPACE_ROOT / "legacy_scripts"  # retired — directory deleted
 REPORTS_DIR = OUTPUTS_DIR / "reports"
 EVAL_DIR = PROJECT_ROOT / "eval"
-TESTS_DIR = _WORKSPACE_ROOT / "tests"
+TESTS_DIR = PROJECT_ROOT / "tests/service"
 UTILS_DIR = _WORKSPACE_ROOT / "utils"
 CASES_DIR = EVAL_DIR / "cases"
 SHARED_OPERATORS_DIR = PROJECT_ROOT / "operators"

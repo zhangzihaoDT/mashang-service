@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 _RESEARCH_DIR = ROOT / "workspace" / "research_scripts"
 _OUTPUT = ROOT / "workspace" / "outputs"
 _WS = ROOT / "workspace"
-_TEMPLATE_DIR = _WS / "templates"
+_TEMPLATE_DIR = _WS.parent / "support/reports/templates"
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(_RESEARCH_DIR))
 
@@ -197,7 +197,7 @@ def render_html(df: pd.DataFrame, scan: pd.DataFrame, as_of: pd.Timestamp, out_p
         regime2_markets=_mkt_rows(mature, with_space=False),  # 全部 shock 市场，与 Regime 2 表严格对应
         regime2_shockers=regime2_shockers,
         scope={
-            "data_source": "dataset/TP&MIX-ways（model_monthly / price_segment_monthly，乘用车上险量）",
+            "data_source": "data/production/TP&MIX-ways（model_monthly / price_segment_monthly，乘用车上险量）",
             "time_window": f"as-of {as_of.strftime('%Y-%m')} 前 12 个月（崛起识别窗口 12 个月，信号末段 3 个月）",
             "regime_rule": "NEV 渗透率 ≥50% → 冲击驱动 Regime 2（成熟市场 · 看产品）；<50% → 替代驱动 Regime 1（未成熟市场 · 看市场）",
             "threshold": "SHOCK_CONFIRMED=末段月均≥1万且进TOP10且持续≥3月；CANDIDATE=≥2000且(进TOP10或ramp≥2)",
@@ -238,7 +238,7 @@ def main() -> None:
     if args.format == "json":
         print(json.dumps({"status": "success", "as_of": str(as_of)[:7],
                           "script": "research_scripts/market_state_assessment.py",
-                          "scope": {"data_source": "dataset/TP&MIX-ways", "window_months": 12,
+                          "scope": {"data_source": "data/production/TP&MIX-ways", "window_months": 12,
                                     "regime_threshold": f"NEV {REGIME_THRESHOLD}%"},
                           "result": {"markets": len(df),
                                      "regime_dist": df.regime.value_counts().to_dict(),

@@ -1,7 +1,7 @@
 """临时代码：2024—2026 年销量堆叠柱状图（brand_monthly 上险销量）。
 
 口径：
-- 数据源 dataset/TP&MIX-ways/parquet/brand_monthly.parquet（乘用车上险数据）
+- 数据源 data/production/TP&MIX-ways/parquet/brand_monthly.parquet（乘用车上险数据）
 - 年度 = date_month 的自然年合计（未年化），2026 年仅含 1–10 月
 - 维度 = 品牌（brand），销量 = sales（辆）
 - 选中品牌 = 2026 年累计销量 Top N（默认 15），其余品牌归入「其他品牌」
@@ -22,7 +22,7 @@ from matplotlib import font_manager
 from matplotlib.patches import Patch
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "dataset" / "TP&MIX-ways" / "parquet" / "brand_monthly.parquet"
+SRC = ROOT / "data/production" / "TP&MIX-ways" / "parquet" / "brand_monthly.parquet"
 OUT_CHART = ROOT / "outputs" / "charts"
 OUT_TABLE = ROOT / "outputs" / "tables"
 YEARS = ["2024", "2025", "2026"]

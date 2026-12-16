@@ -21,7 +21,7 @@ from jinja2 import Environment, FileSystemLoader
 
 HERE = Path(__file__).resolve().parent
 TEMPLATE_DIR = HERE / "templates"
-OUTPUT_DIR = HERE.parents[1] / "workspace/outputs" / "reports"
+OUTPUT_DIR = HERE.parents[1] / "outputs" / "reports"
 
 METRIC_LABELS = {
     "total_lock_count": "总锁单数",

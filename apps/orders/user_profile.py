@@ -21,7 +21,7 @@ from operators.series_group_logic import apply_series_group_logic
 from knowledge.rules.order_scope import DEFINITION_PATH as BUSINESS_DEFINITION_PATH
 from jobs.result_contract import build_success_contract, save_contract_json, contract_to_terminal
 
-ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
+ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
 
 COHORTS = [
     ("00后", 2000, 2009), ("95后", 1995, 1999), ("90后", 1990, 1994),
@@ -337,7 +337,7 @@ def main():
         ctx.update({"start_date": args.start_date, "end_date": args.end_date})
 
     contract = build_success_contract(
-        script="business_scripts/user_profile.py", command=cmd, scope=scope,
+        script="apps/orders/user_profile.py", command=cmd, scope=scope,
         result=result, followup_context=ctx,
     )
 

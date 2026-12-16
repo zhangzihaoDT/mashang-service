@@ -9,7 +9,7 @@ from typing import Any
 SERVICE_ROOT = Path(__file__).resolve().parents[2]
 CATALOG_PATH = SERVICE_ROOT / "data/contracts/query_catalog.json"
 CATALOG = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
-LOCAL_ASSET = Path("dataset/TP&MIX-ways")
+LOCAL_ASSET = Path("data/production/TP&MIX-ways")
 LOCAL_REGISTRY = LOCAL_ASSET / "registry/tp_and_mix_ways_tables.json"
 LOCAL_SOURCE = {
     "mode": "service-local",

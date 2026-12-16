@@ -7,8 +7,8 @@
 #   - workspace/outputs/reports/tp_and_mix_ways_market_volume_research_plan.md
 #
 # 校验：
-#   python workspace/utility_scripts/validate_study_spec.py
-#   python workspace/utility_scripts/validate_study_spec.py --spec <path>
+#   python support/verification/validate_study_spec.py
+#   python support/verification/validate_study_spec.py --spec <path>
 #
 # 约定：
 #   - window.default 为脚本 --start/--end 的默认值

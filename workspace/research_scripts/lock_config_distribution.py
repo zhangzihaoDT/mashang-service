@@ -4,8 +4,8 @@
 上市以来零售锁单的配置分布报告（默认代际 DM2；--gen 可指定任意 series_group_logic 代际）
 
 数据源：
-  - dataset/order_data.parquet（锁单：<gen> series_group，上市日 time_periods.<gen>.end 起）
-  - dataset/config_attribute.parquet（选配：order_config_to_parquet.py 增量更新后含最新代际）
+  - data/production/order_data.parquet（锁单：<gen> series_group，上市日 time_periods.<gen>.end 起）
+  - data/production/config_attribute.parquet（选配：order_config_to_parquet.py 增量更新后含最新代际）
 
 口径：
   - 锁单 = lock_time 落在上市窗口 [<gen>.end, as-of) 的 <gen> 订单（order_number 去重）
@@ -40,17 +40,17 @@ for p in (str(REPO_ROOT), str(_WS)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from utils.monitors.phase import load_business_definition  # noqa: E402
-from utils.monitors.order_filter import flag_test_orders  # noqa: E402
-from utils.monitors.series_group import apply_series_group_logic  # noqa: E402
-from utils.result_contract import build_success_contract  # noqa: E402
+from knowledge.rules.definitions import load_business_definition  # noqa: E402
+from operators.orders.filters import flag_test_orders  # noqa: E402
+from operators.series_group_logic import apply_series_group_logic  # noqa: E402
+from jobs.result_contract import build_success_contract  # noqa: E402
 
 _BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
-_ORDER_DATA = REPO_ROOT / "dataset" / "order_data.parquet"
-_CONFIG_DATA = REPO_ROOT / "dataset" / "config_attribute.parquet"
+_ORDER_DATA = REPO_ROOT / "data/production" / "order_data.parquet"
+_CONFIG_DATA = REPO_ROOT / "data/production" / "config_attribute.parquet"
 _DEFAULT_TABLE = _WS / "outputs" / "tables"
 _DEFAULT_REPORT = _WS / "outputs" / "reports"
-_TEMPLATE_DIR = _WS / "templates"
+_TEMPLATE_DIR = _WS.parent / "support/reports/templates"
 _HTML_TEMPLATE = "config_distribution.html"
 NON_RETAIL = {"试驾车", "大客户", "员工", "集团员工", "经销商员工", "享道", "仅批售", "项目", "展车", "海外"}
 DEFAULT_GEN = "DM2"
@@ -198,7 +198,7 @@ def _resolve_attr_filter(raw: str | None) -> set[str] | None:
 
 def _static_prefix(out_path: Path) -> str:
     try:
-        return os.path.relpath(_WS, out_path.resolve().parent)
+        return os.path.relpath(_WS.parent / "support/reports", out_path.resolve().parent)
     except ValueError:
         return ".."
 
@@ -294,7 +294,7 @@ def main(argv: list[str] | None = None) -> int:
         option_attrs = [a for a in option_attrs if _ATTR_TO_SLOT.get(a["attribute"]) in attr_filter]
 
     scope = {
-        "data_source": "dataset/order_data.parquet + dataset/config_attribute.parquet",
+        "data_source": "data/production/order_data.parquet + data/production/config_attribute.parquet",
         "time_window": {"type": "since_launch", "series": gen,
                         "start": launch.date().isoformat(), "end": hi.date().isoformat()},
         "filters": {"order_type": "用户车/NaN（零售）" if not args.include_test_drive

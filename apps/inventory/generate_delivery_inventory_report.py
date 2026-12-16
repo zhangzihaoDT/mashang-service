@@ -11,7 +11,6 @@ import sys, importlib.util
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-WS_ROOT = REPO_ROOT / "workspace"
 sys.path.insert(0, str(REPO_ROOT))
 
 
@@ -25,9 +24,9 @@ spec = importlib.util.spec_from_file_location(
 d = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(d)
 
-DEFAULT_OUTPUT = WS_ROOT / "outputs" / "reports"
-INVENTORY = REPO_ROOT / "dataset" / "delivery_inventory.parquet"
-ORDER_DATA = REPO_ROOT / "dataset" / "order_data.parquet"
+DEFAULT_OUTPUT = REPO_ROOT / "outputs" / "reports"
+INVENTORY = REPO_ROOT / "data/production" / "delivery_inventory.parquet"
+ORDER_DATA = REPO_ROOT / "data/production" / "order_data.parquet"
 
 
 def build_report(inv, odf) -> str:
@@ -43,7 +42,7 @@ def build_report(inv, odf) -> str:
     lines.append("# 交付库存分析报告")
     lines.append("")
     lines.append(f"**生成时间**: {pd.Timestamp.now().strftime('%Y-%m-%d %H:%M')}")
-    lines.append(f"**数据源**: `dataset/delivery_inventory.parquet` ({total:,} VIN) + `dataset/order_data.parquet` ({odf['vin'].nunique():,} VIN)")
+    lines.append(f"**数据源**: `data/production/delivery_inventory.parquet` ({total:,} VIN) + `data/production/order_data.parquet` ({odf['vin'].nunique():,} VIN)")
     lines.append("**算子**: `operators/dealer_unsold_inventory.py`")
     lines.append("")
     lines.append("---")

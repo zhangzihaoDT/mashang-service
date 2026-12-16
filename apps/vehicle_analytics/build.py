@@ -19,8 +19,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-WORKSPACE_ROOT = REPO_ROOT / "workspace"
-for _path in (REPO_ROOT, WORKSPACE_ROOT):
+for _path in (REPO_ROOT,):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
@@ -29,7 +28,7 @@ from apps.vehicle_analytics.data import (  # noqa: E402
     default_build_months,
     load_business_definition,
 )
-from utils.orders.monthly_lock import DEFAULT_ORDER_PATH  # noqa: E402
+from operators.orders.monthly_lock import DEFAULT_ORDER_PATH  # noqa: E402
 
 APP_ROOT = Path(__file__).resolve().parent
 WEB_ROOT = APP_ROOT / "web"
@@ -98,7 +97,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--orders",
         type=Path,
         default=DEFAULT_ORDER_PATH,
-        help="订单 Parquet 路径（默认 dataset/order_data.parquet）",
+        help="订单 Parquet 路径（默认 data/production/order_data.parquet）",
     )
     parser.add_argument(
         "--output-dir",

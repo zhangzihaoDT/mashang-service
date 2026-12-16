@@ -61,9 +61,9 @@ for p in (str(REPO_ROOT), str(_WS)):
         sys.path.insert(0, p)
 
 from operators.orders.launch import _norm_product_name  # noqa: E402
-from utils.monitors.order_filter import flag_test_orders  # noqa: E402
-from utils.monitors.phase import load_business_definition  # noqa: E402
-from utils.monitors.series_group import apply_series_group_logic  # noqa: E402
+from operators.orders.filters import flag_test_orders  # noqa: E402
+from knowledge.rules.definitions import load_business_definition  # noqa: E402
+from operators.series_group_logic import apply_series_group_logic  # noqa: E402
 from research_scripts.lock_config_distribution import (  # noqa: E402
     compute_lock_config_distribution,
     is_core_attribute,
@@ -75,20 +75,20 @@ from apps.orders.user_profile import (  # noqa: E402
     city_to_tier_label,
     norm_city,
 )
-from business_scripts.presale_intention_funnel import (  # noqa: E402
+from apps.cli.orders.presale_intention_funnel import (  # noqa: E402
     compute_funnel as compute_presale_funnel,
 )
 from utils.paths import ensure_project_on_path  # noqa: E402
-from utils.plotly_theme import apply_zh_theme, get_series_color  # noqa: E402
-from utils.regions import REGION_MAP_OLD_TO_NEW, norm_region  # noqa: E402
+from support.reports.plotly_theme import apply_zh_theme, get_series_color  # noqa: E402
+from knowledge.rules.regions import REGION_MAP_OLD_TO_NEW, norm_region  # noqa: E402
 
 ensure_project_on_path()  # 让 operators.*（operators）优先于其他 operators 可导入
 from operators.repurchase import split_repurchase  # noqa: E402
 
 _BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
-_ORDER_DATA = REPO_ROOT / "dataset" / "order_data.parquet"
-_ASSIGN_DATA = REPO_ROOT / "dataset" / "assign_data.csv"
-_TEST_DRIVE_DATA = REPO_ROOT / "dataset" / "test_drive_data.csv"
+_ORDER_DATA = REPO_ROOT / "data/production" / "order_data.parquet"
+_ASSIGN_DATA = REPO_ROOT / "data/production" / "assign_data.csv"
+_TEST_DRIVE_DATA = REPO_ROOT / "data/production" / "test_drive_data.csv"
 _DEFAULT_REPORT = _WS / "outputs" / "reports"
 _DEFAULT_TABLE = _WS / "outputs" / "tables"
 
@@ -98,7 +98,7 @@ CHART_WINDOW_DAYS = 30  # 模块 1 折线固定窗口：上市后天数 1..30；
 _TESTDRIVE_SERIES_COL = {"L6": "L6有效试驾数", "LS6": "LS6有效试驾数", "LS9": "LS9有效试驾数"}
 _TEST_DRIVE_PRE_DAYS = 14  # 模块 8 上市前观察天数（含预售爬坡）
 NON_RETAIL = {"试驾车", "大客户", "员工", "集团员工", "经销商员工", "享道", "仅批售", "项目", "展车", "海外"}
-# 预售小订 → 上市 N 日锁单分解（对齐 business_scripts/presale_intention_funnel.py 通用漏斗）
+# 预售小订 → 上市 N 日锁单分解（对齐 apps/cli/orders/presale_intention_funnel.py 通用漏斗）
 _BREAKDOWN_COLORS = {
     "留存小订": "#174A7C",       # 本品蓝
     "预售退订": "#D95F59",       # 负向
@@ -1272,7 +1272,7 @@ def _lead_window_table(c: dict) -> str:
 
     <div class="card">
       <h2>模块 6 · 上市后下发线索窗口增幅对比：{gb} vs {ga}</h2>
-      <p class="section-note">数据源 = dataset/assign_data.csv「下发线索数」（整体口径）；完整观察日截至 <strong>{lc.get('complete_day', '—')}</strong>。上市后窗口 = 上市日 end 起 N 天（N = {'/'.join(str(n) for n in NDS)}）；基线 = 上市前 7 天日均 × N；窗口增幅 = (上市后窗口 − 基线) ÷ 基线。<strong>仅当 N 天全部为完整日才给结论</strong>：{gb} 上市已 {b['observed_days']} 天，未满 7 天的窗口标「待补」，不补 0。每日线索见下图（上：绝对值 + 上市前 7 日均值虚线；下：相对前 7 日均值倍数，基准 1.0）。</p>
+      <p class="section-note">数据源 = data/production/assign_data.csv「下发线索数」（整体口径）；完整观察日截至 <strong>{lc.get('complete_day', '—')}</strong>。上市后窗口 = 上市日 end 起 N 天（N = {'/'.join(str(n) for n in NDS)}）；基线 = 上市前 7 天日均 × N；窗口增幅 = (上市后窗口 − 基线) ÷ 基线。<strong>仅当 N 天全部为完整日才给结论</strong>：{gb} 上市已 {b['observed_days']} 天，未满 7 天的窗口标「待补」，不补 0。每日线索见下图（上：绝对值 + 上市前 7 日均值虚线；下：相对前 7 日均值倍数，基准 1.0）。</p>
       <div class="table-wrap">
       <table class="report-table">
         <thead><tr><th>窗口</th><th>{ga} 上市后</th><th>{ga} 基线</th><th>{ga} 增幅</th><th>{gb} 上市后</th><th>{gb} 基线</th><th>{gb} 增幅</th></tr></thead>
@@ -1398,7 +1398,7 @@ def _test_drive_compare(bd: dict, gens: list[str], ends: dict,
             "end_off": end_off, "rows": rows, "per": per, "insights": insights,
             "metric": "有效试驾数", "pre_days": _TEST_DRIVE_PRE_DAYS,
             "last_date": last_date.date().isoformat(),
-            "data_source": "dataset/test_drive_data.csv（Tableau core_metric_observation/7）"}
+            "data_source": "data/production/test_drive_data.csv（Tableau core_metric_observation/7）"}
 
 
 def _test_drive_table(c: dict) -> str:
@@ -1506,7 +1506,7 @@ def _lock_config_table(c: dict) -> str:
     return f"""
     <div class="card">
       <h2>模块 7 · {lc['gen']} 上市以来锁单配置分布（{lc['launch']} ~ {lc['hi']}，零售 {n} 单）</h2>
-      <p class="section-note">本模块复用 research_scripts/lock_config_distribution.py（独立脚本，--format json 输出 Result Contract）。数据源 = dataset/config_attribute.parquet（order_config_to_parquet.py 增量更新后含最新代际）。锁单窗口 = {lc['gen']} 上市日 {lc['launch']} 起至 {lc['hi']}（零售口径 order_type ∈ 用户车/NaN，并剔除测试单：总部主理店 + 假身份号，与模块 1 一致）；配置归属 = 锁单订单 (Order Number) 匹配的 Attribute/value；核心 5 配置 = 内饰 / 外饰 / 轮毂 / 方向盘 / 激光雷达（含「超远距高精度激光雷达」等同槽位别名）。{n} 单全部可关联配置，核心 5 配置完整 {lc['core_complete']} 单（{lc['core_complete'] / n * 100:.0f}%）。</p>
+      <p class="section-note">本模块复用 research_scripts/lock_config_distribution.py（独立脚本，--format json 输出 Result Contract）。数据源 = data/production/config_attribute.parquet（order_config_to_parquet.py 增量更新后含最新代际）。锁单窗口 = {lc['gen']} 上市日 {lc['launch']} 起至 {lc['hi']}（零售口径 order_type ∈ 用户车/NaN，并剔除测试单：总部主理店 + 假身份号，与模块 1 一致）；配置归属 = 锁单订单 (Order Number) 匹配的 Attribute/value；核心 5 配置 = 内饰 / 外饰 / 轮毂 / 方向盘 / 激光雷达（含「超远距高精度激光雷达」等同槽位别名）。{n} 单全部可关联配置，核心 5 配置完整 {lc['core_complete']} 单（{lc['core_complete'] / n * 100:.0f}%）。</p>
       {''.join(core_rows)}
       {f'<h3 style="margin-top:20px;">是/否型选装项拥有率（是 = 已选）</h3><div class="table-wrap"><table class="report-table"><thead><tr><th>选装项</th><th>已选</th><th>锁单总数</th><th>拥有率</th><th style="min-width:180px;"></th></tr></thead><tbody>{opt_rows}</tbody></table></div>' if opt_rows else ''}
     </div>"""
@@ -1514,7 +1514,7 @@ def _lock_config_table(c: dict) -> str:
 
 def _presale_conversion(df: pd.DataFrame, bd: dict, gens: list[str],
                         ends: dict, n_days: int) -> list[dict]:
-    """预售小订 → 上市 N 日锁单分解（口径对齐 business_scripts/presale_intention_funnel.py 通用漏斗）。
+    """预售小订 → 上市 N 日锁单分解（口径对齐 apps/cli/orders/presale_intention_funnel.py 通用漏斗）。
 
     逐代际，统一 N 日窗口（截止 = 上市日 + N - 1，与本报告折线同窗口，保证各代际可比）：
        预售小订池 cohort_total（预售 cohort 起点 ~ 上市日结束支付意向金，order_number 去重、剔测试单）
@@ -1696,7 +1696,7 @@ def _key_points_table(c: dict) -> str:
     return f"""
     <div class="card">
       <h2>预售小订 → 上市 {n_days} 日锁单分解（口径对齐通用漏斗）</h2>
-      <p class="section-note">指标定义对齐 business_scripts/presale_intention_funnel.py（通用漏斗，已剔测试单），各代际统一 <strong>{n_days} 日窗口</strong>（截止 = 上市日 + {n_days - 1}，与折线同窗口，保证可比）：预售小订池 = 预售 cohort 起点 ~ 上市日结束支付意向金（order_number 去重）；预售退订 = 截止前意向金已退；留存小订 = 小订池 − 预售退订；上市 {n_days} 日锁单总数 = 该代际 [上市日, 上市日+{n_days}) 内 lock_time 非空订单（零售口径，剔测试单，去重）；预售转化锁单 = 小订池中截止前锁单；直接锁单 = 锁单总数 − 预售转化锁单。预售退订率 = 预售退订 ÷ 小订池；<strong>预售转化率 = 预售转化锁单 ÷ 留存小订</strong>；直接锁单占比 = 直接锁单 ÷ {n_days} 日锁单总数。</p>
+      <p class="section-note">指标定义对齐 apps/cli/orders/presale_intention_funnel.py（通用漏斗，已剔测试单），各代际统一 <strong>{n_days} 日窗口</strong>（截止 = 上市日 + {n_days - 1}，与折线同窗口，保证可比）：预售小订池 = 预售 cohort 起点 ~ 上市日结束支付意向金（order_number 去重）；预售退订 = 截止前意向金已退；留存小订 = 小订池 − 预售退订；上市 {n_days} 日锁单总数 = 该代际 [上市日, 上市日+{n_days}) 内 lock_time 非空订单（零售口径，剔测试单，去重）；预售转化锁单 = 小订池中截止前锁单；直接锁单 = 锁单总数 − 预售转化锁单。预售退订率 = 预售退订 ÷ 小订池；<strong>预售转化率 = 预售转化锁单 ÷ 留存小订</strong>；直接锁单占比 = 直接锁单 ÷ {n_days} 日锁单总数。</p>
       {chart_html}
       <div class="table-wrap">
       <table class="report-table">
@@ -1779,14 +1779,14 @@ def render_html(c: dict) -> str:
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>上市后累计锁单对比 · {''.join(gens)} · {c['as_of']}</title>
-<link rel="stylesheet" href="../../templates/report_style.css"/>
+<link rel="stylesheet" href="../../../support/reports/templates/report_style.css"/>
 <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
 </head>
 <body>
 <header>
   <div class="container">
     <div class="brand">
-      <img class="brand-avatar" src="../../assets/brand/raccoon_avatar_light.png" alt=""/>
+      <img class="brand-avatar" src="../../../support/reports/assets/brand/raccoon_avatar_light.png" alt=""/>
       <span class="brand-name">Raccoon Research</span>
     </div>
     <span class="header-meta">上市后累计锁单对比 · as-of {c['as_of']}</span>
@@ -1841,7 +1841,7 @@ def render_html(c: dict) -> str:
     <h2 class="section-title">口径与数据来源</h2>
     <div class="method-grid">
       <div class="method-item"><div class="method-icon" style="background:var(--zh-blue-100);color:var(--zh-blue);">D</div>
-        <div class="method-body"><strong>数据源</strong><br/>dataset/order_data.parquet<br/>dataset/assign_data.csv（有效门店 / 下发线索，模块 6）<br/>knowledge/rules/business_definition.json<br/>data/loaders/store_info_loader.py（经销商 Bloc 关联）<br/>research_scripts/store_network_compare.py（网络对比组件）<br/>apps/orders/user_profile.py（画像字段口径）<br/>operators/repurchase.py（复购算子）<br/>research_scripts/lock_config_distribution.py（模块 7 · 配置分布）<br/>dataset/config_attribute.parquet（模块 7 · 配置）<br/>dataset/test_drive_data.csv（模块 8 · 试驾，Tableau core_metric_observation/7）</div></div>
+        <div class="method-body"><strong>数据源</strong><br/>data/production/order_data.parquet<br/>data/production/assign_data.csv（有效门店 / 下发线索，模块 6）<br/>knowledge/rules/business_definition.json<br/>data/loaders/store_info_loader.py（经销商 Bloc 关联）<br/>research_scripts/store_network_compare.py（网络对比组件）<br/>apps/orders/user_profile.py（画像字段口径）<br/>operators/repurchase.py（复购算子）<br/>research_scripts/lock_config_distribution.py（模块 7 · 配置分布）<br/>data/production/config_attribute.parquet（模块 7 · 配置）<br/>data/production/test_drive_data.csv（模块 8 · 试驾，Tableau core_metric_observation/7）</div></div>
       <div class="method-item"><div class="method-icon" style="background:var(--zh-gold-100);color:var(--zh-gold-700);">T</div>
         <div class="method-body"><strong>时间窗口</strong><br/>各代际上市日（time_periods.end）起<br/>共同 {c['n_days']} 天，累计至 {c['last_date']}</div></div>
       <div class="method-item"><div class="method-icon" style="background:#E8F8FD;color:#2D6FA3;">F</div>
@@ -1853,7 +1853,7 @@ def render_html(c: dict) -> str:
 </main>
 
 <footer>
-  <img class="brand-sig" src="../../assets/brand/zihao_signature_transparent.png" alt="Raccoon Research"/>
+  <img class="brand-sig" src="../../../support/reports/assets/brand/zihao_signature_transparent.png" alt="Raccoon Research"/>
   <div class="brand-sentence">用数据、AI 和一点点常识，研究复杂世界。</div>
 </footer>
 
@@ -1901,7 +1901,7 @@ def main(argv: list[str] | None = None) -> int:
             "status": "success",
             "script": "research_scripts/launch_cumulative_lock_compare.py",
             "scope": {
-                "data_source": "dataset/order_data.parquet + knowledge/rules/business_definition.json",
+                "data_source": "data/production/order_data.parquet + knowledge/rules/business_definition.json",
                 "time_window": {"start": c["max_end"], "end": c["last_date"],
                                 "n_days": c["n_days"],
                                 "chart_window": c["chart_window"]},

@@ -2,7 +2,7 @@
 
 资产入口见[项目首页](../README.md)，分析经验见[项目技能](../skills/)。
 
-## 架构规划
+## 历史规划与基线（仅供追溯）
 
 [Agent-first 架构换代方案 V3](architecture/agent-first-architecture-migration-v3.md) · [P0 执行记录](architecture/migration-v3-p0.md)（基线、门禁与待验项）
 

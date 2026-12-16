@@ -47,7 +47,7 @@ L7  (precedence=1): product_name LIKE '%L7%'
 - LS9M1 必须高于 LS9（否则「全新LS9 52 Ultra / 全新LS9 66 Ultra」会被 LS9 的宽泛规则抢先归入老代际）；
   LS9M1 条件（含「全新」且含「LS9」）是 LS9 宽规则的真子集，二者同属 LS9 族，LS8Neo ⊂ LS8 同理。
 - 旧字符串格式（直接写 `product_name LIKE ...`）仍被执行器兼容，视为 `{priority: 0, condition: <字符串>}`。
-- 规则治理：`workspace/utility_scripts/audit_series_group_overlap.py` 可审计重叠；
+- 规则治理：`knowledge/rules/audit_series_group_overlap.py` 可审计重叠；
   重叠应只发生在族内（LS6/L6 家族），跨车系重叠应视为规则 bug。
 
 ## 车系-系列分组关系 (model_series_mapping)
@@ -102,7 +102,7 @@ LS9 → [LS9, LS9M1]
 - 非 LS6 车系暂不分类（保持未命中）。
 - 智己命名中 `Max+` / `Pro Max` **不**表示四驱；CM2/CM3 仅 `Ultra` 为双电机四驱，官方称其余为「超级后驱」。
 - CM0/CM1 老款的四驱版型为「超强性能」（如 `LS6 Max 超强性能版`、`全新LS6 超强性能灵蜥智享版`），工程命名含 `AWD`（如 `LS6 M1 100AWD Max`）。
-- 应用到 DataFrame：`utils.monitors.drive_type.apply_drive_type_logic`。
+- 应用到 DataFrame：`operators.orders.drive_type.apply_drive_type_logic`。
 
 来源：智己官网配置表 `immotors.com/website/vehicle_config/ls6m2`；太平洋汽车 / 易车「智己LS6 2026款」参数库。
 
@@ -125,7 +125,7 @@ LS9 定义 Ultra 电池版本、线控版及 Hyper 版本；LS9M1 定义 52 Ultr
 Workspace 脚本统一调用：
 
 ```python
-from utils.business import classify_product_names
+from knowledge.rules.launch_dates import classify_product_names
 
 # 输入已按车系筛选、含 product_name 的 DataFrame；结果保留输入索引。
 classified = classify_product_names(orders, "LS8")

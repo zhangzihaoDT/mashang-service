@@ -27,11 +27,11 @@ for path in (REPO, WS):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from utils.orders.monthly_lock import load_month_scope  # noqa: E402
+from operators.orders.monthly_lock import load_month_scope  # noqa: E402
 from utils.paths import BUSINESS_DEFINITION_PATH  # noqa: E402
 from operators.product_attributes import UNKNOWN  # noqa: E402
 
-ORDER_PARQUET = REPO / "dataset" / "order_data.parquet"
+ORDER_PARQUET = REPO / "data/production" / "order_data.parquet"
 DEFAULT_FAMILIES = ["LS6", "L6"]
 
 # split=True 的代际按共享动力解析器分成纯电/增程卡片。
@@ -325,14 +325,14 @@ def main():
         output = WS / "outputs" / "reports" / f"CDG_{args.month}_lock{suffix}.html"
 
     safe_title = html.escape(title_short)
-    source = f"dataset/order_data.parquet"
+    source = f"data/production/order_data.parquet"
     html_report = f"""<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>{safe_title} {html.escape(month_cn)}锁单分布</title>
-<link rel="stylesheet" href="../../templates/report_style.css">
+<link rel="stylesheet" href="../../../support/reports/templates/report_style.css">
 <style>
   .container{{max-width:1120px;padding:0 24px;margin:0 auto;}}
   .hero{{padding:36px 0 24px;}}

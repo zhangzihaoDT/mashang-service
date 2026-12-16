@@ -1,1 +1,0 @@
-../../apps/market/cpca_market_retail_poster.py

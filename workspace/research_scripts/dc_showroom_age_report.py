@@ -38,8 +38,8 @@ spec = importlib.util.spec_from_file_location(
 d = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(d)
 
-from utils.result_contract import build_success_contract  # noqa: E402
-from utils.business import is_corporate_owner  # noqa: E402
+from jobs.result_contract import build_success_contract  # noqa: E402
+from knowledge.rules.launch_dates import is_corporate_owner  # noqa: E402
 
 SERIES_MAP = {"LSJEL": "LS8", "LSJEH": "LS9", "LSJWL": "LS7",
               "LSJWR": "LS6", "LSJWT": "L6", "LSJE3": "L7"}
@@ -188,7 +188,7 @@ def format_terminal(r: dict) -> str:
     lines.append(f"无经销商归属: {n['count']:,} 辆，库龄中位 {n['median_days']} 天 / 均值 {n['mean_days']:.0f} / 最长 {n['max_days']} 天")
     lines.append("")
     lines.append("口径: is_dc_showroom_domestic（DC内+无订单+非海外） | "
-                 "数据源: dataset/delivery_inventory.parquet + order_data.parquet")
+                 "数据源: data/production/delivery_inventory.parquet + order_data.parquet")
     return "\n".join(lines)
 
 
@@ -390,7 +390,7 @@ def render_html(r: dict, static_prefix: str) -> str:
     <h2>口径说明</h2>
     <table class="data-table scope-table">
       <tbody>
-        <tr><td class="scope-label"><strong>数据源</strong></td><td>dataset/delivery_inventory.parquet + dataset/order_data.parquet</td></tr>
+        <tr><td class="scope-label"><strong>数据源</strong></td><td>data/production/delivery_inventory.parquet + data/production/order_data.parquet</td></tr>
         <tr><td class="scope-label"><strong>截止时间</strong></td><td>{r['as_of']}</td></tr>
         <tr><td class="scope-label"><strong>指标口径</strong></td><td>待销现车 = operators/dealer_unsold_inventory.py 中 is_dc_showroom_domestic（物理位置=DC内 + 未进入订单表 + 剔除上汽国际/海外）</td></tr>
         <tr><td class="scope-label"><strong>库龄定义</strong></td><td>real_in_dc_time（进交付中心）→ {r['as_of']} 的天数</td></tr>
@@ -434,10 +434,8 @@ Plotly.newPlot('chart-off', [{traces2}], {{
 
 
 def _compute_static_prefix(output_dir: Path) -> str:
-    try:
-        return str(Path(WS_ROOT).resolve().relative_to(output_dir.resolve())).replace("\\", "/")
-    except ValueError:
-        return "../.."
+    import os
+    return os.path.relpath(Path(__file__).resolve().parents[2] / "support/reports", output_dir)
 
 
 def main(argv=None):
@@ -453,8 +451,8 @@ def main(argv=None):
     out_dir.mkdir(parents=True, exist_ok=True)
 
     print("📖 读取数据 ...")
-    inv = pd.read_parquet(REPO_ROOT / "dataset" / "delivery_inventory.parquet")
-    odf = pd.read_parquet(REPO_ROOT / "dataset" / "order_data.parquet")
+    inv = pd.read_parquet(REPO_ROOT / "data/production" / "delivery_inventory.parquet")
+    odf = pd.read_parquet(REPO_ROOT / "data/production" / "order_data.parquet")
     r = analyze(inv, odf, as_of)
 
     cmd = "python research_scripts/dc_showroom_age_report.py"
@@ -468,7 +466,7 @@ def main(argv=None):
             script="research_scripts/dc_showroom_age_report.py",
             command=cmd,
             scope={
-                "data_source": "dataset/delivery_inventory.parquet + dataset/order_data.parquet",
+                "data_source": "data/production/delivery_inventory.parquet + data/production/order_data.parquet",
                 "as_of": r["as_of"],
                 "metric_definition": "待销现车 = is_dc_showroom_domestic（DC内+无订单+非海外）；库龄/下线距今分布",
             },

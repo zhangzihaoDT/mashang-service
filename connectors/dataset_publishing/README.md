@@ -11,7 +11,7 @@ from connectors.dataset_publishing import DatasetPublishRequest, publish_dataset
 
 result = publish_dataset(
     DatasetPublishRequest(
-        file_path="dataset/example.parquet",
+        file_path="data/production/example.parquet",
         folder_token="KScufNbL5lvIzUdYholct2SlnEg",
         dry_run=True,
     )
@@ -21,14 +21,14 @@ result = publish_dataset(
 CLI 默认只做本地校验，不触网：
 
 ```bash
-python -m connectors.dataset_publishing.cli dataset/example.parquet
-python -m connectors.dataset_publishing.cli dataset/example.parquet --provider mock
+python -m connectors.dataset_publishing.cli data/production/example.parquet
+python -m connectors.dataset_publishing.cli data/production/example.parquet --provider mock
 ```
 
 只有显式添加 `--publish` 才会上传：
 
 ```bash
-python -m connectors.dataset_publishing.cli dataset/example.parquet --publish
+python -m connectors.dataset_publishing.cli data/production/example.parquet --publish
 ```
 
 目标文件夹可通过 `--folder-token` 覆盖，或设置 `FEISHU_DATASET_PUBLISH_FOLDER_TOKEN`。默认目标是本项目指定的飞书文件夹。

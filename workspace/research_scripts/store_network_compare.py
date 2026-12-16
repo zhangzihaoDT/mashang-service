@@ -12,7 +12,7 @@
   - 经销商（Bloc）= 有效门店经 data.loaders.store_info_loader.resolve_dealer_info
     关联到的经销商集团
   - 大区 = order_data.parent_region_name，旧架构（一区/二区/三区-*）经
-    utils.regions.norm_region 归一到新架构（东区/西区/北区/华中）
+    knowledge.rules.regions.norm_region 归一到新架构（东区/西区/北区/华中）
   - 口径与 assign"下发门店"口径量级一致（如 DM2 近 30 日下发门店日均 ≈ 有效门店数）
 
 用法：
@@ -38,13 +38,13 @@ for p in (str(REPO_ROOT), str(_WS)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from utils.monitors.phase import load_business_definition  # noqa: E402
-from utils.monitors.series_group import apply_series_group_logic  # noqa: E402
+from knowledge.rules.definitions import load_business_definition  # noqa: E402
+from operators.series_group_logic import apply_series_group_logic  # noqa: E402
 from data.loaders import store_info_loader  # noqa: E402
-from utils.regions import norm_region  # noqa: E402
+from knowledge.rules.regions import norm_region  # noqa: E402
 
 _BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
-_ORDER_DATA = REPO_ROOT / "dataset" / "order_data.parquet"
+_ORDER_DATA = REPO_ROOT / "data/production" / "order_data.parquet"
 _DEFAULT_TABLE = _WS / "outputs" / "tables"
 
 DEFAULT_GENS = ["DM1", "DM2"]
@@ -166,7 +166,7 @@ def render_terminal(data: dict) -> None:
 
 def build_contract(data: dict, args: argparse.Namespace, as_of: str) -> dict:
     """构建 Result Contract（复用 utils/result_contract）。"""
-    from utils.result_contract import build_success_contract
+    from jobs.result_contract import build_success_contract
 
     rows = data["rows"]
     tables = [{
@@ -182,7 +182,7 @@ def build_contract(data: dict, args: argparse.Namespace, as_of: str) -> dict:
                   for r in rows],
     }]
     scope = {
-        "data_source": "dataset/order_data.parquet + data/loaders/store_info_loader.py",
+        "data_source": "data/production/order_data.parquet + data/loaders/store_info_loader.py",
         "time_window": {"type": "since_launch", "n_days": data["n_days"],
                         "gens": [data["gen_a"], data["gen_b"]]},
         "filters": {"order_type": "用户车/NaN（零售口径）",

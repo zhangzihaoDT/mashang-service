@@ -32,17 +32,17 @@ if str(_WS_ROOT) not in sys.path:
 
 import pandas as pd
 from jinja2 import Environment, FileSystemLoader
-from utils.business import get_launch_date
-from utils.result_contract import build_success_contract
+from knowledge.rules.launch_dates import get_launch_date
+from jobs.result_contract import build_success_contract
 from operators.orders.config_decision_engine import (
     run as engine_run, SUEDE_OPTION_CONFIG, YearlySnapshotResolver,
     STANDARD_CONFIRMED, PAID_CONFIRMED, PAID_INFERRED,
     FREE_OPTION_CONFIRMED,
 )
 
-ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
-CONFIG_PARQUET = REPO_ROOT / "dataset" / "config_attribute.parquet"
-TEMPLATE_DIR = _WS_ROOT / "templates"
+ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
+CONFIG_PARQUET = REPO_ROOT / "data/production" / "config_attribute.parquet"
+TEMPLATE_DIR = _WS_ROOT.parent / "support/reports/templates"
 OUT_REPORT = _WS_ROOT / "outputs" / "reports" / "ls9_interior_option_report.html"
 
 LS9_LAUNCH = get_launch_date("LS9")
@@ -153,7 +153,7 @@ def _phase_matrix(phase_df):
 
 def analyze():
     ser, config_df = _load()
-    resolver = YearlySnapshotResolver(REPO_ROOT / "dataset", SUEDE_OPTION_CONFIG).resolve
+    resolver = YearlySnapshotResolver(REPO_ROOT / "data/production", SUEDE_OPTION_CONFIG).resolve
     res, met = engine_run(ser, config_df, SUEDE_OPTION_CONFIG, order_type=None, date_from=None,
                           conflict_resolver=resolver)
     res_df = pd.DataFrame(res)

@@ -25,7 +25,7 @@ point-in-time 口径（重要）:
     python apps/sales_monitor/current_state_diagnosis.py --format json --output outputs/tables/
 
 依赖:
-    dataset/delivery_inventory.parquet, dataset/order_data.parquet
+    data/production/delivery_inventory.parquet, data/production/order_data.parquet
     operators/dealer_unsold_inventory.py, operators/effective_locked_orders.py
 """
 
@@ -34,7 +34,6 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
-_WS_ROOT = Path(__file__).resolve().parents[2] / "workspace"
 
 import pandas as pd
 import numpy as np
@@ -43,8 +42,8 @@ from jobs.result_contract import build_success_contract, save_contract_json, con
 
 from operators.assign_conversion import _parse_cn_date  # noqa: E402
 
-INVENTORY_PARQUET = REPO_ROOT / "dataset" / "delivery_inventory.parquet"
-ASSIGN_CSV = REPO_ROOT / "dataset" / "assign_data.csv"
+INVENTORY_PARQUET = REPO_ROOT / "data/production" / "delivery_inventory.parquet"
+ASSIGN_CSV = REPO_ROOT / "data/production" / "assign_data.csv"
 from operators.inventory_state import (
     LEAD_WINDOW_DAYS,
     OVERSEAS,
@@ -214,10 +213,10 @@ def main():
         "rows": rows,
     }
     contract = build_success_contract(
-        script="business_scripts/current_state_diagnosis.py",
+        script="apps/sales_monitor/current_state_diagnosis.py",
         command=cmd,
         scope={
-            "data_source": f"{INVENTORY_PARQUET}; dataset/order_data.parquet; {ASSIGN_CSV}",
+            "data_source": f"{INVENTORY_PARQUET}; data/production/order_data.parquet; {ASSIGN_CSV}",
             "time_window": {"as_of": str(as_of.date())},
             "filters": {"series": args.series},
             "metric_definition": (
@@ -243,7 +242,7 @@ def main():
     if args.format == "json":
         print(json.dumps(contract, ensure_ascii=False, indent=2))
     else:
-        out_dir = Path(args.output) if args.output else _WS_ROOT / "outputs" / "tables"
+        out_dir = Path(args.output) if args.output else REPO_ROOT / "outputs" / "tables"
         out_dir.mkdir(parents=True, exist_ok=True)
         out_csv = out_dir / f"current_state_diagnosis_{as_of:%Y%m%d}.csv"
         pd.DataFrame(rows).to_csv(out_csv, index=False, encoding="utf-8-sig")

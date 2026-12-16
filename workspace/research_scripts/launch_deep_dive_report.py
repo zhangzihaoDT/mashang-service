@@ -47,7 +47,7 @@ def render_report(ctx: dict, out_root: Path | None = None) -> str:
     """Return HTML in memory. The CLI writes only after Gate C passes."""
     from research_scripts.launch_deep_dive import _warnings
     esc=lambda x:html.escape(str(x),quote=True)
-    style=(Path(__file__).resolve().parents[1]/'templates/report_style.css').read_text()
+    style=(Path(__file__).resolve().parents[2]/'support/reports/templates/report_style.css').read_text()
     title=f"{ctx['main']} 上市 D1–D{ctx['n_days']}｜v1.2 稳定版"
     s=['<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">',
        '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -76,7 +76,7 @@ def render_report(ctx: dict, out_root: Path | None = None) -> str:
     for q in ctx['gate_a']['skipped']:
         s.append(f'<li>{esc(q["title"])}：{esc(q["reason"])}</li>')
     s.append('</ul></section><section class="report-section"><h2 class="section-title">来源、口径与限制</h2>')
-    s.append('<p>数据：dataset/order_data.parquet；代际与上市时间：knowledge/rules/business_definition.json。'
+    s.append('<p>数据：data/production/order_data.parquet；代际与上市时间：knowledge/rules/business_definition.json。'
              '锁单仅用户车，剔除测试单、总部主理店及非零售；小订池允许订单类型为空。'
              '按订单号唯一性核验。来源按小订支付时间分类，单独保留上市日后残余。</p>')
     s.append('<p>池规模项 = (P主−P标)×r标；池率项 = P主×(r主−r标)。两项之和 = 池锁单事件差。'
@@ -96,7 +96,7 @@ def render_method_doc(ctx: dict, out_root: Path | None = None) -> str:
     from research_scripts.launch_deep_dive import _warnings
     rows=['# vehicle-launch-deep-dive v1.2 稳定版口径',
           f"\n对象：{ctx['main']}；对标：{'、'.join(ctx['benchmarks'])}；截止：{ctx['as_of']}；N={ctx['n_days']}。",
-          '\n数据源：dataset/order_data.parquet。上市日与归属：knowledge/rules/business_definition.json。',
+          '\n数据源：data/production/order_data.parquet。上市日与归属：knowledge/rules/business_definition.json。',
           '\n锁单：用户车，剔测试单、总部主理店及非零售，order_number 唯一。',
           '\n小订池：允许空订单类型；intention_payment_time < 上市日，含配置预售起日前记录。',
           '\n事件截止：各代际 lock_time / intention_refund_time < 上市日+N；锁与退可重叠。',

@@ -62,8 +62,8 @@ from jobs.result_contract import (  # noqa: E402
     save_contract_json,
 )
 
-SCRIPT = "business_scripts/vehicle_sales_monitor.py"
-ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
+SCRIPT = "apps/sales_monitor/vehicle_sales_monitor.py"
+ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
 DATETIME_COLS = [
     "intention_payment_time",
     "intention_refund_time",
@@ -100,7 +100,7 @@ def build_stale_card(fresh: dict, active: list[dict]) -> dict:
         f"最新订单时间：{latest_str}",
         f"判定：{fresh.get('reason')}",
         "",
-        "请先运行 `make dataset-update` 刷新数据后重试。",
+        "请先运行 `make data-refresh` 刷新数据后重试。",
     ]
     return {
         "msg_type": "interactive",
@@ -132,6 +132,16 @@ def run(args) -> int:
             return _emit(build_error_contract(SCRIPT, " ".join(sys.argv), str(exc)), args, cards=[])
     bdef = load_business_definition()
     today = pd.Timestamp(args.as_of) if args.as_of else pd.Timestamp(datetime.now().date())
+
+    if getattr(args, "presale_snapshot", False):
+        args.force_phase = True
+        args.phase = "presale"
+        if not args.series:
+            active_presales = detect_active(bdef, today, phases=("presale",))
+            if not active_presales:
+                print(f"⚠️ {today.date()} 无 presale 代际")
+                return 0
+            args.series = active_presales[0]["generation"]
 
     if args.force_phase:
         # 强制按指定 phase 渲染显式 series，忽略 active 窗口判定。
@@ -191,7 +201,7 @@ def run(args) -> int:
             a["phase"] = phase_of(bdef, a["generation"], today) or "presale"
 
     scope = {
-        "data_source": "dataset/order_data.parquet",
+        "data_source": "data/production/order_data.parquet",
         "time_window": {"as_of": today.date().isoformat()},
         "filters": {"series": args.series, "phase": args.phase},
         "metric_definition": "预售小订 / 上市锁单监控（business_definition.monitor）",
@@ -338,7 +348,10 @@ def main() -> int:
     parser.add_argument("--allow-stale", action="store_true", help="数据 stale 时仍推送指标")
     parser.add_argument("--format", default="terminal", choices=["terminal", "json"])
     parser.add_argument("--output", default=None, help="Result Contract 输出路径或目录")
+    parser.add_argument("--presale-snapshot", action="store_true", help="预售快照，缺省取当前首个预售代际")
     args = parser.parse_args()
+    if args.presale_snapshot and (args.snapshot or args.force_phase or args.phase):
+        parser.error("--presale-snapshot 不与 --snapshot、--force-phase 或 --phase 混用")
     if args.snapshot and (args.output or args.refresh_ts or args.now):
         parser.error("--snapshot cannot be combined with --output, --refresh-ts or --now")
     return run(args)

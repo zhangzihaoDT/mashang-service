@@ -6,12 +6,12 @@
 输出每家门店的：门店类型 / 近 N 日下发线索 / 近 N 日锁单 / CM3 留存小订 / 小订÷线索 比值。
 
 口径:
-  - 门店类型（运营）: 取「主理在岗统计」(dataset/门店日报_主理_当月.csv) 的 门店类型
+  - 门店类型（运营）: 取「主理在岗统计」(data/production/门店日报_主理_当月.csv) 的 门店类型
     （车城店/商超店/独立慢闪店/城市空间/短期体验中心）
   - 门店形态（我们的 schema）: 取该表 门店编码(Dealer Code) 前缀经 store_info_loader
     .get_store_format 派生（如 IMP/IME=快闪/慢闪）；无编码时仅按 store_info 门店全名**精确**匹配，
     仍无则记「未知」（不做子串猜测）
-  - 近 N 日下发线索: dataset/store_daily_leads.csv（by门店增量库）窗口求和
+  - 近 N 日下发线索: data/production/store_daily_leads.csv（by门店增量库）窗口求和
   - 近 N 日锁单: order_data.parquet，lock_time ∈ 窗口（全部车系）
   - CM3 留存小订: order_data.parquet，series_group=CM3 且意向金时间 ∈ [CM3预售开放, 截止) 且未退意向金
   - 小订/线索 = CM3 留存小订 ÷ 近 N 日下发线索
@@ -36,7 +36,6 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-_WS_ROOT = REPO_ROOT / "workspace"
 for _p in (str(REPO_ROOT),):
     if _p not in sys.path:
         sys.path.insert(0, _p)
@@ -46,10 +45,10 @@ import pandas as pd  # noqa: E402
 from jobs.result_contract import build_success_contract, save_contract_json  # noqa: E402
 from data.loaders import store_info_loader as sl  # noqa: E402
 
-ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
+ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
 BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
-LEADS_CSV = REPO_ROOT / "dataset" / "store_daily_leads.csv"
-ZHULI_ZAIGANG_CSV = REPO_ROOT / "dataset" / "门店日报_主理_当月.csv"
+LEADS_CSV = REPO_ROOT / "data/production" / "store_daily_leads.csv"
+ZHULI_ZAIGANG_CSV = REPO_ROOT / "data/production" / "门店日报_主理_当月.csv"
 
 COLUMNS = ["门店", "门店类型", "门店形态", "关联门店", "近7日下发线索", "近7日锁单", "CM3小订", "小订/线索"]
 UNKNOWN_TYPE = "未知"
@@ -324,7 +323,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     df, meta = build_table(args)
 
-    out_dir = Path(args.output) if args.output else _WS_ROOT / "outputs" / "tables"
+    out_dir = Path(args.output) if args.output else REPO_ROOT / "outputs" / "tables"
     csv_path = None
     if args.format == "csv" or args.output:
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -349,7 +348,7 @@ def main(argv: list[str] | None = None) -> int:
     }
     artifacts = {"csv": str(csv_path)} if csv_path else {}
     contract = build_success_contract(
-        script="utility_scripts/store_operation_observation.py",
+        script="apps/stores/store_operation_observation.py",
         command="python " + " ".join(sys.argv),
         scope=scope, result=result, artifacts=artifacts,
     )

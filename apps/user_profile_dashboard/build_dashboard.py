@@ -31,7 +31,7 @@ from apps.orders.user_profile import (  # noqa: E402
 from operators.series_group_logic import apply_series_group_logic  # noqa: E402
 from knowledge.rules.order_scope import DEFINITION_PATH as BUSINESS_DEFINITION_PATH  # noqa: E402
 
-ORDER_DATA_PATH = REPO_ROOT / "dataset" / "order_data.parquet"
+ORDER_DATA_PATH = REPO_ROOT / "data/production" / "order_data.parquet"
 DEFAULT_OUTPUT = (
     REPO_ROOT / "apps" / "user_profile_dashboard" / "static-dist" / "index.html"
 )
@@ -281,7 +281,7 @@ footer { color:var(--im-muted);text-align:center;padding:0 0 24px;font-size:12px
   <section class="card method">
     <h2>数据与口径</h2>
     <div class="method-grid">
-      <p><strong>数据源</strong><br>dataset/order_data.parquet；本页面包含截至构建时的三车型用户车锁单最小字段快照。</p>
+      <p><strong>数据源</strong><br>data/production/order_data.parquet；本页面包含截至构建时的三车型用户车锁单最小字段快照。</p>
       <p><strong>车型定义</strong><br>LS8 M0 → LS8；LS8 T1 → LS8Neo；LS6 M3 → CM3。车型与上市日期均读取业务定义。</p>
       <p><strong>样本与时间</strong><br>仅 order_type = 用户车；按 series_group_logic 分组；每车型从正式上市日到所选截止日（含当天），订单按原始锁单记录计数。</p>
       <p><strong>性别与年龄</strong><br>性别取 owner_gender，男/女占比以已知性别为分母；年龄取 owner_age。平均/中位年龄只用有效年龄。年龄代际按 2026 − owner_age 还原出生年；原画像脚本的分组缺少 1960–1964，本看板把该段计入“未映射年龄段”单列。</p>

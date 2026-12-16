@@ -17,16 +17,16 @@
 6. 观察随时间变化的趋势
 
 **参考脚本**：
-- `workspace/business_scripts/daily_lock_count.py` — 锁单总量查询
-- `workspace/business_scripts/lock_by_model.py` — 按车型/车系拆解
-- `workspace/business_scripts/lock_city_distribution.py` — 按城市/大区分
-- `workspace/utility_scripts/skills_order_observation_daily.py` — 每日观察报告
+- `apps/cli/orders/daily_lock_count.py` — 锁单总量查询
+- `apps/cli/orders/lock_distribution.py model` — 按车型/车系拆解
+- `apps/cli/orders/lock_distribution.py city` — 按城市/大区分
+- `apps/sales_monitor/skills_order_observation_daily.py` — 每日观察报告
 
 **典型命令**：
 ```bash
-python workspace/business_scripts/daily_lock_count.py --date 2026-06-01 --series LS8
-python workspace/business_scripts/lock_by_model.py --start-date 2026-06-01 --end-date 2026-06-10 --limit 5
-python workspace/business_scripts/lock_city_distribution.py --date 2026-06-01 --series LS8 --by-region
+python apps/cli/orders/daily_lock_count.py --date 2026-06-01 --series LS8
+python apps/cli/orders/lock_distribution.py model --start-date 2026-06-01 --end-date 2026-06-10 --limit 5
+python apps/cli/orders/lock_distribution.py city --date 2026-06-01 --series LS8 --by-region
 ```
 
 ## 结构分析
@@ -47,7 +47,7 @@ python workspace/business_scripts/lock_city_distribution.py --date 2026-06-01 --
 - `topn_share` — TopN 占比
 - `cumulative_share` — 累计占比
 
-**参考脚本**：`workspace/business_scripts/lock_by_model.py`（支持 --limit 控制 TopN）
+**参考脚本**：`apps/cli/orders/lock_distribution.py model`（支持 --limit 控制 TopN）
 
 ## 异常分析
 
@@ -96,21 +96,21 @@ python workspace/research_scripts/release_curve_analysis.py --output outputs/rep
 原文 → issue → JTBD → need_theme → 证据
 ```
 
-1. 获取微信群聊/调研原文数据（`dataset/wechat/*.parquet`）
+1. 获取微信群聊/调研原文数据（`data/production/wechat/*.parquet`）
 2. 提取用户反馈的具体 issue
 3. 归类为 JTBD（Jobs To Be Done）
 4. 聚合为 need_theme
 5. 输出典型原文证据
 
-**数据源**：`dataset/wechat/销售全员群.parquet` 等
+**数据源**：`data/production/wechat/销售全员群.parquet` 等
 
-**参考脚本**：`workspace/utility_scripts/voc_theme_analysis.py`（当前为骨架，含基本词频统计）
+**参考脚本**：`apps/market/voc_theme_analysis.py`（当前为骨架，含基本词频统计）
 
 **典型命令**：
 ```bash
-python workspace/utility_scripts/voc_theme_analysis.py
-python workspace/utility_scripts/voc_theme_analysis.py --model "LS8" --format csv
-python workspace/utility_scripts/voc_theme_analysis.py --group 销售全员群 --start-date 2026-06-01
+python apps/market/voc_theme_analysis.py
+python apps/market/voc_theme_analysis.py --model "LS8" --format csv
+python apps/market/voc_theme_analysis.py --group 销售全员群 --start-date 2026-06-01
 ```
 
 ## ATP 价格分析
@@ -125,12 +125,12 @@ python workspace/utility_scripts/voc_theme_analysis.py --group 销售全员群 -
 4. 按 `series_group_logic` / `product_type` / `product_name` 分组
 5. 对比各车型/系列 ATP 差异
 
-**参考脚本**：`workspace/business_scripts/atp_price_report.py`
+**参考脚本**：`apps/pricing/atp_price_report.py`
 
 **典型命令**：
 ```bash
-python workspace/business_scripts/atp_price_report.py 2026-05
-python workspace/business_scripts/atp_price_report.py 2026-05 --output outputs/reports/atp_2026-05.html
+python apps/pricing/atp_price_report.py 2026-05
+python apps/pricing/atp_price_report.py 2026-05 --output outputs/reports/atp_2026-05.html
 ```
 
 ## 渠道结构分析
@@ -146,7 +146,7 @@ python workspace/business_scripts/atp_price_report.py 2026-05 --output outputs/r
 5. 观察渠道结构随时间的变化趋势
 
 **工具**：`operators/assign_conversion.py`
-**参考脚本**：`workspace/utility_scripts/skills_order_observation_daily.py`（含线索转化分析）
+**参考脚本**：`apps/sales_monitor/skills_order_observation_daily.py`（含线索转化分析）
 
 ## 配置拥有率分析
 
@@ -205,7 +205,7 @@ python workspace/business_scripts/atp_price_report.py 2026-05 --output outputs/r
    - `open_t` = 上市当天数据中**首个真实锁单的精确时刻**，不是上市日 00:00。
    - 复用 `operators/orders/launch.py::resolve_launch_open_from_data()`，与车型上市监控同口径。
    - 实测各代际开放时刻均在上市当天白天/晚间（如 LS8 = 上市日 10:04、LS9 = 16:53），上市当天开售前的订单不计入。
-3. **剔除测试单**：复用 `workspace/utils/monitors/order_filter.py::flag_test_orders()`，判据为
+3. **剔除测试单**：复用 `operators/orders/filters.py::flag_test_orders()`，判据为
    总部主理店 + 假身份号，**或** buyer/owner 身份号为占位号（`9999999`）。
 4. **分母口径**：无该配置记录 = 未选，分母统一用该组全部用户车锁单。
 
@@ -225,7 +225,7 @@ python workspace/business_scripts/atp_price_report.py 2026-05 --output outputs/r
 - 部分历史行 value_code 为空（2874 行），但 value 显示名仍可识别，按 value 文本判断
 - `Pro` 另有"奢华智选包+520雷达"（2 单）等变体显示名
 - 分析激光雷达渗透率时，**必须下探"已选"的 value**：`已选=Stand`（超远距高精度激光雷达）即 LS8 标配激光雷达记录，不应遗漏
-- 配套脚本：`workspace/business_scripts/attribute_penetration_report.py` 已按 `(Attribute, value_code)` 归并并覆盖"已选"属性
+- 配套脚本：`apps/configuration/attribute_penetration_report.py` 已按 `(Attribute, value_code)` 归并并覆盖"已选"属性
 
 ### 配置拥有率（业务逻辑驱动，不依赖官网配置页）
 
@@ -265,7 +265,7 @@ python workspace/business_scripts/atp_price_report.py 2026-05 --output outputs/r
 - `workspace/research_scripts/ls8_configuration_selection_report.py`：完全定义表驱动，`Attribute Name`/display value/分类均取自 `config_semantics`
 - `utils/config_semantics.py`：定义表加载器（`load_config_semantics` / `resolve_value_code` / `code_is_selected`）
 
-**维护方式**：`workspace/utility_scripts/build_config_semantics.py` 从数据抓取 codes 与 aliases，
+**维护方式**：`knowledge/rules/build_config_semantics.py` 从数据抓取 codes 与 aliases，
 内置人工语义层（MANUAL_SEMANTICS）补 category/semantic/price，生成后写回
 `knowledge/rules/config_semantics.json`。扩展新车型时在脚本 SERIES_SCOPE 与 MANUAL_SEMANTICS 中追加。
 
@@ -275,14 +275,14 @@ python workspace/business_scripts/atp_price_report.py 2026-05 --output outputs/r
 确认可用数据集 → 查看字段清单 → 确定字段名和类型
 ```
 
-**参考脚本**：`workspace/utility_scripts/data_dictionary.py`
+**参考脚本**：`apps/cli/data_dictionary.py`
 
 ```bash
 # 查看所有数据文件的字段信息
-python workspace/utility_scripts/data_dictionary.py
+python apps/cli/data_dictionary.py
 
 # 输出 CSV 供后续查阅
-python workspace/utility_scripts/data_dictionary.py --format csv --output outputs/tables/
+python apps/cli/data_dictionary.py --format csv --output outputs/tables/
 ```
 
 ## 输出文件规范

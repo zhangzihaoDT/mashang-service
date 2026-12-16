@@ -16,7 +16,6 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-WS = ROOT / 'workspace'
 for path in (ROOT,):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
@@ -25,9 +24,9 @@ from operators.active_store import get_active_store_names, _calc_active_store_co
 from apps.stores import store_dealer_profile as profile
 from jobs.result_contract import build_success_contract, build_error_contract
 
-SCRIPT = 'workspace/business_scripts/store_information_card.py'
-LEADS = ROOT / 'dataset/store_daily_leads.csv'
-ORDERS = ROOT / 'dataset/order_data.parquet'
+SCRIPT = 'apps/stores/store_information_card.py'
+LEADS = ROOT / 'data/production/store_daily_leads.csv'
+ORDERS = ROOT / 'data/production/order_data.parquet'
 
 
 def percentile_summary(values, target: int) -> dict:
@@ -255,7 +254,7 @@ def main(argv=None):
     parser.add_argument('--store', action='append', default=[], help='门店，可重复')
     parser.add_argument('--as-of', help='截止日，默认上海时区昨天')
     parser.add_argument('--window-days', type=int, default=7)
-    parser.add_argument('--output', default=str(WS / 'outputs/reports/store_information_cards'))
+    parser.add_argument('--output', default=str(ROOT / 'outputs/reports/store_information_cards'))
     parser.add_argument('--format', choices=['png', 'json'], default='png', help='json 仅分析；png 同时保存审计 JSON')
     args = parser.parse_args(argv)
     scope = {}

@@ -24,7 +24,7 @@ from utils.paths import ensure_project_on_path
 ensure_project_on_path()
 from operators.atp_analysis import apply_business_logic, _load_business_definition
 
-ORDER_PARQUET = _PRG_ROOT / "dataset" / "order_data.parquet"
+ORDER_PARQUET = _PRG_ROOT / "data/production" / "order_data.parquet"
 SERIES = "LS6"
 CM2_LAUNCH = "2025-09-10"
 
@@ -72,7 +72,7 @@ def weekly_atp(df, start, end):
 def build_chart(weekly, start_ts, out_path):
     import plotly.graph_objects as go
     from plotly.subplots import make_subplots
-    from utils.plotly_theme import ZH, apply_zh_theme, get_series_color, align_dual_zero
+    from support.reports.plotly_theme import ZH, apply_zh_theme, get_series_color, align_dual_zero
 
     x = weekly["week"]
     fig = make_subplots(specs=[[{"secondary_y": True}]])

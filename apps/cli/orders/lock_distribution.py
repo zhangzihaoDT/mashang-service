@@ -56,11 +56,11 @@ def main(mode=None):
     if mode == "city":
         group_by, group_label = (("parent_region_name", "大区") if args.by_region
                                  else ("license_city", "城市"))
-        script = "scripts/lock_city_distribution.py"
+        script = "apps/cli/orders/lock_distribution.py"
         metric = "COUNTD(order_number)"
     else:
         group_by, group_label = ("product_name", "车型") if args.series else ("series", "车系")
-        script = "scripts/lock_by_model.py"
+        script = "apps/cli/orders/lock_distribution.py"
         metric = "COUNTD(order_number WHERE lock_time IS NOT NULL)"
     orders = read_lock_orders(group_by=group_by, series=args.series, model=args.model, city=args.city)
     sample = lock_sample(orders, t_start, t_end, series=args.series, model=args.model, city=args.city)

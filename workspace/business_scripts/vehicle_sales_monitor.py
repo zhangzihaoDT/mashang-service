@@ -1,1 +1,0 @@
-../../apps/sales_monitor/vehicle_sales_monitor.py

@@ -12,62 +12,124 @@
     ]
   },
   "targets": {
-    "pytest:workspace/tests/test_v3_order_assets.py": {
-      "command": ["{python}", "-m", "pytest", "workspace/tests/test_v3_order_assets.py", "-q"],
+    "pytest:tests/service/test_v3_order_assets.py": {
+      "command": [
+        "{python}",
+        "-m",
+        "pytest",
+        "tests/service/test_v3_order_assets.py",
+        "-q"
+      ],
       "data_dependency": false,
       "tier": "pytest",
       "description": "V3 订单只读资产路径、组合和兼容验证"
     },
-    "pytest:workspace/tests/test_cold_start.py": {
-      "command": ["{python}", "-m", "pytest", "workspace/tests/test_cold_start.py", "-q"],
+    "pytest:tests/service/test_cold_start.py": {
+      "command": [
+        "{python}",
+        "-m",
+        "pytest",
+        "tests/service/test_cold_start.py",
+        "-q"
+      ],
       "data_dependency": false,
       "tier": "pytest",
       "description": "冷启动合成样本、正确性和上下文计量"
     },
     "harness.selftest": {
-      "command": ["{python}", "-m", "pytest", "support/verification/tests", "-q"],
+      "command": [
+        "{python}",
+        "-m",
+        "pytest",
+        "support/verification/tests",
+        "-q"
+      ],
       "data_dependency": false,
       "tier": "harness",
       "description": "Verification Scope Contract 自测"
     },
     "eval.ci": {
-      "command": ["{python}", "eval/run_eval.py", "--suite", "ci", "--format", "terminal"],
+      "command": [
+        "{python}",
+        "eval/run_eval.py",
+        "--suite",
+        "ci",
+        "--format",
+        "terminal"
+      ],
       "data_dependency": false,
       "tier": "eval",
       "description": "CI-safe eval（parser + followup + reference），不依赖 dataset"
     },
     "eval.core": {
-      "command": ["{python}", "eval/run_eval.py", "--suite", "core", "--format", "terminal"],
+      "command": [
+        "{python}",
+        "eval/run_eval.py",
+        "--suite",
+        "core",
+        "--format",
+        "terminal"
+      ],
       "data_dependency": true,
       "tier": "eval",
       "description": "Core eval（business 脚本 numeric + contract gate），依赖 dataset"
     },
     "pytest.eval": {
-      "command": ["{python}", "-m", "pytest", "workspace/tests/eval", "-q"],
+      "command": [
+        "{python}",
+        "-m",
+        "pytest",
+        "tests/service/eval",
+        "-q"
+      ],
       "data_dependency": false,
       "tier": "pytest",
       "description": "workspace eval 单测"
     },
     "pytest.scripts": {
-      "command": ["{python}", "-m", "pytest", "workspace/tests/scripts", "-q"],
+      "command": [
+        "{python}",
+        "-m",
+        "pytest",
+        "tests/service/scripts",
+        "-q"
+      ],
       "data_dependency": false,
       "tier": "pytest",
       "description": "workspace 脚本 smoke / Result Contract 单测"
     },
     "pytest.miit-monitor": {
-      "command": ["{python}", "-m", "pytest", "apps/MIIT_Monitor/tests", "-q"],
+      "command": [
+        "{python}",
+        "-m",
+        "pytest",
+        "apps/MIIT_Monitor/tests",
+        "-q"
+      ],
       "data_dependency": false,
       "tier": "pytest",
       "description": "MIIT Monitor 快照、TIPMIX 匹配、静态站点及 API 权限"
     },
     "pytest.workspace": {
-      "command": ["{python}", "-m", "pytest", "workspace/tests", "-q"],
+      "command": [
+        "{python}",
+        "-m",
+        "pytest",
+        "tests/service",
+        "-q"
+      ],
       "data_dependency": true,
       "tier": "pytest",
       "description": "workspace 全量单测（部分依赖 dataset）"
     },
     "pytest.dataset": {
-      "command": ["{python}", "-m", "pytest", "tests", "-q"],
+      "command": [
+        "{python}",
+        "-m",
+        "pytest",
+        "tests/test_tp_and_mix_ways_dataset_build.py", "tests/test_tp_and_mix_ways_raw_guard.py",
+        "-q"
+      ],
       "data_dependency": true,
       "tier": "pytest",
       "description": "根 tests/（dataset 构建契约）"
@@ -77,8 +139,7 @@
         "{python}",
         "-m",
         "pytest",
-        "workspace/tests/test_vehicle_sales_monitor.py",
-        "workspace/tests/test_presale_metrics_to_feishu.py",
+        "tests/service/test_vehicle_sales_monitor.py",
         "-q"
       ],
       "data_dependency": true,
@@ -90,10 +151,10 @@
         "{python}",
         "-m",
         "pytest",
-        "workspace/tests/test_drive_type_logic.py",
-        "workspace/tests/test_series_group_logic_priority.py",
-        "workspace/tests/test_launch_deep_dive_stable.py",
-        "workspace/tests/research_scripts/test_launch_cumulative_lock_compare_user_profile.py",
+        "tests/service/test_drive_type_logic.py",
+        "tests/service/test_series_group_logic_priority.py",
+        "tests/service/test_launch_deep_dive_stable.py",
+        "tests/service/research_scripts/test_launch_cumulative_lock_compare_user_profile.py",
         "-q"
       ],
       "data_dependency": true,
@@ -101,13 +162,25 @@
       "description": "监控运行和已识别的订单口径消费者回归"
     },
     "jobs.tests": {
-      "command": ["{python}", "-m", "pytest", "jobs/tests", "-q"],
+      "command": [
+        "{python}",
+        "-m",
+        "pytest",
+        "jobs/tests",
+        "-q"
+      ],
       "data_dependency": false,
       "tier": "pytest",
       "description": "jobs 确定性执行契约单测"
     },
     "automotive-sales-query.tests": {
-      "command": ["{python}", "-m", "pytest", "operators/market/tests", "-q"],
+      "command": [
+        "{python}",
+        "-m",
+        "pytest",
+        "operators/market/tests",
+        "-q"
+      ],
       "data_dependency": false,
       "tier": "pytest",
       "description": "汽车上险查询的本地资产读取与旧交接回归"
@@ -115,23 +188,51 @@
   },
   "rules": [
     {
+      "id":"orders-cli","match":["apps/cli/orders/**"],"targets":["eval.core","pytest.scripts"],"dynamic":"script_help","note":"订单命令与业务结果验证"
+    },
+    {
       "id": "v3-order-assets",
-      "match": ["workspace/utils/paths.py", "data/**", "knowledge/**", "operators/**", "connectors/**", "skills/**", "apps/cli/**", "plugins/automotive-order-analysis/**", ".opencode/skills/order-analysis", "shared/operators"],
-      "targets": ["pytest:workspace/tests/test_v3_order_assets.py"],
+      "match": [
+        "workspace/utils/paths.py",
+        "data/contracts/**", "data/builders/**", "data/loaders/**", "data/updater/**",
+        "knowledge/**",
+        "operators/**",
+        "connectors/**",
+        "skills/**",
+        "apps/cli/**",
+        "plugins/automotive-order-analysis/**",
+        ".opencode/skills/order-analysis",
+        "apps/user_profile_dashboard/**",
+        "apps/nev_apeal/**"
+      ],
+      "targets": [
+        "pytest:tests/service/test_v3_order_assets.py"
+      ],
       "dynamic": null,
       "note": "V3 资产迁移与本地宿主入口"
     },
     {
       "id": "cold-start",
-      "match": ["eval/cold_start.py", "eval/cases/cold_start_*.json", ".github/workflows/workspace-ci.yml"],
-      "targets": ["pytest:workspace/tests/test_cold_start.py"],
+      "match": [
+        "eval/cold_start.py",
+        "eval/cases/cold_start_*.json",
+        ".github/workflows/workspace-ci.yml"
+      ],
+      "targets": [
+        "pytest:tests/service/test_cold_start.py"
+      ],
       "dynamic": null,
       "note": "冷启动评分规则、样例及 CI 接入"
     },
     {
       "id": "workspace-ci-guidance",
-      "match": [".github/workflows/workspace-ci.yml"],
-      "targets": ["harness.selftest", "eval.ci"],
+      "match": [
+        ".github/workflows/workspace-ci.yml"
+      ],
+      "targets": [
+        "harness.selftest",
+        "eval.ci"
+      ],
       "dynamic": null,
       "note": "确保工作区 CI 覆盖架构指引检查与无生产数据评测"
     },
@@ -141,16 +242,19 @@
         "operators/orders/daily.py",
         "apps/sales_monitor/daily_card.py"
       ],
-      "targets": ["pytest.scripts"],
+      "targets": [
+        "pytest.scripts"
+      ],
       "dynamic": null,
       "note": "每日观察计算和展示由脚本回归验证"
     },
     {
       "id": "monitor-runtime",
       "match": [
-        "workspace/utils/monitors/__init__.py",
         "data/loaders/order_freshness.py",
-        "operators/orders/presale.py", "apps/sales_monitor/**"
+        "operators/orders/presale.py",
+        "apps/sales_monitor/**",
+        "jobs/scheduling/**"
       ],
       "targets": [
         "pytest.monitor-runtime"
@@ -161,15 +265,10 @@
     {
       "id": "order-semantics",
       "match": [
-        "operators/orders/launch.py", "workspace/utils/monitors/launch.py", "knowledge/rules/sales_phase.py",
-        "workspace/utils/monitors/phase.py",
-        "workspace/utils/monitors/order_filter.py",
-        "workspace/utils/monitors/series_group.py",
-        "workspace/utils/monitors/drive_type.py",
-        "workspace/utils/orders/**/*.py",
-        "workspace/utils/business_definition.py",
-        "knowledge/rules/definitions.py", "operators/orders/product_names.py",
-        "workspace/utils/business.py"
+        "operators/orders/launch.py",
+        "knowledge/rules/sales_phase.py",
+        "knowledge/rules/definitions.py",
+        "operators/orders/product_names.py"
       ],
       "targets": [
         "pytest.monitor-runtime",
@@ -181,15 +280,24 @@
     },
     {
       "id": "harness-contract",
-      "match": ["support/verification/**"],
-      "targets": ["harness.selftest"],
+      "match": [
+        "support/verification/**"
+      ],
+      "targets": [
+        "harness.selftest"
+      ],
       "dynamic": null,
       "note": "验证契约自身的改动，跑契约自测"
     },
     {
       "id": "opencode-config",
-      "match": [".opencode/**", "opencode.jsonc"],
-      "targets": ["harness.selftest"],
+      "match": [
+        ".opencode/**",
+        "opencode.jsonc"
+      ],
+      "targets": [
+        "harness.selftest"
+      ],
       "dynamic": null,
       "note": "OpenCode 控制面改动，跑契约自测作为基线"
     },
@@ -199,93 +307,137 @@
         ".github/workflows/miit-monitor-ghcr*.yml",
         "apps/MIIT_Monitor/**"
       ],
-      "targets": ["pytest.miit-monitor"],
+      "targets": [
+        "pytest.miit-monitor"
+      ],
       "dynamic": null,
       "note": "MIIT Monitor 应用及其部署契约"
     },
     {
       "id": "vehicle-analytics",
-      "match": ["apps/vehicle_analytics/**"],
+      "match": [
+        "apps/vehicle_analytics/**"
+      ],
       "targets": [],
       "dynamic": "nearest_tests",
       "note": "Vehicle Analytics 专题页：跑该应用自带 tests/"
     },
     {
       "id": "cpca-weekly",
-      "match": ["apps/CPCA_weekly/**"],
+      "match": [
+        "apps/CPCA_weekly/**"
+      ],
       "targets": [],
       "dynamic": "nearest_tests",
       "note": "CPCA Weekly 独立静态页：跑该应用自带 tests/"
     },
     {
       "id": "business-script",
-      "match": ["workspace/business_scripts/*.py", "apps/orders/*.py", "apps/stores/*.py", "apps/leads/*.py", "apps/inventory/*.py", "apps/pricing/*.py", "apps/configuration/*.py", "apps/market/*.py"],
-      "targets": ["pytest.scripts", "eval.core"],
+      "match": [
+        "apps/orders/*.py",
+        "apps/stores/*.py",
+        "apps/leads/*.py",
+        "apps/inventory/*.py",
+        "apps/pricing/*.py",
+        "apps/configuration/*.py",
+        "apps/market/*.py"
+      ],
+      "targets": [
+        "pytest.scripts",
+        "eval.core"
+      ],
       "dynamic": "script_help",
       "note": "business tier 受 Result Contract + numeric gate 约束（eval.core 依赖 dataset）"
     },
     {
       "id": "workspace-script",
       "match": [
-        "workspace/research_scripts/*.py",
-        "workspace/utility_scripts/*.py"
+        "workspace/research_scripts/*.py"
       ],
-      "targets": ["pytest.scripts"],
+      "targets": [
+        "pytest.scripts"
+      ],
       "dynamic": "script_help",
       "note": "脚本改动跑 workspace 脚本单测 + 改动脚本 --help 冒烟"
     },
     {
       "id": "workspace-test",
-      "match": ["workspace/tests/**"],
+      "match": [
+        "tests/service/**"
+      ],
       "targets": [],
       "dynamic": "pytest_file",
       "note": "直接运行改动的测试文件"
     },
     {
       "id": "workspace-eval",
-      "match": ["eval/**"],
-      "targets": ["pytest.eval", "eval.ci"],
+      "match": [
+        "eval/**"
+      ],
+      "targets": [
+        "pytest.eval",
+        "eval.ci"
+      ],
       "dynamic": "pytest_file",
       "note": "eval 逻辑改动跑 eval 单测 + CI-safe eval"
     },
     {
-      "id": "shared",
-      "match": ["shared/**"],
-      "targets": ["pytest.workspace"],
-      "dynamic": null,
-      "note": "外部兼容链接变更核验工作区消费者"
-    },
-    {
       "id": "capability",
-      "match": ["support/diagram/**", "support/ocr/**", "support/documents/**", "support/reports/**", "support/formatting/**", "connectors/**"],
+      "match": [
+        "support/diagram/**",
+        "support/ocr/**",
+        "support/documents/**",
+        "support/reports/**",
+        "support/formatting/**",
+        "connectors/**"
+      ],
       "targets": [],
       "dynamic": "nearest_tests",
       "note": "本地工具和连接器按模块运行测试"
     },
     {
       "id": "jobs",
-      "match": ["jobs/**"],
-      "targets": ["jobs.tests"],
+      "match": [
+        "jobs/*.py", "jobs/tests/**", "jobs/config/**"
+      ],
+      "targets": [
+        "jobs.tests"
+      ],
       "dynamic": "pytest_file",
       "note": "jobs 执行契约改动跑契约单测"
     },
     {
       "id": "automotive-sales-query",
-      "match": ["operators/market/**", "data/loaders/market.py", "data/contracts/query_catalog.json", "skills/automotive-sales-query/**", ".opencode/skills/automotive-sales-query", ".dsh/skills/automotive-sales-query"],
-      "targets": ["automotive-sales-query.tests"],
+      "match": [
+        "operators/market/**",
+        "data/loaders/market.py",
+        "data/contracts/query_catalog.json",
+        "skills/automotive-sales-query/**",
+        ".opencode/skills/automotive-sales-query",
+        ".dsh/skills/automotive-sales-query"
+      ],
+      "targets": [
+        "automotive-sales-query.tests"
+      ],
       "dynamic": null,
       "note": "汽车上险 Skill 查询契约与 DSH 发现入口"
     },
     {
       "id": "dataset-tp-and-mix",
-      "match": ["dataset/TP&MIX-ways/**"],
-      "targets": ["pytest.dataset"],
+      "match": [
+        "data/production/TP&MIX-ways/**"
+      ],
+      "targets": [
+        "pytest.dataset"
+      ],
       "dynamic": null,
       "note": "TP&MIX-ways 数据资产有构建契约，跑 dataset 构建测试"
     },
     {
       "id": "dataset-asset",
-      "match": ["dataset/**"],
+      "match": [
+        "data/production/**"
+      ],
       "targets": [],
       "dynamic": null,
       "code": false,
@@ -293,21 +445,30 @@
     },
     {
       "id": "root-tests",
-      "match": ["tests/**"],
+      "match": [
+        "tests/**"
+      ],
       "targets": [],
       "dynamic": "pytest_file",
       "note": "根 tests/ 改动直接运行改动文件"
     },
     {
       "id": "makefile",
-      "match": ["Makefile"],
-      "targets": ["eval.ci"],
+      "match": [
+        "Makefile"
+      ],
+      "targets": [
+        "eval.ci"
+      ],
       "dynamic": null,
       "note": "Makefile 改动跑 CI-safe eval 作为基线 smoke，并人工确认受影响 target"
     },
     {
       "id": "generated-outputs",
-      "match": ["workspace/outputs/**", "outputs/**"],
+      "match": [
+        "workspace/outputs/**",
+        "outputs/**"
+      ],
       "targets": [],
       "dynamic": null,
       "code": false,
@@ -315,7 +476,9 @@
     },
     {
       "id": "doc-only",
-      "match": ["**/*.md"],
+      "match": [
+        "**/*.md"
+      ],
       "targets": [],
       "dynamic": null,
       "code": false,

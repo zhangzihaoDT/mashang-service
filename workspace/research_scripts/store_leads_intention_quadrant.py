@@ -31,7 +31,7 @@ for _p in (str(REPO_ROOT), str(_WS_ROOT)):
 import pandas as pd  # noqa: E402
 import plotly.graph_objects as go  # noqa: E402
 
-from utils.plotly_theme import ZH, apply_zh_theme  # noqa: E402
+from support.reports.plotly_theme import ZH, apply_zh_theme  # noqa: E402
 
 DEFAULT_INPUT = _WS_ROOT / "outputs" / "tables" / "store_operation_observation.csv"
 DEFAULT_OUT = _WS_ROOT / "outputs" / "reports" / "store_leads_intention_quadrant.html"
@@ -217,7 +217,7 @@ def _table(df: pd.DataFrame) -> str:
 
 def render_html(fig: go.Figure, df: pd.DataFrame, x_th: float, y_th: float,
                 color_by: str = "quadrant", highlight: list[str] | None = None) -> str:
-    static = "../.."
+    static = "../../../support/reports"
     chart = fig.to_html(full_html=False, include_plotlyjs=False, div_id="quad",
                         config={"displayModeBar": False, "responsive": True})
     active = df[df["近7日下发线索"] > 0]

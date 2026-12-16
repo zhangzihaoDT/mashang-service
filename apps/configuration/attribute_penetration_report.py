@@ -28,8 +28,8 @@ import pandas as pd
 from datetime import datetime, timedelta
 from jobs.result_contract import build_success_contract, save_contract_json, contract_to_terminal
 
-ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
-CONFIG_PARQUET = REPO_ROOT / "dataset" / "config_attribute.parquet"
+ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
+CONFIG_PARQUET = REPO_ROOT / "data/production" / "config_attribute.parquet"
 
 def parse_args():
     p = argparse.ArgumentParser(description="配置渗透率分析")
@@ -155,7 +155,7 @@ def main():
         artifacts["csv"] = str(out_dir / f"{t_label}_attribute_{args.attribute}.csv")
 
     contract = build_success_contract(
-        script="scripts/attribute_penetration_report.py", command=cmd, scope=scope,
+        script="apps/configuration/attribute_penetration_report.py", command=cmd, scope=scope,
         result=result, artifacts=artifacts,
         followup_context={"metric": "attribute_penetration", "attribute": args.attribute,
                           "available_dimensions": ["series", "product_name", "value_code"],

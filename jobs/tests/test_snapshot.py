@@ -9,8 +9,8 @@ from jobs.snapshot import copy_snapshot, verified_files
 
 
 def test_generic_snapshot_feeds_ls8_mix_and_rejects_unverified_inputs(tmp_path):
-    dataset = tmp_path / "dataset"
-    dataset.mkdir()
+    dataset = tmp_path / "data/production"
+    dataset.mkdir(parents=True)
     config = dataset / "config_attribute.parquet"
     pd.DataFrame([("a", "内饰", "大象灰黑", "IN2-ASH"), ("b", "内饰", "大象灰米", "IN2-AMA")],
                  columns=["Order Number", "Attribute", "value", "value_code"]).to_parquet(config)
@@ -20,8 +20,8 @@ def test_generic_snapshot_feeds_ls8_mix_and_rejects_unverified_inputs(tmp_path):
         ("LS8", "b", "智己LS8 93 RWD", "2026-04-18", None),
     ], columns=["series", "order_number", "product_name", "lock_time", "approve_refund_time"]
     ).to_parquet(dataset / "order_data.parquet")
-    run_id = "dsh-" + "a" * 32
-    receipt = tmp_path / "logs/production-jobs/records" / f"{run_id}.json"
+    run_id = "data-refresh-daily-20261215T080000-abcdef01"
+    receipt = tmp_path / ".local/logs/production-jobs/records" / f"{run_id}.json"
     receipt.parent.mkdir(parents=True)
     record = {
         "run_id": run_id, "job": "data-refresh-config-attribute", "status": "verification_failed",

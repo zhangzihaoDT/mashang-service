@@ -1,7 +1,7 @@
 """Vehicle Analytics 数据装配：按月预聚合的车型锁单结构。
 
-口径与 `workspace/research_scripts/CDGMiX.py` 完全一致（共享
-`utils.orders.monthly_lock`）：COUNTD(order_number)、lock_time 落在窗口、
+按月聚合使用
+`operators.orders.monthly_lock`，采用COUNTD(order_number)、lock_time 落在窗口、
 剔除测试单、按共享代际规则归因、订单维度冲突阻断。
 
 页面支持 2025-01 起的月度范围筛选，因此这里输出**逐月计数**而不是
@@ -22,13 +22,12 @@ from typing import Any, Iterable
 import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-WORKSPACE_ROOT = REPO_ROOT / "workspace"
-for _path in (REPO_ROOT, WORKSPACE_ROOT):
+for _path in (REPO_ROOT,):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-from utils.orders.monthly_lock import load_range_scope  # noqa: E402
-from utils.paths import BUSINESS_DEFINITION_PATH  # noqa: E402
+from operators.orders.monthly_lock import load_range_scope  # noqa: E402
+from knowledge.rules.order_scope import DEFINITION_PATH as BUSINESS_DEFINITION_PATH  # noqa: E402
 
 APP_NAME = "Vehicle Analytics"
 UNCLASSIFIED_GROUP = "其他"
@@ -364,7 +363,7 @@ def build_payload(
         "meta": {
             "app": APP_NAME,
             "built_at": now,
-            "source": "dataset/order_data.parquet",
+            "source": "data/production/order_data.parquet",
             "metric": "COUNTD(order_number)：lock_time 落在统计窗口，剔除测试单；订单类型按所选口径过滤",
             "available_start": months[0],
             "available_end": months[-1],

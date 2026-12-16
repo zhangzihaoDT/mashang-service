@@ -55,23 +55,23 @@ try:
 except ImportError:
     pass
 
-from utils.monitors.order_filter import flag_test_orders  # noqa: E402
-from utils.monitors.phase import (  # noqa: E402
+from operators.orders.filters import flag_test_orders  # noqa: E402
+from knowledge.rules.definitions import load_business_definition
+from knowledge.rules.sales_phase import (  # noqa: E402
     compare_keys,
     detect_active,
-    load_business_definition,
     model_series_of,
     open_hour,
     open_minute,
     series_label,
 )
-from utils.monitors.series_group import apply_series_group_logic  # noqa: E402
-from utils.regions import REGION_MAP_OLD_TO_NEW  # noqa: E402
+from operators.series_group_logic import apply_series_group_logic  # noqa: E402
+from knowledge.rules.regions import REGION_MAP_OLD_TO_NEW  # noqa: E402
 
 BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
-ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
-ASSIGN_CSV = REPO_ROOT / "dataset" / "assign_data.csv"
-CONFIG_PARQUET = REPO_ROOT / "dataset" / "config_attribute.parquet"
+ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
+ASSIGN_CSV = REPO_ROOT / "data/production" / "assign_data.csv"
+CONFIG_PARQUET = REPO_ROOT / "data/production" / "config_attribute.parquet"
 
 # 按预售先后传入，末位 = 主代际（本次汇报对象）
 DEFAULT_GENS = ["DM1", "CM2", "LS9", "LS8", "DM2"]
@@ -621,7 +621,7 @@ def render_flow_chart(flow: dict, out_html: Path, main_gen: str,
                       flow_compare: dict | None = None, compare_label: str = "") -> Path | None:
     try:
         import plotly.graph_objects as go
-        from utils.plotly_theme import apply_zh_theme, get_series_color
+        from support.reports.plotly_theme import apply_zh_theme, get_series_color
     except Exception as e:  # pragma: no cover
         print(f"⚠️ plotly 主题加载失败，跳过头部图表: {e}")
         return None
@@ -667,7 +667,7 @@ _PLOTLY_CDN = '<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>'
 def _plotly_deps():
     try:
         import plotly.graph_objects as go
-        from utils.plotly_theme import ZH, apply_zh_theme, get_series_color
+        from support.reports.plotly_theme import ZH, apply_zh_theme, get_series_color
 
         return go, ZH, apply_zh_theme, get_series_color
     except Exception:
@@ -1046,7 +1046,7 @@ def render_html(c: dict, df: pd.DataFrame, bd: dict, as_of: pd.Timestamp, out_di
     import html as html_lib
 
     esc = html_lib.escape
-    static = "../.."
+    static = "../../../support/reports"
     gens = c["gens"]
     main_gen = c["main_gen"]
     core = c["core"]
@@ -1063,7 +1063,7 @@ def render_html(c: dict, df: pd.DataFrame, bd: dict, as_of: pd.Timestamp, out_di
     A(f'<link rel="stylesheet" href="{static}/templates/report_style.css" />')
     A(_PLOTLY_CDN)
     A('</head>\n<body class="report-page">\n<header><div class="container">')
-    A('<div class="brand"><img class="brand-avatar" src="../../assets/brand/raccoon_avatar_light.png" alt="" />'
+    A('<div class="brand"><img class="brand-avatar" src="../../../support/reports/assets/brand/raccoon_avatar_light.png" alt="" />'
       '<span class="brand-name">Raccoon Research</span></div>')
     A(f"<span class=\"header-meta\">{esc(c['label'])} 预售情况汇报 · 截至 {c['as_of']}</span>")
     A('</div></header>\n<main class="report-container">\n')
@@ -1601,7 +1601,7 @@ def main(argv: list[str] | None = None) -> int:
             "status": "success",
             "script": "research_scripts/presale_cumulative_order_compare.py",
             "scope": {
-                "data_source": "dataset/order_data.parquet + dataset/assign_data.csv + knowledge/rules/business_definition.json",
+                "data_source": "data/production/order_data.parquet + data/production/assign_data.csv + knowledge/rules/business_definition.json",
                 "time_window": {"start": c["window"]["start"], "end": c["window"]["end"],
                                 "open": c["window"]["open"], "as_of": c["as_of"], "n_days": c["n_days"]},
                 "filters": {"gens": c["gens"], "main_gen": c["main_gen"],

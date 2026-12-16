@@ -1,7 +1,7 @@
 [project]
 name = "mashang-service"
 version = "0.8.0"
-description = "Mashang AI-native automotive data analysis workspace and Agentic BI runtime"
+description = "Mashang AI-native automotive business assets"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -10,7 +10,6 @@ dependencies = [
 
 [tool.pytest.ini_options]
 testpaths = [
-    "workspace/tests",
     "tests",
 ]
 pythonpath = ["."]

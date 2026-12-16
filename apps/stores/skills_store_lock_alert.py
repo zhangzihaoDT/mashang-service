@@ -25,7 +25,7 @@ sys.path.insert(0, str(REPO_ROOT))
 
 from data.loaders.store_info_loader import resolve_dealer_info
 
-ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
+ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
 
 BUCKET_LABELS = [
     ("0~3d_active", "0~3 天（活跃）"),

@@ -17,7 +17,7 @@
 Agent: <输出 LS8 75, CM2 62, ...>
 用户: "那这 75 个锁单城市分布"
 → 继承: filters: {series: "LS8", time: 昨天}, 新维度: store_city
-→ 脚本: workspace/business_scripts/lock_city_distribution.py --date 昨天 --series LS8
+→ 脚本: apps/cli/orders/lock_distribution.py city --date 昨天 --series LS8
 ```
 
 ### 车型代指
@@ -268,14 +268,14 @@ python eval/run_followup_eval.py --parse-text --format json --output outputs/tab
 
 | expected_context | 推荐脚本 |
 |-----------------|----------|
-| `metric=lock_count` + `group_by=model/series/energy_type` | `workspace/business_scripts/lock_by_model.py` |
-| `metric=lock_count` + `group_by=city` | `workspace/business_scripts/lock_city_distribution.py` |
-| `metric=lock_count` (无分组) | `workspace/business_scripts/daily_lock_count.py` |
-| `metric=lock_count_share/share` + 任何分组 | `workspace/business_scripts/lock_by_model.py` |
-| `metric=reev_share_trend/share_trend` | `workspace/business_scripts/lock_by_model.py` |
+| `metric=lock_count` + `group_by=model/series/energy_type` | `apps/cli/orders/lock_distribution.py model` |
+| `metric=lock_count` + `group_by=city` | `apps/cli/orders/lock_distribution.py city` |
+| `metric=lock_count` (无分组) | `apps/cli/orders/daily_lock_count.py` |
+| `metric=lock_count_share/share` + 任何分组 | `apps/cli/orders/lock_distribution.py model` |
+| `metric=reev_share_trend/share_trend` | `apps/cli/orders/lock_distribution.py model` |
 | `metric=lock_forecast/forecast_lock_count/cohort_forecast` | `workspace/research_scripts/cohort_forecast.py` |
 | `metric=release_curve/lock_release_curve` | `workspace/research_scripts/release_curve_analysis.py` |
-| `metric=voc_theme/jtbd_theme` | `workspace/utility_scripts/voc_theme_analysis.py` |
+| `metric=voc_theme/jtbd_theme` | `apps/market/voc_theme_analysis.py` |
 
 Runner 的 Expected Context 模式沿用上文继承规则。显式字段覆盖上轮值，`filter` 与 `filter_ref` 追加到现有过滤条件。
 
@@ -303,9 +303,9 @@ Runner 的 Expected Context 模式沿用上文继承规则。显式字段覆盖�
   "inherited_context": {},
   "overridden_context": {},
   "missing_context": {},
-  "recommended_script": "workspace/business_scripts/lock_by_model.py",
+  "recommended_script": "apps/cli/orders/lock_distribution.py model",
   "recommended_args": ["--date", "2026-06-10", "--format", "terminal"],
-  "recommended_command": "python workspace/business_scripts/lock_by_model.py --date 2026-06-10 --format terminal",
+  "recommended_command": "python apps/cli/orders/lock_distribution.py model --date 2026-06-10 --format terminal",
   "can_execute": true
 }
 ```

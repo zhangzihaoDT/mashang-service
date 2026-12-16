@@ -1,1 +1,0 @@
-../../apps/sales_monitor/skills_order_observation_daily.py

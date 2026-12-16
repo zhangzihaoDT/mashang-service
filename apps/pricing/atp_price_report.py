@@ -25,8 +25,7 @@ ATP 价格报告 — 统一 CLI + Result Contract
 import sys, argparse, json
 from pathlib import Path
 
-_WS_ROOT = Path(__file__).resolve().parents[2] / "workspace"
-_PRJ_ROOT = _WS_ROOT.parent
+_PRJ_ROOT = Path(__file__).resolve().parents[2]
 _TEMPLATES_DIR = _PRJ_ROOT / "support/reports/templates"
 for p in [str(_PRJ_ROOT)]:
     if p not in sys.path:
@@ -46,8 +45,8 @@ from operators.equity_price import (
 )
 from operators.atp_analysis import run_atp_operator, apply_business_logic, _load_business_definition
 
-ORDER_PARQUET = _PRJ_ROOT / "dataset" / "order_data.parquet"
-PRICE_DATA_CSV = _PRJ_ROOT / "dataset" / "tableau-hs" / "orders" / "price_data_view.csv"
+ORDER_PARQUET = _PRJ_ROOT / "data/production" / "order_data.parquet"
+PRICE_DATA_CSV = _PRJ_ROOT / "data/production" / "tableau-hs" / "orders" / "price_data_view.csv"
 REPORT_STYLE_CSS = _TEMPLATES_DIR / "report_style.css"
 
 # 车系 → 车身形式（公司销售车型分轿车/SUV 口径）
@@ -741,11 +740,11 @@ def main():
     if args.output:
         out_dir = Path(args.output)
         if not out_dir.is_absolute():
-            out_dir = _WS_ROOT / out_dir
+            out_dir = _PRJ_ROOT / out_dir
     elif args.format == "html":
-        out_dir = _WS_ROOT / "outputs" / "reports"
+        out_dir = _PRJ_ROOT / "outputs" / "reports"
     else:
-        out_dir = _WS_ROOT / "outputs" / "tables"
+        out_dir = _PRJ_ROOT / "outputs" / "tables"
     # 月度经营 monitor → atp_<月>；年度经营 monitor → atp_annual_<年>（两版互不覆盖）
     prefix = "atp_annual_" if is_annual else "atp_"
     file_tag = str(period_end.year) if is_annual else t_label
@@ -767,7 +766,7 @@ def main():
            "top_entities": dim_items[:5] if dim_items else []}
 
     contract = build_success_contract(
-        script="workspace/business_scripts/atp_price_report.py", command=cmd,
+        script="apps/pricing/atp_price_report.py", command=cmd,
         scope=scope, result=result, artifacts=artifacts, followup_context=ctx,
         warnings=warnings,
     )
@@ -972,7 +971,7 @@ def _render_html(
 <body>
 <header><div class="container">
   <div class="brand">
-    <img class="brand-avatar" src="../../assets/brand/raccoon_avatar_light.png" alt="">
+    <img class="brand-avatar" src="../../support/reports/assets/brand/raccoon_avatar_light.png" alt="">
     <span class="brand-name">Raccoon Research</span>
   </div>
   <span class="header-meta">月度经营 monitor</span>
@@ -1004,11 +1003,11 @@ def _render_html(
   </section>
   <section class="card">
     <h2>口径说明</h2>
-    <p>数据源：dataset/order_data.parquet。ATP 以用户车且已锁单的开票订单计算；月度窗口按 invoice_upload_time 统计，累计为当年 1 月至报告月末。</p>
+    <p>数据源：data/production/order_data.parquet。ATP 以用户车且已锁单的开票订单计算；月度窗口按 invoice_upload_time 统计，累计为当年 1 月至报告月末。</p>
   </section>
 </main>
 <footer>
-  <img class="brand-sig" src="../../assets/brand/zihao_signature_transparent.png" alt="Raccoon Research">
+  <img class="brand-sig" src="../../support/reports/assets/brand/zihao_signature_transparent.png" alt="Raccoon Research">
   <div class="brand-sentence">用数据、AI 和一点点常识，研究复杂世界。</div>
 </footer>
 </body></html>"""
@@ -1118,7 +1117,7 @@ def _render_html_annual(html_path: Path, period_label: str, p_start: str, cutoff
   <header>
     <div class="container">
       <div class="brand">
-        <img class="brand-avatar" src="../../assets/brand/raccoon_avatar_light.png" alt="" onerror="this.style.display='none'" />
+        <img class="brand-avatar" src="../../support/reports/assets/brand/raccoon_avatar_light.png" alt="" onerror="this.style.display='none'" />
         <span class="brand-name">Raccoon Research</span>
       </div>
       <span class="header-meta">年度经营 monitor · {year} 年至今</span>
@@ -1187,7 +1186,7 @@ def _render_html_annual(html_path: Path, period_label: str, p_start: str, cutoff
   </main>
 
   <footer>
-    <img class="brand-sig" src="../../assets/brand/zihao_signature_transparent.png" alt="Raccoon Research" onerror="this.style.display='none'" />
+    <img class="brand-sig" src="../../support/reports/assets/brand/zihao_signature_transparent.png" alt="Raccoon Research" onerror="this.style.display='none'" />
     <div class="brand-sentence">用数据、AI 和一点点常识，研究复杂世界。</div>
   </footer>
 </body></html>"""

@@ -216,7 +216,7 @@ def get_dealer_lookup() -> Dict[str, List[Dict[str, Any]]]:
 
 
 def get_store_identity_path() -> Path:
-    return get_service_root() / "dataset" / "store_daily_leads.csv"
+    return get_service_root() / "data/production" / "store_daily_leads.csv"
 
 
 @functools.lru_cache(maxsize=8)

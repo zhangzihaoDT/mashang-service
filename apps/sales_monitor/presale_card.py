@@ -129,7 +129,7 @@ def build_card(metrics: dict, show_notes: bool = False) -> dict:
         lines.append(f"对标：各代际自开放时刻起与目标相同时长（{_elapsed_label(metrics)}）内的留存小订")
         if metrics.get("test_orders_excluded"):
             lines.append(f"已剔除测试单：{metrics['test_orders_excluded']} 笔（总部主理店 + 假身份号）")
-        lines.append("数据源：dataset/order_data.parquet + knowledge/rules/business_definition.json")
+        lines.append("数据源：data/production/order_data.parquet + knowledge/rules/business_definition.json")
 
     body_md = "\n".join(lines)
     return {

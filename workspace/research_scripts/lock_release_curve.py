@@ -36,7 +36,7 @@ _WS_ROOT = Path(__file__).resolve().parents[1]
 if str(_WS_ROOT) not in sys.path:
     sys.path.insert(0, str(_WS_ROOT))
 
-ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
+ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
 OUTPUT_HTML = _WS_ROOT / "outputs" / "reports" / "lock_release_curve.html"
 MAX_DAY = 60
 
@@ -545,7 +545,7 @@ tbody tr:hover td {{ background: var(--panel); }}
 </div>
 
 <div class="footer">
-  <img src="../../assets/brand/raccoon_avatar_light.png" style="height:28px;opacity:.5;margin-bottom:6px" /><br/>
+  <img src="../../../support/reports/assets/brand/raccoon_avatar_light.png" style="height:28px;opacity:.5;margin-bottom:6px" /><br/>
   Generated at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} | Max Day = {MAX_DAY} | Raccoon Research
 </div>
 

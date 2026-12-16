@@ -1,1 +1,0 @@
-../../data/contracts/validate_competition_pk.py

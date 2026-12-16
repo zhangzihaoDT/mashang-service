@@ -220,7 +220,7 @@ def write_report(rows: pd.DataFrame, path: Path) -> None:
         f = rows[rows.outcome == "失败新品"][col].median()
         lines.append(f"|{label}|{_fmt(s)}|{_fmt(f)}|")
     lines += ["", "## 口径与限制", "",
-              "- 数据源：`dataset/TP&MIX-ways` model_monthly，乘用车上险量。",
+              "- 数据源：`data/production/TP&MIX-ways` model_monthly，乘用车上险量。",
               "- 目标市场 = 案例销量最大的 价格带×车身×能源；问界M7 老款(2022)与换代冲量共享 model 名，冲击起点取月销突破阈值。",
               "- 扩容贡献% = 案例 12M 销量 / 目标市场增量（>100% 表示市场被撑大；负增量时该值缺失）。",
               "- 案例为第一批样本（成功 10 / 失败 10），描述性对比，不构成 Shock Detector 生产规则。"]

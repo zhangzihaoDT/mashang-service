@@ -1,1 +1,0 @@
-../../apps/sales_monitor/monthly_sales_order_type_to_feishu.py

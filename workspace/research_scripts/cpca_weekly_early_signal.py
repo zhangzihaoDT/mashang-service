@@ -30,7 +30,7 @@ if str(_ROOT) not in sys.path:
 _REPORT_DIR = _ROOT / "outputs" / "reports"
 _REPORT_DIR.mkdir(parents=True, exist_ok=True)
 _CONFIG_PATH = _ROOT / "configs" / "cpca_weekly_sources.json"
-_DATASET_DIR = Path(__file__).resolve().parents[2] / "dataset" / "market" / "cpca_weekly"
+_DATASET_DIR = Path(__file__).resolve().parents[2] / "data/production" / "market" / "cpca_weekly"
 _DATASET_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -605,7 +605,7 @@ def _render_html_report(results, config, week_label, data_week="", data_period_s
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>乘联分会周度数据早源监控</title>
-<link rel="stylesheet" href="../../templates/report_style.css">
+<link rel="stylesheet" href="../../../support/reports/templates/report_style.css">
 <style>
   .tl-item {{ display:flex; gap:12px; align-items:flex-start; padding:8px 12px; border-radius:8px; background:var(--zh-card); border-left:4px solid var(--zh-border); margin-bottom:6px; }}
   .tl-item.p0 {{ border-left-color:var(--chart-event); background:#FFF0D6; }}

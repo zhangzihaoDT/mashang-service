@@ -299,7 +299,7 @@
   会被回填到该用户的每条渠道记录上，故存在**锁单时间早于留资时间**的 143 行
   （同用户另一条渠道更早锁单，回填到本条）。这是**日粒度 + 用户级回填**的结果，
   **不是**时序倒挂异常；零差（90,926 行）也**不应统一按异常剔除**，详见下方「时间精度」章节。
-- **上游规范化**：`dataset/updater/lock_attribution_data_to_parquet.py:normalize_phone_md5`
+- **上游规范化**：`data/updater/lock_attribution_data_to_parquet.py:normalize_phone_md5`
   仅做 `strip + lower`、空值归一，并丢弃非 32 位十六进制的脏值；不参与哈希计算。
 - ⚠️ **安全提示（无盐 MD5 可逆）**：手机号搜索空间约 10 亿，无盐 MD5 可被快速穷举还原，
   该字段**不提供实质匿名保护**，应按**个人信息**同等级别管控：限定分发范围、禁止批量导出，
@@ -398,7 +398,7 @@ order_phone_map.lead_phone_md5 → lock_attribution_data.lc_user_phone_md5
 > `docs/业务能力/车型预售与上市/L6_M2_预售情况汇报分析框架.md:126`）。
 > 该路径**不可作为手机号→订单的可靠通路**，应改用 `order_phone_map`。
 
-**数据源**：`dataset/updater/lock_attribution_data_to_parquet.py`（Tableau `1h/sheet10` → 本表；仅 `allupdate` 或独立更新）。
+**数据源**：`data/updater/lock_attribution_data_to_parquet.py`（Tableau `1h/sheet10` → 本表；仅 `allupdate` 或独立更新）。
 
 ### order_phone_map.parquet (Total Rows: 554,295 · Columns: 5)
 
@@ -418,7 +418,7 @@ order_phone_map.lead_phone_md5 → lock_attribution_data.lc_user_phone_md5
 - 算法为 `md5(纯 11 位手机号)`，**无盐、无前缀、无后缀**，小写 32 位十六进制
   —— 与 `lock_attribution_data.lc_user_phone_md5` **完全一致**，两表可直接等值关联。
 - 例（虚构）：`md5("13800138000") = 7945bd83237335e5376ff44d62e4f0ae`。
-- 输出**只保留哈希，不落明文**；明文 CSV 位于 `dataset/tableau-hs/orders/order_phone_map.csv`（被 `.gitignore` 忽略）。
+- 输出**只保留哈希，不落明文**；明文 CSV 位于 `data/production/tableau-hs/orders/order_phone_map.csv`（被 `.gitignore` 忽略）。
 
 **三个手机号字段的关系（实测）**：
 
@@ -496,11 +496,11 @@ order_phone_map.lead_phone_md5 → lock_attribution_data.lc_user_phone_md5
 
 **数据源**：Tableau 视图 `W14/2`
 （`https://tableau-hs.immotors.com/#/views/W14/2`）→
-`dataset/tableau-hs/orders/order_phone_map.csv` → 本表。
-更新入口：`dataset/updater/order_phone_map_to_parquet.py`（`make allupdate` 的 STEP 2；
+`data/production/tableau-hs/orders/order_phone_map.csv` → 本表。
+更新入口：`data/updater/order_phone_map_to_parquet.py`（`make allupdate` 的 STEP 2；
 `--no-export` 仅整理本地 CSV，`--input` 指定输入）。
 
-### store_info.csv — 门店/经销商主数据（外部 original 目录，非 dataset/）
+### store_info.csv — 门店/经销商主数据（外部 original 目录，非 data/production/）
 
 > 字段级机器可读定义见 `data/contracts/store_info_schema.json`；读取统一走
 > `data/loaders/store_info_loader.py`（含 store_name 简称 → 经销商归属解析）。
@@ -547,7 +547,7 @@ order_phone_map.lead_phone_md5 → lock_attribution_data.lc_user_phone_md5
   `bloc_name / dealer_type / store_format / region_name / city_name / dealer_code`。
 - 覆盖约 92% 门店；popup 快闪店、跨集团同名、作废/新址门店可能不命中，需人工补录。
 
-**数据源**：`dataset/updater/store_info_to_csv.py`（Tableau store_info_1 视图 → external original）。
+**数据源**：`data/updater/store_info_to_csv.py`（Tableau store_info_1 视图 → external original）。
 
 ## 3. 微信群聊消息 (wechat_sync)
 

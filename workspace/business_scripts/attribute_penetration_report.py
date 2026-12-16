@@ -1,1 +1,0 @@
-../../apps/configuration/attribute_penetration_report.py

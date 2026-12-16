@@ -798,10 +798,8 @@ def format_terminal(rdf: pd.DataFrame, stats: dict) -> str:
 
 
 def _static_prefix(output_dir: Path) -> str:
-    try:
-        return str(Path(_WS_ROOT).resolve().relative_to(output_dir.resolve())).replace("\\", "/")
-    except ValueError:
-        return "../.."
+    import os
+    return os.path.relpath(Path(__file__).resolve().parents[2] / "support/reports", output_dir)
 
 def main():
     args = parse_args()

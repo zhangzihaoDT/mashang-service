@@ -22,7 +22,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 _WS = _REPO_ROOT / "workspace"
 _ORDER_CSV = _WS / "outputs" / "tables" / "重点车型（订单）.csv"
 _OUTPUT_HTML = _WS / "outputs" / "reports" / "model_order_monthly_compare.html"
-_STATIC = "../.."
+_STATIC = "../../../support/reports"
 
 # 跨快照命名变体合并表（规范名 → 历史变体）
 CANON = {

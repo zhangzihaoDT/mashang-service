@@ -18,7 +18,7 @@
 ### 工具
 
 ```bash
-python workspace/utility_scripts/docx2md.py \
+python support/documents/docx2md.py \
     "~/Downloads/LS6 M2_T1产品简介Feature Book.docx" \
     -o "docs/archive/LS6_M2_T1_FeatureBook.md" \
     --title "LS6 M2/T1 产品简介 Feature Book"

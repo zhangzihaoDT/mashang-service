@@ -28,12 +28,11 @@ def file_sha256(path: Path) -> str:
 
 
 def verified_files(root: Path, run_ids: list[str]) -> dict:
-    from jobs.production import JOB_DATASETS, LOG_DIR
+    from jobs.production import JOB_DATASETS, LOG_DIR, _validate_run_id
 
     verified = {}
     for run_id in run_ids:
-        if not re.fullmatch(r"dsh-[a-f0-9]{32}", run_id):
-            raise ValueError("Invalid refresh run ID")
+        _validate_run_id(run_id)
         record = json.loads((root / LOG_DIR / "records" / f"{run_id}.json").read_text())
         if record.get("run_id") != run_id or record.get("status") not in {"success", "no_new_data"}:
             raise ValueError(f"Refresh run {run_id} did not pass verification")

@@ -32,7 +32,7 @@ WS_ROOT = ROOT / "workspace"
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(WS_ROOT))
 
-from utils.plotly_theme import apply_zh_theme, get_series_color
+from support.reports.plotly_theme import apply_zh_theme, get_series_color
 from utils.watchlist_brand_common import (
     DEFAULT_OWN_BRAND,
     load_brand_sales,
@@ -134,7 +134,7 @@ def build_html(market, piv, months, trend_brands, own, month_label) -> str:
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{month_label} watchlist 品牌 12 个月销量趋势</title>
-<link rel="stylesheet" href="../../templates/report_style.css">
+<link rel="stylesheet" href="../../../support/reports/templates/report_style.css">
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 <style>
   .report-page {{ font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }}
@@ -166,7 +166,7 @@ def build_html(market, piv, months, trend_brands, own, month_label) -> str:
 <div class="report-section">
   <h2 class="section-title">口径说明</h2>
   <div class="scope-box"><ul style="margin:0;padding-left:18px;color:var(--zh-muted);font-size:13px;line-height:1.9;">
-    <li>数据源：dataset/TP&MIX-ways/parquet/brand_monthly.parquet、market_energy_monthly.parquet（经 data/loaders/tp_and_mix_ways_loader 读取）</li>
+    <li>数据源：data/production/TP&MIX-ways/parquet/brand_monthly.parquet、market_energy_monthly.parquet（经 data/loaders/tp_and_mix_ways_loader 读取）</li>
     <li>时间窗口：{month_label} 往前共 {TREND_MONTHS} 个月（{labels[0]} ~ {labels[-1]}）</li>
     <li>指标口径：品牌/大盘维度销量合计（sales，含全燃料类型）；折线图默认本品 {own} + 环比异动品牌（|环比| ≥ {DEFAULT_ANOMALY_THRESHOLD:.0%}），可用 --brands 指定</li>
     <li>品牌映射：utils/brand_mapping.py + configs/brand_alias_map.yaml</li>

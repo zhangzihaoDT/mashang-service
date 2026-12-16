@@ -22,7 +22,6 @@ from dotenv import load_dotenv
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
-_WS_ROOT = Path(__file__).resolve().parents[2] / "workspace"
 load_dotenv(REPO_ROOT / ".env")
 
 import importlib.util
@@ -39,8 +38,8 @@ spec = importlib.util.spec_from_file_location(
 d = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(d)
 
-INVENTORY_PARQUET = REPO_ROOT / "dataset" / "delivery_inventory.parquet"
-ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
+INVENTORY_PARQUET = REPO_ROOT / "data/production" / "delivery_inventory.parquet"
+ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
 OVERSEAS = {"上汽国际", "海外"}
 SERIES_MAP = {"LSJEL":"LS8","LSJEH":"LS9","LSJWL":"LS7","LSJWR":"LS6","LSJWT":"L6","LSJE3":"L7"}
 MODELS = ["LS6", "LS8", "LS9", "L6", "LS7", "L7"]
@@ -459,10 +458,10 @@ def main():
 
     if args.format == "json":
         contract = build_success_contract(
-            script="business_scripts/daily_dc_inventory_change.py",
+            script="apps/inventory/daily_dc_inventory_change.py",
             command=cmd,
             scope={
-                "data_source": "dataset/delivery_inventory.parquet + dataset/order_data.parquet",
+                "data_source": "data/production/delivery_inventory.parquet + data/production/order_data.parquet",
                 "target_date": target_label,
                 "metric_definition": "国内DC在库_未开票 事件回放",
             },
@@ -472,7 +471,7 @@ def main():
                 "date": target_label,
             },
         )
-        out_dir = Path(args.output) if args.output else _WS_ROOT / "outputs" / "tables"
+        out_dir = Path(args.output) if args.output else REPO_ROOT / "outputs" / "tables"
         out_dir.mkdir(parents=True, exist_ok=True)
         out_path = out_dir / f"dc_inventory_change_{target_label}.json"
         save_contract_json(contract, out_path)

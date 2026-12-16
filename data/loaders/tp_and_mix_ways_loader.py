@@ -14,7 +14,7 @@ def get_service_root() -> Path:
 
 
 def get_tp_and_mix_ways_dataset_root() -> Path:
-    return get_service_root() / "dataset" / "TP&MIX-ways"
+    return get_service_root() / "data/production" / "TP&MIX-ways"
 
 
 def get_raw_csv_root() -> Path:

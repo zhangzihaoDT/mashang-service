@@ -1,1 +1,0 @@
-from knowledge.rules.definitions import load_business_definition as load_business_definition

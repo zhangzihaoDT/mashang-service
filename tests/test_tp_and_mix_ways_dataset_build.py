@@ -26,7 +26,7 @@ from data.loaders.tp_and_mix_ways_loader import (
     load_tp_and_mix_ways_registry,
 )
 
-DATASET_ROOT = Path(__file__).resolve().parents[1] / "dataset" / "TP&MIX-ways"
+DATASET_ROOT = Path(__file__).resolve().parents[1] / "data/production" / "TP&MIX-ways"
 HAS_RAW_SNAPSHOT = (DATASET_ROOT / "raw_csv").is_dir() and any(
     (DATASET_ROOT / "raw_csv").glob("*.csv")
 )
@@ -34,7 +34,7 @@ HAS_REGISTRY = (DATASET_ROOT / "registry" / "tp_and_mix_ways_tables.json").is_fi
 HAS_PARQUET = (DATASET_ROOT / "parquet").is_dir() and any(
     (DATASET_ROOT / "parquet").glob("*.parquet")
 )
-DATA_SKIP_REASON = "local dataset/TP&MIX-ways asset is not present (data is gitignored)"
+DATA_SKIP_REASON = "local data/production/TP&MIX-ways asset is not present (data is gitignored)"
 
 
 # ── Schema Tests ──────────────────────────────────────────────────
@@ -188,25 +188,33 @@ class TestBuildScript:
             csv_path = RAW_CSV_DIR / csv_name
             assert csv_path.exists(), (
                 f"Required raw CSV not found: {csv_path}. "
-                "Ensure Tableau exports are placed in dataset/TP&MIX-ways/raw_csv/."
+                "Ensure Tableau exports are placed in data/production/TP&MIX-ways/raw_csv/."
             )
 
     @pytest.mark.skipif(
-        not (Path(__file__).resolve().parent.parent / "dataset" / "TP&MIX-ways" / "raw_csv").exists(),
+        not (Path(__file__).resolve().parent.parent / "data/production" / "TP&MIX-ways" / "raw_csv").exists(),
         reason="raw_csv directory does not exist",
     )
-    def test_can_build_if_raw_csv_has_files(self):
+    def test_can_build_if_raw_csv_has_files(self, tmp_path):
         from data.builders.build_tp_and_mix_ways_dataset import RAW_CSV_DIR, SOURCE_MAP
         raw_files = {f.name for f in RAW_CSV_DIR.iterdir() if f.is_file() and f.name.endswith(".csv")}
         expected = set(SOURCE_MAP.keys())
         if expected.issubset(raw_files):
             from data.builders.build_tp_and_mix_ways_dataset import build_tp_and_mix_ways_dataset
-            reports = build_tp_and_mix_ways_dataset()
+            reports = build_tp_and_mix_ways_dataset(
+                raw_csv_dir=RAW_CSV_DIR,
+                parquet_dir=tmp_path / "parquet",
+                registry_dir=tmp_path / "registry",
+                quality_dir=tmp_path / "quality",
+            )
             assert len(reports) == 6
             for r in reports:
-                assert r["build_status"] in ("success", "error"), f"{r['table_name']} unexpected status"
+                assert r["build_status"] == "success", f"{r['table_name']} unexpected status"
 
-    def test_error_if_raw_csv_missing(self):
+    def test_error_if_raw_csv_missing(self, tmp_path, monkeypatch):
+        import data.builders.build_tp_and_mix_ways_dataset as builder
+        for name in ("RAW_CSV_DIR", "PARQUET_DIR", "REGISTRY_DIR", "QUALITY_DIR"):
+            monkeypatch.setattr(builder, name, tmp_path / name)
         from data.builders.build_tp_and_mix_ways_dataset import RAW_CSV_DIR, SOURCE_MAP
         raw_files = (
             {f.name for f in RAW_CSV_DIR.iterdir() if f.is_file() and f.name.endswith(".csv")}

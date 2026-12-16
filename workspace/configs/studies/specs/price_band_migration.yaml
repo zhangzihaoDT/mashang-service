@@ -11,8 +11,8 @@
 #   本研究的任务：通过把连续价格带放一起看，判别到底发生的是哪一种。
 #
 # 校验：
-#   python workspace/utility_scripts/validate_study_spec.py
-#   python workspace/utility_scripts/validate_study_spec.py --spec <path>
+#   python support/verification/validate_study_spec.py
+#   python support/verification/validate_study_spec.py --spec <path>
 # =============================================================================
 
 spec_version: "0.1"

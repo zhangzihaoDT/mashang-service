@@ -19,7 +19,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
-OUTPUTS_DIR = PROJECT_ROOT / "workspace/outputs"
+OUTPUTS_DIR = PROJECT_ROOT / ".local/tmp/eval"
 
 DEFAULT_CASES = Path(__file__).resolve().parent / "cases" / "numeric_cases.json"
 
@@ -91,23 +91,8 @@ def evaluate_case(case: dict, timeout: int = 60) -> dict:
         except json.JSONDecodeError as e:
             contract_parse_error = str(e)
 
-    # 如果 stdout 没有 JSON，尝试从 output 目录读取
-    if not contract:
-        out_dir = OUTPUTS_DIR / "tables"
-        # find the latest JSON in outputs/tables that matches the case
-        candidate = None
-        for f in sorted(out_dir.glob("*.json"), reverse=True):
-            try:
-                candidate = json.loads(f.read_text())
-            except Exception:
-                continue
-            # heuristic: match scope fields
-            if candidate.get("script", "").endswith(case_id.split("_")[2] + ".py"):
-                contract = candidate
-                break
-            if candidate.get("status") == "success":
-                contract = candidate
-                break
+    # Only this invocation may supply evidence.
+    checks.append({"name": "process", "detail": f"exit={result.returncode}", "passed": result.returncode == 0 and bool(contract)})
 
     # Status 校验（支持字符串或列表）
     expected_status = expected.get("status", "success")

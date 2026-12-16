@@ -110,7 +110,7 @@ def main():
     if series_filter: ctx["series"] = series_filter
 
     contract = build_success_contract(
-        script="scripts/daily_lock_count.py", command=cmd, scope=scope,
+        script="apps/cli/orders/daily_lock_count.py", command=cmd, scope=scope,
         result=result, artifacts=artifacts, followup_context=ctx,
     )
 

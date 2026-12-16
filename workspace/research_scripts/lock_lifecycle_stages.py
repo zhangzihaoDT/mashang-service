@@ -45,11 +45,11 @@ for p in (str(REPO_ROOT), str(_WS)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from utils.monitors.phase import load_business_definition  # noqa: E402
-from utils.monitors.series_group import apply_series_group_logic  # noqa: E402
+from knowledge.rules.definitions import load_business_definition  # noqa: E402
+from operators.series_group_logic import apply_series_group_logic  # noqa: E402
 
 _BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
-ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
+ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
 
 SMOOTH_WIN = 7
 WEEK_LEN = 7
@@ -406,7 +406,7 @@ def main(argv=None) -> int:
             "status": "success",
             "script": "research_scripts/lock_lifecycle_stages.py",
             "scope": {
-                "data_source": "dataset/order_data.parquet",
+                "data_source": "data/production/order_data.parquet",
                 "filters": {"order_type": "用户车/NaN（零售口径）",
                             "series_group_logic": gens},
                 "as_of": as_of.strftime("%Y-%m-%d"),

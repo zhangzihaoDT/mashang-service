@@ -35,7 +35,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 _WS = _REPO_ROOT / "workspace"
 _DEFAULT_ORDER_CSV = _WS / "outputs" / "tables" / "重点车型（订单）.csv"
 _DEFAULT_OUTPUT = _WS / "outputs" / "tables"
-_DEFAULT_DATA = _REPO_ROOT / "dataset" / "order_data.parquet"
+_DEFAULT_DATA = _REPO_ROOT / "data/production" / "order_data.parquet"
 _BUSINESS_DEF = _REPO_ROOT / "knowledge/rules/business_definition.json"
 
 PRESALE_SECTION_LABEL = "预售期小订"

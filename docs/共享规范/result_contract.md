@@ -9,12 +9,12 @@
 ```json
 {
   "status": "success | partial_success | error",
-  "script": "workspace/business_scripts/lock_by_model.py",
-  "command": "python workspace/business_scripts/lock_by_model.py --date 2026-06-10 --format json",
+  "script": "apps/cli/orders/lock_distribution.py model",
+  "command": "python apps/cli/orders/lock_distribution.py model --date 2026-06-10 --format json",
   "generated_at": "2026-06-11T00:00:00",
 
   "scope": {
-    "data_source": "dataset/order_data.parquet",
+    "data_source": "data/production/order_data.parquet",
     "time_window": {
       "type": "date | range | since_launch",
       "date": "2026-06-10",
@@ -106,22 +106,22 @@
 
 | 脚本 | status | support |
 |------|--------|---------|
-| `workspace/business_scripts/daily_lock_count.py` | success | ✅ |
-| `workspace/business_scripts/lock_by_model.py` | success | ✅ |
-| `workspace/business_scripts/lock_city_distribution.py` | success | ✅ |
+| `apps/cli/orders/daily_lock_count.py` | success | ✅ |
+| `apps/cli/orders/lock_distribution.py model` | success | ✅ |
+| `apps/cli/orders/lock_distribution.py city` | success | ✅ |
 | `workspace/research_scripts/cohort_forecast.py` | partial_success | ✅ |
-| `workspace/business_scripts/assign_conversion_analysis.py` | success | ✅ |
-| `workspace/business_scripts/attribute_penetration_report.py` | success | ✅ |
+| `apps/leads/assign_conversion_analysis.py` | success | ✅ |
+| `apps/configuration/attribute_penetration_report.py` | success | ✅ |
 | `workspace/research_scripts/release_curve_analysis.py` | html only | ⏳ 保持 wrapper |
 
 ## 使用方式
 
 ```bash
 # 脚本直接输出 JSON contract
-python workspace/business_scripts/lock_by_model.py --date 2026-06-10 --format json
+python apps/cli/orders/lock_distribution.py model --date 2026-06-10 --format json
 
 # 保存到文件
-python workspace/business_scripts/lock_by_model.py --date 2026-06-10 --format json --output outputs/tables/
+python apps/cli/orders/lock_distribution.py model --date 2026-06-10 --format json --output outputs/tables/
 
 # followup runner 自动读取 contract（execute 模式）
 python eval/run_followup_eval.py --execute --as-of-date 2026-06-11

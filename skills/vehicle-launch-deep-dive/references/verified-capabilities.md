@@ -4,7 +4,7 @@
 
 ## 正式保留
 
-所有能力依赖 `dataset/order_data.parquet` 与 `knowledge/rules/business_definition.json`，不再读取配置、渠道、门店主数据或竞争数据。
+所有能力依赖 `data/production/order_data.parquet` 与 `knowledge/rules/business_definition.json`，不再读取配置、渠道、门店主数据或竞争数据。
 
 | 能力 | 适用条件 / 字段 | 验证案例 | 已知限制 |
 |---|---|---|---|
@@ -14,7 +14,7 @@
 | Q4 上市前小订池事件及二元算术分解 | 各代际上市前池≥100；intention_payment_time、lock_time、intention_refund_time；事件按各自 T0+N 截断 | 同上，池规模、锁单、退款、重叠、率及分解全部复算 | 包含配置起日前记录；锁退非互斥；不输出待转化、剩余池或经营主因；池锁单必须与零售窗口来源对账 |
 | Q5 锁单来源及差额分解 | Q1；小订支付时间先于锁单；四类互斥完备，分项对账 | 同上，逐类及逐日复算，四类差之和=总差 | 上市前/上市日/无记录/日后残余；无记录不证明下单链路或需求强弱 |
 
-上述五项均须通过 A/B/C 和同输入两次运行比对。测试入口 `workspace/tests/test_launch_deep_dive_stable.py`；原始复算不调用生产计算函数或过滤函数，代际归属复用正式规则。
+上述五项均须通过 A/B/C 和同输入两次运行比对。测试入口 `tests/service/test_launch_deep_dive_stable.py`；原始复算不调用生产计算函数或过滤函数，代际归属复用正式规则。
 
 证据目录：`workspace/outputs/reports/vehicle_launch_v12_stable/regression/{CM3,LS8Neo}/vehicle_launch_v12_stable/<GEN>_D5_<as_of>/`。
 各案例 `independent_evidence.json` 逐能力登记 PASS，`reproducibility.json` 记录文件比对，`tables/research_plan.json` 记录 A/B/C。

@@ -23,7 +23,7 @@ def metrics(script, *args):
 
 def main():
     day = "2026-12-13"
-    data = pd.read_parquet("dataset/order_data.parquet")
+    data = pd.read_parquet("data/production/order_data.parquet")
     assert data.lock_time.max() >= pd.Timestamp("2026-12-14"), "Snapshot too early"
     rules = json.loads(Path("knowledge/rules/business_definition.json").read_text())
     locks = data[data.lock_time.between(day, "2026-12-14", inclusive="left")].copy()

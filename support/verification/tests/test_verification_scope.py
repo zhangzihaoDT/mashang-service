@@ -63,7 +63,7 @@ def test_research_script_adds_scripts_and_help_smoke():
 
 def test_business_script_adds_core_eval():
     scope = rvs.resolve_scope(
-        _contract(), ["workspace/business_scripts/daily_lock_count.py"]
+        _contract(), ["apps/cli/orders/daily_lock_count.py"]
     )
     ids = {t["id"] for t in scope["required_targets"]}
     assert "eval.core" in ids
@@ -85,7 +85,7 @@ def test_package_init_not_smoked():
 
 
 def test_changed_test_file_runs_itself():
-    path = "workspace/tests/eval/test_context_parser.py"
+    path = "tests/service/eval/test_context_parser.py"
     scope = rvs.resolve_scope(_contract(), [path])
     ids = {t["id"] for t in scope["required_targets"]}
     assert f"pytest:{path}" in ids
@@ -112,14 +112,14 @@ def test_generated_outputs_are_noop_not_unclassified():
 
 def test_generic_dataset_asset_does_not_expand_scope():
     scope = rvs.resolve_scope(
-        _contract(), ["dataset/market/cpca/tesla_monthly_wholesale_retail_export.csv"]
+        _contract(), ["data/production/market/cpca/tesla_monthly_wholesale_retail_export.csv"]
     )
     assert scope["decision"] == "no-op"
     assert scope["required_targets"] == []
 
 
 def test_tp_and_mix_dataset_triggers_build_contract():
-    scope = rvs.resolve_scope(_contract(), ["dataset/TP&MIX-ways/registry.json"])
+    scope = rvs.resolve_scope(_contract(), ["data/production/TP&MIX-ways/registry.json"])
     ids = {t["id"] for t in scope["required_targets"]}
     assert "pytest.dataset" in ids
 
@@ -132,9 +132,9 @@ def test_unclassified_file_review():
 
 # ── baseline-aware verdict ──
 def test_is_baseline_suffix_match():
-    node = "workspace/tests/test_root_cleanup.py::test_root_docs_not_exists"
+    node = "tests/service/test_root_cleanup.py::test_root_docs_not_exists"
     assert rvs._is_baseline(node, {node})
-    assert not rvs._is_baseline("workspace/tests/other.py::test_new", {node})
+    assert not rvs._is_baseline("tests/service/other.py::test_new", {node})
 
 
 def test_run_marks_baseline_only_failure_as_passed():
@@ -179,26 +179,14 @@ def test_run_all_expands_and_marks_source():
 
 
 def test_monitor_libraries_select_behavior_checks_without_cli_smoke():
-    utils = rvs.PROJECT_ROOT / "workspace/utils"
-    paths = list((utils / "monitors").glob("*.py"))
-    paths += [
-        utils / "orders/filters.py", utils / "business_definition.py",
-        rvs.PROJECT_ROOT / "apps/sales_monitor/daily_card.py",
-        rvs.PROJECT_ROOT / "operators/orders/daily.py",
-    ]
-    for path in paths:
-        scope = rvs.resolve_scope(_contract(), [path.relative_to(rvs.PROJECT_ROOT).as_posix()])
-        assert scope["unclassified_files"] == []
+    for path, target in (
+        ("knowledge/rules/definitions.py", "pytest.monitor-runtime"),
+        ("operators/orders/daily.py", "pytest.scripts"),
+        ("apps/sales_monitor/daily_card.py", "pytest.scripts"),
+        ("jobs/scheduling/sales_scheduler.py", "pytest.monitor-runtime"),
+    ):
+        scope = rvs.resolve_scope(_contract(), [path])
         assert scope["decision"] == "run"
-        ids = {target["id"] for target in scope["required_targets"]}
-        if path.name == "daily.py":
-            assert ids == {"pytest.scripts", "pytest:workspace/tests/test_v3_order_assets.py"}
-            continue
-        if path.name == "daily_card.py":
-            assert ids == {"pytest.monitor-runtime", "pytest.scripts"}
-            continue
-        assert ids in (
-            {"pytest.monitor-runtime"},
-            {"pytest.scripts"},
-            {"pytest.monitor-runtime", "pytest.order-semantics", "pytest.scripts"},
-        )
+        ids = {item["id"] for item in scope["required_targets"]}
+        assert target in ids
+        assert not any(t.startswith("smoke:") for t in ids)

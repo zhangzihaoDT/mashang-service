@@ -41,15 +41,15 @@ for p in (str(REPO_ROOT), str(_WS)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from utils.monitors.phase import load_business_definition  # noqa: E402
-from utils.monitors.series_group import apply_series_group_logic  # noqa: E402
-from utils.result_contract import (  # noqa: E402
+from knowledge.rules.definitions import load_business_definition  # noqa: E402
+from operators.series_group_logic import apply_series_group_logic  # noqa: E402
+from jobs.result_contract import (  # noqa: E402
     build_success_contract,
     save_contract_json,
 )
 
 _BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
-_ORDER_DATA = REPO_ROOT / "dataset" / "order_data.parquet"
+_ORDER_DATA = REPO_ROOT / "data/production" / "order_data.parquet"
 _DEFAULT_OUTPUT = _WS / "outputs" / "tables"
 _DEFAULT_REPORT = _WS / "outputs" / "reports" / "launch_rhythm_incremental_analysis.html"
 
@@ -382,7 +382,7 @@ def main(argv: list[str] | None = None) -> int:
     }
 
     scope = {
-        "data_source": "dataset/order_data.parquet + knowledge/rules/business_definition.json",
+        "data_source": "data/production/order_data.parquet + knowledge/rules/business_definition.json",
         "time_window": {"start_date": min(periods[g]["start"] for g in GENERATIONS if periods[g].get("start")), "end_date": as_of.date().isoformat()},
         "filters": {"order_type": "用户车/NaN（零售口径）", "series_group_logic": GENERATIONS},
         "metric_definition": "上市节奏窗口=[start,finish]锁单/总量窗口=[start,end+12M]锁单；增量=窗口实际−基线日均×窗口天数",

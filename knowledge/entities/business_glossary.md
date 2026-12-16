@@ -9,7 +9,7 @@
 |------|------|------|------|
 | 线索 | Lead | 潜在购车用户信息，经系统下发至门店 | 来源: 平台/APP/直播/快慢闪/门店 |
 | 有效线索 | Valid Lead | 经过初步筛选合格的线索 | 口径见 assign_data |
-| 下发线索 | Assigned Lead | 已分配至门店或渠道的线索 | `dataset/assign_data.csv` |
+| 下发线索 | Assigned Lead | 已分配至门店或渠道的线索 | `data/production/assign_data.csv` |
 | 试驾 | Test Drive | 用户到店完成试驾体验 | 关联字段: `first_test_drive_time` |
 | 锁单 | Lock Order | 用户最终确认订单（不可退/条件可退） | 核心指标，字段: `lock_time` |
 | 小订 | Intention / Deposit | 支付意向金（通常可退） | 字段: `intention_payment_time` |

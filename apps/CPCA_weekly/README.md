@@ -54,6 +54,6 @@
 
 ## 与旧版的关系
 
-- 旧版 `workspace/outputs/reports/china-automotive-market-monitor/` 是 ChatGPT Data App 工程，迁移后已从工作区移除；历史版本可在 Git 中追溯。
+- 旧版 `outputs/reports/china-automotive-market-monitor/` 是 ChatGPT Data App 工程，迁移后已从工作区移除；历史版本可在 Git 中追溯。
 - 旧版 `.openai/hosting.json` 与 Data App 运行时不再保留；本页不包含 `DataAppTopbar`、React 运行时或 ChatGPT 托管配置。
 - 本地迁移不会自动下线 ChatGPT 侧已发布的应用实例；如需彻底取消托管，应用所有者仍需在 ChatGPT 界面手动取消发布。

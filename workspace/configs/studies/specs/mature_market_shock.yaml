@@ -10,7 +10,7 @@
 #   对照同期失败新品，提炼"什么样的冲击能带来真正扩容"的早期特征。
 #
 # 校验：
-#   python workspace/utility_scripts/validate_study_spec.py
+#   python support/verification/validate_study_spec.py
 # =============================================================================
 
 spec_version: "0.1"

@@ -9,7 +9,7 @@ description: 查询本地 TP&MIX-ways 月度乘用车上险数据，支持市场
 
 ## 数据源与授权
 
-以 mashang-service 仓库的 `dataset/TP&MIX-ways/parquet/` 为默认权威数据源。查询引擎从固定路径读取本次所需的 Parquet 和 `dataset/TP&MIX-ways/registry/tp_and_mix_ways_tables.json`。Registry 提供构建版本和表元数据，实际可用月份以 Parquet 为准。
+以 mashang-service 仓库的 `data/production/TP&MIX-ways/parquet/` 为默认权威数据源。查询引擎从固定路径读取本次所需的 Parquet 和 `data/production/TP&MIX-ways/registry/tp_and_mix_ways_tables.json`。Registry 提供构建版本和表元数据，实际可用月份以 Parquet 为准。
 
 在 DSH SuperAgent 中，使用宿主登记并授权的 `auto-*` Business Job。宿主按请求主体、投递线程和 Job 核验授权。本地资产授权范围由宿主配置，文件可读性不构成授权。遇到拒绝或数据缺口即报告当前问题。查询权限和数据刷新由宿主分别管理。
 

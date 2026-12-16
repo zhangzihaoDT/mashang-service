@@ -28,7 +28,7 @@ import pandas as pd
 from jobs.result_contract import build_success_contract, save_contract_json, print_contract_summary
 from connectors.notify.notify_service import notify
 
-ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
+ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
 ORDER_GROUPS = ["用户车", "试驾车", "其他"]
 SERIES_ORDER = ["LS6", "L6", "LS8", "LS9", "LS7", "L7"]
 
@@ -126,7 +126,7 @@ def build_feishu_card(m: dict) -> dict:
     data_end = max(m["data_end_lock"], m["data_end_invoice"])
     note_lines = [
         "口径：锁单按 lock_time、开票按 invoice_upload_time 落入当月；order_number 去重；其他 = 集团员工/大客户/员工/经销商员工/空值/仅批售等",
-        "数据源：dataset/order_data.parquet",
+        "数据源：data/production/order_data.parquet",
     ]
     if data_end is not None and str(data_end)[:7] == m["month"]:
         note_lines.append(f"数据截至 {str(data_end)[:10]}，当月完整度需结合更新时点判断")
@@ -166,7 +166,7 @@ def send_to_feishu(webhook_url: str, card: dict) -> bool:
 
 def build_contract(m: dict, command: str, artifacts: dict | None = None) -> dict:
     scope = {
-        "data_source": "dataset/order_data.parquet",
+        "data_source": "data/production/order_data.parquet",
         "time_window": {"start_date": f"{m['month']}-01", "end_date": f"{m['month']}-月末"},
         "filters": {},
         "metric_definition": "lock_count = COUNTD(order_number WHERE lock_time IS NOT NULL); invoice_count = COUNTD(order_number WHERE invoice_upload_time IS NOT NULL), 按 order_type 分组(用户车/试驾车/其他) 与 车系 交叉",
@@ -201,7 +201,7 @@ def build_contract(m: dict, command: str, artifacts: dict | None = None) -> dict
         ],
     }
     return build_success_contract(
-        script="business_scripts/monthly_sales_order_type_to_feishu.py",
+        script="apps/sales_monitor/monthly_sales_order_type_to_feishu.py",
         command=command,
         scope=scope,
         result=result,

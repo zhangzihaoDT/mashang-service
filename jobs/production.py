@@ -13,7 +13,7 @@
   - 只允许固定 job id；argv 由本模块固定拼装，不接收用户命令。
   - 拒绝 linked worktree / submodule：`.git` 必须是目录，且 git toplevel 必须等于目标仓库。
   - 文件锁阻止并发刷新；超时会终止整个子进程组。
-  - 记录写入 `logs/production-jobs/`（仓库已忽略），包含 JSON 运行记录、JSONL 事件和完整命令日志。
+  - 记录写入 `.local/logs/production-jobs/`（仓库已忽略），包含 JSON 运行记录、JSONL 事件和完整命令日志。
   - 业务实现仍由 Makefile / dataset updater 承担；本模块只负责执行、加锁、超时与结果核验。
 """
 
@@ -39,7 +39,7 @@ from typing import Any, Iterator, Optional
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from dataset.updater.refresh_validation import MANAGED_VALIDATION, inspect_dataset, validate_output
+from data.updater.refresh_validation import MANAGED_VALIDATION, inspect_dataset, validate_output
 
 JOB_ID = "data-refresh-daily"
 TABLEAU_HS_JOB = "data-refresh-tableau-hs"
@@ -66,7 +66,7 @@ JOB_DATASETS = {
 }
 DEFAULT_TIMEOUT = 1800
 STATUS_TIMEOUT = 180
-LOG_DIR = Path("logs") / "production-jobs"
+LOG_DIR = Path(".local/logs") / "production-jobs"
 
 
 class ProductionJobError(Exception):
@@ -121,8 +121,8 @@ def verify_production_root(repo_root: str | Path, job: str = JOB_ID) -> Path:
     required = (
         "Makefile",
         ".venv/bin/python",
-        "dataset/updater/update_all_datasets.py",
-        "dataset/updater/dataset_registry.py",
+        "data/updater/update_all_datasets.py",
+        "data/contracts/dataset_registry.py",
     )
     missing = [name for name in required if not (root / name).exists()]
     if missing:
@@ -285,7 +285,7 @@ def run_logged(
 
 
 def _registry(root: Path):
-    module_path = root / "dataset/updater/dataset_registry.py"
+    module_path = root / "data/contracts/dataset_registry.py"
     name = f"_mashang_dataset_registry_{uuid.uuid4().hex}"
     spec = importlib.util.spec_from_file_location(name, module_path)
     if spec is None or spec.loader is None:
@@ -426,7 +426,7 @@ def _target_snapshot(root: Path, all_data: dict, job: str) -> dict:
             evidence.update(valid=False, validation_error="Dataset missing from registry")
             continue
         path = (root / relative).resolve()
-        if not path.is_relative_to(root / "dataset"):
+        if not path.is_relative_to(root / "data/production"):
             evidence.update(valid=False, validation_error="Dataset path is outside the production dataset root")
             continue
         evidence.update(inspect_dataset(key, root / relative))

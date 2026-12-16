@@ -21,8 +21,8 @@ sys.path.insert(0, str(REPO_ROOT))
 
 from operators.assign_conversion import run_assign_conversion_operator
 
-PARQUET_FILE = REPO_ROOT / "dataset" / "order_data.parquet"
-ASSIGN_CSV_FILE = REPO_ROOT / "dataset" / "assign_data.csv"
+PARQUET_FILE = REPO_ROOT / "data/production" / "order_data.parquet"
+ASSIGN_CSV_FILE = REPO_ROOT / "data/production" / "assign_data.csv"
 
 
 def _parse_args() -> tuple[date, int]:

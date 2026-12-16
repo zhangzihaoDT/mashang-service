@@ -2,10 +2,10 @@
 """
 轻量 dataset 校验脚本 — 检查关键数据集是否存在、可读、非空，并报告数据最新时点。
 
-校验清单来自 dataset/updater/dataset_registry.py（与 update_all_datasets.py 同源），
+校验清单来自 data/contracts/dataset_registry.py（与 update_all_datasets.py 同源），
 避免「更新清单 / 校验清单」漂移。
 
-校验对象 = `dataset/updater/dataset_registry.py` 的 DATASETS 全量条目（订单/选配/手机号映射/
+校验对象 = `data/contracts/dataset_registry.py` 的 DATASETS 全量条目（订单/选配/手机号映射/
 下发线索/试驾/锁单归因/交付库存/门店主数据/门店下发线索/竞争PK 正反向排名 + TP&MIX-ways 6 张表）。
 `step_id="manual"` 的条目（如竞争 PK）为外部手工导出，不参与自动刷新，仅登记路径与口径。
 本脚本只校验「存在 / 可读 / 非空 / 关键字段 / 最新时点」；竞争 PK 的周连续性、重复键与新鲜度
@@ -24,7 +24,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _load_registry():
-    path = REPO_ROOT / "dataset" / "updater" / "dataset_registry.py"
+    path = REPO_ROOT / "data/contracts/dataset_registry.py"
     spec = importlib.util.spec_from_file_location("mashang_dataset_registry", path)
     if spec is None or spec.loader is None:
         raise ImportError(f"无法加载 dataset registry: {path}")

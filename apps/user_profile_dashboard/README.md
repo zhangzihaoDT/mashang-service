@@ -16,7 +16,7 @@
 .venv/bin/python -m apps.user_profile_dashboard.build_dashboard
 ```
 
-构建读取共享的 `dataset/order_data.parquet` 和 `knowledge/rules/business_definition.json`，输出自包含 HTML 与 `static-site-manifest.json`。发布前可校验，发布时轮询 release 完成：
+构建读取共享的 `data/production/order_data.parquet` 和 `knowledge/rules/business_definition.json`，输出自包含 HTML 与 `static-site-manifest.json`。发布前可校验，发布时轮询 release 完成：
 
 ```sh
 .venv/bin/python -m connectors.static_web_publishing.cli check \

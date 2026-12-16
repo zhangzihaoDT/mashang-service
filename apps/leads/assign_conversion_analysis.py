@@ -19,7 +19,7 @@ from datetime import datetime, timedelta
 from operators.assign_conversion import conversion_metrics
 from jobs.result_contract import build_success_contract, save_contract_json, contract_to_terminal
 
-ASSIGN_CSV = REPO_ROOT / "dataset" / "assign_data.csv"
+ASSIGN_CSV = REPO_ROOT / "data/production" / "assign_data.csv"
 
 def parse_args():
     p = argparse.ArgumentParser(description="下发线索转化率分析")
@@ -69,7 +69,7 @@ def main():
         artifacts["csv"] = str(out_dir / fname)
 
     contract = build_success_contract(
-        script="scripts/assign_conversion_analysis.py", command=cmd, scope=scope,
+        script="apps/leads/assign_conversion_analysis.py", command=cmd, scope=scope,
         result=result, artifacts=artifacts,
         followup_context={"metric": "assign_conversion", "available_dimensions": ["渠道", "门店"]},
     )

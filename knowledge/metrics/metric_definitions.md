@@ -52,23 +52,23 @@
 >
 > | 口径 | 数据集 | 粒度 | 可拆分 | 适用问题 |
 > | --- | --- | --- | --- | --- |
-> | 门店级 | `dataset/store_daily_leads.csv` | 门店 × 日 | 否（无渠道拆分） | 门店排名、单店线索走势、门店经营观察、门店线索×小订四象限 |
-> | 全局渠道级 | `dataset/assign_data.csv` | 全局 × 日 | 门店渠道 / 平台 / APP小程序 / 快慢闪 / 直播 + 当日/7/30 日试驾与锁单 | 总量、渠道结构、快慢闪、直播、渠道转化 |
+> | 门店级 | `data/production/store_daily_leads.csv` | 门店 × 日 | 否（无渠道拆分） | 门店排名、单店线索走势、门店经营观察、门店线索×小订四象限 |
+> | 全局渠道级 | `data/production/assign_data.csv` | 全局 × 日 | 门店渠道 / 平台 / APP小程序 / 快慢闪 / 直播 + 当日/7/30 日试驾与锁单 | 总量、渠道结构、快慢闪、直播、渠道转化 |
 >
-> - 更新入口：门店级 `dataset/updater/store_daily_leads_to_csv.py`（`--mobile` 非办公网）；全局级 `dataset/updater/assign_data_to_csv.py`（`--mobile` 非办公网）。试驾数据（`dataset/test_drive_data.csv`）由 `dataset/updater/test_drive_data_to_csv.py` 独立更新。
+> - 更新入口：门店级 `data/updater/store_daily_leads_to_csv.py`（`--mobile` 非办公网）；全局级 `data/updater/assign_data_to_csv.py`（`--mobile` 非办公网）。试驾数据（`data/production/test_drive_data.csv`）由 `data/updater/test_drive_data_to_csv.py` 独立更新。
 > - 互校：完整日两套总量应接近（如 2026-10-02 分别为 22,028 / 22,042）。
 > - 注意：`assign_data.csv` 的 `下发线索数（门店）` 是**全局中「门店」这一个渠道**，**不等于** `store_daily_leads.csv` 的门店级明细。
 
 ### 门店身份关联（2026-11 code 接入）
 
 - Tableau 门店级视图必须提供 `lc_dealer_name`、`lc_dealer_code`、`lc_bloc_name`、`日(lc_assign_time_min)`、`下发线索数`。
-- `dataset/updater/store_daily_leads_to_csv.py` 保留为 `门店 / 日期 / 下发线索数 / 门店代码 / 经销商主体`；后续滚动刷新自动保留 code 和 Bloc。缺列、空身份、同店同日冲突阻断写盘。
+- `data/updater/store_daily_leads_to_csv.py` 保留为 `门店 / 日期 / 下发线索数 / 门店代码 / 经销商主体`；后续滚动刷新自动保留 code 和 Bloc。缺列、空身份、同店同日冲突阻断写盘。
 - 仍按门店×日期增量覆盖。旧三列历史自动兼容，身份字段留空；不得用新窗口身份回填历史主体。
 - 统一消费 `data/loaders/store_info_loader.py::resolve_dealer_info`：显式 code 或线索库原始简称的最新已观测 code 优先关联主数据 `Dealer Code`，Bloc 做一致性校验。已知编码缺失/不唯一、主体冲突、同店最新日多编码时返回未匹配，不回退模糊名称。
 - 没有 code 观测的门店兼容原名称解析；该回退仍可能存在简称歧义。身份查找优先精确原名；简称入口可清除明确的年份、档期、换铺标记后关联已观测身份，仅接受唯一 code/Bloc 组合（传入 Bloc 可进一步限定）。多个候选或冲突观测返回未匹配；保留括号里的投资人等身份信息，不做名称子串扩展。
 - 默认身份为该简称最新已观测记录；可传 `as_of=YYYY-MM-DD` 限制观测截止日。门店主数据仍为当前快照，不代表历史状态重建。线索库无观测的日期不视为 code 归属的证明。
 - 已运行的长驻进程需重新加载修改后的程序；线索身份文件原子刷新后，loader 按文件时间和大小自动失效身份缓存。
-- 独立校验：`.venv/bin/python dataset/updater/store_daily_leads_to_csv.py --dry-run [--mobile]`；通过后去掉 `--dry-run` 执行正式增量更新。全量更新入口仍为 `make allupdate`。
+- 独立校验：`.venv/bin/python data/updater/store_daily_leads_to_csv.py --dry-run [--mobile]`；通过后去掉 `--dry-run` 执行正式增量更新。全量更新入口仍为 `make allupdate`。
 
 ### 下发线索数
 
@@ -107,7 +107,7 @@
 - **数据集**：`assign_data.csv`
 - **时间字段**：`Assign Time 年/月/日`
 - **常用别名**：线索转化率, 线索转换率
-- **参考脚本**：`workspace/business_scripts/assign_conversion_analysis.py`
+- **参考脚本**：`apps/leads/assign_conversion_analysis.py`
 
 ### 下发线索加权锁单率
 
@@ -126,7 +126,7 @@
 - **数据集**：`order_data.parquet`
 - **时间字段**：`invoice_upload_time`
 - **别名**：开票均价, 平均开票金额, 均价
-- **参考脚本**：`workspace/business_scripts/atp_price_report.py`
+- **参考脚本**：`apps/pricing/atp_price_report.py`
 
 ### 实际折扣率（权益价口径）
 
@@ -142,8 +142,8 @@
   - 折扣率分母含选装挂牌，与分子（开票价含选装）量纲一致；**不用**「开票价 − 选装价」作分子，避免把赠送选装误当让利
   - 选装收费策略因车型、阶段而异：LS6 车漆+轮毂基本全赠送；LS8「奢华智选包」9,800 在 **2026-06-16 之前为实收**（净支付中位 +9,800），**之后不再单独加价**（净支付中位降至 0，7 月起转负）
   - 2026-11-04 起 Price 视图覆盖 2025-01 起，早期代际（CM1/DM0 及以前）仍因上市期无数据而回退近似基准
-- **数据集**：`order_data.parquet` + `dataset/tableau-hs/orders/price_data_view.csv`（Tableau `core_metric_observation/Price`）
-- **参考脚本**：`workspace/business_scripts/atp_price_report.py`（年度报告 `--report annual`）
+- **数据集**：`order_data.parquet` + `data/production/tableau-hs/orders/price_data_view.csv`（Tableau `core_metric_observation/Price`）
+- **参考脚本**：`apps/pricing/atp_price_report.py`（年度报告 `--report annual`）
 
 ## 算子类指标
 
@@ -404,7 +404,7 @@
 - **判定口径**：`owner_identity_no` 为 18 位且包含非末尾 X 的字母（A-Z），即判定为统一社会信用代码。
 - **数据集**：`order_data.parquet`
 - **筛选字段**：`owner_identity_no`
-- **判定函数**：`utils.business.is_corporate_owner()`
+- **判定函数**：`knowledge.rules.launch_dates.is_corporate_owner()`
 - **数据来源**：`knowledge/rules/business_definition.json` 中 `corporate_order_detection` 定义
 - **注意事项**：此类订单在计算终端零售开票数时应排除（仅统计用户车口径）。对公批售订单有完整物流链路（real_in_dc_time, out_delivery_center_time, order_binding_time 等），但缺少 lock_time 和 order_type。
 

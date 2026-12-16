@@ -8,7 +8,7 @@
 
 口径：
 - 锁单 = lock_time NOT NULL（COUNTD order_number），与 daily_lock_count 一致
-- 大区 = parent_region_name 经 utils.regions.norm_region 归一到新架构（旧一/二/三区-* → 东/西/北区-*）
+- 大区 = parent_region_name 经 knowledge.rules.regions.norm_region 归一到新架构（旧一/二/三区-* → 东/西/北区-*）
 - 车系 = series，取智己正式车系（LS6/L6/L8/L9/LS7/L7），LS7/L7 近窗口近零会被过滤
 - LQ = (该大区该车系锁单 / 该大区锁单) / (该车系全部锁单 / 全部锁单)；LQ>1 偏高、<1 偏低
 - 强偏好/弱偏好阈值：|LQ-1| ≥ 0.25 且该格锁单数 ≥ min_count（默认 30），过滤小样本噪声
@@ -34,10 +34,10 @@ for _p in (str(REPO_ROOT), str(_WS_ROOT)):
 import pandas as pd  # noqa: E402
 import plotly.graph_objects as go  # noqa: E402
 
-from utils.plotly_theme import ZH, apply_zh_theme  # noqa: E402
-from utils.regions import norm_region  # noqa: E402
+from support.reports.plotly_theme import ZH, apply_zh_theme  # noqa: E402
+from knowledge.rules.regions import norm_region  # noqa: E402
 
-ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
+ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
 DEFAULT_OUT = _WS_ROOT / "outputs" / "reports" / "region_series_preference.html"
 
 SERIES_ORDER = ["LS6", "L6", "LS8", "LS9", "LS7", "L7"]
@@ -141,7 +141,7 @@ def make_figure(res: dict, min_count: int) -> go.Figure:
 
 
 def render_html(fig: go.Figure, res: dict, days: int, min_count: int, lq_threshold: float) -> str:
-    static = "../.."
+    static = "../../../support/reports"
     total = f"{res['total']:,}"
     strong, weak = res["strong"], res["weak"]
 
@@ -184,7 +184,7 @@ def render_html(fig: go.Figure, res: dict, days: int, min_count: int, lq_thresho
 <main class="container">
   <section class="hero">
     <h1>智己品牌 大区 × 车系 分布与区域偏好（近 {days} 天）</h1>
-    <p>数据源：<code>dataset/order_data.parquet</code> · 锁单 = order_number 且 lock_time 非空 · 大区 = parent_region_name 归一到新架构 · 窗口 {res['window_start'].strftime('%Y-%m-%d')} → {res['window_end'].strftime('%Y-%m-%d')}</p>
+    <p>数据源：<code>data/production/order_data.parquet</code> · 锁单 = order_number 且 lock_time 非空 · 大区 = parent_region_name 归一到新架构 · 窗口 {res['window_start'].strftime('%Y-%m-%d')} → {res['window_end'].strftime('%Y-%m-%d')}</p>
   </section>
   <section class="summary-grid">
     <div class="summary-card"><div class="summary-value" style="color:{ZH['own']}">{total}</div>

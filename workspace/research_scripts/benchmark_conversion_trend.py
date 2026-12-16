@@ -24,8 +24,8 @@ _WS_ROOT = Path(__file__).resolve().parents[1]
 if str(_WS_ROOT) not in sys.path:
     sys.path.insert(0, str(_WS_ROOT))
 
-from utils.plotly_theme import ZH, apply_zh_theme
-from utils.result_contract import build_partial_contract, save_contract_json
+from support.reports.plotly_theme import ZH, apply_zh_theme
+from jobs.result_contract import build_partial_contract, save_contract_json
 
 
 def _parse_cn_date(s: pd.Series) -> pd.Series:
@@ -36,7 +36,7 @@ def _parse_cn_date(s: pd.Series) -> pd.Series:
         return dt
     return pd.to_datetime(s, errors="coerce").dt.normalize()
 
-ASSIGN_CSV = REPO_ROOT / "dataset" / "assign_data.csv"
+ASSIGN_CSV = REPO_ROOT / "data/production" / "assign_data.csv"
 OUTPUT_HTML = _WS_ROOT / "outputs" / "reports" / "benchmark_conversion_trend.html"
 MONTH_WINDOW = 24
 
@@ -265,7 +265,7 @@ tbody tr:hover td {{ background: var(--panel); }}
 </div>
 </div>
 <div class="footer">
-  <img src="../../assets/brand/raccoon_avatar_light.png" style="height:28px;opacity:.5;margin-bottom:6px" /><br/>
+  <img src="../../../support/reports/assets/brand/raccoon_avatar_light.png" style="height:28px;opacity:.5;margin-bottom:6px" /><br/>
   Generated at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} · Raccoon Research
 </div>
 <script>

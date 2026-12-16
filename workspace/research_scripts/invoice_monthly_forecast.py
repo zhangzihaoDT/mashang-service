@@ -34,7 +34,7 @@ import numpy as np
 from utils.paths import ensure_project_on_path
 ensure_project_on_path()
 
-ORDER_DATA = REPO_ROOT / "dataset" / "order_data.parquet"
+ORDER_DATA = REPO_ROOT / "data/production" / "order_data.parquet"
 
 # Structured forecast regime prior reference (raw, before posterior correction)
 REGIME_REF = {

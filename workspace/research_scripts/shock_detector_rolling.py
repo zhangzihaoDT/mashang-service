@@ -181,7 +181,7 @@ def main() -> None:
             "command": f"python workspace/research_scripts/shock_detector_rolling.py --as-of {as_of.strftime('%Y-%m')} --format json",
             "generated_at": pd.Timestamp.now().isoformat(timespec="seconds"),
             "scope": {
-                "data_source": "dataset/TP&MIX-ways (model_monthly / price_segment_monthly)",
+                "data_source": "data/production/TP&MIX-ways (model_monthly / price_segment_monthly)",
                 "time_window": {"type": "rolling", "end_date": str(as_of.date()),
                                 "observation_months": WINDOW_MONTHS, "tail_months": TAIL_MONTHS},
                 "filters": {"as_of": as_of.strftime("%Y-%m"), "fuel_type": "新能源"},

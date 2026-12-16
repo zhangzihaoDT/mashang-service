@@ -22,11 +22,11 @@ if str(_WS_ROOT) not in sys.path:
     sys.path.insert(0, str(_WS_ROOT))
 
 import pandas as pd
-from utils.result_contract import build_success_contract, save_contract_json, contract_to_terminal
-from utils.plotly_theme import ZH, apply_zh_theme, get_series_color
+from jobs.result_contract import build_success_contract, save_contract_json, contract_to_terminal
+from support.reports.plotly_theme import ZH, apply_zh_theme, get_series_color
 import plotly.graph_objects as go
 
-ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
+ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
 BUSINESS_DEF = REPO_ROOT / "knowledge/rules/business_definition.json"
 
 
@@ -224,10 +224,10 @@ def main():
 
 
 def _generate_report(series, period, launch_date, pivot, pivot_share, all_periods, total_lock, period_count):
-    ASSETS_DIR = _WS_ROOT / "assets" / "brand"
+    ASSETS_DIR = _WS_ROOT.parent / "support/reports/assets" / "brand"
     REPORT_DIR = _WS_ROOT / "outputs" / "reports"
-    raccoon_rel = Path("../../assets/brand/raccoon_avatar_light.png")
-    sig_rel = Path("../../assets/brand/zihao_signature_transparent.png")
+    raccoon_rel = Path("../../../support/reports/assets/brand/raccoon_avatar_light.png")
+    sig_rel = Path("../../../support/reports/assets/brand/zihao_signature_transparent.png")
     period_unit = "周" if period == "week" else "个月"
     period_title = "周度" if period == "week" else "月度"
 

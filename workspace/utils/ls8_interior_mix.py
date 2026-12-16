@@ -1,1 +1,0 @@
-../../operators/orders/ls8_interior_mix.py

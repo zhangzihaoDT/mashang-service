@@ -4,7 +4,7 @@
 
 ## 数据与连接
 
-只读 dataset/order_data.parquet。用 `make data-status` 检查快照，再核对目标事件字段最新时点、日期断档和异常。状态摘要可能展示小订支付时间，不能替代锁单覆盖检查。北京时间按 [开始日零点, 结束日次日零点) 过滤。当日注明未完结，超出覆盖不报零。缺数据时说明缺口。Tableau 订单刷新由 jobs/config/jobs_config.json 的 data_refresh_order_data 另行授权，插件不执行。
+只读 data/production/order_data.parquet。用 `make data-status` 检查快照，再核对目标事件字段最新时点、日期断档和异常。状态摘要可能展示小订支付时间，不能替代锁单覆盖检查。北京时间按 [开始日零点, 结束日次日零点) 过滤。当日注明未完结，超出覆盖不报零。缺数据时说明缺口。Tableau 订单刷新由 jobs/config/jobs_config.json 的 data_refresh_order_data 另行授权，插件不执行。
 
 ## 口径与适用入口
 

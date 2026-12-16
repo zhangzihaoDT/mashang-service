@@ -51,7 +51,7 @@ except ImportError:
     stats = None
 
 SERVICE_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_INPUT = SERVICE_ROOT / "dataset" / "research" / "nev_apeal" / "24 NEV-APEAL数据片段.sav"
+DEFAULT_INPUT = SERVICE_ROOT / "data/production" / "research" / "nev_apeal" / "24 NEV-APEAL数据片段.sav"
 DEFAULT_OUTPUT = SERVICE_ROOT / "outputs" / "sav_apeal"
 WEIGHT_COL = "APEAL_WT"
 

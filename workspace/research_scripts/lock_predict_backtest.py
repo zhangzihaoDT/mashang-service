@@ -28,10 +28,10 @@ _WS_ROOT = Path(__file__).resolve().parents[1]
 if str(_WS_ROOT) not in sys.path:
     sys.path.insert(0, str(_WS_ROOT))
 
-from utils.plotly_theme import ZH, apply_zh_theme
-from utils.result_contract import build_success_contract, build_error_contract, save_contract_json
+from support.reports.plotly_theme import ZH, apply_zh_theme
+from jobs.result_contract import build_success_contract, build_error_contract, save_contract_json
 
-ASSIGN_CSV = REPO_ROOT / "dataset" / "assign_data.csv"
+ASSIGN_CSV = REPO_ROOT / "data/production" / "assign_data.csv"
 OUTPUT_HTML = _WS_ROOT / "outputs" / "reports" / "lock_predict_backtest.html"
 
 # ── Acceptance Thresholds Config ──
@@ -129,7 +129,7 @@ def load_assign_data():
 
 
 def load_daily_lock_count():
-    order_parquet = REPO_ROOT / "dataset" / "order_data.parquet"
+    order_parquet = REPO_ROOT / "data/production" / "order_data.parquet"
     if not order_parquet.exists():
         return None
     order_df = pd.read_parquet(str(order_parquet))
@@ -1264,7 +1264,7 @@ for name, m in bl_metrics.items()) + '</tbody></table>' if bl_metrics else '<p s
 </div>
 
 <div class="footer">
-  <img src="../../assets/brand/raccoon_avatar_light.png" style="height:28px;opacity:.5;margin-bottom:6px" /><br/>
+  <img src="../../../support/reports/assets/brand/raccoon_avatar_light.png" style="height:28px;opacity:.5;margin-bottom:6px" /><br/>
   Generated at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} · Raccoon Research · Rolling-Origin Backtest
 </div>
 <script>

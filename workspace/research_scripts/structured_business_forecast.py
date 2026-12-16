@@ -37,7 +37,7 @@ import pandas as pd
 
 DEFAULT_MATRIX_CSV = (
     Path(__file__).resolve().parents[1]
-    / "schema"
+    / "scratch"
     / "index_summary_daily_matrix.csv"
 )
 

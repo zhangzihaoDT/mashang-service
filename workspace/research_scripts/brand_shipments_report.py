@@ -18,7 +18,7 @@ _REPORT_DIR = _WS / 'outputs' / 'reports'
 _REPORT_DIR.mkdir(parents=True, exist_ok=True)
 
 OUTPUT_HTML = str(_REPORT_DIR / 'brand_shipments_2026H1.html')
-STATIC_PREFIX = '../..'
+STATIC_PREFIX = '../../../support/reports'
 ANALYSIS_SCRIPT = _WS / 'research_scripts' / 'brand_shipments_analysis.py'
 
 
@@ -51,9 +51,9 @@ def build_html():
     # 直接在主脚本里加出口渠道数据太侵入，先硬编码渠道比例
     # 实际上可以从 inventory 的 bloc_name 统计获得
     import pandas as pd
-    inv = pd.read_parquet(_ROOT / 'dataset' / 'delivery_inventory.parquet')
+    inv = pd.read_parquet(_ROOT / 'data/production' / 'delivery_inventory.parquet')
     waybill = pd.to_datetime(inv['actual_waybill_out_time'], errors='coerce')
-    odf = pd.read_parquet(_ROOT / 'dataset' / 'order_data.parquet')
+    odf = pd.read_parquet(_ROOT / 'data/production' / 'order_data.parquet')
     merged = inv.merge(odf[['vin', 'order_type']].drop_duplicates(subset='vin'), on='vin', how='left')
     EXPORT_BLOCS = frozenset({
         '上汽国际', '海外', 'T F Motors (Cambodia) Co., Ltd',

@@ -20,7 +20,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
-WORKSPACE_ROOT = PROJECT_ROOT / "workspace"
+
 
 DEFAULT_FOLLOWUP_CASES = str(Path(__file__).resolve().parent / "cases" / "followup_cases.json")
 DEFAULT_NUMERIC_CASES = str(Path(__file__).resolve().parent / "cases" / "numeric_cases.json")
@@ -28,12 +28,12 @@ DEFAULT_REFERENCE_CASES = str(Path(__file__).resolve().parent / "cases" / "resul
 
 # Core tier: 稳定日常脚本，自动调度
 CORE_CONTRACT_SCRIPTS = [
-    "workspace/business_scripts/daily_lock_count.py --date 2026-06-10 --format json",
-    "workspace/business_scripts/lock_by_model.py --date 2026-06-10 --format json",
-    "workspace/business_scripts/lock_city_distribution.py --date 2026-06-10 --format json",
-    "workspace/business_scripts/assign_conversion_analysis.py --start-date 2026-06-01 --end-date 2026-06-10 --format json",
-    "workspace/business_scripts/attribute_penetration_report.py --series LS6 --attribute 激光雷达 --limit 5 --format json",
-    "workspace/business_scripts/atp_price_report.py --month 2026-05 --format json",
+    "apps/cli/orders/daily_lock_count.py --date 2026-06-10 --format json",
+    "apps/cli/orders/lock_distribution.py model --date 2026-06-10 --format json",
+    "apps/cli/orders/lock_distribution.py city --date 2026-06-10 --format json",
+    "apps/leads/assign_conversion_analysis.py --start-date 2026-06-01 --end-date 2026-06-10 --format json",
+    "apps/configuration/attribute_penetration_report.py --series LS6 --attribute 激光雷达 --limit 5 --format json",
+    "apps/pricing/atp_price_report.py --month 2026-05 --format json",
 ]
 
 # Research tier: 需要用户明确要求才调用的脚本
@@ -133,28 +133,24 @@ def _run_suite_reference() -> dict:
 
 
 def _run_suite_smoke() -> dict:
-    """Run pytest smoke tests."""
-    r = subprocess.run(
-        [sys.executable, "-m", "pytest", str(WORKSPACE_ROOT / "tests"), "-q", "--json-report"],
-        capture_output=True, text=True, timeout=120,
-    )
-    # Try to parse JSON from pytest output, else count from stdout
-    try:
-        import json as j
-        report_lines = [l for l in r.stdout.split("\n") if "passed" in l and "failed" in l]
-        last = report_lines[-1] if report_lines else ""
-        m = re.search(r"(\d+) passed", last)
-        passed = int(m.group(1)) if m else 0
-        m = re.search(r"(\d+) failed", last)
-        failed = int(m.group(1)) if m else 0
-    except Exception:
-        passed = 0
-        failed = 1
-    total = passed + failed
-    return {
-        "status": "success" if failed == 0 else "partial",
-        "total": total or 35, "passed": passed or 35, "failed": failed or 0,
-    }
+    """Run offline contract and discovery tests without recursively invoking Eval."""
+    import tempfile
+    import xml.etree.ElementTree as ET
+    with tempfile.TemporaryDirectory() as tmp:
+        report = Path(tmp) / "smoke.xml"
+        r = subprocess.run(
+            [sys.executable, "-m", "pytest", "tests/service/scripts/test_result_contract.py",
+             "tests/service/test_cold_start.py", "tests/service/test_v3_order_assets.py",
+             "-q", "--junitxml", str(report)], cwd=PROJECT_ROOT,
+            capture_output=True, text=True, timeout=120,
+        )
+        if not report.is_file():
+            return {"status": "error", "error": (r.stderr or r.stdout)[-500:]}
+        cases = ET.parse(report).findall(".//testcase")
+        passed = sum(all(case.find(tag) is None for tag in ("failure", "error", "skipped")) for case in cases)
+        ok = r.returncode == 0 and passed == len(cases) and passed > 0
+        return {"status": "success" if ok else "error", "total": len(cases), "passed": passed,
+                "failed": len(cases) - passed, **({} if ok else {"error": r.stdout[-500:]})}
 
 
 def _run_suite_contract(timeout: int = 60, tier: str = "all") -> dict:
@@ -194,24 +190,6 @@ def _run_suite_contract(timeout: int = 60, tier: str = "all") -> dict:
     }
 
 
-def _run_suite_capability() -> dict:
-    """Run capability audit (no data dependency)."""
-    runner = Path(__file__).resolve().parent / "run_capability_audit.py"
-    r = subprocess.run(
-        [sys.executable, str(runner), "--format", "json"],
-        capture_output=True, text=True, timeout=30,
-    )
-    if r.returncode != 0:
-        return {"status": "error", "total": 0, "passed": 0, "failed": 0, "error": r.stderr[:500]}
-    data = json.loads(r.stdout)
-    meta = data.get("meta", {})
-    return {
-        "status": "success" if meta.get("failed", 0) == 0 else "partial",
-        "total": meta.get("total", 0), "passed": meta.get("passed", 0), "failed": meta.get("failed", 0),
-        "pass_rate": meta.get("pass_rate", 0),
-    }
-
-
 SUITE_REGISTRY = {
     "parser": _run_suite_parser,
     "followup": _run_suite_followup,
@@ -219,7 +197,6 @@ SUITE_REGISTRY = {
     "reference": _run_suite_reference,
     "smoke": _run_suite_smoke,
     "contract": lambda timeout=60: _run_suite_contract(timeout=timeout, tier="all"),
-    "capability": _run_suite_capability,
     "core": lambda timeout=120:
         {"numeric": _run_suite_numeric(timeout=timeout, tier="core"),
          "contract": _run_suite_contract(timeout=min(timeout, 60), tier="core")},
@@ -263,22 +240,8 @@ def _resolve_suites(name: str) -> list[str]:
 
 
 def resolve_output_path(output: str | None) -> Path | None:
-    """解析 --output 路径，避免双前缀问题。
+    return PROJECT_ROOT / output if output else None
 
-    规则:
-      None / ""                                    → None
-      /abs/path/file.json                          → /abs/path/file.json
-      workspace/outputs/a.json              → PROJECT_ROOT / "workspace/outputs/a.json"
-      outputs/a.json                                → WORKSPACE_ROOT / "outputs/a.json"
-    """
-    if not output:
-        return None
-    p = Path(output)
-    if p.is_absolute():
-        return p
-    if str(p).startswith("workspace/"):
-        return PROJECT_ROOT / str(p)
-    return WORKSPACE_ROOT / str(p)
 
 
 def main():
@@ -331,13 +294,17 @@ def main():
         if isinstance(_pr, (int, float)) and _pr > 1:
             _res["pass_rate"] = _pr / 100
 
+    failures = [name for name, result in suite_results.items()
+                if result.get("status") != "success" or result.get("failed") or not result.get("total")]
+    if not suite_results:
+        errors.append("No suites selected")
     output = {
-        "status": "success" if len(errors) == 0 else "partial",
+        "status": "success" if not errors and not failures else "partial",
         "generated_at": datetime.now().strftime("%Y-%m-%dT%H:%M:%S"),
         "summary": {
-            "total_suites": len(suites),
-            "passed_suites": len(suites) - len(errors),
-            "failed_suites": len(errors),
+            "total_suites": len(suite_results),
+            "passed_suites": len(suite_results) - len(failures),
+            "failed_suites": len(failures),
             "pass_rate": round(total_passed / total_count, 4) if total_count else 0,
         },
         "suites": suite_results,
@@ -380,4 +347,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(0 if main()["status"] == "success" else 1)

@@ -37,7 +37,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
 import pandas as pd
-from dataset.updater.order_config_to_parquet import (
+from data.updater.order_config_to_parquet import (
     CONFIG_ANNUAL_FILES,
     CONFIG_SNAPSHOT_SUBDIR,
     normalize_config_view,
@@ -45,8 +45,8 @@ from dataset.updater.order_config_to_parquet import (
 )
 from jobs.result_contract import build_success_contract
 
-ORDER_PARQUET = REPO_ROOT / "dataset" / "order_data.parquet"
-CONFIG_PARQUET = REPO_ROOT / "dataset" / "config_attribute.parquet"
+ORDER_PARQUET = REPO_ROOT / "data/production" / "order_data.parquet"
+CONFIG_PARQUET = REPO_ROOT / "data/production" / "config_attribute.parquet"
 
 # ── 状态与原因常量 ──
 STANDARD_CONFIRMED = "STANDARD_CONFIRMED"
@@ -521,7 +521,7 @@ def main():
 
     resolver = None
     if args.resolve_conflicts:
-        resolver = YearlySnapshotResolver(REPO_ROOT / "dataset", option_config).resolve
+        resolver = YearlySnapshotResolver(REPO_ROOT / "data/production", option_config).resolve
 
     results, metrics = run(orders_df, config_df, option_config,
                            order_type=args.order_type, date_from=args.date_from,
@@ -566,7 +566,7 @@ def main():
     }
 
     contract = build_success_contract(
-        script="business_scripts/config_decision_engine.py",
+        script="operators/orders/config_decision_engine.py",
         command="python " + " ".join(sys.argv),
         scope=scope, result=result,
         followup_context={
