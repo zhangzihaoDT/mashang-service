@@ -40,6 +40,7 @@ jobs:
       - name: Run pytest (data-independent tests only)
         run: |
           pytest support/verification/tests/test_architecture_guidance.py \
+                 support/capabilities/tests \
                  tests/service/test_cold_start.py \
                  tests/service/test_root_cleanup.py \
                  tests/service/test_schema_docs_sync.py \

@@ -13,7 +13,7 @@ PYTHON ?= .venv/bin/python
 	watchlist-brand-monthly-report watchlist-brand-trend watchlist-brand-driver \
 	render-official-doc render-official-doc-smoke \
 	tesla-report tesla-report-json \
-	app-check app-deploy \
+	app-check app-deploy capabilities-generate capabilities-check \
 	help
 
 ## 生成 Eval 结果（显式产物 unified_eval_result.json）
@@ -35,7 +35,7 @@ research-eval:
 
 ## 完整测试
 test:
-	$(PYTHON) -m pytest tests/service support/ocr/tests connectors/notify/tests connectors/search/tests support/diagram/tests connectors/feishu/tests connectors/static_web_publishing/tests connectors/dataset_publishing/tests support/verification/tests jobs/tests -q
+	$(PYTHON) -m pytest tests/service support/ocr/tests support/capabilities/tests connectors/notify/tests connectors/search/tests support/diagram/tests connectors/feishu/tests connectors/static_web_publishing/tests connectors/dataset_publishing/tests support/verification/tests jobs/tests -q
 
 ## CI 门禁 = 复用 eval(CI-safe) + 数据无关测试
 ci:
@@ -50,6 +50,7 @@ ci:
 		tests/service/eval/test_result_reference.py \
 		tests/service/eval/test_unified_eval.py \
 		support/ocr/tests \
+		support/capabilities/tests \
 		connectors/notify/tests \
 		connectors/search/tests \
 		support/diagram/tests \
@@ -76,6 +77,14 @@ app-check:  ## 校验 apps/ 候选的静态包
 
 app-deploy:  ## 发布 apps/ 候选的静态包（轮询 release 完成）
 	$(PYTHON) -m connectors.static_web_publishing.cli deploy --app $(APP) $(if $(strip $(DRY)),--dry-run,)
+
+## Canonical Skill host projection（生成软链接与消费矩阵）
+capabilities-generate:
+	$(PYTHON) support/capabilities/project.py --generate
+
+## Canonical Skill/Job/CLI 与宿主消费链路一致性检查（只读）
+capabilities-check:
+	$(PYTHON) support/capabilities/project.py --check
 
 ## 数据字典
 data-dict:
@@ -493,6 +502,8 @@ help:
 	@echo "make data-refresh            全量刷新 dataset（写操作；含试驾 / 锁单归因）"
 	@echo "make allupdate               全量更新 + 校验 = data-refresh + data-validate（写操作）"
 	@echo "make data-registry           生成/更新运行时登记表（本地元数据；不刷新数据源）"
+	@echo "make capabilities-generate   生成 Canonical Skill 宿主投影与消费矩阵"
+	@echo "make capabilities-check      检查 Canonical Skill/Job/CLI/宿主投影一致性"
 	@echo "make data-validate           校验 dataset（只读）"
 	@echo "make observe-dry-run         每日观察预检（只读）"
 	@echo "make observe-sync            每日观察同步（写操作：飞书多维表 + 机器人）"

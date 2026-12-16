@@ -2,10 +2,12 @@
 
 import base64
 import hashlib
+import importlib.util
 import json
 from argparse import Namespace
 from datetime import date
 from io import BytesIO
+from pathlib import Path
 
 import pytest
 from PIL import Image
@@ -325,6 +327,35 @@ def test_registered_contract_rejects_bad_input():
     assert invalid_date["summary_json"]["result"]["outcome"] == "invalid_parameters"
     unpinned_redraw = run_job(poster.JOB, {"mode": "render", "redraw": REDRAW})
     assert unpinned_redraw["summary_json"]["result"]["outcome"] == "invalid_parameters"
+
+
+def test_skill_poster_notification_defaults_to_dry_run(monkeypatch):
+    script = Path(__file__).resolve().parents[2] / "skills" / "cpca-market-retail-poster" / "scripts" / "poster.py"
+    spec = importlib.util.spec_from_file_location("cpca_skill_poster", script)
+    skill_poster = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(skill_poster)
+    calls = []
+
+    class Result:
+        ok = True
+
+    monkeypatch.setattr(skill_poster, "notify", lambda **kwargs: calls.append(kwargs) or Result())
+    assert skill_poster._notify_completion(
+        {"status": "pending_visual_review", "image_path": "/tmp/poster.png"}
+    ).ok
+    assert calls[0]["provider_name"] == "feishu_app"
+    assert calls[0]["recipient"] == "cpca-market-retail-poster"
+    assert calls[0]["dry_run"] is True
+    assert calls[0]["send"] is False
+    assert "/tmp/poster.png" in calls[0]["body"]
+
+    calls.clear()
+    assert skill_poster._notify_completion(
+        {"status": "pending_visual_review"}, send=True, message_uuid="fixed-uuid"
+    ).ok
+    assert calls[0]["dry_run"] is False
+    assert calls[0]["send"] is True
+    assert calls[0]["uuid"] == "fixed-uuid"
 
 
 def test_render_reuses_the_preflight_layout(job, monkeypatch, tmp_path):

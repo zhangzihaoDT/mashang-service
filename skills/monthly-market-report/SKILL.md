@@ -1,8 +1,7 @@
 ---
 name: monthly-market-report
-version: "0.1"
-scope: single_table_monthly_market_report
-description: workspace 层的月度汽车市场报告生成 Skill。基于 TP&MIX-ways 现有 6 张预聚合单表，按月运行 24 个固定月报查询问题，输出结构化数据底稿和报告草稿。
+status: active
+description: 基于 TP&MIX-ways 六张预聚合月表的月度汽车市场报告 Skill，按月执行 24 个固定查询并输出结构化底稿与报告草稿。
 ---
 
 # monthly-market-report v0.1
@@ -74,7 +73,7 @@ workspace/outputs/monthly_market_report/YYYY-MM/
 
 ## Agent 执行步骤
 
-当用户触发该 Skill 时，OpenCode 应按以下流程执行：
+当用户触发该 Skill 时，Agent 应按以下流程执行：
 
 ### 1. 读取查询规范
 
@@ -103,7 +102,7 @@ workspace/outputs/monthly_market_report/YYYY-MM/
 调用 runner 脚本：
 
 ```bash
-python workspace/research_scripts/market_report/run_monthly_market_report.py \
+.venv/bin/python workspace/research_scripts/market_report/run_monthly_market_report.py \
   --month YYYY-MM \
   --query-spec workspace/configs/monthly_market_report_queries.yaml \
   --output-dir workspace/outputs/monthly_market_report/YYYY-MM
@@ -113,10 +112,10 @@ python workspace/research_scripts/market_report/run_monthly_market_report.py \
 
 ```bash
 # dry-run 模式（默认）：只解析查询规范，不执行实际数据查询
-python .../run_monthly_market_report.py --month 2026-05 --dry-run
+.venv/bin/python workspace/research_scripts/market_report/run_monthly_market_report.py --month 2026-05 --dry-run
 
 # execute 模式：执行实际数据查询
-python .../run_monthly_market_report.py --month 2026-05 --execute
+.venv/bin/python workspace/research_scripts/market_report/run_monthly_market_report.py --month 2026-05 --execute
 ```
 
 ### 4. 检查输出文件
@@ -151,7 +150,7 @@ python .../run_monthly_market_report.py --month 2026-05 --execute
 
 - Skill 不直接承载指标计算逻辑。
 - 指标计算应放在 `workspace/research_scripts/market_report/run_monthly_market_report.py` 脚本中。
-- 24 个固定问题应放在 `configs/monthly_market_report_queries.yaml`（Query Spec）中。
+- 24 个固定问题应放在 `workspace/configs/monthly_market_report_queries.yaml`（Query Spec）中。
 - Skill 只负责告诉 Agent 什么时候用、怎么跑、如何检查结果。
 - 临时专题、重点城市、南北方专题、历史城市附录不进入固定主流程。
 
@@ -159,13 +158,13 @@ python .../run_monthly_market_report.py --month 2026-05 --execute
 
 | 文件 | 用途 |
 |------|------|
-| `configs/monthly_market_report_queries.yaml` | 24 个固定查询问题规范 |
+| `workspace/configs/monthly_market_report_queries.yaml` | 24 个固定查询问题规范 |
 | `workspace/research_scripts/market_report/run_monthly_market_report.py` | 查询执行入口脚本 |
 | `data/loaders/tp_and_mix_ways_loader.py` | 数据加载器 |
 | `data/contracts/tp_and_mix_ways_schema.py` | 数据表结构定义 |
 | `docs/业务能力/市场与竞争/tp_and_mix_ways_usage.md` | 数据资产使用指南 |
-| `utils/paths.py` | 路径工具 |
-| `utils/result_contract.py` | Result Contract 构建工具 |
+| `workspace/utils/paths.py` | 路径工具 |
+| `jobs/result_contract.py` | Result Contract 构建工具 |
 | `workspace/outputs/monthly_market_report/` | 月报输出目录 |
 
 ## 不涉及的行为

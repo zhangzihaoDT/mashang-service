@@ -1,20 +1,19 @@
 ---
 name: refresh-and-analyze
-description: Run an authorized dataset refresh and a read-only query on the resulting Ticket snapshot. Use for requests combining a refresh with a metric, breakdown or trend.
+description: 退休的 Superagent Ticket refresh_snapshot 工作流。V3 当前不支持该组合入口；仅在用户明确要求迁移/恢复时用于审计，不可作为正常刷新或查询入口。
+status: retired
+metadata:
+  status: retired_external_contract
 ---
 
-1. Match the requested metric to the query below or an existing business query. Use its declared inputs and scope. For a new metric or a scope conflict, consult only the applicable references in `knowledge/` and the dataset registry.
-2. Call `business_job` once with `operation=refresh_snapshot` and explicit `plan.jobs` and `plan.datasets`. Let the tool resolve the request automatically unless answering a specific follow-up whose trigger ID is already known. Configuration uses `data-refresh-config-attribute`, orders use `data-refresh-daily`, and lock attribution uses `data-refresh-lock-attribution`. Include query dependencies as inputs and refresh only datasets authorized by the request. On rejection or failure, report the stage and stop.
-3. Run the query once on the returned `snapshot_path`. The query runs read-only from the configured business checkout (default `~/Documents/github/mashang-service`) using its `.venv/bin/python`. Use only snapshot data files, with no live dataset fallback. Read `status`, `checks`, `warnings`, and the business cutoff fields. Investigate only failed checks, scope conflicts, or stale coverage material to the request. If the request authorizes refreshing a stale dependency, use a new plan with `continue_snapshot` set to the current snapshot version. Never retry a failed write automatically.
-4. Return the core counts and shares, denominator and scope, data cutoff, and actual refresh status (including `no_new_data` when applicable). Mention missing, conflicting, or unknown coverage when material. Use file mtime only as file metadata.
+# 退休的外部 Snapshot 工作流
 
-### LS8 interior Mix since launch
+本 Skill 原先依赖外部 Superagent 的 `business_job(operation=refresh_snapshot)`、Ticket snapshot 和 `continue_snapshot`。V3 Independent Rebuild 已明确断开 Scheduler 与 DSH-superagent；仓内没有提供等价的 `business_job` 工具或 Ticket 版本化快照组合操作。因此该旧调用契约**不可在当前仓内宿主使用**，不得被当成可调用生产能力，也不得尝试恢复外部宿主关系。
 
-- Inputs are `order_data` and `config_attribute`. A configuration refresh uses `data-refresh-config-attribute`; include the daily order Job only if authorized and required.
-- Run `.venv/bin/python -B -m jobs.ls8_mix --snapshot "<snapshot_path>"` from the business checkout. The existing query reads maintained launch and vehicle definitions and interior aliases. It counts retained locks for LS8 including LS8Neo, deduplicated by order number, and splits power by the version dictionary. Missing and conflicting interior categories remain in the denominator. Unknown power is reported separately.
-- Use `scope.time_window.end` for the order cutoff and `result.latest_matched_config_lock_time` for matched configuration coverage. The configuration input has no intrinsic business cutoff.
+此 Skill 保留仅作迁移审计与历史说明：
 
-### Launch lock orders by generation
+- 用户要刷新：使用仓内受控 `jobs.cli` / `jobs.production` 中现有固定 Job；先按授权确认目标和副作用，失败不自动重试。
+- 用户要查询：使用对应只读 CLI 或固定 Job；使用 V3 已提供的只读 Ticket snapshot 时，必须由授权调用方先准备快照，仓内当前不提供 Superagent Ticket 创建器。
+- 刷新与查询的组合能力在另行设计、授权和测试前不处于 discoverable/callable 状态。
 
-- Use `order_data` and, for an authorized order refresh, `data-refresh-daily`. Run `.venv/bin/python -B apps/sales_monitor/vehicle_sales_monitor.py --snapshot "<snapshot_path>" --series "<generation>" --phase launch --force-phase` from the business checkout. For LS8 NEO, use generation `LS8Neo`. Pass `--as-of YYYY-MM-DD` only for a requested observation day.
-- Select the requested generation from `result.monitors`. For 上市以来锁单数 report `cumulative_lock_count`; for 留存锁单 use `retention_kept`. The former includes approved refunds and the latter excludes them. Both use the launch opening window, exclude test orders and count distinct order numbers. Use `lock_cutoff` as the metric cutoff. Check `metrics.checks` before reporting.
+原有 `refresh_snapshot` 指令和依赖其 `snapshot_path` 的说明已删除，避免误导 Agent 执行。升级前的历史规范不应作为现行运行契约。

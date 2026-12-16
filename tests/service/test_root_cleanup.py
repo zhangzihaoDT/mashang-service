@@ -1,6 +1,7 @@
 """Physical boundaries for a standalone checkout."""
 from pathlib import Path
 import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -26,8 +27,10 @@ def test_discovery_links_only():
             continue
         name = row.split("\t", 1)[1]
         assert name.startswith((".opencode/skills/", ".dsh/skills/", "plugins/")), name
-        if name != ".opencode/skills/diagram-design":
+        if name not in {".opencode/skills/diagram-design", ".opencode/skills/refresh-and-analyze"}:
             assert (ROOT / name).resolve(strict=True).is_relative_to(ROOT / "skills")
+    if subprocess.run([sys.executable, "support/capabilities/project.py", "--check"], cwd=ROOT).returncode:
+        raise AssertionError("Canonical Skill host projections or capability references are inconsistent")
 
 
 def test_documentation_and_research():

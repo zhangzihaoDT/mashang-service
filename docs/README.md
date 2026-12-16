@@ -12,6 +12,10 @@
 
 [物理归档迁移报告](architecture/data-archive-migration-2026-12-16.md)（迁移清单、哈希核验、依赖变更与回滚）
 
+[Capability Consumption Matrix](architecture/capability-consumption-matrix.md)（Canonical Skill、CLI、Jobs、宿主投影与验证边界）
+
+[V3 Capability Consumption Audit](architecture/v3-capability-consumption-audit-2026-12-16.md)（先行审计问题清单，仅供追溯）
+
 ## 历史规划与基线（仅供追溯）
 
 [Agent-first 架构换代方案 V3](architecture/agent-first-architecture-migration-v3.md) · [P0 执行记录](architecture/migration-v3-p0.md)（基线、门禁与待验项）

@@ -94,3 +94,7 @@ python support/verification/resolve_verification_scope.py --all --run
 1. 在 `scope_contract.json` 的 `targets` 增加具名 target；
 2. 在 `rules` 增加路径 glob 映射；
 3. 更新 `tests/test_verification_scope.py`（schema 校验会自动检查 target 引用是否存在）。
+
+## 能力消费投影
+
+Canonical Skill、CLI/Job 入口、`.dsh`/`.opencode` 投影及 `support/capabilities/registry.json` 变更会触发 `capability.projection`；同时运行 `pytest:support/capabilities/tests`。生成使用的 `make capabilities-generate` 会写入宿主软链接和矩阵，验证使用 `make capabilities-check`（只读，执行安全 smoke）。`Verified` 仍需独立新 Session，不以 symlink 或 unit test 代替。

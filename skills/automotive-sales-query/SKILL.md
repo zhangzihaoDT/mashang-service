@@ -11,7 +11,14 @@ description: 查询本地 TP&MIX-ways 月度乘用车上险数据，支持市场
 
 以 mashang-service 仓库的 `data/production/TP&MIX-ways/parquet/` 为默认权威数据源。查询引擎从固定路径读取本次所需的 Parquet 和 `data/production/TP&MIX-ways/registry/tp_and_mix_ways_tables.json`。Registry 提供构建版本和表元数据，实际可用月份以 Parquet 为准。
 
-在 DSH SuperAgent 中，使用宿主登记并授权的 `auto-*` Business Job。宿主按请求主体、投递线程和 Job 核验授权。本地资产授权范围由宿主配置，文件可读性不构成授权。遇到拒绝或数据缺口即报告当前问题。查询权限和数据刷新由宿主分别管理。
+仓内可以按下文固定 `jobs.cli` 入口维护和验收；这只代表本仓 Job 可执行，不等于任一 Agent host 已获查询授权。外部宿主若已单独配置并授权 `auto-*` Business Job，可从其登记入口调用。示例：
+
+```bash
+.venv/bin/python -m jobs.cli --job auto-brand-breakdown \\
+  --job-param 'request={"brand":"小鹏汽车","month":"2026-10"}' --format json
+```
+
+外部宿主若已单独配置并授权 `auto-*` Business Job，可以使用其登记入口；仓库不会自动恢复 DSH-superagent 或调度调用。文件可读性不代表外部宿主授权。遇到拒绝或数据缺口即报告。查询权限与数据刷新分别授权。
 
 ## 选择和执行查询
 
@@ -32,7 +39,7 @@ description: 查询本地 TP&MIX-ways 月度乘用车上险数据，支持市场
 
 Job ID 由 Query ID 加 `auto-` 前缀并把下划线换成连字符。月份格式为 `YYYY-MM`，趋势含起止月。缺少必要参数时结合已有会话补齐，仍有歧义时再澄清。已知别名如“小鹏汽车”由引擎解析。车型优先精确匹配，其次仅接受唯一后缀匹配。查询映射、筛选字段和分组维度见 [query_catalog.json](../../data/contracts/query_catalog.json)。
 
-DSH 已授权会话示例：
+外部宿主已登记并授权时的调用示例（不代表本仓库恢复了 DSH-superagent）：
 
 ```text
 /job auto-brand-breakdown {"brand":"小鹏汽车","month":"2026-10"}

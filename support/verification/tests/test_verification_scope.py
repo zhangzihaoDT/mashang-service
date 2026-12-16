@@ -80,11 +80,33 @@ def test_notify_connector_change_selects_its_offline_tests():
     assert "pytest:connectors/notify/tests" in ids
 
 
-def test_feishu_notification_skill_is_documentation_only():
+def test_feishu_notification_skill_runs_capability_projection():
     scope = rvs.resolve_scope(_contract(), ["skills/feishu-notification/SKILL.md"])
-    assert scope["decision"] == "no-op"
-    assert scope["required_targets"] == []
+    assert scope["decision"] == "run"
+    ids = {t["id"] for t in scope["required_targets"]}
+    assert "capability.projection" in ids
+    assert "pytest:support/capabilities/tests" in ids
     assert scope["unclassified_files"] == []
+
+
+def test_capability_registry_change_runs_projection_checks():
+    scope = rvs.resolve_scope(_contract(), ["support/capabilities/registry.json"])
+    ids = {t["id"] for t in scope["required_targets"]}
+    assert "capability.projection" in ids
+    assert "pytest:support/capabilities/tests" in ids
+
+
+def test_opencode_projection_change_runs_capability_checks():
+    scope = rvs.resolve_scope(_contract(), [".opencode/skills/order-analysis"])
+    ids = {t["id"] for t in scope["required_targets"]}
+    assert "capability.projection" in ids
+
+
+def test_monthly_report_skill_change_runs_its_contract_tests():
+    scope = rvs.resolve_scope(_contract(), ["skills/monthly-market-report/SKILL.md"])
+    ids = {t["id"] for t in scope["required_targets"]}
+    assert "capability.projection" in ids
+    assert "pytest:tests/service/test_monthly_market_report.py" in ids
 
 
 def test_package_init_not_smoked():

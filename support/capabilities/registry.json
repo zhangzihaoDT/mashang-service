@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "contract": "mashang-service.capability-consumption",
+  "canonical_skills_root": "skills",
+  "matrix_path": "docs/architecture/capability-consumption-matrix.md",
+  "projection": {
+    "hosts": {
+      "dsh": {"link_root": ".dsh/skills", "projection": "all-active-canonical-skills"},
+      "opencode": {"link_root": ".opencode/skills", "projection": "all-active-canonical-skills"}
+    },
+    "excluded_statuses": ["retired", "unavailable"],
+    "external_exceptions": [
+      {
+        "host": "opencode",
+        "name": "diagram-design",
+        "target": "../../../diagram-design/skills/diagram-design",
+        "source": "external-upstream",
+        "reason": "Read-only upstream Skill consumed by mashang-diagram; not a Canonical Skill in this repository."
+      }
+    ]
+  },
+  "capabilities": [
+    {"id":"order-analysis","kind":"skill","status":"active","canonical":"skills/order-analysis/SKILL.md","tested":["tests/service/test_v3_order_assets.py"],"smoke_argv":[["{python}","apps/cli/orders/daily_lock_count.py","--help"],["{python}","-m","jobs.cli","--list"]],"verification_note":"Plugin discovery/config/schema/call entry checks only; no direct real-data order result asserted.","callables":["apps/cli/orders/daily_lock_count.py","apps/cli/orders/lock_distribution.py","apps/cli/orders/presale_intention_funnel.py","jobs/cli.py"],"jobs":["daily_lock_count"],"runtime_config":[],"side_effect":"read-only"},
+    {"id":"refresh-and-analyze","kind":"skill","status":"retired","canonical":"skills/refresh-and-analyze/SKILL.md","tested":[],"callables":[],"jobs":[],"runtime_config":[],"side_effect":"retired-external-contract","reason":"Former Superagent refresh_snapshot/Ticket workflow unavailable in V3; not projected."},
+    {"id":"automotive-sales-query","kind":"skill","status":"active","canonical":"skills/automotive-sales-query/SKILL.md","tested":["jobs/tests/test_automotive_sales.py"],"negative_test":["jobs/tests/test_automotive_sales.py::test_input_cannot_select_data_source"],"callables":["jobs/cli.py","jobs/automotive_sales.py","operators/market/automotive_query.py"],"jobs":["auto-market-overview","auto-dataset-status"],"smoke_argv":[["{python}","-m","jobs.cli","--list"],["{python}","operators/market/automotive_query.py","--help"]],"runtime_config":[],"side_effect":"read-only"},
+    {"id":"vehicle-launch-deep-dive","kind":"skill","status":"active","canonical":"skills/vehicle-launch-deep-dive/SKILL.md","tested":["tests/service/test_launch_deep_dive_stable.py"],"smoke_argv":[["{python}","workspace/research_scripts/launch_deep_dive.py","--help"]],"callables":["workspace/research_scripts/launch_deep_dive.py"],"jobs":[],"runtime_config":[],"side_effect":"read-only"},
+    {"id":"cpca-market-retail-poster","kind":"skill","status":"active","canonical":"skills/cpca-market-retail-poster/SKILL.md","tested":["tests/service/test_cpca_market_retail_poster_job.py"],"callables":["jobs/cli.py","skills/cpca-market-retail-poster/scripts/poster.py"],"jobs":["cpca-market-retail-poster"],"smoke_argv":[["{python}","skills/cpca-market-retail-poster/scripts/poster.py","--help"]],"runtime_config":[{"name":"opencode.ai Console model access","availability":"runtime-only","verification":"not checked; authenticated model request is billable/external"},{"name":"FEISHU_APP_RECIPIENTS_FILE","availability":"runtime-only-optional","verification":"not checked; notify defaults dry-run and allowlist is local only"}],"side_effect":"model-generation-pending-review; optional-notify-default-dry-run"},
+    {"id":"doubao-search","kind":"skill","status":"active","canonical":"skills/doubao-search/SKILL.md","tested":["connectors/search/tests/"],"callables":["skills/doubao-search/scripts/search.py","connectors/search/"],"jobs":[],"smoke_argv":[["{python}","skills/doubao-search/scripts/search.py","--help"]],"runtime_config":[{"name":"DOUBAO_SEARCH_GLOBAL_API_KEY","availability":"runtime-only","verification":"not checked; secret must remain outside Git"},{"name":"VOLC_SEARCH_BASE_URL","availability":"runtime-only","verification":"not checked; external endpoint"}],"side_effect":"external-read"},
+    {"id":"mashang-diagram","kind":"skill","status":"active","canonical":"skills/mashang-diagram/SKILL.md","tested":["support/diagram/tests/"],"callables":["support/diagram/dumbbell.py"],"jobs":[],"smoke_argv":[["{python}","-m","support.diagram.dumbbell","--help"]],"runtime_config":[{"name":"opencode external diagram-design checkout for non-project-owned types","availability":"external-checkout","verification":"not checked by CI; local checkout is workstation-dependent"}],"side_effect":"local-output"},
+    {"id":"official_document_render","kind":"skill","projection_name":"official_document_render","frontmatter_name":"official-document-render","name_aliases":["official-document-render"],"status":"active","canonical":"skills/official_document_render/SKILL.md","tested":[],"callables":["support/documents/render_official_document.py","Makefile:render-official-doc"],"smoke_argv":[["{python}","support/documents/render_official_document.py","--help"]],"jobs":[],"runtime_config":[{"name":"system pandoc","availability":"runtime-only-optional","verification":"not checked; DOCX unavailable without executable"},{"name":"WeasyPrint/PDF fonts","availability":"runtime-only-optional","verification":"not checked; PDF depends on platform libraries/fonts"}],"side_effect":"local-output"},
+    {"id":"branded_html_report","kind":"skill","projection_name":"branded_html_report","frontmatter_name":"branded-html-report","name_aliases":["branded-html-report"],"status":"active","canonical":"skills/branded_html_report/SKILL.md","tested":[],"callables":["support/reports/render_html_report.py"],"jobs":[],"smoke_argv":[["{python}","support/reports/render_html_report.py","--help"]],"runtime_config":[],"side_effect":"local-output"},
+    {"id":"launch-user-profile-insights","kind":"skill","status":"active","canonical":"skills/launch-user-profile-insights/SKILL.md","tested":["tests/service/test_vehicle_sales_monitor.py"],"callables":["apps/orders/user_profile.py"],"jobs":[],"smoke_argv":[["{python}","apps/orders/user_profile.py","--help"]],"runtime_config":[],"side_effect":"read-only"},
+    {"id":"monthly-market-report","kind":"skill","status":"active","canonical":"skills/monthly-market-report/SKILL.md","tested":["tests/service/test_monthly_market_report.py"],"callables":["workspace/research_scripts/market_report/run_monthly_market_report.py"],"jobs":[],"smoke_argv":[["{python}","workspace/research_scripts/market_report/run_monthly_market_report.py","--help"]],"runtime_config":[],"side_effect":"local-output"},
+    {"id":"feishu-notification","kind":"skill","status":"active","canonical":"skills/feishu-notification/SKILL.md","tested":["connectors/notify/tests/test_feishu_app_provider.py"],"smoke_argv":[["{python}","-m","connectors.notify.notify_service","--help"]],"callables":["connectors/notify/notify_service.py"],"jobs":[],"runtime_config":[{"name":"FEISHU_APP_RECIPIENTS_FILE","availability":"runtime-only","verification":"not configured in audit session; do not read/commit recipient IDs"},{"name":"FEISHU_APP_ID/FEISHU_APP_SECRET","availability":"runtime-only-secret","verification":"not read or checked"},{"name":"approved message-send scope","availability":"external-admin","verification":"not checked; explicit send only"}],"side_effect":"external-write-explicit-send"}
+  ],
+  "capability_families": [
+    {
+      "id": "connectors",
+      "kind": "inventory-family",
+      "inventory_source": "connectors/",
+      "discoverable_from": ["AGENTS.md", "connectors/"],
+      "runtime_config": ["connector-specific external services/credentials are runtime-only"],
+      "side_effect": "mixed-by-connector"
+    },
+    {
+      "id": "apps-and-make-entrypoints",
+      "kind": "inventory-family",
+      "inventory_source": "apps/",
+      "callable_targets_source": "Makefile",
+      "discoverable_from": ["apps/README.md", "Makefile"],
+      "runtime_config": ["app-specific production credentials and deploy.json are runtime-only"],
+      "side_effect": "mixed-local-and-explicit-external-write"
+    },
+    {
+      "id": "orders-and-sales-production-entrypoints",
+      "kind": "production-family",
+      "implementation": ["operators/orders/", "operators/market/automotive_query.py", "apps/orders/", "apps/cli/orders/", "apps/sales_monitor/"],
+      "tested": ["tests/service/", "jobs/tests/test_automotive_sales.py"],
+      "discoverable_from": ["skills/order-analysis", "skills/automotive-sales-query", "jobs-list", "apps/README.md"],
+      "callables": ["apps/cli/", "jobs/cli.py", "Makefile"],
+      "jobs_source": "jobs/config/jobs_config.json",
+      "cli_source": "apps/cli/",
+      "jobs": "*registered*",
+      "runtime_config": ["data/production/dataset_registry.json", "local Tableau source/config for authorized refresh jobs"],
+      "side_effect": "mixed-read-and-explicit-refresh-write"
+    }
+  ],
+  "verification_runs": [],
+  "agent_entries": [
+    {"id":"automotive-order-analysis-plugin","kind":"plugin","canonical":"plugins/automotive-order-analysis/.codex-plugin/plugin.json","tested":["tests/service/test_v3_order_assets.py","plugins/automotive-order-analysis/eval/check_snapshot.py"],"callables":["Codex local marketplace installation"],"jobs":[],"runtime_config":["Codex CLI","authorized local snapshot"],"side_effect":"read-only"},
+    {"id":"cpca-poster-opencode-command","kind":"command","canonical":".opencode/commands/cpca-market-retail-poster.md","tested":["tests/service/test_cpca_market_retail_poster_job.py"],"smoke_argv":[["{python}","-m","jobs.cli","--list"]],"callables":[".opencode/commands/cpca-market-retail-poster.md"],"callable_commands":[".venv/bin/python -B -m jobs.cli --job cpca-market-retail-poster --format json"],"jobs":["cpca-market-retail-poster"],"command_contract":{"file":".opencode/commands/cpca-market-retail-poster.md","must_contain":[".venv/bin/python -B -m jobs.cli --job cpca-market-retail-poster","mode=render"]},"runtime_config":[{"name":"model-generation authorization","availability":"per-request-explicit","verification":"not inferred from preview or command availability"}],"side_effect":"model-generation-explicit"}
+  ]
+}

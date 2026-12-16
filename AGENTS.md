@@ -39,6 +39,7 @@
 3. 优先复用现有只读命令。追问沿用未被替换的时间、实体和过滤条件，口径有歧义时澄清。上险缺月与无匹配分别报告，不补零。结论附数据来源、统计截止、窗口、过滤、口径和局限，区分事实与推断。
 4. CLI 只解析参数、组合资产和展示。受控执行由 [Jobs](jobs/README.md) 限制入口、参数与副作用。按 [Result Contract](jobs/result_contract.py) 返回 scope、result、followup_context 和错误。检查外层执行状态与内层业务状态，部分成功须列明缺口。
 5. 研究与实验在 [workspace](workspace/AGENTS.md)。一次性研究可只交付结果。发现可复用缺口时按上表选择资产，更新唯一来源、使用说明和相应验证。不得另建平行实现或在 CLI、Job、宿主配置内堆积业务规则。
+6. 新增/修改面向 Agent 的生产能力时，先维护 Canonical Skill/实现，再登记 [Capability Consumption Registry](support/capabilities/registry.json)：声明 status、CLI/Job、运行配置类型、side effect、测试和 host projection。使用 `make capabilities-generate` 生成 `.dsh/skills` / `.opencode/skills` 链接及矩阵；运行 `make capabilities-check` 和 `make verify`。不得手工复制 Skill 内容、另建第二业务实现、把 `runtime-only` 配置写入 Git，或将 retired/unavailable Skill 投影为可发现入口。外部 upstream、私密配置和宿主授权必须作为 exception/runtime-only 明确登记，不能由链接存在推断 `Verified`。跨仓库能力变更还须使用[独立 Session 验证清单](support/capabilities/independent-session-check.md)验收实际消费。迭代中不得恢复 Scheduler/DSH-superagent 外部关系。
 
 口径冲突时列明来源与影响，解决前不得合并结果。历史案例只能作为线索。城市拆分要注明上牌城市或门店城市，并将未知城市计入总量核对。可用 `.venv/bin/python apps/cli/data_dictionary.py --metric 锁单 --format json` 反查指标。
 

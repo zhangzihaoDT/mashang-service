@@ -16,4 +16,4 @@ description: 使用 Business Job 已准备的 briefing.json 和固定视觉资�
   --briefing "$briefing_path"
 ```
 
-使用 `--prompt-version V1.2` 可用同一快照复核实验版。独立候选图实验须显式传入 `--generate` 和实验 `--output` 目录。正式生成入口及验收状态见 [Job 契约](../../../docs/数据获取/cpca_market_retail_poster_job.md)。
+使用 `--prompt-version V1.2` 可用同一快照复核实验版。独立候选图实验须显式传入 `--generate` 和实验 `--output` 目录。`--notify` 仅预览一条状态文本（feishu_app dry-run）；真实发送必须再显式传 `--send-notification --notification-uuid <UUID>`，并使用本机 `FEISHU_APP_RECIPIENTS_FILE` 中已授权的 `cpca-market-retail-poster` 群聊别名。不会传输图片或附件，不配置/不在 allowlist 中则失败，不自动回退 webhook。正式生成入口及验收状态见 [Job 契约](../../../docs/数据获取/cpca_market_retail_poster_job.md)。
