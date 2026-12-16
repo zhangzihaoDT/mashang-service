@@ -62,9 +62,7 @@ def test_research_script_adds_scripts_and_help_smoke():
 
 
 def test_business_script_adds_core_eval():
-    scope = rvs.resolve_scope(
-        _contract(), ["apps/cli/orders/daily_lock_count.py"]
-    )
+    scope = rvs.resolve_scope(_contract(), ["apps/cli/orders/daily_lock_count.py"])
     ids = {t["id"] for t in scope["required_targets"]}
     assert "eval.core" in ids
     assert "pytest.scripts" in ids
@@ -74,6 +72,19 @@ def test_capability_change_uses_nearest_tests():
     scope = rvs.resolve_scope(_contract(), ["support/ocr/engine.py"])
     ids = {t["id"] for t in scope["required_targets"]}
     assert "pytest:support/ocr/tests" in ids
+
+
+def test_notify_connector_change_selects_its_offline_tests():
+    scope = rvs.resolve_scope(_contract(), ["connectors/notify/providers/feishu_app_provider.py"])
+    ids = {t["id"] for t in scope["required_targets"]}
+    assert "pytest:connectors/notify/tests" in ids
+
+
+def test_feishu_notification_skill_is_documentation_only():
+    scope = rvs.resolve_scope(_contract(), ["skills/feishu-notification/SKILL.md"])
+    assert scope["decision"] == "no-op"
+    assert scope["required_targets"] == []
+    assert scope["unclassified_files"] == []
 
 
 def test_package_init_not_smoked():
@@ -144,8 +155,11 @@ def test_run_marks_baseline_only_failure_as_passed():
     }
     target = {
         "id": "synthetic.baseline",
-        "command": ["{python}", "-c",
-                    "import sys; print('FAILED synthetic/case.py::test_known'); sys.exit(1)"],
+        "command": [
+            "{python}",
+            "-c",
+            "import sys; print('FAILED synthetic/case.py::test_known'); sys.exit(1)",
+        ],
     }
     res = rvs.run_targets(contract, [target])
     assert res["regressions"] == []
@@ -156,8 +170,11 @@ def test_run_flags_non_baseline_failure_as_regression():
     contract = {"baseline_failures": [], "targets": {}}
     target = {
         "id": "synthetic.new",
-        "command": ["{python}", "-c",
-                    "import sys; print('FAILED synthetic/case.py::test_new'); sys.exit(1)"],
+        "command": [
+            "{python}",
+            "-c",
+            "import sys; print('FAILED synthetic/case.py::test_new'); sys.exit(1)",
+        ],
     }
     res = rvs.run_targets(contract, [target])
     assert "synthetic/case.py::test_new" in res["regressions"]

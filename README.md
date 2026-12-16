@@ -17,6 +17,7 @@ V3 Independent Rebuild 已完成，`main` 以 V3 独立架构作为正式建设�
 | Data | [登记](data/contracts/dataset_registry.py) · [读取](data/loaders/orders.py) | [表与查询契约](data/contracts/query_catalog.json) · [版本校验](data/loaders/market.py) |
 | Knowledge | [代际与上市](knowledge/rules/business_definition.json) · [指标](knowledge/metrics/metrics.json) · [配置](knowledge/rules/config_semantics.json) | 车型、动力别名和表粒度随查询契约维护 |
 | Skill | [订单判断](skills/order-analysis/SKILL.md) | [查询选择与解释](skills/automotive-sales-query/SKILL.md) |
+| Connector skill | [飞书单向通知](skills/feishu-notification/SKILL.md) | 使用 Notify Connector、白名单和 dry-run 发送文本/Post |
 | Operator | [上市锁单与配置占比](operators/orders/) | [查询引擎](operators/market/automotive_query.py) |
 | Connector | [飞书鉴权](connectors/feishu/auth.py) | 本地只读查询无需外部连接 |
 | Plugin | [订单分析](plugins/automotive-order-analysis/README.md) | 目前通过 Job 和本地命令交付 |

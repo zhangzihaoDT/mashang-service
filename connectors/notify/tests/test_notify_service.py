@@ -1,7 +1,6 @@
 """Tests for Notify capability: schemas, envelope builders, providers, dry-run, CLI."""
 
 import json
-import os
 from unittest.mock import patch
 
 import pytest
@@ -11,6 +10,7 @@ from connectors.notify.schemas import (
     NotifyResult,
     build_text,
     build_interactive_card,
+    build_feishu_markdown_post,
 )
 from connectors.notify.providers import get_provider
 from connectors.notify.providers.mock_provider import MockNotifyProvider
@@ -19,10 +19,26 @@ from connectors.notify.notify_service import notify
 
 # ── Envelope Builders ───────────────────────────────────────────
 
+
 class TestEnvelopeBuilders:
     def test_build_text_payload(self):
         payload = build_text("hello")
         assert payload == {"msg_type": "text", "content": {"text": "hello"}}
+
+    def test_build_feishu_markdown_post_preserves_markdown(self):
+        markdown = "# Heading\\n\\n| A | B |\\n| --- | --- |\\n| 1 | 2 |"
+        payload = build_feishu_markdown_post(markdown, title="Digest")
+        assert payload["msg_type"] == "post"
+        nodes = payload["content"]["zh_cn"]["content"]
+        md_nodes = [node for row in nodes for node in row if node.get("tag") == "md"]
+        assert len(md_nodes) == 1
+        assert md_nodes[0]["text"] == markdown
+
+    def test_build_feishu_markdown_post_rejects_empty_content(self):
+        import pytest
+
+        with pytest.raises(ValueError, match="non-empty"):
+            build_feishu_markdown_post(" ")
 
     def test_build_interactive_card_shape(self):
         payload = build_interactive_card("标题", "**bold** body", note="来源口径")
@@ -51,21 +67,26 @@ class TestEnvelopeBuilders:
 
 # ── Result Contract ─────────────────────────────────────────────
 
+
 class TestNotifyResult:
     def test_to_dict(self):
         r = NotifyResult(provider="mock", channel="feishu_webhook", status="sent", ok=True)
         d = r.to_dict()
         assert d["provider"] == "mock"
         assert d["ok"] is True
+        assert d["receipt"] is None
 
     def test_to_json(self):
-        r = NotifyResult(provider="mock", channel="feishu_webhook", status="failed", ok=False, error="boom")
+        r = NotifyResult(
+            provider="mock", channel="feishu_webhook", status="failed", ok=False, error="boom"
+        )
         parsed = json.loads(r.to_json())
         assert parsed["status"] == "failed"
         assert parsed["error"] == "boom"
 
 
 # ── Mock Provider ───────────────────────────────────────────────
+
 
 class TestMockProvider:
     def test_mock_send(self):
@@ -92,6 +113,7 @@ class TestMockProvider:
 
 
 # ── Service level ───────────────────────────────────────────────
+
 
 class TestService:
     def test_notify_mock(self):
@@ -126,7 +148,9 @@ class TestService:
             mock_post.return_value.status_code = 200
             mock_post.return_value.raise_for_status.return_value = None
             mock_post.return_value.json.return_value = {"code": 0}
-            result = notify(title="t", body="b", provider_name="feishu_webhook", webhook_url="http://x")
+            result = notify(
+                title="t", body="b", provider_name="feishu_webhook", webhook_url="http://x"
+            )
         assert result.status == "sent"
         assert result.ok is True
         mock_post.assert_called_once()
@@ -135,6 +159,7 @@ class TestService:
 
 
 # ── CLI ─────────────────────────────────────────────────────────
+
 
 class TestCli:
     def test_cli_dry_run_mock(self, capsys):

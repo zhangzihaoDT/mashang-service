@@ -198,7 +198,8 @@
         "knowledge/**",
         "operators/**",
         "connectors/**",
-        "skills/**",
+        "skills/*/references/**",
+        "skills/*/scripts/**",
         "apps/cli/**",
         "plugins/automotive-order-analysis/**",
         ".opencode/skills/order-analysis",
@@ -384,6 +385,15 @@
       "note": "eval 逻辑改动跑 eval 单测 + CI-safe eval"
     },
     {
+      "id": "notify-connector",
+      "match": [
+        "connectors/notify/**"
+      ],
+      "targets": [],
+      "dynamic": "nearest_tests",
+      "note": "Notify Connector 按模块运行离线测试"
+    },
+    {
       "id": "capability",
       "match": [
         "support/diagram/**",
@@ -407,6 +417,16 @@
       ],
       "dynamic": "pytest_file",
       "note": "jobs 执行契约改动跑契约单测"
+    },
+    {
+      "id": "feishu-notification-skill",
+      "match": [
+        "skills/feishu-notification/SKILL.md"
+      ],
+      "targets": [],
+      "dynamic": null,
+      "code": false,
+      "note": "飞书通知 Skill 文档只改发现说明；Connector 实现由 notify-connector 规则验证"
     },
     {
       "id": "automotive-sales-query",

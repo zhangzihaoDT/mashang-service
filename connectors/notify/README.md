@@ -2,21 +2,49 @@
 
 ## 能力定位
 
-**文本 / 交互卡片 → 消息渠道推送的领域无关通知原语**（当前 provider：飞书群机器人 Webhook）。
+**单向文本 / 富文本 → 消息渠道推送的领域无关通知原语**。现有 Webhook Provider 行为保留；新增应用机器人 Provider，二者不可混为同一通道。
 
 不负责任意业务内容组装（卡片正文/章节由调用方生成）——那是业务层的职责。
 
 ## namespace 与入口
 
 - Python: `from connectors.notify.notify_service import notify`
-  - `notify(title=..., body=..., note=..., provider_name="feishu_webhook", webhook_url=None, raw_payload=None, dry_run=False) -> NotifyResult`
-  - `raw_payload`：调用方已组装好完整飞书 payload 时直接透传（逃生舱）。
-- CLI: `python -m connectors.notify.notify_service --title <t> --body <md> [--note ...] [--provider feishu_webhook|mock] [--dry-run] [--webhook url]`
+  - 既有 webhook 调用签名不变；`provider_name="feishu_webhook"` 继续默认渠道。
+  - `provider_name="feishu_app"` 接受 `recipient`（allowlist alias）、`content_type="text"|"post"`、`body` 或 `content_file`、`markdown=True`、`uuid`、`allowlist_path`、`send=True`、`dry_run`。
+  - 含表格的 Markdown 用 `content_type="post", markdown=True`；正文原样放入单个 `tag=md` 节点。不会把 Markdown 行拆成 text 节点；Markdown 路径不支持时明确失败，不自动降级。
+  - feishu_app 默认 dry-run；只有 `send=True` 且 `dry_run=False` 才会发出请求。真实发送前调用方必须审阅预览与目标别名。
+  - feishu_app 禁止 `raw_payload`，以限制消息类型和绕过 allowlist 的可能。
+- CLI: `python -m connectors.notify.notify_service --provider feishu_app --recipient <alias> --body <text> [--dry-run] [--send]`
+  - `--content-type post --content-file <utf8-json>` 可发送结构化富文本 post。
+  - Markdown 简报/表格使用 `--content-type post --markdown --body-file <utf8-md>`，或 Python API 的 `markdown=True` + `body`；Markdown 必须整体保留为一个 `tag=md` 节点。
+  - 普通 Post 内容文件 JSON 示例：`{"zh_cn":{"title":"标题","content":[[{"tag":"text","text":"正文"}]]}}`。
+  - `--send` 为应用机器人真实写操作的显式确认；缺省永远只 dry-run。
+
+## Feishu Markdown rich post
+
+当前官方[发送消息内容结构](https://open.feishu.cn/document/server-docs/im-v1/message-content-description/create_json?lang=zh-CN)定义 Post Markdown 节点为 `{"tag":"md","text":"..."}`。文档支持范围包括 ATX 标题（H1–H6）、加粗/斜体/删除线/下划线、行内及围栏代码块、引用、有序/无序/任务列表、分割线、超链接、GFM 表格和脚注；Setext 标题、缩进代码块不支持；表格不能嵌套/包含图片，并需与周围块级内容空行分隔。Provider 不自行解析 Markdown、不转换表格；保留原始字符串传输。
+
+真实发送后的客户端显示仍须在桌面端和移动端单独验收；HTTP `sent` 只证明 API 接收请求，不证明渲染正确。
 
 ## providers
 
-- `feishu_webhook`：真实 provider（httpx POST 飞书群机器人 Webhook）。
+- `feishu_webhook`：既有真实 provider（httpx POST 群机器人 Webhook），不要求 allowlist；原调用不迁移。
+- `feishu_app`：飞书应用单向消息 Provider，通过 tenant token 和 `/im/v1/messages` 向 allowlist 群发送 text/post；`markdown=True` / `--markdown` 使 post 正文按 `tag=md` 原样渲染。
 - `mock`：离线桩，无需网络/密钥，供测试与冒烟。
+
+### feishu_app 收件白名单
+
+用 `FEISHU_APP_RECIPIENTS_FILE` 指定本地 JSON；不得提交到 Git，也不得在业务代码/命令行内传任意 receive_id。CLI 的 `--allowlist` 可用于测试/运维显式指定受控本地文件。最小格式：
+
+```json
+{
+  "groups": {
+    "sales-team": {"receive_id": "oc_…", "receive_id_type": "chat_id"}
+  }
+}
+```
+
+只接受 `chat_id`。allowlist 位置本身不授予应用权限，应用必须已在目标群聊中且获批消息发送 scope。当前仓库不会探测/列举群聊或自动邀请机器人。
 
 ## 信封 builder（schemas.py）
 
@@ -32,24 +60,31 @@
 | 变量 | 说明 |
 |------|------|
 | `FS_WEBHOOK_URL` | 飞书群机器人 Webhook URL（`feishu_webhook` 必需；`--webhook` / `webhook_url` 可覆盖） |
+| `FEISHU_APP_ID` / `FEISHU_APP_SECRET` | 飞书应用凭证，由 `connectors/feishu/auth.py` 复用（仅真实 `feishu_app` 调用） |
+| `FEISHU_API_BASE` | 可选 Open API base，默认 `https://open.feishu.cn/open-apis` |
+| `FEISHU_APP_RECIPIENTS_FILE` | 本地收件白名单 JSON 路径（feishu_app dry-run 和真实发送均必须提供） |
 
-缺 URL 时 `feishu_webhook` 返回 `status="failed"` 并给出明确错误（不抛异常）；`mock` 无此限制。
+Webhook 缺 URL 时仍返回 `status="failed"`；feishu_app dry-run 离线，不要求 app token；真实调用需要凭证、allowlist 和群消息发送 scope。应用身份未获 scope/群聊不允许时按失败回执返回，绝不回退 Webhook。
 
 ## 可靠性设计
 
-- 3 次重试，退避 2/4/8s；处理 HTTP 429 与飞书 `code=11232`（频率限制）后重试。
-- `code==0` 视为成功；`dry_run=True` 只解析/打印 payload，绝不发网络请求。
+- Webhook 保持原 3 次重试、退避 2/4/8s 及原状态契约。
+- feishu_app 默认 dry-run 且完全离线。显式发送时用 caller-supplied UUID，未提供则生成 UUID；请求带飞书 `uuid` 字段。发生超时/网络错误/服务端不确定结果时返回 `status="unknown"` 和 UUID，不自动重试；确认后续重试须复用同一 UUID。
+- 限流返回 `failed`，不自动重试；接收回执含 message_id/chat_id/create_time。鉴权与 scope 错误分别归为 `auth_failed` / `permission_denied`；其他可判定拒绝为 `failed`。
+- 消息类型限定为 `text` 与 `post`，不支持卡片、文件、接收消息或交互。
 
 ## tests
 
-- 随包测试：`connectors/notify/tests/`，mock 离线全绿。
-- 已纳入 `make test` / `make ci` 门禁。
+- 随包测试：`connectors/notify/tests/`，feishu_app 的 auth/message 网络均注入 mock，dry-run 严格断言无外部请求。
+- 真实飞书外部发送与本地离线验收分开；未获真实发送授权和应用 scope 证据前不得宣称生产端到端验收通过。
+- 按验证契约执行 `make verify-scope VERIFY_CHANGED="...本次路径..."` 与 `make verify VERIFY_CHANGED="...同一组路径..."`。
 
 ## 适用 / 不适用
 
 - 适用：数据看板/观察结果/简报推送飞书群、任何"发送通知"调用。
 - 不适用（not for / 边界声明）：
-  - **接收 / 对话 bot**：飞书收消息 + agent 路由（旧 `mashang_runtime/feishu_bot.py` legacy inbound 已退役移除，不在本层范围内）。
+  - **接收 / 对话 bot**：飞书收消息 + agent 路由（旧 `mashang_runtime/feishu_bot.py` legacy inbound 已退役移除，不在本层范围内）。feishu_app 仅单向发送，不实现 inbound/LLM 对话。
+  - **卡片、文件与表格/多维表写入**：feishu_app 只允许 text 与 rich post；不发送交互卡片或文件。
   - **Bitable / 多维表格写入**：tenant token + bitable REST 是另一原语（`skills_order_observation_daily.py` 内嵌），候选能力另行收敛。
   - **文件下载/采集**：`.local/downloads/feishu/` 属 Browser/Capture 管道。
   - 业务卡片的内容与版式设计（留在各消费方）。

@@ -8,16 +8,30 @@ with the caller; this capability provides transport + a generic envelope builder
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field, asdict
-from datetime import datetime, timezone
+from dataclasses import dataclass, asdict
 from typing import Optional
 
 
 # ── Envelope builders ───────────────────────────────────────────
 
+
 def build_text(text: str) -> dict:
     """Feishu plain-text message payload."""
     return {"msg_type": "text", "content": {"text": text}}
+
+
+def build_feishu_markdown_post(markdown: str, *, title: Optional[str] = None) -> dict:
+    """Build a Feishu rich-text post whose single md node preserves Markdown.
+
+    Markdown is passed through unchanged. Rendering support is defined by the
+    current Feishu message-content contract (CommonMark 0.31 + selected GFM).
+    """
+    if not isinstance(markdown, str) or not markdown.strip():
+        raise ValueError("markdown content must be a non-empty string")
+    elements = [[{"tag": "md", "text": markdown}]]
+    if title:
+        elements.insert(0, [{"tag": "text", "text": f"{title}\n\n"}])
+    return {"msg_type": "post", "content": {"zh_cn": {"content": elements}}}
 
 
 def build_interactive_card(
@@ -36,9 +50,7 @@ def build_interactive_card(
     ]
     if note:
         elements.append({"tag": "hr"})
-        elements.append(
-            {"tag": "note", "elements": [{"tag": "plain_text", "content": note}]}
-        )
+        elements.append({"tag": "note", "elements": [{"tag": "plain_text", "content": note}]})
     return {
         "msg_type": "interactive",
         "card": {
@@ -53,6 +65,7 @@ def build_interactive_card(
 
 # ── Schemas ─────────────────────────────────────────────────────
 
+
 @dataclass
 class NotifyRequest:
     title: Optional[str] = None
@@ -62,12 +75,21 @@ class NotifyRequest:
     webhook_url: Optional[str] = None
     raw_payload: Optional[dict] = None
     dry_run: bool = False
+    # feishu_app-only fields. ``content_type`` is text or post; ``recipient`` is a
+    # local allowlist alias, never an arbitrary Feishu receive_id.
+    content_type: str = "text"
+    markdown: bool = False
+    recipient: Optional[str] = None
+    content_file: Optional[str] = None
+    send: bool = False
+    uuid: Optional[str] = None
+    allowlist_path: Optional[str] = None
 
     def payload(self) -> dict:
         """Resolve the outbound payload: raw_payload passthrough, else envelope builder."""
         if self.raw_payload is not None:
             return self.raw_payload
-        if self.channel == "feishu_webhook" or self.channel == "mock":
+        if self.channel in ("feishu_webhook", "mock"):
             if self.title is not None and self.body is not None:
                 return build_interactive_card(self.title, self.body, note=self.note)
             return build_text(self.body or "")
@@ -78,11 +100,17 @@ class NotifyRequest:
 class NotifyResult:
     provider: str
     channel: str
-    status: str = "pending"  # sent | dry_run | failed
+    status: str = "pending"  # sent | dry_run | failed | unknown | permission_denied | auth_failed
     ok: bool = False
     error: Optional[str] = None
     payload: Optional[dict] = None
     created_at: str = ""
+    receipt: Optional[dict] = None
+    http_status: Optional[int] = None
+    api_code: Optional[int | str] = None
+    api_msg: Optional[str] = None
+    error_details: Optional[dict] = None
+    log_id: Optional[str] = None
 
     def to_dict(self) -> dict:
         d = asdict(self)
