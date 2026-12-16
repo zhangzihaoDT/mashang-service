@@ -65,7 +65,45 @@
       "side_effect": "mixed-read-and-explicit-refresh-write"
     }
   ],
-  "verification_runs": [],
+  "verification_runs": [
+    {
+      "host": "dsh",
+      "mode": "headless",
+      "session_id": "session-4731acfb-e1b0-404d-90e0-fe0de08493f6",
+      "created_at": "2026-12-16T15:53:49+08:00",
+      "status": "passed",
+      "scope": "discovery+callable-smoke",
+      "observed_capabilities": [
+        "automotive-sales-query", "branded_html_report", "cpca-market-retail-poster",
+        "doubao-search", "feishu-notification", "launch-user-profile-insights",
+        "mashang-diagram", "monthly-market-report", "official_document_render",
+        "order-analysis", "vehicle-launch-deep-dive"
+      ],
+      "callable_smoked": [
+        "automotive-sales-query", "branded_html_report", "cpca-market-retail-poster",
+        "doubao-search", "feishu-notification", "launch-user-profile-insights",
+        "mashang-diagram", "monthly-market-report", "official_document_render",
+        "order-analysis", "vehicle-launch-deep-dive"
+      ],
+      "notes": "Fresh DSH headless Session (workspace-write, no writes observed). Discovered 11 active Skills including monthly-market-report; refresh-and-analyze absent. All 13 registered smoke commands exited 0; no .env/credential reads or external side effects."
+    },
+    {
+      "host": "opencode",
+      "mode": "standalone-run",
+      "session_id": "ses_d822881ecffeYeXLvcU0pvRBub",
+      "created_at": "2026-12-16T15:53:26+08:00",
+      "status": "passed",
+      "scope": "discovery+command-contract+order-smoke",
+      "observed_capabilities": [
+        "automotive-sales-query", "branded_html_report", "cpca-market-retail-poster",
+        "doubao-search", "feishu-notification", "launch-user-profile-insights",
+        "mashang-diagram", "monthly-market-report", "official_document_render",
+        "order-analysis", "vehicle-launch-deep-dive", "cpca-poster-opencode-command"
+      ],
+      "callable_smoked": ["order-analysis"],
+      "notes": "Fresh OpenCode standalone Session (no writes observed). Discovered 11 active Skills including monthly-market-report; refresh-and-analyze absent; diagram-design treated as external exception. Read CPCA command contract; jobs.cli --list and daily_lock_count --help exited 0; no .env/credential reads or external side effects."
+    }
+  ],
   "agent_entries": [
     {"id":"automotive-order-analysis-plugin","kind":"plugin","canonical":"plugins/automotive-order-analysis/.codex-plugin/plugin.json","tested":["tests/service/test_v3_order_assets.py","plugins/automotive-order-analysis/eval/check_snapshot.py"],"callables":["Codex local marketplace installation"],"jobs":[],"runtime_config":["Codex CLI","authorized local snapshot"],"side_effect":"read-only"},
     {"id":"cpca-poster-opencode-command","kind":"command","canonical":".opencode/commands/cpca-market-retail-poster.md","tested":["tests/service/test_cpca_market_retail_poster_job.py"],"smoke_argv":[["{python}","-m","jobs.cli","--list"]],"callables":[".opencode/commands/cpca-market-retail-poster.md"],"callable_commands":[".venv/bin/python -B -m jobs.cli --job cpca-market-retail-poster --format json"],"jobs":["cpca-market-retail-poster"],"command_contract":{"file":".opencode/commands/cpca-market-retail-poster.md","must_contain":[".venv/bin/python -B -m jobs.cli --job cpca-market-retail-poster","mode=render"]},"runtime_config":[{"name":"model-generation authorization","availability":"per-request-explicit","verification":"not inferred from preview or command availability"}],"side_effect":"model-generation-explicit"}

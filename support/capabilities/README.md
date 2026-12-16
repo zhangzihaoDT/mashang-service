@@ -21,7 +21,7 @@ make verify                  # 运行 scope 内验证
 
 规则：
 
-- 12 个 Canonical Skills 中，active 的 Skills 必须投影到 `.dsh/skills` 和 `.opencode/skills`；retired/unavailable 不投影。
+- 12 个 Canonical Skills 中，11 active 必须投影到 `.dsh/skills` 和 `.opencode/skills`；唯一 retired 的 `refresh-and-analyze` 不投影。
 - `.opencode/skills/diagram-design` 是显式仓外 upstream exception，不由本仓复制。
-- 私密运行配置、外部服务授权和宿主 Session 行为不得由 symlink、`--help` 或单测推断为 `Verified`。
+- 私密运行配置、外部服务授权和宿主 Session 行为不得由 symlink、单测或当前实现 Session 的 `--help` 推断为 `Verified`；只有 `verification_runs` 中两个宿主的独立新 Session 回执（实际发现 + 至少一个安全可调用 smoke）才能驱动 `Verified`。
 - 新 capability 变更需同步 registry、生成产物、测试与验证；`make verify` 会命中 `capability.projection`。

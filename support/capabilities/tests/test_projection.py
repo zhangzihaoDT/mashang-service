@@ -85,6 +85,45 @@ def test_duplicate_manifest_keys_are_rejected(tmp_path, monkeypatch):
         project.load_manifest()
 
 
+def test_verification_requires_both_hosts_and_a_safe_smoke():
+    manifest = {"verification_runs": [
+        {
+            "host": "dsh",
+            "status": "passed",
+            "observed_capabilities": ["alpha"],
+            "callable_smoked": ["alpha"],
+        }
+    ]}
+    assert project._verification_state(manifest, "alpha") == "Partial"
+    manifest["verification_runs"].append(
+        {
+            "host": "opencode",
+            "status": "passed",
+            "observed_capabilities": ["alpha"],
+            "callable_smoked": [],
+        }
+    )
+    assert project._verification_state(manifest, "alpha") == "Yes"
+
+
+def test_verification_runs_validate_host_session_and_capability_ids():
+    manifest = {
+        "capabilities": [{"id": "alpha", "status": "active"}],
+        "agent_entries": [],
+        "verification_runs": [
+            {
+                "host": "dsh",
+                "status": "passed",
+                "session_id": "session-test",
+                "created_at": "2026-12-16T00:00:00+08:00",
+                "observed_capabilities": ["alpha"],
+                "callable_smoked": ["missing"],
+            }
+        ],
+    }
+    assert project._validate_verification_runs(manifest)
+
+
 def test_retired_skill_is_removed_from_projection(tmp_path, monkeypatch):
     manifest = _root(tmp_path)
     monkeypatch.setattr(project, "ROOT", tmp_path)

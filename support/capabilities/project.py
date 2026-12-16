@@ -333,6 +333,7 @@ def verify(manifest: dict) -> list[str]:
                 problems.append(f"unregistered Skill projection: {entry.relative_to(ROOT)}")
         problems.extend(_verify_external(manifest, host_name, directory))
     problems.extend(_validate_agent_entries(manifest))
+    problems.extend(_validate_verification_runs(manifest))
     return problems
 
 
@@ -425,13 +426,63 @@ def _validate_agent_entries(manifest: dict) -> list[str]:
     return problems
 
 
+def _validate_verification_runs(manifest: dict) -> list[str]:
+    problems: list[str] = []
+    active_ids = {
+        item["id"] for item in manifest.get("capabilities", [])
+        if item.get("status") != "retired" and item.get("status") != "unavailable"
+    }
+    active_ids.update(item.get("id") for item in manifest.get("agent_entries", []))
+    for run in manifest.get("verification_runs", []):
+        label = f"verification run {run.get('session_id', '<missing>')}"
+        if run.get("host") not in {"dsh", "opencode"}:
+            problems.append(f"{label}: unsupported host {run.get('host')!r}")
+        if run.get("status") != "passed":
+            problems.append(f"{label}: status must be 'passed'")
+        if not run.get("session_id"):
+            problems.append(f"{label}: missing session_id")
+        if not run.get("created_at"):
+            problems.append(f"{label}: missing created_at")
+        observed = run.get("observed_capabilities", [])
+        callable_names = run.get("callable_smoked", [])
+        if not isinstance(observed, list) or not isinstance(callable_names, list):
+            problems.append(f"{label}: observed/callable lists are required")
+            continue
+        for name in observed + callable_names:
+            if name not in active_ids:
+                problems.append(f"{label}: unknown or retired capability {name}")
+        if not set(callable_names) <= set(observed):
+            problems.append(f"{label}: callable_smoked must be a subset of observed_capabilities")
+    return problems
+
+
+def _verification_state(manifest: dict, name: str) -> str:
+    """Require both hosts to observe a capability plus at least one safe callable smoke."""
+    hosts: set[str] = set()
+    callable_seen = False
+    for run in manifest.get("verification_runs", []):
+        if run.get("status") != "passed":
+            continue
+        observed = run.get("observed_capabilities", [])
+        callable_names = run.get("callable_smoked", [])
+        if name in observed or name in callable_names:
+            hosts.add(run.get("host"))
+        if name in callable_names:
+            callable_seen = True
+    if {"dsh", "opencode"} <= hosts and callable_seen:
+        return "Yes"
+    if hosts:
+        return "Partial"
+    return "No"
+
+
 def render_matrix(manifest: dict) -> str:
     active, retired = _skills(manifest)
     dsh_root, opencode_root, external, retired_links = _owned_names(manifest)
     lines = [
         "# Capability Consumption Matrix",
         "",
-        "> 由 `support/capabilities/registry.json` 生成。`Yes` 表示仓内可证明，`Partial` 表示存在条件或未全覆盖；宿主真实新会话消费须单独验证。",
+        "> 由 `support/capabilities/registry.json` 生成。`Yes` 表示仓内可证明，`Partial` 表示存在条件或未全覆盖；`Verified` 仅指两个宿主独立新 Session 实际发现并完成登记的无副作用调用 smoke，不等于生产业务结果或外部授权。",
         "",
         "| Capability | Implemented | Tested | Discoverable | Configured | Callable | Verified | Evidence / boundary |",
         "|---|---:|---:|---:|---:|---:|---:|---|",
@@ -450,10 +501,7 @@ def render_matrix(manifest: dict) -> str:
         )
         configured="Partial" if unverified_runtime else "Yes"
         discovery="OpenCode:Yes; DSH:Yes"
-        verified = "Yes" if any(
-            run.get("capability") == name and run.get("status") == "passed"
-            for run in manifest.get("verification_runs", [])
-        ) else "No"
+        verified = _verification_state(manifest, name)
         runtime_text = "; ".join(
             dep if isinstance(dep, str) else f"{dep['name']} [{dep['availability']}: {dep['verification']}]"
             for dep in runtime_entries
@@ -495,10 +543,7 @@ def render_matrix(manifest: dict) -> str:
             callable_state = "Partial"
             configured = "Partial"
             evidence = "unspecified Agent entry kind"
-        verified = "Yes" if any(
-            run.get("capability") == item.get("id") and run.get("status") == "passed"
-            for run in manifest.get("verification_runs", [])
-        ) else "No"
+        verified = _verification_state(manifest, item.get("id"))
         lines.append(
             f"| `{item['id']}` | Yes | {tested} | {discovery} | {configured} | {callable_state} | {verified} | {evidence} |"
         )
@@ -538,9 +583,21 @@ def render_matrix(manifest: dict) -> str:
         f"- Canonical Skills: {len(active) + len(retired)}; active/projectable: {len(active)}; retired/unavailable: {len(retired)}.",
         f"- Host projections: `.dsh`: {len(active)} active Skills; `.opencode`: {len(active)} active Skills + {sum(len(v) for v in external.values())} explicit upstream exceptions.",
         f"- Non-Skill Agent entries: {len(manifest.get('agent_entries', []))}; production/inventory families: {len(manifest.get('capability_families', []))}; registered Jobs: {jobs_count}.",
-        "- `Verified=No` indicates no independent new-session behavioral verification has yet been recorded; it is not inferred from symlink presence or unit tests.",
+        "- `Verified=Yes` requires both DSH and OpenCode independent new-Session evidence; `Partial` means one host or no safe callable smoke; `No` means no recorded evidence. It does not prove production data results or external authorization.",
         "",
     ])
+    runs = manifest.get("verification_runs", [])
+    if runs:
+        lines.extend(["## Independent verification runs", ""])
+        for run in runs:
+            lines.append(
+                f"- `{run.get('host')}` / `{run.get('session_id')}` / {run.get('created_at')} / "
+                f"{run.get('status')} / observed {len(run.get('observed_capabilities', []))}; "
+                f"safe callable {len(run.get('callable_smoked', []))}."
+            )
+            if run.get("notes"):
+                lines.append(f"  - {run['notes']}")
+        lines.append("")
     return "\n".join(lines)
 
 

@@ -49,6 +49,6 @@
 - failures / unverified runtime dependencies
 - reviewer and date
 
-只记录验证元数据，不复制完整会话、凭证、生产数据或私人消息。若此工具面未提供创建另一 Session 的能力，应报告 blocked/unverified，不得把当前 Session 复述当作独立验证。
+只记录验证元数据，不复制完整会话、凭证、生产数据或私人消息。`Verified=Yes` 要求 DSH 与 OpenCode 两个宿主都在新 Session 中实际发现该能力，并至少有一个宿主执行其登记的无副作用 smoke；只有单个宿主时保持 `Partial`。若此工具面未提供创建另一 Session 的能力，应报告 blocked/unverified，不得把当前 Session 复述当作独立验证。
 
 EOF
