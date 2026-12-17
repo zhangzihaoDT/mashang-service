@@ -49,6 +49,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--price-grain", choices=["5w", "10w"], default="5w")
     parser.add_argument("--segment", help="上汽细分市场")
     parser.add_argument("--dimension", help="结果分组字段")
+    parser.add_argument("--split-by", help="brand_breakdown 的附加拆分维度（当前支持 fuel_type）")
     parser.add_argument("--limit", type=int, default=10, help="排名返回数量，默认 10")
     parser.add_argument("--format", choices=["json", "terminal"], default="json")
     return parser
@@ -84,6 +85,16 @@ def _validate_args(parser: argparse.ArgumentParser, args: argparse.Namespace) ->
         parser.error(exc.message)
 
     definition = QUERIES[args.query]
+    if args.split_by:
+        if args.query != "brand_breakdown":
+            parser.error("--split-by 仅适用于 brand_breakdown")
+        if args.dimension:
+            parser.error("--split-by 不能与 --dimension 同时使用")
+        allowed = definition.get("allowed_split_by", [])
+        if args.split_by not in allowed:
+            parser.error(
+                f"brand_breakdown --split-by 只支持：{', '.join(allowed)}；收到 {args.split_by!r}"
+            )
     if args.query == "dataset_status":
         return
     if args.query == "sales_trend":
@@ -423,6 +434,8 @@ def _effective_dimensions(args: argparse.Namespace, table: str) -> list[str]:
     defaults = list(QUERIES[args.query].get("dimensions", []))
     if args.query == "price_segment":
         defaults = [f"tp_bucket_{args.price_grain}"]
+    if args.query == "brand_breakdown" and getattr(args, "split_by", None):
+        return ["model", args.split_by]
     return [args.dimension] if args.dimension else defaults
 
 
@@ -559,6 +572,7 @@ def _safe_command(args: argparse.Namespace) -> str:
         ("--price-band", args.price_band),
         ("--price-grain", args.price_grain if args.query == "price_segment" else None),
         ("--segment", args.segment),
+        ("--split-by", args.split_by if args.query == "brand_breakdown" else None),
         ("--dimension", args.dimension),
         ("--limit", args.limit if args.query.endswith("ranking") else None),
         ("--format", args.format),
@@ -722,6 +736,7 @@ def _query_scope(
                 "city": args.city,
                 "price_band": args.price_band,
                 "segment": args.segment,
+                "split_by": getattr(args, "split_by", None),
                 "dimension": args.dimension,
             }.items()
             if value is not None

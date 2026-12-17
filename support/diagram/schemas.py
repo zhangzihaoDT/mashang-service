@@ -423,3 +423,165 @@ class ComparisonLineChart:
             decimals=int(data.get("decimals", 0) or 0),
             value_suffix=str(data.get("value_suffix", "") or ""),
         )
+
+
+# ---------------------------------------------------------------------------
+# Ranked Bar — deterministic bars built from a typed data contract
+# ---------------------------------------------------------------------------
+
+CHART_TYPE_RANKED_BAR = "ranked_bar"
+MAX_RANKED_BAR_SERIES = 6
+
+
+class RankedBarValidationError(ValueError):
+    """Raised when a ranked bar chart's input is not renderable."""
+
+
+@dataclass
+class RankedBarSeries:
+    """One value series in a ranked bar chart."""
+
+    name: str
+    values: list[float] = field(default_factory=list)
+
+    def to_dict(self) -> dict:
+        return {"name": self.name, "values": list(self.values)}
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "RankedBarSeries":
+        if not isinstance(data, dict):
+            raise RankedBarValidationError("each bar series must be an object")
+        raw_values = data.get("values", [])
+        if not isinstance(raw_values, (list, tuple)):
+            raise RankedBarValidationError("bar series 'values' must be a list")
+        return cls(
+            name=str(data.get("name", "") or ""),
+            values=list(raw_values),
+        )
+
+
+@dataclass
+class RankedBarChart:
+    """Horizontal ranked bars; optional one-level stacked series.
+
+    A missing value is never represented as null: the contract requires every
+    category × series cell to be an explicit finite non-negative number. The
+    Result Contract adapter is the only place that may infer a zero, and it
+    records that policy separately.
+    """
+
+    categories: list[str] = field(default_factory=list)
+    series: list[RankedBarSeries] = field(default_factory=list)
+    title: str = ""
+    subtitle: str = ""
+    source_note: str = ""
+    value_suffix: str = ""
+    value_label: str = ""
+    category_label: str = "类别"
+    decimals: int = 0
+    highlight_category: str = ""
+    chart_type: str = CHART_TYPE_RANKED_BAR
+
+    def validate(self) -> "RankedBarChart":
+        categories = [str(c).strip() for c in self.categories]
+        if not categories:
+            raise RankedBarValidationError("ranked bar chart needs at least one category")
+        if any(not c for c in categories):
+            raise RankedBarValidationError("categories cannot be empty")
+        if len(set(categories)) != len(categories):
+            raise RankedBarValidationError("categories must be unique")
+        self.categories = categories
+
+        if not self.series:
+            raise RankedBarValidationError("ranked bar chart needs at least one series")
+        if len(self.series) > MAX_RANKED_BAR_SERIES:
+            raise RankedBarValidationError(
+                f"ranked bar chart supports at most {MAX_RANKED_BAR_SERIES} series; "
+                "split the chart instead of merging categories"
+            )
+        names: set[str] = set()
+        for i, item in enumerate(self.series):
+            name = str(item.name).strip()
+            if not name:
+                raise RankedBarValidationError(f"series[{i}] has an empty name")
+            if name in names:
+                raise RankedBarValidationError(f"duplicate series name {name!r}")
+            names.add(name)
+            item.name = name
+            if len(item.values) != len(categories):
+                raise RankedBarValidationError(
+                    f"series {name!r} has {len(item.values)} values but the chart has "
+                    f"{len(categories)} categories"
+                )
+            values: list[float] = []
+            for j, raw in enumerate(item.values):
+                if raw is None:
+                    raise RankedBarValidationError(
+                        f"series {name!r} value[{j}] is missing; import a complete numeric "
+                        "contract or let the adapter record an explicit zero-fill policy"
+                    )
+                try:
+                    value = _coerce_number(raw, f"series {name!r} value[{j}]")
+                except ComparisonLineValidationError as exc:
+                    raise RankedBarValidationError(str(exc)) from exc
+                if value < 0:
+                    raise RankedBarValidationError(
+                        f"series {name!r} value[{j}] must be non-negative for ranked bars"
+                    )
+                values.append(value)
+            item.values = values
+
+        if not 0 <= int(self.decimals) <= 3:
+            raise RankedBarValidationError("decimals must be between 0 and 3")
+        self.decimals = int(self.decimals)
+        if self.highlight_category and self.highlight_category not in categories:
+            raise RankedBarValidationError("highlight_category must match a category")
+        return self
+
+    def category_totals(self) -> list[float]:
+        return [sum(item.values[i] for item in self.series) for i in range(len(self.categories))]
+
+    def value_bounds(self) -> tuple[float, float]:
+        totals = self.category_totals()
+        return min(totals), max(totals)
+
+    def to_dict(self) -> dict:
+        return {
+            "chart_type": self.chart_type,
+            "title": self.title,
+            "subtitle": self.subtitle,
+            "source_note": self.source_note,
+            "value_suffix": self.value_suffix,
+            "value_label": self.value_label,
+            "category_label": self.category_label,
+            "decimals": self.decimals,
+            "highlight_category": self.highlight_category,
+            "categories": list(self.categories),
+            "series": [item.to_dict() for item in self.series],
+        }
+
+    def to_json(self, indent: int = 2) -> str:
+        return json.dumps(self.to_dict(), ensure_ascii=False, indent=indent)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "RankedBarChart":
+        if not isinstance(data, dict):
+            raise RankedBarValidationError("input JSON must be an object")
+        raw_categories = data.get("categories", [])
+        raw_series = data.get("series", [])
+        if not isinstance(raw_categories, (list, tuple)):
+            raise RankedBarValidationError("'categories' must be a list")
+        if not isinstance(raw_series, list):
+            raise RankedBarValidationError("'series' must be a list of objects")
+        return cls(
+            categories=list(raw_categories),
+            series=[RankedBarSeries.from_dict(item) for item in raw_series],
+            title=str(data.get("title", "") or ""),
+            subtitle=str(data.get("subtitle", "") or ""),
+            source_note=str(data.get("source_note", "") or ""),
+            value_suffix=str(data.get("value_suffix", "") or ""),
+            value_label=str(data.get("value_label", "") or ""),
+            category_label=str(data.get("category_label", "类别") or "类别"),
+            decimals=int(data.get("decimals", 0) or 0),
+            highlight_category=str(data.get("highlight_category", "") or ""),
+        )

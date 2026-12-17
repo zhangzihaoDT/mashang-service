@@ -1,0 +1,308 @@
+{
+  "schema_version": "mashang.agent-efficiency.benchmark-summary.v1",
+  "generated_at": "2026-12-17T14:05:41+08:00",
+  "release_proposal": "Agent Execution Efficiency Optimization V1 — Phase 1",
+  "case_sha256": "4cef59895c3c4e87da0bf15b3629d0c361b63823ae95099f250180b9f7cfebd1",
+  "data_snapshot": {
+    "dataset": "tp_and_mix_ways",
+    "registry_build_timestamp": "2026-12-17T12:19:37.739632",
+    "registry_sha256": "f520b67fe857ac8c0dbaef6d2e69e47a4295b5034bc9934f2858cf4ef6af71b2",
+    "model_monthly_sha256": "8d075e1ca033ee3ff8b565009c785eba99d1cacebab443dd33198c59c8d9ae94"
+  },
+  "environment": {
+    "host_version": "0.3.0-rc.3",
+    "model": "deepseek-flash",
+    "provider": "deepseek-account",
+    "reasoning_effort": "high",
+    "max_tokens": 256000,
+    "context_window": 1048576,
+    "toolset_sha256": "74db8ccde9d8c45f02ed5ee98ab0bf4a68d2e1c7b6056c03930114959f698afe",
+    "tool_count": 14,
+    "delivery_mode": "local_delivery_sink",
+    "context_mode": "fresh_session",
+    "control_worktree_sha256": "203751b1fdf7e94322e8e908b13f89e5d1d58567d3e42358d808f62847ee9e05",
+    "candidate_worktree_sha256": "bbe7a6d80ec7d142449cdf32a43830d88d88ccf1c60011dc1a8f7e6e6097f2ed"
+  },
+  "thresholds": {
+    "relative_reduction_pct_min": {
+      "model_steps": 50,
+      "tool_calls": 50,
+      "wall_ms": 40,
+      "processed_tokens": 50,
+      "output_tokens": 20
+    },
+    "absolute_median_max": {
+      "model_steps": 24,
+      "wall_ms": 60000,
+      "processed_tokens": 3000000,
+      "output_tokens": 20000
+    }
+  },
+  "arms": {
+    "control": {
+      "attempts": 5,
+      "run_ids": [
+        "control-primary-01",
+        "control-primary-02",
+        "control-primary-03",
+        "control-primary-04",
+        "control-primary-05"
+      ],
+      "all_outcome_success": true,
+      "all_quality_pass": true,
+      "attempts_passed": 5,
+      "medians": {
+        "model_steps": 20,
+        "tool_calls": 31,
+        "wall_ms": 97636,
+        "processed_tokens": 1043161,
+        "output_tokens": 24814
+      },
+      "raw_metrics": [
+        {
+          "run_id": "control-primary-01",
+          "quality": "pass",
+          "outcome": "success",
+          "model_steps": 20,
+          "tool_calls": 29,
+          "wall_ms": 67298,
+          "processed_tokens": 798051,
+          "output_tokens": 15786,
+          "failed_tool_calls": 0
+        },
+        {
+          "run_id": "control-primary-02",
+          "quality": "pass",
+          "outcome": "success",
+          "model_steps": 27,
+          "tool_calls": 40,
+          "wall_ms": 113593,
+          "processed_tokens": 1543699,
+          "output_tokens": 24814,
+          "failed_tool_calls": 1
+        },
+        {
+          "run_id": "control-primary-03",
+          "quality": "pass",
+          "outcome": "success",
+          "model_steps": 24,
+          "tool_calls": 38,
+          "wall_ms": 113465,
+          "processed_tokens": 1586016,
+          "output_tokens": 27203,
+          "failed_tool_calls": 1
+        },
+        {
+          "run_id": "control-primary-04",
+          "quality": "pass",
+          "outcome": "success",
+          "model_steps": 17,
+          "tool_calls": 31,
+          "wall_ms": 97636,
+          "processed_tokens": 1043161,
+          "output_tokens": 26091,
+          "failed_tool_calls": 0
+        },
+        {
+          "run_id": "control-primary-05",
+          "quality": "pass",
+          "outcome": "success",
+          "model_steps": 18,
+          "tool_calls": 25,
+          "wall_ms": 62685,
+          "processed_tokens": 765954,
+          "output_tokens": 14355,
+          "failed_tool_calls": 0
+        }
+      ]
+    },
+    "candidate": {
+      "attempts": 5,
+      "run_ids": [
+        "candidate-primary-01",
+        "candidate-primary-02",
+        "candidate-primary-03",
+        "candidate-primary-04",
+        "candidate-primary-05"
+      ],
+      "all_outcome_success": true,
+      "all_quality_pass": true,
+      "attempts_passed": 5,
+      "medians": {
+        "model_steps": 7,
+        "tool_calls": 8,
+        "wall_ms": 18283,
+        "processed_tokens": 161776,
+        "output_tokens": 3117
+      },
+      "raw_metrics": [
+        {
+          "run_id": "candidate-primary-01",
+          "quality": "pass",
+          "outcome": "success",
+          "model_steps": 7,
+          "tool_calls": 9,
+          "wall_ms": 15818,
+          "processed_tokens": 132339,
+          "output_tokens": 2551,
+          "failed_tool_calls": 0
+        },
+        {
+          "run_id": "candidate-primary-02",
+          "quality": "pass",
+          "outcome": "success",
+          "model_steps": 7,
+          "tool_calls": 8,
+          "wall_ms": 23134,
+          "processed_tokens": 165878,
+          "output_tokens": 4426,
+          "failed_tool_calls": 0
+        },
+        {
+          "run_id": "candidate-primary-03",
+          "quality": "pass",
+          "outcome": "success",
+          "model_steps": 8,
+          "tool_calls": 10,
+          "wall_ms": 18283,
+          "processed_tokens": 172574,
+          "output_tokens": 3117,
+          "failed_tool_calls": 0
+        },
+        {
+          "run_id": "candidate-primary-04",
+          "quality": "pass",
+          "outcome": "success",
+          "model_steps": 7,
+          "tool_calls": 8,
+          "wall_ms": 24143,
+          "processed_tokens": 161776,
+          "output_tokens": 3739,
+          "failed_tool_calls": 0
+        },
+        {
+          "run_id": "candidate-primary-05",
+          "quality": "pass",
+          "outcome": "success",
+          "model_steps": 7,
+          "tool_calls": 8,
+          "wall_ms": 16601,
+          "processed_tokens": 144861,
+          "output_tokens": 3053,
+          "failed_tool_calls": 0
+        }
+      ]
+    },
+    "guard_candidate": {
+      "attempts": 5,
+      "run_ids": [
+        "candidate-guard-01",
+        "candidate-guard-02",
+        "candidate-guard-03",
+        "candidate-guard-04",
+        "candidate-guard-05"
+      ],
+      "all_outcome_success": true,
+      "all_quality_pass": true,
+      "attempts_passed": 5,
+      "medians": {
+        "model_steps": 10,
+        "tool_calls": 12,
+        "wall_ms": 26886,
+        "processed_tokens": 205408,
+        "output_tokens": 5082
+      },
+      "raw_metrics": [
+        {
+          "run_id": "candidate-guard-01",
+          "quality": "pass",
+          "outcome": "success",
+          "model_steps": 11,
+          "tool_calls": 12,
+          "wall_ms": 26886,
+          "processed_tokens": 229888,
+          "output_tokens": 5082,
+          "failed_tool_calls": 0
+        },
+        {
+          "run_id": "candidate-guard-02",
+          "quality": "pass",
+          "outcome": "success",
+          "model_steps": 10,
+          "tool_calls": 15,
+          "wall_ms": 36611,
+          "processed_tokens": 292115,
+          "output_tokens": 8091,
+          "failed_tool_calls": 1
+        },
+        {
+          "run_id": "candidate-guard-03",
+          "quality": "pass",
+          "outcome": "success",
+          "model_steps": 9,
+          "tool_calls": 9,
+          "wall_ms": 38178,
+          "processed_tokens": 205408,
+          "output_tokens": 7504,
+          "failed_tool_calls": 0
+        },
+        {
+          "run_id": "candidate-guard-04",
+          "quality": "pass",
+          "outcome": "success",
+          "model_steps": 9,
+          "tool_calls": 13,
+          "wall_ms": 24416,
+          "processed_tokens": 155024,
+          "output_tokens": 4227,
+          "failed_tool_calls": 0
+        },
+        {
+          "run_id": "candidate-guard-05",
+          "quality": "pass",
+          "outcome": "success",
+          "model_steps": 10,
+          "tool_calls": 11,
+          "wall_ms": 19211,
+          "processed_tokens": 174227,
+          "output_tokens": 3793,
+          "failed_tool_calls": 0
+        }
+      ]
+    }
+  },
+  "relative_reduction_pct": {
+    "model_steps": 65.0,
+    "tool_calls": 74.19,
+    "wall_ms": 81.27,
+    "processed_tokens": 84.49,
+    "output_tokens": 87.44
+  },
+  "acceptance": {
+    "all_control_quality_pass": true,
+    "all_candidate_quality_pass": true,
+    "all_guard_candidate_quality_pass": true,
+    "all_candidate_formal_5_of_5": true,
+    "relative_reductions_met": {
+      "model_steps": true,
+      "tool_calls": true,
+      "wall_ms": true,
+      "processed_tokens": true,
+      "output_tokens": true
+    },
+    "absolute_targets_met": {
+      "model_steps": true,
+      "wall_ms": true,
+      "processed_tokens": true,
+      "output_tokens": true
+    },
+    "meets_release_gate": true
+  },
+  "notes": [
+    "Medians are over all five formal attempts per arm in the primary case; no attempt was dropped.",
+    "All 10 declared Candidate formal runs (5 primary + 5 guard) passed quality; all 5 control runs passed the same primary rubric.",
+    "Control delivered HTML chart only in 3/5 runs; candidate delivered valid HTML+PNG in all 5. Both satisfy the prompt-grounded chart artifact gate; candidate is not lower on required artifact/quality.",
+    "Guard is an anti-overfit/correctness check and is not part of the primary relative efficiency comparison.",
+    "History had 87 steps / 278.4 s in a resumed session with a different 42-tool context; formal control in the fixed 14-tool fresh-session protocol is the comparable baseline."
+  ]
+}

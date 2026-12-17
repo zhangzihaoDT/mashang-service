@@ -1,13 +1,21 @@
 ---
 name: feishu-notification
-description: 通过既有 Notify Connector 将文本或富文本单向发送到本地白名单内的飞书群。仅在用户明确要求发送飞书消息时使用；不支持收消息、对话机器人、交互卡片或文件。
+description: 通过既有 Notify Connector 将文本或富文本单向发送到飞书；标准订单日报《每日业务数据观察》走既有群机器人 Webhook，其他临时消息走本地白名单应用机器人。仅在用户明确要求发送飞书消息时使用；不支持收消息、对话机器人、交互卡片或文件。
 ---
 
 # 飞书单向消息交付
 
 ## 能力与安全边界
 
-所有发送均调用仓库根目录 `connectors/notify` 的 `feishu_app` Provider；不得另写飞书 API 客户端，不直接使用凭证或自造 HTTP 请求。
+所有发送均通过仓库根目录 `connectors/notify`；不得另写飞书 API 客户端，不直接使用凭证或自造 HTTP 请求。
+
+### 渠道路由（先判定）
+
+- **标准订单日报《每日业务数据观察》**：走既有群机器人 Webhook（`provider_name="feishu_webhook"`），目标由本地 `FS_WEBHOOK_URL` 固定。唯一 canonical 入口是 `apps/sales_monitor/skills_order_observation_daily.py`：预检用 `--dry-run` / `make observe-dry-run`，真实发送用 `make observe-sync`（同时写入飞书多维表格）。不得改用 `feishu_app` 重发，Webhook 失败时也不得回退到 `feishu_app`。
+- **其他临时/一次性消息**：走 `feishu_app`，必须先登记本地白名单别名并逐次确认，规则见下文。
+- 两个渠道相互独立；不得按单次任务临时换道。Webhook 地址与目标群由运维在本地配置确认，不得读取、打印、复制或提交 URL 与凭证。
+
+## feishu_app 使用边界
 
 - Provider 默认完全离线 dry-run。只有在用户明确授权真实发送、收件目标已在本地白名单、并核对最终预览后，才可显式设置 `send=True` / CLI `--send`。
 - 真实发送前必须展示并核对：收件别名、目标内容、类型、附件/收件人范围（本 Provider 不支持文件），以及 UUID。不能把用户提供的 open_id/chat_id 直接当作目标绕过白名单；两者必须先显式登记在本地白名单。

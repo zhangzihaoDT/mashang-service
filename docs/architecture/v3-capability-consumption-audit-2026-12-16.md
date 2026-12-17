@@ -5,6 +5,8 @@
 > **复核更正**：独立新 Session 发现 `monthly-market-report` 的 runner/config 实际存在且测试通过；本文已将其从误判的 retired 更正为 active（修复路径并补 DSH 投影）。`refresh-and-analyze` 仍为 retired。
 **明确排除**：不恢复 Scheduler 或 DSH-superagent 外部运行关系；不以 Connector 重构为目标。
 
+> **2026-12-17 升级**：Capability Consumption Matrix 已从六维升级为七维，新增 **Efficient**。当前口径见 [capability-maturity-v1.md](capability-maturity-v1.md)；本文其余内容保留为 2026-12-16 的六维审计基线原文。
+
 > 本文是先行审计基线，不记录后续修复。本文件提交后，修复需另一个提交，以保留“先审计、后改造”的边界。
 
 ## 1. 审计口径

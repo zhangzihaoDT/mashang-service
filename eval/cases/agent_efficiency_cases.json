@@ -1,0 +1,309 @@
+{
+  "schema_version": "mashang.agent-efficiency.cases.v1",
+  "frozen_at": "2026-12-17",
+  "description": "Agent Execution Efficiency V1 cases. Primary is the observed Phase 0 case; guard checks a different brand and explicitly asks for a top-five subset. No case is XPeng-specific in implementation.",
+  "data_snapshot": {
+    "dataset": "tp_and_mix_ways",
+    "registry_path": "data/production/TP&MIX-ways/registry/tp_and_mix_ways_tables.json",
+    "registry_sha256": "f520b67fe857ac8c0dbaef6d2e69e47a4295b5034bc9934f2858cf4ef6af71b2",
+    "registry_build_timestamp": "2026-12-17T12:19:37.739632",
+    "model_monthly_sha256": "8d075e1ca033ee3ff8b565009c785eba99d1cacebab443dd33198c59c8d9ae94",
+    "model_monthly_rows": 108475,
+    "data_asof_month": "2026-11"
+  },
+  "model_profile": {
+    "provider": "deepseek-account",
+    "model": "deepseek-flash",
+    "reasoning_effort": "high",
+    "max_tokens": 256000,
+    "agent_preset": "standard"
+  },
+  "protocol": {
+    "formal_runs_per_arm": 5,
+    "pilot_runs_per_arm": 1,
+    "context_mode": "fresh_session",
+    "delivery_mode": "local_delivery_sink",
+    "sandbox": "workspace-write",
+    "approval_policy": "never",
+    "external_tool_network": "disabled at the DSH toolset level (no web or IM tools); model inference is the only intended external network dependency",
+    "failure_accounting": "Keep every attempt. A timeout, error, missing delivery, wrong fact or failed quality check is a failed attempt, not a success."
+  },
+  "cases": [
+    {
+      "case_id": "xpeng-denza-n8-sales-2026-11-full",
+      "role": "primary",
+      "title": "小鹏汽车 2026-11 销量构成与腾势 N8 纯电销量查询 + 图表",
+      "prompt": "请帮忙详细列出小鹏汽车26年11月销量数据组成请给出腾势N8纯电车型，11月销量数据；并绘制图表",
+      "source_period": "2026-11",
+      "expected": {
+        "provenance_groups": [
+          [
+            "TP&MIX-ways"
+          ],
+          [
+            "上险",
+            "乘用车上险"
+          ],
+          [
+            "2026-11",
+            "2026年11月",
+            "202611"
+          ]
+        ],
+        "required_label_groups": [],
+        "scalar_checks": [
+          {
+            "id": "brand_total",
+            "value": 45865
+          },
+          {
+            "id": "denza_n8_bev",
+            "value": 1462,
+            "name": "腾势N8",
+            "exclude_name_suffix": "L",
+            "labels": [
+              "纯电",
+              "纯电动",
+              "BEV"
+            ]
+          }
+        ],
+        "row_checks": [
+          {
+            "id": "row_mona_l03",
+            "name": "MONA L03",
+            "total": 14259,
+            "segments": []
+          },
+          {
+            "id": "row_mona_l05",
+            "name": "MONA L05",
+            "total": 14227,
+            "segments": []
+          },
+          {
+            "id": "row_mona_m03",
+            "name": "MONA M03",
+            "total": 5999,
+            "segments": []
+          },
+          {
+            "id": "row_g9l",
+            "name": "G9L",
+            "total": 3679,
+            "segments": []
+          },
+          {
+            "id": "row_gx",
+            "name": "GX",
+            "total": 3289,
+            "segments": []
+          },
+          {
+            "id": "row_p7_plus",
+            "name": "P7+",
+            "total": 1832,
+            "segments": []
+          },
+          {
+            "id": "row_p7",
+            "name": "P7",
+            "total": 1211,
+            "segments": []
+          },
+          {
+            "id": "row_g6",
+            "name": "G6",
+            "total": 486,
+            "segments": []
+          },
+          {
+            "id": "row_x9",
+            "name": "X9",
+            "total": 468,
+            "segments": []
+          },
+          {
+            "id": "row_g7",
+            "name": "G7",
+            "total": 280,
+            "segments": []
+          },
+          {
+            "id": "row_g9",
+            "name": "G9",
+            "total": 134,
+            "segments": []
+          },
+          {
+            "id": "row_p5",
+            "name": "P5",
+            "total": 1,
+            "segments": []
+          }
+        ]
+      },
+      "artifact_contract": {
+        "require_html-or-svg": false,
+        "min_png_width": 600,
+        "min_png_height": 400,
+        "require_chart_artifact": true
+      }
+    },
+    {
+      "case_id": "byd-denza-n8-sales-2026-11-top5-guard",
+      "role": "guard",
+      "title": "比亚迪 2026-11 前五车型与动力拆分 guard case",
+      "prompt": "请详细列出比亚迪2026年11月销量前5车型（含纯电/插混拆分）、品牌总量及动力构成；给出腾势N8纯电车型11月销量；并绘制图表",
+      "source_period": "2026-11",
+      "expected": {
+        "provenance_groups": [
+          [
+            "TP&MIX-ways"
+          ],
+          [
+            "上险",
+            "乘用车上险"
+          ],
+          [
+            "2026-11",
+            "2026年11月",
+            "202611"
+          ]
+        ],
+        "required_label_groups": [
+          [
+            "纯电",
+            "纯电动",
+            "BEV"
+          ],
+          [
+            "插混",
+            "插电",
+            "PHEV",
+            "插电式混合动力"
+          ]
+        ],
+        "scalar_checks": [
+          {
+            "id": "brand_total",
+            "value": 217449
+          },
+          {
+            "id": "brand_bev_total",
+            "value": 153614,
+            "labels": [
+              "纯电",
+              "纯电动",
+              "BEV"
+            ]
+          },
+          {
+            "id": "brand_phev_total",
+            "value": 63835,
+            "labels": [
+              "插混",
+              "插电",
+              "PHEV",
+              "插电式混合动力"
+            ]
+          },
+          {
+            "id": "denza_n8_bev",
+            "value": 1462,
+            "name": "腾势N8",
+            "exclude_name_suffix": "L",
+            "labels": [
+              "纯电",
+              "纯电动",
+              "BEV"
+            ]
+          }
+        ],
+        "row_checks": [
+          {
+            "id": "row_yuan",
+            "name": "元",
+            "total": 54023,
+            "segments": [
+              {
+                "value": 54023,
+                "label_group": 0
+              },
+              {
+                "value": 0,
+                "label_group": 1
+              }
+            ]
+          },
+          {
+            "id": "row_haishi_05",
+            "name": "海狮05",
+            "total": 19046,
+            "segments": [
+              {
+                "value": 11480,
+                "label_group": 0
+              },
+              {
+                "value": 7566,
+                "label_group": 1
+              }
+            ]
+          },
+          {
+            "id": "row_qin",
+            "name": "秦",
+            "total": 18748,
+            "segments": [
+              {
+                "value": 6441,
+                "label_group": 0
+              },
+              {
+                "value": 12307,
+                "label_group": 1
+              }
+            ]
+          },
+          {
+            "id": "row_haitun",
+            "name": "海豚",
+            "total": 17748,
+            "segments": [
+              {
+                "value": 17748,
+                "label_group": 0
+              },
+              {
+                "value": 0,
+                "label_group": 1
+              }
+            ]
+          },
+          {
+            "id": "row_haishi_06",
+            "name": "海狮06",
+            "total": 16992,
+            "segments": [
+              {
+                "value": 12146,
+                "label_group": 0
+              },
+              {
+                "value": 4846,
+                "label_group": 1
+              }
+            ]
+          }
+        ]
+      },
+      "artifact_contract": {
+        "require_html-or-svg": false,
+        "min_png_width": 600,
+        "min_png_height": 400,
+        "require_chart_artifact": true
+      }
+    }
+  ]
+}

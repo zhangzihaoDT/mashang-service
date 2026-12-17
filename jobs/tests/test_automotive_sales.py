@@ -71,3 +71,20 @@ def test_missing_month(local_asset):
 def test_input_cannot_select_data_source(local_asset):
     receipt = run_job("auto-dataset-status", {"request": '{"manifest":"/some/file"}'})["summary_json"]
     assert receipt["errors"][0]["code"] == "INVALID_PARAMS"
+
+
+def test_brand_breakdown_split_by_is_exposed_through_job(local_asset):
+    request = {"brand": "小鹏汽车", "month": MONTH, "split_by": "fuel_type"}
+    receipt = run_job("auto-brand-breakdown", {"request": json.dumps(request)})["summary_json"]
+    assert receipt["status"] == "success", receipt["error"]
+    assert receipt["params"] == request
+    rows = receipt["result"]["tables"][0]["rows"]
+    assert sum(row["sales"] for row in rows) == 16
+    assert {row["fuel_type"] for row in rows} == {"纯电动", "插电式混合动力"}
+
+
+def test_brand_breakdown_split_by_conflict_is_invalid_params(local_asset):
+    request = {"brand": "小鹏汽车", "month": MONTH, "split_by": "fuel_type", "dimension": "model"}
+    receipt = run_job("auto-brand-breakdown", {"request": json.dumps(request)})["summary_json"]
+    assert receipt["status"] == "error"
+    assert receipt["errors"][0]["code"] == "INVALID_PARAMS"

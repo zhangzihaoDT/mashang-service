@@ -124,6 +124,66 @@ def test_verification_runs_validate_host_session_and_capability_ids():
     assert project._validate_verification_runs(manifest)
 
 
+def test_efficiency_state_requires_passed_evidence():
+    manifest = {
+        "efficiency_evidence": [
+            {"id": "benchmark-1", "status": "partial", "capabilities": ["alpha"]}
+        ]
+    }
+    assert project._efficiency_state(manifest, "alpha") == "Partial"
+    manifest["efficiency_evidence"][0]["status"] = "passed"
+    assert project._efficiency_state(manifest, "alpha") == "Yes"
+    assert project._efficiency_state(manifest, "beta") == "No"
+
+
+def test_matrix_has_seven_dimensions_and_efficient_column(tmp_path, monkeypatch):
+    manifest = _root(tmp_path)
+    monkeypatch.setattr(project, "ROOT", tmp_path)
+    manifest["efficiency_evidence"] = [
+        {"id": "benchmark-1", "status": "passed", "capabilities": ["alpha"]}
+    ]
+    text = project.render_matrix(manifest)
+    assert "| Capability | Implemented | Tested | Discoverable | Configured | Callable | Verified | Efficient | Evidence / boundary |" in text
+    alpha = next(line for line in text.splitlines() if line.startswith("| `alpha` |"))
+    columns = [column.strip() for column in alpha.strip("|").split("|")]
+    assert len(columns) == 9
+    assert columns[0] == "`alpha`"
+    assert columns[6:8] == ["No", "Yes"]
+    assert "Efficient=Yes" in text
+    assert "efficiency: benchmark-1 (passed)" in alpha
+
+
+def test_efficiency_evidence_requires_existing_summary_and_accepted_gate(tmp_path, monkeypatch):
+    manifest = _root(tmp_path)
+    monkeypatch.setattr(project, "ROOT", tmp_path)
+    summary_path = tmp_path / "docs/architecture/efficiency-summary.json"
+    protocol_path = tmp_path / "docs/architecture/efficiency-protocol.md"
+    protocol_path.write_text("protocol\n", encoding="utf-8")
+    summary_path.write_text(
+        json.dumps({"acceptance": {"meets_release_gate": True}}), encoding="utf-8"
+    )
+    manifest["efficiency_evidence"] = [
+        {
+            "id": "benchmark-1",
+            "status": "passed",
+            "capabilities": ["alpha"],
+            "scope": "representative flow",
+            "recorded_at": "2026-12-17",
+            "summary_path": "docs/architecture/efficiency-summary.json",
+            "protocol_path": "docs/architecture/efficiency-protocol.md",
+        }
+    ]
+    assert project._validate_efficiency_evidence(manifest) == []
+
+    summary_path.write_text(
+        json.dumps({"acceptance": {"meets_release_gate": False}}), encoding="utf-8"
+    )
+    assert any("meets_release_gate" in problem for problem in project._validate_efficiency_evidence(manifest))
+
+    manifest["efficiency_evidence"][0]["capabilities"] = ["missing"]
+    assert any("unknown or retired capability" in problem for problem in project._validate_efficiency_evidence(manifest))
+
+
 def test_retired_skill_is_removed_from_projection(tmp_path, monkeypatch):
     manifest = _root(tmp_path)
     monkeypatch.setattr(project, "ROOT", tmp_path)
