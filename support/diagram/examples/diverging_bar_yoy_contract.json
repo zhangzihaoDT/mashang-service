@@ -1,0 +1,57 @@
+{
+  "status": "success",
+  "scope": {
+    "data_source": {
+      "dataset": "tp_and_mix_ways",
+      "table": "brand_monthly",
+      "registry_build_timestamp": "2026-12-17T12:19:37.739632"
+    },
+    "time_window": {
+      "start_month": "2025-11",
+      "end_month": "2026-11"
+    },
+    "filters": {
+      "comparison": "2026-11 vs 2025-11"
+    },
+    "metric_definition": "销量同比变化（%）= 2026-11 销量 / 2025-11 销量 - 1；乘用车上险销量（辆）"
+  },
+  "result": {
+    "summary": "2026-11 品牌销量同比变化（示例）",
+    "tables": [
+      {
+        "name": "brand_yoy",
+        "columns": [
+          "brand",
+          "yoy_pct"
+        ],
+        "rows": [
+          {
+            "brand": "比亚迪",
+            "yoy_pct": -14.9
+          },
+          {
+            "brand": "吉利银河",
+            "yoy_pct": 14.0
+          },
+          {
+            "brand": "丰田",
+            "yoy_pct": -15.3
+          },
+          {
+            "brand": "零跑",
+            "yoy_pct": 48.0
+          },
+          {
+            "brand": "小鹏",
+            "yoy_pct": 57.0
+          },
+          {
+            "brand": "雷诺",
+            "yoy_pct": 0.0
+          }
+        ]
+      }
+    ]
+  },
+  "errors": []
+}

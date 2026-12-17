@@ -1,0 +1,32 @@
+{
+  "title": "非等距日期趋势（示例）",
+  "subtitle": "日期粒度；缺期以断线与色带标明",
+  "granularity": "date",
+  "points": [
+    {
+      "period": "2025-01-02",
+      "value": 120
+    },
+    {
+      "period": "2025-01-03",
+      "value": 135
+    },
+    {
+      "period": "2025-01-07",
+      "value": 150
+    },
+    {
+      "period": "2025-01-08",
+      "value": 160
+    },
+    {
+      "period": "2025-01-15",
+      "value": 170
+    }
+  ],
+  "x_label": "日期",
+  "y_label": "数量（件）",
+  "value_suffix": "件",
+  "decimals": 0,
+  "source_note": "示例数据（非生产）"
+}

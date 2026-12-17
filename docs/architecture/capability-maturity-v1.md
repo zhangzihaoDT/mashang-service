@@ -43,6 +43,10 @@
   协议见 `eval/benchmarks/agent_efficiency/README.md`。
 - 该证据只归因到上述两个已明确参与联合流程的能力；不外推至其他 Skill、外部 upstream 或未测流程。
   `branded_html_report`、`feishu-notification` 等仍为 `No`（未量测），直到有各自已验收的证据登记。
+- **Diagram Capability Extension V1.1（2026-12-17）不新增效率证据。** 新增的 Trend Line 与
+  Diverging Bar 仅完成了功能、契约与消费验证，尚未取得受控效率基准；`mashang-diagram` 的
+  `Efficient=Yes` 仍只来自 V1 的 Ranked Bar 联合消费流，不得外推到这两个新增图表场景。
+  `efficiency_evidence.not_evidence_for_chart_types` 明确记录了 `["trend_line", "diverging_bar"]`。
 
 ## 生成规则
 

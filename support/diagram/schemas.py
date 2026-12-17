@@ -17,6 +17,7 @@ caller, so the rendered figure and the JSON contract can never disagree.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field, asdict
 from datetime import date, datetime
 from typing import Any, Optional
@@ -466,8 +467,8 @@ class RankedBarChart:
 
     A missing value is never represented as null: the contract requires every
     category × series cell to be an explicit finite non-negative number. The
-    Result Contract adapter is the only place that may infer a zero, and it
-    records that policy separately.
+    Result Contract adapter rejects absent cells; only a real zero returned by
+    the Operator may be rendered as zero.
     """
 
     categories: list[str] = field(default_factory=list)
@@ -518,7 +519,7 @@ class RankedBarChart:
                 if raw is None:
                     raise RankedBarValidationError(
                         f"series {name!r} value[{j}] is missing; import a complete numeric "
-                        "contract or let the adapter record an explicit zero-fill policy"
+                        "contract; the chart layer never synthesizes a zero"
                     )
                 try:
                     value = _coerce_number(raw, f"series {name!r} value[{j}]")
@@ -584,4 +585,390 @@ class RankedBarChart:
             category_label=str(data.get("category_label", "类别") or "类别"),
             decimals=int(data.get("decimals", 0) or 0),
             highlight_category=str(data.get("highlight_category", "") or ""),
+        )
+
+
+# ---------------------------------------------------------------------------
+# Trend Line — one series on a true calendar-time axis
+# ---------------------------------------------------------------------------
+
+CHART_TYPE_TREND_LINE = "trend_line"
+TREND_GRANULARITIES = ("date", "month")
+
+_MONTH_PERIOD_RE = re.compile(r"^(?P<year>\d{4})-(?P<month>0[1-9]|1[0-2])$")
+_ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+class TrendLineValidationError(ValueError):
+    """Raised when a trend line chart's input is not renderable."""
+
+
+def parse_trend_period(value: Any, granularity: str) -> tuple[str, int]:
+    """Return ``(canonical_period, calendar_key)`` for a trend observation.
+
+    ``month`` accepts ``YYYY-MM`` and a month-start date (``YYYY-MM-01``), as
+    emitted by the automotive sales contract. A non-first-day date is rejected
+    because silently dropping the day would change the declared granularity.
+    ``date`` accepts the existing Diagram date formats and requires a valid
+    calendar date. ``calendar_key`` is ordered and allows proportional spacing.
+    """
+    if granularity not in TREND_GRANULARITIES:
+        raise TrendLineValidationError(
+            f"granularity must be one of {TREND_GRANULARITIES}, got {granularity!r}"
+        )
+    if not value:
+        raise TrendLineValidationError("period must not be empty")
+    if granularity == "month":
+        if not isinstance(value, str):
+            raise TrendLineValidationError(
+                f"month period must be a string, got {value!r}"
+            )
+        text = value.strip()
+        match = _MONTH_PERIOD_RE.fullmatch(text)
+        if match:
+            year, month = int(match.group("year")), int(match.group("month"))
+        elif _ISO_DATE_RE.fullmatch(text):
+            try:
+                parsed = datetime.strptime(text, "%Y-%m-%d").date()
+            except ValueError as exc:
+                raise TrendLineValidationError(f"invalid month period {value!r}") from exc
+            if parsed.day != 1:
+                raise TrendLineValidationError(
+                    f"month granularity expects YYYY-MM or YYYY-MM-01, got {value!r}"
+                )
+            year, month = parsed.year, parsed.month
+        else:
+            raise TrendLineValidationError(
+                f"invalid month period {value!r}; expected YYYY-MM or YYYY-MM-01"
+            )
+        return f"{year:04d}-{month:02d}", year * 12 + month - 1
+    try:
+        parsed = parse_date(value)
+    except DumbbellValidationError as exc:
+        raise TrendLineValidationError(
+            f"invalid date period {value!r}; expected YYYY-MM-DD"
+        ) from exc
+    return parsed.isoformat(), parsed.toordinal()
+
+
+@dataclass
+class TrendLinePoint:
+    """One observed period and its numeric value."""
+
+    period: Any
+    value: Any
+
+    def to_dict(self) -> dict:
+        return {"period": self.period, "value": self.value}
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "TrendLinePoint":
+        if not isinstance(data, dict):
+            raise TrendLineValidationError("each trend point must be an object")
+        if "period" not in data or "value" not in data:
+            raise TrendLineValidationError("each trend point needs 'period' and 'value'")
+        return cls(period=data.get("period"), value=data.get("value"))
+
+
+@dataclass
+class TrendLineChart:
+    """Single numeric series on a true calendar-time axis.
+
+    Missing periods are never zero-filled or interpolated. Gaps are derived
+    from the declared granularity and made explicit in ``missing_gaps``; the
+    renderer breaks the line at every gap.
+    """
+
+    points: list[TrendLinePoint] = field(default_factory=list)
+    granularity: str = ""
+    title: str = ""
+    subtitle: str = ""
+    x_label: str = ""
+    y_label: str = ""
+    source_note: str = ""
+    y_min: Optional[float] = None
+    y_max: Optional[float] = None
+    y_step: Optional[float] = None
+    markers: Optional[bool] = None
+    decimals: int = 0
+    value_suffix: str = ""
+    chart_type: str = CHART_TYPE_TREND_LINE
+
+    def validate(self) -> "TrendLineChart":
+        if self.granularity not in TREND_GRANULARITIES:
+            raise TrendLineValidationError(
+                f"granularity is required and must be one of {TREND_GRANULARITIES}, "
+                f"got {self.granularity!r}"
+            )
+        if len(self.points) < 2:
+            raise TrendLineValidationError("trend line needs at least two points")
+
+        seen: set[str] = set()
+        previous_key: Optional[int] = None
+        normalized: list[TrendLinePoint] = []
+        for index, point in enumerate(self.points):
+            try:
+                period, key = parse_trend_period(point.period, self.granularity)
+            except TrendLineValidationError as exc:
+                raise TrendLineValidationError(f"point[{index}]: {exc}") from exc
+            if period in seen:
+                raise TrendLineValidationError(
+                    f"duplicate time point {period!r}; each period must appear once"
+                )
+            if previous_key is not None and key < previous_key:
+                raise TrendLineValidationError(
+                    f"time points must be sorted ascending; {period!r} follows an "
+                    "later period"
+                )
+            seen.add(period)
+            previous_key = key
+            try:
+                value = _coerce_number(point.value, f"period {period!r}")
+            except ComparisonLineValidationError as exc:
+                raise TrendLineValidationError(str(exc)) from exc
+            normalized.append(TrendLinePoint(period=period, value=value))
+        self.points = normalized
+
+        if not 0 <= int(self.decimals) <= 3:
+            raise TrendLineValidationError("decimals must be between 0 and 3")
+        self.decimals = int(self.decimals)
+        for attr in ("y_min", "y_max", "y_step"):
+            value = getattr(self, attr)
+            if value is not None:
+                try:
+                    value = _coerce_number(value, attr)
+                except ComparisonLineValidationError as exc:
+                    raise TrendLineValidationError(str(exc)) from exc
+                setattr(self, attr, value)
+        if self.y_step is not None and self.y_step <= 0:
+            raise TrendLineValidationError("y_step must be positive")
+        if self.y_min is not None and self.y_max is not None and self.y_max <= self.y_min:
+            raise TrendLineValidationError("y_max must be greater than y_min")
+        return self
+
+    def value_bounds(self) -> tuple[float, float]:
+        values = [point.value for point in self.points]
+        return min(values), max(values)
+
+    def missing_gaps(self) -> list[dict]:
+        """Return only the inferred missing-period spans (never filled values).
+
+        The declaration is deliberately conservative: ``month`` means every
+        calendar month between observations should exist; ``date`` means every
+        calendar day should exist. Whether a gap is valid business absence or
+        missing data is a business question, so this method only reports it.
+        """
+        gaps: list[dict] = []
+        for previous, current in zip(self.points, self.points[1:]):
+            _, previous_key = parse_trend_period(previous.period, self.granularity)
+            _, current_key = parse_trend_period(current.period, self.granularity)
+            missing = current_key - previous_key - 1
+            if missing > 0:
+                gaps.append({
+                    "after": previous.period,
+                    "before": current.period,
+                    "count": missing,
+                })
+        return gaps
+
+    def missing_description(self) -> str:
+        gaps = self.missing_gaps()
+        if not gaps:
+            return ""
+        unit = "个月" if self.granularity == "month" else "天"
+        if len(gaps) <= 4:
+            spans = "；".join(
+                f"{gap['after']} 后、{gap['before']} 前缺 {gap['count']} {unit}"
+                for gap in gaps
+            )
+        else:
+            total = sum(gap["count"] for gap in gaps)
+            spans = f"共缺 {total} {unit}，{len(gaps)} 段缺口"
+        return f"缺期（未返回）：{spans}；不补零、不插值、不连线"
+
+    def to_dict(self) -> dict:
+        return {
+            "chart_type": self.chart_type,
+            "granularity": self.granularity,
+            "title": self.title,
+            "subtitle": self.subtitle,
+            "x_label": self.x_label,
+            "y_label": self.y_label,
+            "source_note": self.source_note,
+            "points": [point.to_dict() for point in self.points],
+            "missing_periods": self.missing_gaps(),
+            "y_min": self.y_min,
+            "y_max": self.y_max,
+            "y_step": self.y_step,
+            "markers": self.markers,
+            "decimals": self.decimals,
+            "value_suffix": self.value_suffix,
+        }
+
+    def to_json(self, indent: int = 2) -> str:
+        return json.dumps(self.to_dict(), ensure_ascii=False, indent=indent)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "TrendLineChart":
+        if not isinstance(data, dict):
+            raise TrendLineValidationError("input JSON must be an object")
+        raw_points = data.get("points", [])
+        if not isinstance(raw_points, list):
+            raise TrendLineValidationError("'points' must be a list of objects")
+        markers = data.get("markers", None)
+        return cls(
+            points=[TrendLinePoint.from_dict(item) for item in raw_points],
+            granularity=str(data.get("granularity", "") or ""),
+            title=str(data.get("title", "") or ""),
+            subtitle=str(data.get("subtitle", "") or ""),
+            x_label=str(data.get("x_label", "") or ""),
+            y_label=str(data.get("y_label", "") or ""),
+            source_note=str(data.get("source_note", "") or ""),
+            y_min=data.get("y_min"),
+            y_max=data.get("y_max"),
+            y_step=data.get("y_step"),
+            markers=None if markers is None else bool(markers),
+            decimals=int(data.get("decimals", 0) or 0),
+            value_suffix=str(data.get("value_suffix", "") or ""),
+        )
+
+
+# ---------------------------------------------------------------------------
+# Diverging Bar — signed values around one zero baseline
+# ---------------------------------------------------------------------------
+
+CHART_TYPE_DIVERGING_BAR = "diverging_bar"
+DIVERGING_VALUE_KINDS = ("percentage", "percentage_point", "absolute")
+DIVERGING_SORT_ORDERS = ("descending", "ascending", "input")
+
+
+class DivergingBarValidationError(ValueError):
+    """Raised when a diverging bar chart's input is not renderable."""
+
+
+@dataclass
+class DivergingBarChart:
+    """Category values that may be positive, negative, or explicitly zero.
+
+    ``value_kind`` is mandatory and is never inferred by the adapter: a
+    percentage (%), a percentage-point difference, and an absolute count are
+    different business metrics. Sorting is stable and deterministic.
+    """
+
+    categories: list[str] = field(default_factory=list)
+    values: list[Any] = field(default_factory=list)
+    value_kind: str = ""
+    title: str = ""
+    subtitle: str = ""
+    source_note: str = ""
+    value_suffix: str = ""
+    value_label: str = ""
+    category_label: str = "类别"
+    sort_order: str = "descending"
+    decimals: int = 1
+    chart_type: str = CHART_TYPE_DIVERGING_BAR
+
+    def validate(self) -> "DivergingBarChart":
+        categories = [str(category).strip() for category in self.categories]
+        if not categories:
+            raise DivergingBarValidationError("diverging bar chart needs at least one category")
+        if any(not category for category in categories):
+            raise DivergingBarValidationError("categories cannot be empty")
+        if len(set(categories)) != len(categories):
+            raise DivergingBarValidationError("categories must be unique")
+        self.categories = categories
+
+        if len(self.values) != len(categories):
+            raise DivergingBarValidationError(
+                f"chart has {len(self.values)} values but {len(categories)} categories"
+            )
+        if self.value_kind not in DIVERGING_VALUE_KINDS:
+            raise DivergingBarValidationError(
+                "value_kind is required and must be one of "
+                f"{DIVERGING_VALUE_KINDS}, got {self.value_kind!r}"
+            )
+        if self.sort_order not in DIVERGING_SORT_ORDERS:
+            raise DivergingBarValidationError(
+                f"sort_order must be one of {DIVERGING_SORT_ORDERS}, got {self.sort_order!r}"
+            )
+        if not 0 <= int(self.decimals) <= 3:
+            raise DivergingBarValidationError("decimals must be between 0 and 3")
+        self.decimals = int(self.decimals)
+
+        values: list[float] = []
+        for index, raw in enumerate(self.values):
+            try:
+                values.append(_coerce_number(raw, f"value[{index}]"))
+            except ComparisonLineValidationError as exc:
+                raise DivergingBarValidationError(str(exc)) from exc
+
+        indices = list(range(len(categories)))
+        if self.sort_order == "descending":
+            indices.sort(key=lambda i: (-values[i], i))
+        elif self.sort_order == "ascending":
+            indices.sort(key=lambda i: (values[i], i))
+        self.categories = [categories[i] for i in indices]
+        self.values = [values[i] for i in indices]
+        return self
+
+    def display_suffix(self) -> str:
+        if self.value_suffix:
+            return self.value_suffix
+        if self.value_kind == "percentage":
+            return "%"
+        if self.value_kind == "percentage_point":
+            return "个百分点"
+        return ""
+
+    def value_bounds(self) -> tuple[float, float]:
+        return min(self.values), max(self.values)
+
+    def sign_counts(self) -> dict[str, int]:
+        return {
+            "positive": sum(value > 0 for value in self.values),
+            "negative": sum(value < 0 for value in self.values),
+            "zero": sum(value == 0 for value in self.values),
+        }
+
+    def to_dict(self) -> dict:
+        return {
+            "chart_type": self.chart_type,
+            "title": self.title,
+            "subtitle": self.subtitle,
+            "source_note": self.source_note,
+            "categories": list(self.categories),
+            "values": list(self.values),
+            "value_kind": self.value_kind,
+            "value_suffix": self.value_suffix,
+            "value_label": self.value_label,
+            "category_label": self.category_label,
+            "sort_order": self.sort_order,
+            "decimals": self.decimals,
+        }
+
+    def to_json(self, indent: int = 2) -> str:
+        return json.dumps(self.to_dict(), ensure_ascii=False, indent=indent)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "DivergingBarChart":
+        if not isinstance(data, dict):
+            raise DivergingBarValidationError("input JSON must be an object")
+        raw_categories = data.get("categories", [])
+        raw_values = data.get("values", [])
+        if not isinstance(raw_categories, (list, tuple)):
+            raise DivergingBarValidationError("'categories' must be a list")
+        if not isinstance(raw_values, (list, tuple)):
+            raise DivergingBarValidationError("'values' must be a list")
+        return cls(
+            categories=list(raw_categories),
+            values=list(raw_values),
+            value_kind=str(data.get("value_kind", "") or ""),
+            title=str(data.get("title", "") or ""),
+            subtitle=str(data.get("subtitle", "") or ""),
+            source_note=str(data.get("source_note", "") or ""),
+            value_suffix=str(data.get("value_suffix", "") or ""),
+            value_label=str(data.get("value_label", "") or ""),
+            category_label=str(data.get("category_label", "类别") or "类别"),
+            sort_order=str(data.get("sort_order", "descending") or "descending"),
+            decimals=int(data.get("decimals", 1) if data.get("decimals") is not None else 1),
         )

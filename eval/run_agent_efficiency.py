@@ -110,7 +110,9 @@ def normalize(text: str) -> str:
     # Accept thousands separators inside a number, but do not remove the
     # whitespace boundary between a model name and its following value.
     text = re.sub(r"(?<=\d)[,_]+(?=\d)", "", text)
-    return re.sub(r"\s+", " ", re.sub(r"[^0-9a-z\u4e00-\u9fff+]+", " ", text)).strip()
+    # Keep decimal points and the minus sign so signed percentage/point
+    # checks do not silently turn a negative change into a positive number.
+    return re.sub(r"\s+", " ", re.sub(r"[^0-9a-z\u4e00-\u9fff+\-.]+", " ", text)).strip()
 
 
 def extract_html_text(html_text: str) -> str:
@@ -214,10 +216,13 @@ def _window(text: str, at: int, length: int, right: int = 260, left: int = 120) 
 
 
 def _number_in(text_norm: str, value: int | float) -> bool:
-    needle = str(int(value)) if float(value).is_integer() else f"{float(value):.6f}".rstrip("0").rstrip(".")
+    if float(value).is_integer():
+        needle = re.escape(str(int(value))) + r"(?:\.0+)?"
+    else:
+        needle = re.escape(f"{float(value):.6f}".rstrip("0").rstrip("."))
     # Require a complete number token so that a short value such as 1 or 0
     # cannot be satisfied by a digit inside 14,259 or 10%.
-    return bool(re.search(r"(?<![\d.])" + re.escape(needle) + r"(?![\d.])", text_norm))
+    return bool(re.search(r"(?<![\d.])" + needle + r"(?![\d.])", text_norm))
 
 
 def score_expected(case: dict, normalized_text: str) -> tuple[dict, list[dict]]:
@@ -441,7 +446,7 @@ def copy_source(source_root: Path, workspace: Path, runtime_venv: Path, data_sou
     # do not expose them to the evaluated agent inside its workspace.
     for relative in (
         "eval/benchmarks/agent_efficiency",
-        "eval/cases/agent_efficiency_cases.json",
+        "eval/cases",
         "eval/run_agent_efficiency.py",
     ):
         target = workspace / relative
@@ -961,6 +966,8 @@ def run(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run one Agent Efficiency V1 benchmark attempt")
+    parser.add_argument("--cases-file", type=Path, default=None,
+                        help="alternate Agent Efficiency cases JSON (default: frozen V1 cases)")
     parser.add_argument("--case-id", default=None, help="case id (default: primary)")
     parser.add_argument("--case-role", default=None, choices=["primary", "guard"], help="choose by role if no --case-id")
     parser.add_argument("--arm", default="candidate", choices=["control", "candidate"])
@@ -971,6 +978,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--run-dir", type=Path, required=True, help="new directory for this attempt")
     parser.add_argument("--timeout", type=int, default=600)
     args = parser.parse_args(argv)
+    if args.cases_file is not None:
+        global CASES_PATH
+        CASES_PATH = args.cases_file.resolve()
     return run(args)
 
 

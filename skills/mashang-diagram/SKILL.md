@@ -1,6 +1,6 @@
 ---
 name: mashang-diagram
-description: Project-owned diagram router for mashang-service. Use when a request needs a diagram, chart, or figure (图示/图表/可视化/画图) and you must decide between the project's own chart capability and the upstream diagram-design skill. Routes Milestone Temporal Dumbbell (里程碑时间哑铃图), Comparison Line (对比折线图), and transactional Result-Contract data charts to support/diagram; routes every other visual type to the diagram-design skill, whose type references, visual rules, style-guide gate, and self_check remain the source of truth.
+description: Project-owned diagram router for mashang-service. Use when a request needs a diagram, chart, or figure (图示/图表/可视化/画图) and you must decide between the project's own chart capability and the upstream diagram-design skill. Routes Milestone Temporal Dumbbell (里程碑时间哑铃图), Comparison Line (对比折线图), and Result-Contract data charts — Ranked Bar (数据条形图), Trend Line (单序列时间趋势图), Diverging Bar (正负变化条形图) — to support/diagram; routes every other visual type to the diagram-design skill, whose type references, visual rules, style-guide gate, and self_check remain the source of truth.
 license: MIT
 ---
 
@@ -32,15 +32,17 @@ diagram-design visual rules / self_check
 
 若任务已给出品牌/实体、月份和明确查询意图，先按根协议读取一次所需数据登记信息，再按 `automotive-sales-query` 直接取得必要 Result Contract；成功后不要重复读同一字段，也不要枚举目录、跑 `dataset_status`、读源码或重读本 README/upstream 规则。然后：
 
-1. 运行本节 Ranked Bar 的 `contract_chart` 命令；传 `--png` 时已包含 `self_check`、固定 Chromium 截图与 PNG 校验，无需再另跑 self_check/浏览器脚本。
+1. 运行本节 Ranked Bar / Trend Line / Diverging Bar 的 `contract_chart` 命令（`--chart-type` 显式选择）；传 `--png` 时已包含 `self_check`、固定 Chromium 截图与 PNG 校验，无需再另跑 self_check/浏览器脚本。
 2. `read_image` 复核一张最终 PNG（看标签/数字/裁切）；`present` 交付，再用同一契约的数据写最终正文。
 
 **可以链式执行。** 在已经加载本 Skill、并确认字段的时候，把同一条 bash 里的查询 Job 输出直接接到 Adapter，例如
 `…jobs.cli --job auto-brand-breakdown --job-param 'request=…' --format json > <contract.json> && … -m support.diagram.contract_chart --contract <contract.json> … --png <chart.png>`。不要等输出后再开一个 Step 去复制同一命令；中间不要为了看 JSON 形状而 `read` 契约文件。
 
-只有命令返回 error 或类型判断不确定时，才回退查 README、type reference 或 upstream。不要运行无依赖的 `ls`/日期/状态探索，也不要为打印契约结构另起一步；这些检查不提供额外事实，也会增加无效 Steps。Adapter 的成功输出 `scope.grand_total`、`scope.totals_by_series`、`scope.category_totals` 已是可引用的汇总，直接用于正文，不要再次计算或查 Parquet；未要求占比时，不要主动再算占比。
+只有命令返回 error 或类型判断不确定时，才回退查 README、type reference 或 upstream。不要运行无依赖的 `ls`/日期/状态探索，也不要为打印契约结构另起一步；这些检查不提供额外事实，也会增加无效 Steps。Adapter 的成功输出 `scope`（如 `category_totals` / `grand_total` / `missing_periods`）已是可引用的汇总，直接用于正文，不要再次计算或查 Parquet；未要求占比时，不要主动再算占比。
 
 一张图只覆盖需要比较的多类别数据。只问一个车型/一个数字（例如单车型销量）时，用正文/表格回答，不要为单个值另建图或额外 `read_image`。
+
+原 V1 类「销量构成 / 车型销量 / 排名」请求仍走 Ranked Bar 最短路径：`brand_breakdown` 不传 `split_by` 即可得到车型合计，无需额外查询动力拆分；只有用户明确要求动力/能源拆分时才传 `split_by=fuel_type` 和 `--series-field`（并遵守严格缺失规则）。不要为了“看看组成”额外拿一个 sparse 拆分矩阵来撞 `MISSING_SERIES_VALUE`。
 
 ## 第一步：识别 visual type
 
@@ -51,6 +53,8 @@ diagram-design visual rules / self_check
 | 两个主体在**多个对应里程碑**上的时间位置与时间差（如技术落地节奏、法规生效对比、发布计划对齐） | **Milestone Temporal Dumbbell** | → 自有：`support/diagram` |
 | 多个主体在同一组**有序类别**（如 N0–N3、周次、月份、环节）上的同一度量对比 | **Comparison Line（对比折线图）** | → 自有：`support.diagram.compare_line` |
 | 已有 Result Contract 的**数值排名/构成**（按车型、品牌等类别排序，可堆叠动力等系列） | **Ranked Bar（数据条形图）** | → 自有：`support.diagram.contract_chart` |
+| 一个指标在**真实日期/月份时间轴**上的观测趋势（如月度销量、价格、渗透率、订单） | **Trend Line（单序列时间趋势图）** | → 自有：`support.diagram.contract_chart` |
+| 多个类别的正负变化（同比、环比、百分点差、绝对增量、贡献） | **Diverging Bar（正负变化条形图）** | → 自有：`support.diagram.contract_chart` |
 | 同量纲两点数值比较，关注差距（before/after、target vs actual） | Dumbbell（数值型，bar 变体） | → upstream `diagram-design`（`type-bar.md`） |
 | 单主体事件沿时间轴铺开 | Timeline | → upstream `diagram-design`（`type-timeline.md`） |
 | 其他任何类型 | 见 upstream 40 类型表 | → upstream `diagram-design` |
@@ -61,6 +65,8 @@ diagram-design visual rules / self_check
 - 时间轴 + 单侧事件序列 → 走 upstream Timeline。
 - 多个主体 + 同一组有序类别 + 同一度量 → 走自有 Comparison Line；横轴是类别，不是真实时间比例。
 - 有已验证 Result Contract、要按数值排名或构成画条形/堆叠条形 → 走自有 Ranked Bar；不要手写 HTML/SVG，也不要把业务数据塞进 upstream 视觉规范。没有 Result Contract 的示意图/非数据图形仍走 upstream。
+- 单个指标 + 真实时间轴 + 缺期需断线 → 走自有 Trend Line（横轴按日历时间比例，不是观测点序号）。
+- 类别 + 有符号变化（含 0）→ 走自有 Diverging Bar（统一零基准线；`value_kind` 必须显式）。
 - 量纲是数值而不是日期 → 走 upstream 数值型 Dumbbell（bar 变体）。
 - 拿不准时，先读两边对应的 type reference，再选；不要凭标题猜。
 
@@ -129,16 +135,52 @@ diagram-design visual rules / self_check
 
    ```bash
    python -m support.diagram.contract_chart \
+     --chart-type ranked_bar \
      --contract <contract.json> --category-field model --value-field sales \
-     --series-field fuel_type --title "<标题>" --format html \
+     --series-field fuel_type --missing-series error --title "<标题>" --format html \
      --output workspace/outputs/charts/<name>.html \
      --png workspace/outputs/charts/<name>.png
    ```
 
-   省略 `--series-field` 输出单系列排行；`--format svg|json` 分别输出独立 SVG / 图表 Result Contract。未返回的系列单元格按 Adapter 的显式规则处理（默认在来源脚注写明按 0 计；`--missing-series error` 则拒绝）；未知动力标签保留为独立系列，不合并到“其他”。完整规则见 `support/diagram/README.md`。
+   省略 `--series-field` 输出单系列排行；`--format svg|json` 分别输出独立 SVG / 图表 Result Contract。**缺失的类别×系列组合一律拒绝出图**：默认就是 `--missing-series error`（所有涉及系列拆分的标准调用都显式带上）；旧 `--missing-series zero-with-note` 已废弃并返回 `MISSING_SERIES_POLICY_REMOVED`，不会补零。`null`/未知数值/缺失记录不得画成 0；只有契约明确返回的真实零值可行。遇到 `MISSING_SERIES_VALUE` 不得自行补零或改用旧参数，应报告缺口并要求 Operator 在可证明零值语义时生成明确零值记录。若用户仍要图且同一契约的合计可用，可去掉 `--series-field` 画**明确标注为车型合计**的单系列图（保留 `--top-n`），并说明这不是动力拆分堆叠图；不要因为拆分图失败就跳过 `present`。完整拆分只在 Operator 给出完整矩阵或经证明的显式零值记录后重试。未知动力标签保留为独立系列，不合并到“其他”。完整规则见 `support/diagram/README.md`。
 
-3. 加 `--png` 会用锁定的 Playwright/Chromium runtime 先过 upstream `self_check.py`，再截取 PNG 并校验尺寸/文件；不要另行安装浏览器或用系统 Chrome。检查来源/口径和零值/缺失脚注是否保留；PNG 失败时 Adapter 返回非零 error，不能声称完成。
+3. 加 `--png` 会用锁定的 Playwright/Chromium runtime 先过 upstream `self_check.py`，再截取 PNG 并校验尺寸/文件；不要另行安装浏览器或用系统 Chrome。检查来源/口径与「逐系列完整矩阵（缺失拒绝，明确零值保留）」是否清楚；PNG 失败时 Adapter 返回非零 error，不能声称完成。
 4. 交付前用 `read_image` 做图像级可读性复核（标签/数值不遮挡、不裁切）；`self_check` 和 PNG 尺寸校验不替代这一步。正文、表格与图表都引用同一份已校验契约，不再直接读 Parquet。
+
+## 自有类型：Trend Line（单序列时间趋势图）
+
+适用于**单序列**在真实日期/月份时间轴上的一个指标趋势（月度销量、渗透率、价格、订单等）。x 轴必须按日历时间比例；不要把不等距日期当等距类别，也不要把多主体有序类别对比塞进 Trend Line（那是 Comparison Line）。契约见 `support/diagram/README.md` 「类型四」。
+
+1. 输入使用已验证 Result Contract 的 `date_month` 类时间字段 + 数值字段，调用 Adapter 并显式指定时间字段和粒度（`month` 或 `date`；日期粒度按自然日）：
+
+   ```bash
+   python -m support.diagram.contract_chart --chart-type trend_line \
+     --contract <contract.json> --time-field date_month --granularity month \
+     --value-field sales --missing-series error --format html \
+     --output workspace/outputs/charts/<name>.html --png workspace/outputs/charts/<name>.png
+   ```
+
+2. **缺期不补零、不插值、不连线**。Adapter 只保留契约中实际返回的点；缺月份/缺日期会在 `scope.missing_periods`、图面色带和来源脚注中披露。若结果有 `missing_periods` / `gap_spans`，正文必须说明缺期；不要擅自补全时间序列。重复时间、时间乱序、非法日期/粒度或 `null` 都会报错（Adapter 会把合法输入按时间排序；不会合并重复 period）。
+3. `--format svg|json` 与 `--png` 沿用统一入口；交付前 `read_image` 检查缺期色带/断线和标签。保留数据的真实起始/结束与来源、口径，不把缺口说成 0 或连续观测。
+   若输入本来就是裸 chart payload，也可直接 `python -m support.diagram.trend_line --input <payload.json> --format html|svg|json`（仍走同一 schema/renderer）。
+
+## 自有类型：Diverging Bar（正负变化条形图）
+
+适用于多个类别在同一指标上的正负变化（同比、环比、百分点差、绝对增量、贡献）。同一张图所有柱共享零基准线；正值、负值、明确的零值都会保留。
+
+1. 输入必须有有符号数值列，并**显式声明指标口径**：
+
+   ```bash
+   python -m support.diagram.contract_chart --chart-type diverging_bar \
+     --contract <contract.json> --category-field brand --value-field yoy_pct \
+     --value-kind percentage --sort-order descending --missing-series error \
+     --format html --output workspace/outputs/charts/<name>.html --png workspace/outputs/charts/<name>.png
+   ```
+
+   `--value-kind` 只能显式选 `percentage`（%）、`percentage_point`（百分点）、`absolute`（绝对数值）；Adapter 不会替你算同比/环比，也不会把三种口径互相换算。同比/环比只是语义，数值必须来自契约；自己的 value_label/title 说明清楚。
+2. 正、负、0 都是真实观测：0 不下落为缺失，仍保留类别并显示 0 / 0%。排序用 `--sort-order descending|ascending|input` 确定；默认按带符号数值降序；正负颜色沿用项目视觉语义，不另造配色。`--format svg|json` 与 `--png` 沿用统一入口。
+3. 可用 `support/diagram/examples/diverging_bar_yoy_contract.json` 的 Result Contract 验证；交付前 `read_image` 检查零基准线、正负两侧及数值标签。不要把 `--missing-series zero-with-note` 当成修复缺口的办法。
+   裸 chart payload 可直接 `python -m support.diagram.diverging_bar --input <payload.json> --format html|svg|json`。
 
 ## 通用类型：委派 upstream diagram-design
 

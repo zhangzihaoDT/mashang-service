@@ -26,6 +26,9 @@ class DumbbellTheme:
     entity_b: str = "#D79A36"
     entity_b_tint: str = "rgba(215,154,54,0.16)"
     brown: str = "#7A4A24"
+    # Existing report visual-system semantics for signed changes.
+    positive: str = "#2A9D8F"
+    negative: str = "#D95F59"
     # Local typography follows the diagram-design profile: one local family
     # for Chinese, Latin, numbers, labels and headings; no remote fonts.
     font_sans: str = '"Noto Sans CJK SC", sans-serif'

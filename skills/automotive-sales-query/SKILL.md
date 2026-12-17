@@ -41,7 +41,9 @@ description: 查询本地 TP&MIX-ways 月度乘用车上险数据，支持市场
 
 Job ID 由 Query ID 加 `auto-` 前缀并把下划线换成连字符。月份格式为 `YYYY-MM`，趋势含起止月。缺少必要参数时结合已有会话补齐，仍有歧义时再澄清。已知别名如“小鹏汽车”由引擎解析。车型优先精确匹配，其次仅接受唯一后缀匹配。查询映射、筛选字段和分组维度见 [query_catalog.json](../../data/contracts/query_catalog.json)。
 
-`brand_breakdown` 可加可选 `split_by=fuel_type`：在默认 `model` 分组之外再按动力拆分，返回 `model, fuel_type, sales` 行。**不传时仍返回原来的 `model → sales` 契约。** `split_by` 不能与 `dimension` 同时传（返回 `INVALID_PARAMS`）；只接受 `fuel_type`。拆分只返回源表实际存在的行，不补零；已知动力类别与缺失值在堆叠图中的处理必须显式标注，未知类别保留原值，不能静默合并到“其他”。原子聚合以同一 Result Contract 的 `sales` 求和为准；各分项之和应等于该车型总额，不平即报错而不是绘图。
+`brand_breakdown` 可加可选 `split_by=fuel_type`：在默认 `model` 分组之外再按动力拆分，返回 `model, fuel_type, sales` 行。**不传时仍返回原来的 `model → sales` 契约。** `split_by` 不能与 `dimension` 同时传（返回 `INVALID_PARAMS`）；只接受 `fuel_type`。拆分只返回源表实际存在的行，不补零；**图表层同样不接受缺失组合**：传 `--series-field` 时必须显式 `--missing-series error` 并确认完整类别×系列矩阵；若返回 `MISSING_SERIES_VALUE`，应报告缺口或请 Operator 在可证明零值语义时生成明确零值记录，不能自行补零或静默合并未知类别。原子聚合以同一 Result Contract 的 `sales` 求和为准；各分项之和应等于该车型总额，不平即报错而不是绘图。
+
+只在用户明确要求动力/能源拆分（或输出内容确实需要）时才传 `split_by=fuel_type`。用于车型合计、销量构成或排名时，默认的 `brand_breakdown` 单系列契约已足够，不要额外拉一份 sparse 拆分矩阵。
 
 示例：
 
@@ -69,7 +71,7 @@ Job ID 由 Query ID 加 `auto-` 前缀并把下划线换成连字符。月份格
 
 查询过程只读。不向 Job 传文件路径、清单或 SQL。
 
-需要图表时，转到 `mashang-diagram` Skill 的 **Ranked Bar** 快速路径：将上述 `summary_json` 文件交给标准 `support.diagram.contract_chart` CLI（可加 `--png`）；不要自己写 SVG/Playwright 脚本，正文、表格、图表都使用同一批 Result Contract。
+需要图表时，转到 `mashang-diagram` Skill 的图表快速路径：将上述 `summary_json` 文件交给标准 `support.diagram.contract_chart` CLI（`--chart-type ranked_bar|trend_line|diverging_bar`，可加 `--png`）；不要自己写 SVG/Playwright 脚本，正文、表格、图表都使用同一批 Result Contract。`sales_trend` 的 `date_month` + `sales` 可直接作为 `--chart-type trend_line --time-field date_month --granularity month` 的输入（缺月会披露并断线）。
 
 ## 解释结果
 
