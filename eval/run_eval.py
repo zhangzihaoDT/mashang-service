@@ -3,6 +3,7 @@
 Unified Eval Runner — 统一评测入口
 
 聚合 parser / followup / numeric / reference / smoke / contract 六个套件。
+agent_efficiency 是显式 opt-in 的记录读取套件，不会自行启动模型。
 支持分层: core (默认) / research / all / ci。
 
 用法:
@@ -190,6 +191,54 @@ def _run_suite_contract(timeout: int = 60, tier: str = "all") -> dict:
     }
 
 
+def _run_suite_agent_efficiency(records_dir: str | None = None) -> dict:
+    """Evaluate already-recorded agent-efficiency attempts without running a model."""
+    if not records_dir:
+        return {
+            "status": "error", "total": 0, "passed": 0, "failed": 0,
+            "error": "agent_efficiency is opt-in; pass --agent-efficiency-records <run records dir>",
+        }
+    root = Path(records_dir)
+    if not root.is_dir():
+        return {
+            "status": "error", "total": 0, "passed": 0, "failed": 0,
+            "error": f"agent_efficiency records directory not found: {root}",
+        }
+    details = []
+    for path in sorted(root.glob("**/record.v1.json")):
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            details.append({"record": str(path), "passed": False, "error": str(exc)})
+            continue
+        passed = (
+            record.get("outcome", {}).get("status") == "success"
+            and record.get("quality", {}).get("verdict") == "pass"
+        )
+        metrics = record.get("metrics", {})
+        details.append({
+            "record": str(path),
+            "run_id": record.get("run_id"),
+            "case_id": record.get("case_id"),
+            "arm": record.get("candidate", {}).get("id"),
+            "passed": passed,
+            "status": record.get("outcome", {}).get("status"),
+            "model_steps": metrics.get("model_steps"),
+            "tool_calls": metrics.get("tool_calls"),
+            "wall_ms": metrics.get("wall_ms"),
+            "total_tokens": metrics.get("tokens", {}).get("total_tokens"),
+            "output_tokens": metrics.get("tokens", {}).get("output_tokens"),
+        })
+    passed_count = sum(1 for item in details if item.get("passed"))
+    failed_count = len(details) - passed_count
+    return {
+        "status": "success" if details and failed_count == 0 else "partial" if details else "error",
+        "total": len(details), "passed": passed_count, "failed": failed_count,
+        "details": details,
+        **({} if details else {"error": "no record.v1.json files found"}),
+    }
+
+
 SUITE_REGISTRY = {
     "parser": _run_suite_parser,
     "followup": _run_suite_followup,
@@ -197,6 +246,7 @@ SUITE_REGISTRY = {
     "reference": _run_suite_reference,
     "smoke": _run_suite_smoke,
     "contract": lambda timeout=60: _run_suite_contract(timeout=timeout, tier="all"),
+    "agent_efficiency": _run_suite_agent_efficiency,
     "core": lambda timeout=120:
         {"numeric": _run_suite_numeric(timeout=timeout, tier="core"),
          "contract": _run_suite_contract(timeout=min(timeout, 60), tier="core")},
@@ -214,12 +264,14 @@ DEFAULT_EVAL_SUITES = ["core", "parser", "followup", "reference"]
 def parse_args():
     p = argparse.ArgumentParser(description="Unified Eval Runner")
     p.add_argument("--suite", type=str, default="default",
-                   help="测试套件: default(默认core+parser+followup+reference) / all / ci / research / core / 逗号分隔")
+                   help="测试套件: default(默认core+parser+followup+reference) / all / ci / research / core / agent_efficiency / 逗号分隔")
     p.add_argument("--ci", action="store_true", help="CI-safe 模式")
     p.add_argument("--output", type=str, help="输出 JSON 文件路径")
     p.add_argument("--format", type=str, default="terminal", choices=["terminal", "json"])
     p.add_argument("--as-of-date", type=str, default="2026-06-11")
     p.add_argument("--timeout", type=int, default=120)
+    p.add_argument("--agent-efficiency-records", type=str, default=None,
+                   help="records directory for opt-in suite agent_efficiency (does not run a model)")
     return p.parse_args()
 
 
@@ -227,7 +279,7 @@ def _resolve_suites(name: str) -> list[str]:
     """Resolve suite name to list of suite/phase names."""
     if name == "all":
         # all = all primitive suites + core + research (but numeric/contract already include all tiers)
-        return [s for s in SUITE_REGISTRY if s not in ("core", "research")]
+        return [s for s in SUITE_REGISTRY if s not in ("core", "research", "agent_efficiency")]
     if name == "ci":
         return CI_SAFE_SUITES
     if name == "core":
@@ -266,6 +318,8 @@ def main():
                 kwargs["timeout"] = args.timeout
             if name in ("parser", "followup"):
                 kwargs["as_of"] = args.as_of_date
+            if name == "agent_efficiency":
+                kwargs["records_dir"] = args.agent_efficiency_records
             result = SUITE_REGISTRY[name](**kwargs)
             # Flatten composite suites (core/research return dict of sub-suites)
             if isinstance(result, dict) and any(k in result for k in ("numeric", "contract")):

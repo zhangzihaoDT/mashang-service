@@ -200,6 +200,49 @@ class AutomotiveQueryTests(unittest.TestCase):
         self.assertIn("scope", contract)
         self.assertIn("result", contract)
 
+    def test_brand_breakdown_split_by_fuel_type_is_additive(self) -> None:
+        contract = self._run(
+            "--query", "brand_breakdown", "--brand", "小鹏汽车", "--month", "2026-10",
+            "--split-by", "fuel_type",
+        )
+        self.assertEqual(contract["status"], "success")
+        self.assertEqual(
+            contract["result"]["tables"][0]["rows"],
+            [
+                {"model": "P7", "fuel_type": "纯电动", "sales": 7},
+                {"model": "P7", "fuel_type": "插电式混合动力", "sales": 5},
+                {"model": "P7+", "fuel_type": "纯电动", "sales": 4},
+            ],
+        )
+        self.assertEqual(
+            [item["name"] for item in contract["result"]["dimensions"]],
+            ["model", "fuel_type"],
+        )
+        self.assertEqual(contract["scope"]["filters"]["split_by"], "fuel_type")
+
+    def test_brand_breakdown_split_by_rejects_dimension_conflict(self) -> None:
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            with self.assertRaises(SystemExit) as raised:
+                self._run(
+                    "--query", "brand_breakdown", "--brand", "小鹏汽车", "--month", "2026-10",
+                    "--split-by", "fuel_type", "--dimension", "model",
+                )
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn("--split-by 不能与 --dimension 同时使用", stderr.getvalue())
+
+    def test_split_by_rejects_unsupported_query_or_value(self) -> None:
+        for argv in (
+            ["--query", "market_overview", "--month", "2026-10", "--split-by", "fuel_type"],
+            ["--query", "brand_breakdown", "--brand", "小鹏汽车", "--month", "2026-10",
+             "--split-by", "model"],
+        ):
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                with self.assertRaises(SystemExit):
+                    self._run(*argv)
+            self.assertIn("--split-by", stderr.getvalue())
+
 
 
 if __name__ == "__main__":

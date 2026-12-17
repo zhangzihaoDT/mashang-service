@@ -17,6 +17,7 @@ dependencies = [
     "pandas",
     "pdfplumber",
     "pillow",
+    "playwright==1.60.0",
     "plotly",
     "pyarrow",
     "pyreadstat",

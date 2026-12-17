@@ -114,7 +114,8 @@
       "description": "品牌分车型销量组成",
       "table": "model_monthly",
       "required": ["brand", "month"],
-      "dimensions": ["model"]
+      "dimensions": ["model"],
+      "allowed_split_by": ["fuel_type"]
     },
     "model_sales": {
       "description": "指定车型销量",

@@ -4,6 +4,8 @@
 
 **单向文本 / 富文本 → 消息渠道推送的领域无关通知原语**。现有 Webhook Provider 行为保留；新增应用机器人 Provider，二者不可混为同一通道。
 
+标准订单日报《每日业务数据观察》统一使用既有 `feishu_webhook`（canonical 入口见[通知 Skill](../../skills/feishu-notification/SKILL.md)）；`feishu_app` 用于本地白名单内的临时/一次性消息。两渠道相互独立，不得互相替代或自动回退。
+
 不负责任意业务内容组装（卡片正文/章节由调用方生成）——那是业务层的职责。
 
 ## namespace 与入口

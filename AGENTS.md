@@ -30,7 +30,7 @@
 | Operator 怎样计算 | [代际识别](operators/series_group_logic.py)、[订单](operators/orders/)、[上险](operators/market/) | 可复用计算与异常语义 |
 | Connector 如何访问外部环境 | [连接器](connectors/) | 身份、协议与访问边界，凭证留在本地 |
 | Plugin 怎样交付 | [订单分析插件](plugins/automotive-order-analysis/README.md) | 组合资产，声明依赖和使用方式 |
-| 飞书消息怎样交付 | [通知 Skill](skills/feishu-notification/SKILL.md) · [Notify Connector](connectors/notify/README.md) | feishu_app 单向 text/post；本地白名单、dry-run 和逐次授权 |
+| 飞书消息怎样交付 | [通知 Skill](skills/feishu-notification/SKILL.md) · [Notify Connector](connectors/notify/README.md) | 标准订单日报/每日业务数据观察走既有 `feishu_webhook`（canonical 入口 `observe-sync`）；其他临时消息走 `feishu_app` 单向 text/post，本地白名单、dry-run 和逐次授权；两渠道互不回退 |
 
 ## 执行与取证
 

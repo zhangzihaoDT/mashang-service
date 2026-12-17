@@ -1,0 +1,10 @@
+{
+  "schema_version": "mashang.diagram.render-runtime.v1",
+  "python": ">=3.11",
+  "playwright_version": "1.60.0",
+  "browser": "chromium",
+  "chromium_revision": "1223",
+  "chrome_for_testing_version": "148.0.7778.96",
+  "font_family": "Noto Sans CJK SC",
+  "note": "Install with uv sync --frozen and: python -m playwright install chromium. At runtime only preflight this fixed environment; never install dependencies or use a system browser path."
+}

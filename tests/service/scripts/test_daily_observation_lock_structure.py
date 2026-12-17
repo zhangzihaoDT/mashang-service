@@ -117,3 +117,25 @@ def test_daily_cli_dry_run_renders_without_feishu(monkeypatch, capsys):
     assert "总开票数: 1 (1) 台" in output
     assert "本月累计锁单" in output
     assert "达成率: 50.0%" in output
+
+
+def test_daily_report_delivery_uses_feishu_webhook(monkeypatch):
+    """标准订单日报固定走既有的 feishu_webhook 渠道，不切换到 feishu_app。"""
+    calls = {}
+
+    class _Result:
+        ok = True
+        error = None
+
+    def fake_notify(**kwargs):
+        calls.update(kwargs)
+        return _Result()
+
+    monkeypatch.setattr(entry, "WEBHOOK_URL", "https://example.invalid/webhook")
+    monkeypatch.setattr(entry, "build_card", lambda *args, **kwargs: {"msg_type": "interactive"})
+    monkeypatch.setattr(entry, "notify", fake_notify)
+
+    entry.send_feishu_notification({}, {})
+
+    assert calls["provider_name"] == "feishu_webhook"
+    assert calls["raw_payload"] == {"msg_type": "interactive"}

@@ -22,6 +22,8 @@ description: 查询本地 TP&MIX-ways 月度乘用车上险数据，支持市场
 
 ## 选择和执行查询
 
+**最短路径优先。** 先按根协议读取一次 `data/production/dataset_registry.json` 确认相关数据新鲜度；成功后不要重复读同一字段。用户已给出品牌/车型和月份、查询意图明确时，直接调用最少的标准 Job 并把 JSON 写入契约文件；不要先跑 `dataset_status`、列目录、读源码或 `--list` 做额外环境探索。成功的 `summary_json` 自带数据覆盖、版本与口径；多个互不依赖的只读查询可放在同一次 bash 中，各自保存一个 Result Contract。失败时读取 `errors[code]` 并据此补齐参数，不要猜数或直读底表。
+
 | Query ID | 查询 | 必填参数 |
 |---|---|---|
 | `market_overview` | 全国上险总量、同比及新能源渗透率 | `month` |
@@ -38,6 +40,15 @@ description: 查询本地 TP&MIX-ways 月度乘用车上险数据，支持市场
 | `dataset_status` | 六张表的实际覆盖月份及版本 | 无 |
 
 Job ID 由 Query ID 加 `auto-` 前缀并把下划线换成连字符。月份格式为 `YYYY-MM`，趋势含起止月。缺少必要参数时结合已有会话补齐，仍有歧义时再澄清。已知别名如“小鹏汽车”由引擎解析。车型优先精确匹配，其次仅接受唯一后缀匹配。查询映射、筛选字段和分组维度见 [query_catalog.json](../../data/contracts/query_catalog.json)。
+
+`brand_breakdown` 可加可选 `split_by=fuel_type`：在默认 `model` 分组之外再按动力拆分，返回 `model, fuel_type, sales` 行。**不传时仍返回原来的 `model → sales` 契约。** `split_by` 不能与 `dimension` 同时传（返回 `INVALID_PARAMS`）；只接受 `fuel_type`。拆分只返回源表实际存在的行，不补零；已知动力类别与缺失值在堆叠图中的处理必须显式标注，未知类别保留原值，不能静默合并到“其他”。原子聚合以同一 Result Contract 的 `sales` 求和为准；各分项之和应等于该车型总额，不平即报错而不是绘图。
+
+示例：
+
+```bash
+.venv/bin/python -m jobs.cli --job auto-brand-breakdown \
+  --job-param 'request={"brand":"小鹏汽车","month":"2026-11","split_by":"fuel_type"}' --format json
+```
 
 外部宿主已登记并授权时的调用示例（不代表本仓库恢复了 DSH-superagent）：
 
@@ -57,6 +68,8 @@ Job ID 由 Query ID 加 `auto-` 前缀并把下划线换成连字符。月份格
 ```
 
 查询过程只读。不向 Job 传文件路径、清单或 SQL。
+
+需要图表时，转到 `mashang-diagram` Skill 的 **Ranked Bar** 快速路径：将上述 `summary_json` 文件交给标准 `support.diagram.contract_chart` CLI（可加 `--png`）；不要自己写 SVG/Playwright 脚本，正文、表格、图表都使用同一批 Result Contract。
 
 ## 解释结果
 

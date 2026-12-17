@@ -41,6 +41,8 @@ def main():
                 fields.update(key for key, column in filters.items() if column in dimensions)
         if query.endswith("_ranking"):
             fields.add("limit")
+        if query == "brand_breakdown":
+            fields.add("split_by")
         if set(params) - fields:
             raise ValueError("参数超出此查询的允许范围")
         args = ["--query", query]

@@ -334,6 +334,7 @@ def verify(manifest: dict) -> list[str]:
         problems.extend(_verify_external(manifest, host_name, directory))
     problems.extend(_validate_agent_entries(manifest))
     problems.extend(_validate_verification_runs(manifest))
+    problems.extend(_validate_efficiency_evidence(manifest))
     return problems
 
 
@@ -476,16 +477,79 @@ def _verification_state(manifest: dict, name: str) -> str:
     return "No"
 
 
+def _efficiency_evidence_for(manifest: dict, name: str) -> list[dict]:
+    return [
+        item for item in manifest.get("efficiency_evidence", [])
+        if name in item.get("capabilities", [])
+    ]
+
+
+def _efficiency_state(manifest: dict, name: str) -> str:
+    """Efficient is evidence-backed: only an accepted, gated benchmark earns Yes."""
+    evidence = _efficiency_evidence_for(manifest, name)
+    if any(item.get("status") == "passed" for item in evidence):
+        return "Yes"
+    if evidence:
+        return "Partial"
+    return "No"
+
+
+def _validate_efficiency_evidence(manifest: dict) -> list[str]:
+    problems: list[str] = []
+    active_ids = {
+        item["id"] for item in manifest.get("capabilities", [])
+        if item.get("status") not in {"retired", "unavailable"}
+    }
+    active_ids.update(item.get("id") for item in manifest.get("agent_entries", []))
+    seen: set[str] = set()
+    for item in manifest.get("efficiency_evidence", []):
+        label = f"efficiency evidence {item.get('id', '<missing>')}"
+        evidence_id = item.get("id")
+        if not evidence_id:
+            problems.append(f"{label}: missing id")
+        elif evidence_id in seen:
+            problems.append(f"{label}: duplicate id")
+        seen.add(evidence_id)
+        if item.get("status") not in {"passed", "partial", "failed"}:
+            problems.append(f"{label}: status must be passed, partial, or failed")
+        capabilities = item.get("capabilities", [])
+        if not isinstance(capabilities, list) or not capabilities:
+            problems.append(f"{label}: capabilities must be a non-empty list")
+        else:
+            for name in capabilities:
+                if name not in active_ids:
+                    problems.append(f"{label}: unknown or retired capability {name}")
+        if not item.get("scope"):
+            problems.append(f"{label}: missing scope")
+        if not item.get("recorded_at"):
+            problems.append(f"{label}: missing recorded_at")
+        for field in ("summary_path", "protocol_path"):
+            try:
+                _safe_repo_path(item.get(field, ""))
+            except ProjectionError as exc:
+                problems.append(f"{label}: {field}: {exc}")
+        summary_path = item.get("summary_path")
+        if item.get("status") == "passed" and isinstance(summary_path, str):
+            try:
+                summary = json.loads(_safe_repo_path(summary_path).read_text(encoding="utf-8"))
+                acceptance = summary.get("acceptance") if isinstance(summary, dict) else None
+                if not isinstance(acceptance, dict) or acceptance.get("meets_release_gate") is not True:
+                    problems.append(f"{label}: passed evidence must have acceptance.meets_release_gate=true")
+            except (OSError, json.JSONDecodeError) as exc:
+                problems.append(f"{label}: unreadable summary: {exc}")
+    return problems
+
+
 def render_matrix(manifest: dict) -> str:
     active, retired = _skills(manifest)
     dsh_root, opencode_root, external, retired_links = _owned_names(manifest)
     lines = [
         "# Capability Consumption Matrix",
         "",
-        "> 由 `support/capabilities/registry.json` 生成。`Yes` 表示仓内可证明，`Partial` 表示存在条件或未全覆盖；`Verified` 仅指两个宿主独立新 Session 实际发现并完成登记的无副作用调用 smoke，不等于生产业务结果或外部授权。",
+        "> 由 `support/capabilities/registry.json` 生成。`Yes` 表示仓内可证明，`Partial` 表示存在条件或未全覆盖；`Verified` 仅指两个宿主独立新 Session 实际发现并完成登记的无副作用调用 smoke，不等于生产业务结果或外部授权。`Efficient` 仅指已登记且通过验收门槛的效率基准证据，不等于没有基准的能力不值得使用；七维定义见 `docs/architecture/capability-maturity-v1.md`。",
         "",
-        "| Capability | Implemented | Tested | Discoverable | Configured | Callable | Verified | Evidence / boundary |",
-        "|---|---:|---:|---:|---:|---:|---:|---|",
+        "| Capability | Implemented | Tested | Discoverable | Configured | Callable | Verified | Efficient | Evidence / boundary |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
     for name in sorted(active):
         item=active[name]
@@ -507,14 +571,17 @@ def render_matrix(manifest: dict) -> str:
             for dep in runtime_entries
         ) or "none"
         evidence=f"Canonical `{item['canonical']}`; host links generated from manifest; runtime: {runtime_text}; side effect: {item.get('side_effect','unspecified')}"
+        efficiency = _efficiency_state(manifest, name)
+        for evidence_item in _efficiency_evidence_for(manifest, name):
+            evidence += f"; efficiency: {evidence_item.get('id')} ({evidence_item.get('status')})"
         if item.get("verification_note"):
             evidence += "; note: " + item["verification_note"]
         if item.get("negative_test"):
             evidence += "; negative tests: " + ", ".join(item["negative_test"])
-        lines.append(f"| `{name}` | Yes | {tested} | {discovery} | {configured} | {callable_state} | {verified} | {evidence} |")
+        lines.append(f"| `{name}` | Yes | {tested} | {discovery} | {configured} | {callable_state} | {verified} | {efficiency} | {evidence} |")
     for name in sorted(retired):
         evidence=retired[name].get("reason", "retired Canonical Skill; not projected")
-        lines.append(f"| `{name}` (retired) | Historical | N/A | No | N/A | No | N/A | {evidence} |")
+        lines.append(f"| `{name}` (retired) | Historical | N/A | No | N/A | No | N/A | N/A | {evidence} |")
     jobs_count = len(json.loads(
         (ROOT / "jobs/config/jobs_config.json").read_text(encoding="utf-8")
     ).get("feature_jobs", {}))
@@ -544,11 +611,12 @@ def render_matrix(manifest: dict) -> str:
             configured = "Partial"
             evidence = "unspecified Agent entry kind"
         verified = _verification_state(manifest, item.get("id"))
+        efficiency = _efficiency_state(manifest, item.get("id"))
         lines.append(
-            f"| `{item['id']}` | Yes | {tested} | {discovery} | {configured} | {callable_state} | {verified} | {evidence} |"
+            f"| `{item['id']}` | Yes | {tested} | {discovery} | {configured} | {callable_state} | {verified} | {efficiency} | {evidence} |"
         )
     for item in manifest.get("projection", {}).get("external_exceptions", []):
-        lines.append(f"| `{item['name']}` upstream exception | External | External | {item['host']} only | Partial | Yes | No | {item['reason']} |")
+        lines.append(f"| `{item['name']}` upstream exception | External | External | {item['host']} only | Partial | Yes | No | No | {item['reason']} |")
     for family in manifest.get("capability_families", []):
         kind = family.get("kind")
         if kind == "production-family":
@@ -561,19 +629,19 @@ def render_matrix(manifest: dict) -> str:
                 job_evidence = f"{family_jobs} Jobs checked against `jobs/config/jobs_config.json`"
             lines.append(
                 f"| `{family['id']}` production family | Yes | Partial | "
-                f"{', '.join(family.get('discoverable_from', []))} | Partial | Yes | No | "
+                f"{', '.join(family.get('discoverable_from', []))} | Partial | Yes | No | No | "
                 f"{job_evidence}; broad family still needs per-entry Agent behavioral verification. |"
             )
         elif kind == "inventory-family":
             source = family.get("inventory_source", "")
             lines.append(
                 f"| `{family['id']}` inventory family | Yes | Partial | "
-                f"{', '.join(family.get('discoverable_from', []))} | Partial | Partial | No | "
+                f"{', '.join(family.get('discoverable_from', []))} | Partial | Partial | No | No | "
                 f"Inventory source `{source}`; not every entry is individually enrolled or behaviorally verified. |"
             )
         else:
             lines.append(
-                f"| `{family['id']}` | Partial | Partial | Partial | Partial | Partial | No | "
+                f"| `{family['id']}` | Partial | Partial | Partial | Partial | Partial | No | No | "
                 f"Unsupported family kind `{kind}`. |"
             )
     lines.extend([
@@ -584,8 +652,22 @@ def render_matrix(manifest: dict) -> str:
         f"- Host projections: `.dsh`: {len(active)} active Skills; `.opencode`: {len(active)} active Skills + {sum(len(v) for v in external.values())} explicit upstream exceptions.",
         f"- Non-Skill Agent entries: {len(manifest.get('agent_entries', []))}; production/inventory families: {len(manifest.get('capability_families', []))}; registered Jobs: {jobs_count}.",
         "- `Verified=Yes` requires both DSH and OpenCode independent new-Session evidence; `Partial` means one host or no safe callable smoke; `No` means no recorded evidence. It does not prove production data results or external authorization.",
+        "- `Efficient=Yes` requires a registered, accepted efficiency benchmark with a quality-equivalent fresh-session control and all approved thresholds met; `Partial` means registered evidence did not pass all gates; `No` means no recorded efficiency evidence (not a claim of slowness); retired rows are `N/A`.",
         "",
     ])
+    efficiency_evidence = manifest.get("efficiency_evidence", [])
+    if efficiency_evidence:
+        lines.extend(["## Efficiency benchmark evidence", ""])
+        for item in efficiency_evidence:
+            lines.append(
+                f"- `{item.get('id')}` / {item.get('status')} / "
+                f"{', '.join(item.get('capabilities', []))} / {item.get('recorded_at')}"
+            )
+            if item.get("scope"):
+                lines.append(f"  - {item['scope']}")
+            if item.get("summary_path"):
+                lines.append(f"  - Summary: `{item['summary_path']}`")
+        lines.append("")
     runs = manifest.get("verification_runs", [])
     if runs:
         lines.extend(["## Independent verification runs", ""])

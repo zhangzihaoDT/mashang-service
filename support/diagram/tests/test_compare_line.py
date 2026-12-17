@@ -1,5 +1,6 @@
 """Tests for the comparison line primitive: contract, SVG rules, CLI."""
 
+import importlib.util
 import json
 import tempfile
 from pathlib import Path
@@ -27,6 +28,9 @@ EXAMPLE = (
     / "diagram"
     / "examples"
     / "comparison_line_ls8neo.json"
+)
+SELF_CHECK = (
+    REPO_ROOT / ".opencode" / "skills" / "diagram-design" / "scripts" / "self_check.py"
 )
 
 
@@ -192,3 +196,18 @@ class TestCli:
         chart = build_chart(_payload())
         again = ComparisonLineChart.from_dict(chart.to_dict()).validate()
         assert again.to_dict() == chart.to_dict()
+
+
+class TestSelfCheckIntegration:
+    def test_generated_html_passes_diagram_design_self_check(self, tmp_path):
+        if not SELF_CHECK.exists():
+            pytest.skip("diagram-design skill self_check.py not available")
+
+        spec = importlib.util.spec_from_file_location("diagram_self_check", SELF_CHECK)
+        assert spec and spec.loader
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        html_path = tmp_path / "comparison_line.html"
+        html_path.write_text(render(build_chart(_payload())), encoding="utf-8")
+        assert module.verify(html_path) == []
