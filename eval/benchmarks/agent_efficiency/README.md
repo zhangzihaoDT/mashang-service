@@ -5,6 +5,7 @@ This is an opt-in layer of the existing `eval/` family, not a second eval platfo
 ## Files
 
 - `../../cases/agent_efficiency_cases.json` — frozen primary case + different-brand guard case.
+- `../../cases/diagram_capability_v1_1_cases.json` — opt-in Diagram Capability Extension V1.1 consumption cases: monthly Trend Line + signed Diverging Bar.
 - `../../run_agent_efficiency.py` — one isolated attempt: copy source, run headless DSH, capture Session v4 events, score local delivery, write a record.
 - `dsh_benchmark.patch.yml` — benchmark-only DSH profile overlay. It enables the existing DeepSeek account model route for inference, removes web/IM/agent-orchestration tools, and mounts the built-in local `present` tool as the media sink. It does not change the repository or the running web profile.
 - `record.schema.v1.json` — JSON Schema for `run.json` records and `$defs.step`.
@@ -40,6 +41,9 @@ python eval/run_agent_efficiency.py \
 
 Do not reuse a run directory. Use a new target for each attempt.
 
+Use `--cases-file eval/cases/diagram_capability_v1_1_cases.json --case-id <id>` for the V1.1
+chart-consumption cases. The evaluated workspace never receives the case files.
+
 ## Aggregate through the existing unified eval entry
 
 After the records exist:
@@ -54,3 +58,10 @@ This reads `record.v1.json` only; it does not run a model. `agent_efficiency` is
 ## Quality rubric vs. prompt
 
 The primary prompt asks for detailed 2026-11 XPeng sales composition, Denza N8 BEV sales and a chart. Its hard facts are the total, all 12 model totals, Denza N8=1,462 (excluding N8L), source/period, and a valid delivered chart. Optional baseline embellishments such as YoY/MoM, drive split, or an explicitly named PNG format are not made mandatory. The guard case explicitly requests a different brand and top-five model×powertrain split; that is where `split_by=fuel_type` and stack-label completeness are graded. PNG and the fixed raster runtime have their own product acceptance tests in `support/diagram/tests/test_raster.py`.
+
+Diagram Capability Extension V1.1 adds two **consumption/quality probes**, not new controlled
+efficiency evidence: `diagram-v1-1-trend-line-xpeng-monthly-2025-01-to-2026-11` uses the real
+monthly sales contract and checks all 23 observations; `diagram-v1-1-diverging-bar-brand-yoy-2026-11`
+uses the explicit example Result Contract and checks positive, negative, and zero percentages.
+The existing `Efficient=Yes` evidence remains scoped to the Agent Execution Efficiency V1
+Ranked Bar flow and must not be extrapolated to the new chart types.

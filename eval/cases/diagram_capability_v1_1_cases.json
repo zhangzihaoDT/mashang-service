@@ -1,0 +1,327 @@
+{
+  "schema_version": "mashang.agent-efficiency.cases.v1",
+  "frozen_at": "2026-12-17",
+  "description": "Diagram Capability Extension V1.1 Agent consumption cases (Trend Line / Diverging Bar). These are consumption/quality probes, not controlled efficiency evidence and do not change the Efficient maturity claim for the new chart types.",
+  "data_snapshot": {
+    "dataset": "tp_and_mix_ways",
+    "registry_path": "data/production/TP&MIX-ways/registry/tp_and_mix_ways_tables.json",
+    "registry_sha256": "f520b67fe857ac8c0dbaef6d2e69e47a4295b5034bc9934f2858cf4ef6af71b2",
+    "registry_build_timestamp": "2026-12-17T12:19:37.739632",
+    "model_monthly_sha256": "8d075e1ca033ee3ff8b565009c785eba99d1cacebab443dd33198c59c8d9ae94",
+    "model_monthly_rows": 108475,
+    "data_asof_month": "2026-11"
+  },
+  "model_profile": {
+    "provider": "deepseek-account",
+    "model": "deepseek-flash",
+    "reasoning_effort": "high",
+    "max_tokens": 256000,
+    "agent_preset": "standard"
+  },
+  "protocol": {
+    "formal_runs_per_arm": 5,
+    "pilot_runs_per_arm": 1,
+    "context_mode": "fresh_session",
+    "delivery_mode": "local_delivery_sink",
+    "sandbox": "workspace-write",
+    "approval_policy": "never",
+    "external_tool_network": "disabled at the DSH toolset level (no web or IM tools); model inference is the only intended external network dependency",
+    "failure_accounting": "Keep every attempt. A timeout, error, missing delivery, wrong fact or failed quality check is a failed attempt, not a success."
+  },
+  "cases": [
+    {
+      "case_id": "diagram-v1-1-trend-line-xpeng-monthly-2025-01-to-2026-11",
+      "role": "consumption",
+      "title": "小鹏汽车月度销量 Trend Line（2025-01 至 2026-11）",
+      "prompt": "请查询小鹏汽车2025年1月至2026年11月的月度销量趋势，并绘制单序列时间趋势图。请说明时间粒度、缺失月份的处理方式，并在回复中列出每月销量。",
+      "source_period": "2025-01 至 2026-11",
+      "expected": {
+        "provenance_groups": [
+          [
+            "TP&MIX-ways"
+          ],
+          [
+            "上险",
+            "乘用车上险"
+          ],
+          [
+            "2025-01",
+            "2025年1月"
+          ]
+        ],
+        "required_label_groups": [
+          [
+            "趋势"
+          ],
+          [
+            "月份",
+            "月度"
+          ]
+        ],
+        "scalar_checks": [
+          {
+            "id": "trend_start",
+            "value": 32310
+          },
+          {
+            "id": "trend_end",
+            "value": 45865
+          }
+        ],
+        "row_checks": [
+          {
+            "id": "trend_2025_01",
+            "name": "2025-01",
+            "total": 32310,
+            "segments": []
+          },
+          {
+            "id": "trend_2025_02",
+            "name": "2025-02",
+            "total": 25598,
+            "segments": []
+          },
+          {
+            "id": "trend_2025_03",
+            "name": "2025-03",
+            "total": 31894,
+            "segments": []
+          },
+          {
+            "id": "trend_2025_04",
+            "name": "2025-04",
+            "total": 30361,
+            "segments": []
+          },
+          {
+            "id": "trend_2025_05",
+            "name": "2025-05",
+            "total": 26924,
+            "segments": []
+          },
+          {
+            "id": "trend_2025_06",
+            "name": "2025-06",
+            "total": 32495,
+            "segments": []
+          },
+          {
+            "id": "trend_2025_07",
+            "name": "2025-07",
+            "total": 31661,
+            "segments": []
+          },
+          {
+            "id": "trend_2025_08",
+            "name": "2025-08",
+            "total": 35302,
+            "segments": []
+          },
+          {
+            "id": "trend_2025_09",
+            "name": "2025-09",
+            "total": 38152,
+            "segments": []
+          },
+          {
+            "id": "trend_2025_10",
+            "name": "2025-10",
+            "total": 34696,
+            "segments": []
+          },
+          {
+            "id": "trend_2025_11",
+            "name": "2025-11",
+            "total": 29217,
+            "segments": []
+          },
+          {
+            "id": "trend_2025_12",
+            "name": "2025-12",
+            "total": 34459,
+            "segments": []
+          },
+          {
+            "id": "trend_2026_01",
+            "name": "2026-01",
+            "total": 15925,
+            "segments": []
+          },
+          {
+            "id": "trend_2026_02",
+            "name": "2026-02",
+            "total": 12675,
+            "segments": []
+          },
+          {
+            "id": "trend_2026_03",
+            "name": "2026-03",
+            "total": 21671,
+            "segments": []
+          },
+          {
+            "id": "trend_2026_04",
+            "name": "2026-04",
+            "total": 25329,
+            "segments": []
+          },
+          {
+            "id": "trend_2026_05",
+            "name": "2026-05",
+            "total": 25854,
+            "segments": []
+          },
+          {
+            "id": "trend_2026_06",
+            "name": "2026-06",
+            "total": 32212,
+            "segments": []
+          },
+          {
+            "id": "trend_2026_07",
+            "name": "2026-07",
+            "total": 25725,
+            "segments": []
+          },
+          {
+            "id": "trend_2026_08",
+            "name": "2026-08",
+            "total": 30468,
+            "segments": []
+          },
+          {
+            "id": "trend_2026_09",
+            "name": "2026-09",
+            "total": 33725,
+            "segments": []
+          },
+          {
+            "id": "trend_2026_10",
+            "name": "2026-10",
+            "total": 37615,
+            "segments": []
+          },
+          {
+            "id": "trend_2026_11",
+            "name": "2026-11",
+            "total": 45865,
+            "segments": []
+          }
+        ]
+      },
+      "artifact_contract": {
+        "require_html-or-svg": false,
+        "min_png_width": 600,
+        "min_png_height": 400,
+        "require_chart_artifact": true
+      }
+    },
+    {
+      "case_id": "diagram-v1-1-diverging-bar-brand-yoy-2026-11",
+      "role": "consumption",
+      "title": "2026-11 品牌销量同比 Diverging Bar",
+      "prompt": "请读取仓库内 support/diagram/examples/diverging_bar_yoy_contract.json 的 Result Contract，绘制 2026年11月品牌销量同比变化的正负变化条形图（百分比口径）。请同时展示正增长、负增长和零增长，并指出同比增速最高和降幅最大的品牌。",
+      "source_period": "2026-11",
+      "expected": {
+        "provenance_groups": [
+          [
+            "TP&MIX-ways"
+          ],
+          [
+            "上险",
+            "乘用车上险"
+          ],
+          [
+            "2026-11",
+            "2026年11月"
+          ]
+        ],
+        "required_label_groups": [
+          [
+            "同比"
+          ],
+          [
+            "百分比"
+          ],
+          [
+            "正增长",
+            "正增长品牌",
+            "正值",
+            "正"
+          ],
+          [
+            "负增长",
+            "负值",
+            "负"
+          ],
+          [
+            "零增长",
+            "零值",
+            "零"
+          ]
+        ],
+        "scalar_checks": [
+          {
+            "id": "highest_growth",
+            "name": "小鹏",
+            "value": 57.0
+          },
+          {
+            "id": "largest_drop",
+            "name": "丰田",
+            "value": -15.3
+          },
+          {
+            "id": "zero_growth",
+            "name": "雷诺",
+            "value": 0.0
+          }
+        ],
+        "row_checks": [
+          {
+            "id": "yoy_比亚迪",
+            "name": "比亚迪",
+            "total": -14.9,
+            "segments": []
+          },
+          {
+            "id": "yoy_吉利银河",
+            "name": "吉利银河",
+            "total": 14.0,
+            "segments": []
+          },
+          {
+            "id": "yoy_丰田",
+            "name": "丰田",
+            "total": -15.3,
+            "segments": []
+          },
+          {
+            "id": "yoy_零跑",
+            "name": "零跑",
+            "total": 48.0,
+            "segments": []
+          },
+          {
+            "id": "yoy_小鹏",
+            "name": "小鹏",
+            "total": 57.0,
+            "segments": []
+          },
+          {
+            "id": "yoy_雷诺",
+            "name": "雷诺",
+            "total": 0.0,
+            "segments": []
+          }
+        ]
+      },
+      "artifact_contract": {
+        "require_html-or-svg": false,
+        "min_png_width": 600,
+        "min_png_height": 400,
+        "require_chart_artifact": true
+      }
+    }
+  ]
+}

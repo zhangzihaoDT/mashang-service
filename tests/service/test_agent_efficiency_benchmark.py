@@ -64,6 +64,7 @@ def test_guard_scorer_checks_explicit_split_labels():
     text = (
         "TP&MIX-ways 乘用车上险 2026年11月；比亚迪合计 217,449 辆；"
         "纯电 153,614 辆，插混 63,835 辆；腾势N8 纯电 1,462 辆；"
+        "缺失组合未返回，不补零；"
     )
     for row in case["expected"]["row_checks"]:
         text += f"{row['name']} 总 {row['total']} "
@@ -99,3 +100,35 @@ def test_unified_eval_has_opt_in_agent_efficiency_suite(tmp_path):
     result = _run_suite_agent_efficiency(str(records))
     assert result["total"] == 2 and result["passed"] == 1 and result["failed"] == 1
     assert result["status"] == "partial"
+
+
+def test_signed_and_decimal_number_tokens_are_preserved():
+    runner = _load_runner()
+    assert runner.normalize("-15.3%") == "-15.3"
+    assert runner._number_in("丰田 -15.3 同比", -15.3)
+    assert runner._number_in("小鹏 57.0%", 57)
+    assert not runner._number_in("小鹏 157.0%", 57)
+
+
+def test_diagram_v1_1_consumption_cases_are_prompt_grounded_and_score_cleanly():
+    runner = _load_runner()
+    cases_path = ROOT / "eval/cases/diagram_capability_v1_1_cases.json"
+    body = json.loads(cases_path.read_text(encoding="utf-8"))
+    assert body["schema_version"] == "mashang.agent-efficiency.cases.v1"
+    assert [case["role"] for case in body["cases"]] == ["consumption", "consumption"]
+    assert len(body["cases"][0]["expected"]["row_checks"]) == 23
+    assert len(body["cases"][1]["expected"]["row_checks"]) == 6
+    for case in body["cases"]:
+        expected = case["expected"]
+        terms = []
+        for group in expected.get("provenance_groups", []):
+            terms.append(group[0])
+        for group in expected.get("required_label_groups", []):
+            terms.append(group[0])
+        for row in expected["row_checks"]:
+            terms.append(f"{row['name']} {row['total']}")
+        for scalar in expected["scalar_checks"]:
+            name = scalar.get("name", "")
+            terms.append(f"{name} {scalar['value']}")
+        parts, checks = runner.score_expected(case, runner.normalize(" ".join(terms)))
+        assert all(value == "pass" for value in parts.values()), checks

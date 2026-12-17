@@ -1,7 +1,7 @@
 {
   "schema_version": "mashang.agent-efficiency.cases.v1",
   "frozen_at": "2026-12-17",
-  "description": "Agent Execution Efficiency V1 cases. Primary is the observed Phase 0 case; guard checks a different brand and explicitly asks for a top-five subset. No case is XPeng-specific in implementation.",
+  "description": "Agent Execution Efficiency V1 cases. Primary is the observed Phase 0 case; guard checks a different brand and explicitly asks for a top-five subset. No case is XPeng-specific in implementation. 2026-12-17 V1.1 amendment: absent model×powertrain cells are no longer required to equal zero; cells without a source row must be disclosed as missing, not zero-filled.",
   "data_snapshot": {
     "dataset": "tp_and_mix_ways",
     "registry_path": "data/production/TP&MIX-ways/registry/tp_and_mix_ways_tables.json",
@@ -182,6 +182,13 @@
             "插电",
             "PHEV",
             "插电式混合动力"
+          ],
+          [
+            "缺失",
+            "未返回",
+            "未补零",
+            "不补零",
+            "源表无"
           ]
         ],
         "scalar_checks": [
@@ -229,10 +236,6 @@
               {
                 "value": 54023,
                 "label_group": 0
-              },
-              {
-                "value": 0,
-                "label_group": 1
               }
             ]
           },
@@ -274,10 +277,6 @@
               {
                 "value": 17748,
                 "label_group": 0
-              },
-              {
-                "value": 0,
-                "label_group": 1
               }
             ]
           },
@@ -305,5 +304,6 @@
         "require_chart_artifact": true
       }
     }
-  ]
+  ],
+  "amended_at": "2026-12-17-V1.1-strict-missing-rule"
 }

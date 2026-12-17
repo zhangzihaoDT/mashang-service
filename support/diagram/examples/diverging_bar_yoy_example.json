@@ -1,0 +1,26 @@
+{
+  "title": "2026-11 品牌销量同比变化",
+  "subtitle": "同比（%）；同时包含正增长、负增长与零增长",
+  "value_kind": "percentage",
+  "categories": [
+    "比亚迪",
+    "吉利银河",
+    "丰田",
+    "零跑",
+    "小鹏",
+    "雷诺"
+  ],
+  "values": [
+    -14.9,
+    14.0,
+    -15.3,
+    48.0,
+    57.0,
+    0.0
+  ],
+  "value_label": "销量同比变化",
+  "category_label": "品牌",
+  "sort_order": "descending",
+  "decimals": 1,
+  "source_note": "示例数据：2026-11 vs 2025-11 销量同比（%）；TP&MIX-ways 乘用车上险销量；雷诺为零增长"
+}
