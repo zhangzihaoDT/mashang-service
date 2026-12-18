@@ -51,7 +51,8 @@ import signal
 import subprocess
 import sys
 import time
-from datetime import datetime
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -217,10 +218,23 @@ def _refresh_job_payload(command: list[str]) -> dict | None:
 
 
 def _judge_refresh_payload(
-    payload: dict, now: datetime, bdef: dict | None, rc: int = 0,
+    payload: dict, now: datetime, bdef: dict | None, rc: int = 0, *,
+    expected_job_id: str | None = None,
+    expected_run_id: str | None = None,
+    attempt_started: datetime | None = None,
+    attempt_finished: datetime | None = None,
 ) -> int:
     """Map the Job receipt (not just its exit code) to the scheduler gate decision."""
-    decision = evaluate_refresh_receipt(payload, now=now, bdef=bdef, rc=rc)
+    decision = evaluate_refresh_receipt(
+        payload, now=now, bdef=bdef, rc=rc,
+        expected_job_id=expected_job_id,
+        expected_record_job=(
+            expected_job_id.replace("_", "-") if expected_job_id else None
+        ),
+        expected_run_id=expected_run_id,
+        attempt_started=attempt_started,
+        attempt_finished=attempt_finished,
+    )
     log(
         ("✓ " if decision["decision"] == "continue" else "✗ ") + decision["reason"],
         now,
@@ -230,17 +244,32 @@ def _judge_refresh_payload(
 
 def _run_refresh_job(action: str, args, now: datetime, bdef: dict | None) -> int:
     """Run a registered refresh Job and gate on its structured receipt."""
-    output_path = _log_path(now).with_name(
-        f"{now:%Y-%m-%d.%H%M%S}-{action}.job-result.json"
-    )
-    rc = _run(_refresh_job_command(action, output_path), action, args.dry_run, now)
+    run_id = f"scheduler-{action}-{now:%Y%m%dT%H%M%S}-{uuid.uuid4().hex[:12]}"
+    output_path = _log_path(now).with_name(f"{run_id}.job-result.json")
+    previous_run_id = os.environ.get("MASHANG_JOB_RUN_ID")
+    os.environ["MASHANG_JOB_RUN_ID"] = run_id
+    attempt_started = datetime.now(timezone.utc)
+    try:
+        rc = _run(_refresh_job_command(action, output_path), action, args.dry_run, now)
+    finally:
+        if previous_run_id is None:
+            os.environ.pop("MASHANG_JOB_RUN_ID", None)
+        else:
+            os.environ["MASHANG_JOB_RUN_ID"] = previous_run_id
+    attempt_finished = datetime.now(timezone.utc)
     if args.dry_run:
         return 0
     payload = _refresh_job_payload(_refresh_job_command(action, output_path))
     if payload is None:
         log(f"✗ {action}: 缺少可解析的 Job 回执，不能用退出码代替；阻断后续发布", now)
         return 1
-    return _judge_refresh_payload(payload, now, bdef, rc=rc)
+    return _judge_refresh_payload(
+        payload, now, bdef, rc=rc,
+        expected_job_id=REFRESH_JOBS[action],
+        expected_run_id=run_id,
+        attempt_started=attempt_started,
+        attempt_finished=attempt_finished,
+    )
 
 
 def _dispatch(

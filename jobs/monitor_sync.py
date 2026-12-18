@@ -10,11 +10,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shlex
 import subprocess
 import sys
 import tempfile
-from datetime import datetime
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -90,6 +92,7 @@ def _refresh_view(refresh: dict) -> dict:
     summary = summary if isinstance(summary, dict) else {}
     return {
         "job_id": REFRESH_JOB,
+        "run_id": summary.get("run_id"),
         "outer_status": refresh.get("status"),
         "returncode": refresh.get("returncode"),
         "status": summary.get("status"),
@@ -125,15 +128,34 @@ def main(argv: list[str] | None = None) -> int:
 
     series = args.series or None
     phase = args.phase or None
-    refresh = run_job(REFRESH_JOB, {})
+    run_id = f"monitor-sync-{datetime.now():%Y%m%dT%H%M%S}-{uuid.uuid4().hex[:12]}"
+    previous_run_id = os.environ.get("MASHANG_JOB_RUN_ID")
+    os.environ["MASHANG_JOB_RUN_ID"] = run_id
+    attempt_started = datetime.now(timezone.utc)
+    try:
+        refresh = run_job(REFRESH_JOB, {})
+    finally:
+        if previous_run_id is None:
+            os.environ.pop("MASHANG_JOB_RUN_ID", None)
+        else:
+            os.environ["MASHANG_JOB_RUN_ID"] = previous_run_id
+    attempt_finished = datetime.now(timezone.utc)
     rc = refresh.get("returncode")
     bdef = load_business_definition()
     decision = evaluate_refresh_receipt(
         refresh, now=datetime.now(), bdef=bdef,
         rc=rc if isinstance(rc, int) else 1,
+        expected_job_id=REFRESH_JOB,
+        expected_record_job=REFRESH_JOB.replace("_", "-"),
+        expected_run_id=run_id,
+        attempt_started=attempt_started,
+        attempt_finished=attempt_finished,
     )
     if decision["decision"] != "continue":
-        if args.allow_stale and decision.get("status") == "no_new_data":
+        # ALLOW_STALE is only an explicit override for the no_new_data freshness
+        # gate (code=no_new_data_stale). It must never bypass bad identity,
+        # a bad run id, invalid timing, failed/timeout/busy or missing receipts.
+        if args.allow_stale and decision.get("code") == "no_new_data_stale":
             decision = {
                 **decision, "decision": "continue",
                 "reason": decision["reason"] + "（allow_stale=1 明确允许继续）",

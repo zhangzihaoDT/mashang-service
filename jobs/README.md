@@ -51,6 +51,9 @@ dataset updater（不再反向调用 make），随后读取 data-status 并比�
 `data_refresh_order_data`，按 Job 回执的 `status` 判定是否继续（`no_new_data` 需经
 order_freshness 验证；`failed` / `timeout` / `verification_failed` / `busy` 阻断），
 再调用销售监控并保持 `DRY=1` 的预览卡输出。`dry=1` 仍会刷新订单数据，只是不发送卡片。
+刷新回执必须匹配 `job_id` / 内层 `job` 身份、本次 Scheduler 的 `run_id`（含 `record_path`
+约定）和本次执行时间窗；缺失或不一致即阻断。`ALLOW_STALE=1` 只豁免
+`no_new_data_stale` 这一种新鲜度阻断，不豁免失败、超时、校验失败、busy、身份或时间错误。
 
 `data_refresh_tableau_hs` 更新 `data/production/tableau-hs/` 的订单、选配、锁单归因和
 交付库存导出及对应 Parquet。

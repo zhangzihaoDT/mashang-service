@@ -12,8 +12,9 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -407,8 +408,24 @@ def _write_job_success_receipt(cmd, status="success"):
         return
     path = Path(cmd[cmd.index("--output") + 1])
     path.parent.mkdir(parents=True, exist_ok=True)
+    job_id = cmd[cmd.index("--job") + 1]
+    run_id = os.environ["MASHANG_JOB_RUN_ID"]
+    now = datetime.now(timezone.utc)
+    iso = now.isoformat()
     path.write_text(
-        json.dumps({"status": "ok", "summary_json": {"status": status}}),
+        json.dumps({
+            "job_id": job_id,
+            "status": "ok" if status in {"success", "no_new_data"} else "failed",
+            "created_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "summary_json": {
+                "status": status,
+                "job": job_id.replace("_", "-"),
+                "run_id": run_id,
+                "started_at": iso,
+                "finished_at": iso,
+                "record_path": f"/tmp/{run_id}.json",
+            },
+        }),
         encoding="utf-8",
     )
 
@@ -576,6 +593,61 @@ def test_scheduler_job_status_gate(bdef, monkeypatch):
     assert sched._judge_refresh_payload(
         {"status": "ok", "summary_json": {"status": "unexpected"}}, now, bdef
     ) == 1
+
+
+def test_scheduler_receipt_path_and_run_id_are_unique_per_attempt(bdef):
+    """每次刷新生成独立回执路径/run id，且不污染外部环境变量。"""
+    sched = _load_scheduler()
+    seen: list[tuple[list[str], str | None]] = []
+    previous = os.environ.get("MASHANG_JOB_RUN_ID")
+
+    def fake_run(cmd, label, dry_run, t):
+        seen.append((cmd, os.environ.get("MASHANG_JOB_RUN_ID")))
+        _write_job_success_receipt(cmd)
+        return 0
+
+    monkeypatch = pytest.MonkeyPatch()
+    monkeypatch.setattr(sched, "_run", fake_run)
+    try:
+        now = datetime(2026, 9, 15, 8, 50)
+        args = _scheduler_args()[1]
+        assert sched._dispatch("refresh_daily", args, now, bdef=bdef) == 0
+        assert sched._dispatch("refresh_daily", args, now, bdef=bdef) == 0
+    finally:
+        monkeypatch.undo()
+
+    assert len(seen) == 2
+    run_ids = [run_id for _cmd, run_id in seen]
+    assert all(run_id and run_id.startswith("scheduler-refresh_daily-") for run_id in run_ids)
+    assert len(set(run_ids)) == 2
+    paths = [cmd[cmd.index("--output") + 1] for cmd, _run_id in seen]
+    assert len(set(paths)) == 2
+    assert all(run_id in path for run_id, path in zip(run_ids, paths))
+    assert os.environ.get("MASHANG_JOB_RUN_ID") == previous
+
+
+def test_scheduler_wires_receipt_identity_and_run_id_expectations(bdef):
+    """Scheduler must pass expected job id/run id into the shared gate."""
+    sched = _load_scheduler()
+
+    def fake_run(cmd, label, dry_run, t):
+        _write_job_success_receipt(cmd)
+        path = Path(cmd[cmd.index("--output") + 1])
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload["job_id"] = "data_refresh_order_data"
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        return 0
+
+    monkeypatch = pytest.MonkeyPatch()
+    monkeypatch.setattr(sched, "_run", fake_run)
+    try:
+        rc = sched._dispatch(
+            "refresh_daily", _scheduler_args()[1],
+            datetime(2026, 9, 15, 8, 50), bdef=bdef,
+        )
+    finally:
+        monkeypatch.undo()
+    assert rc == 1
 
 
 def test_scheduler_busy_blocks_monitor_and_does_not_retry(bdef):

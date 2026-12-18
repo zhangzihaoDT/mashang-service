@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -14,16 +16,25 @@ from jobs import monitor_sync
 
 
 def _success_refresh():
+    run_id = os.environ["MASHANG_JOB_RUN_ID"]
+    now = datetime.now(timezone.utc)
+    iso = now.isoformat()
     return {
+        "job_id": "data_refresh_order_data",
         "status": "ok",
         "returncode": 0,
+        "created_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "summary_json": {
             "status": "success",
+            "job": "data-refresh-order-data",
+            "run_id": run_id,
+            "started_at": iso,
+            "finished_at": iso,
             "outcome": "all_succeeded",
             "new_data": True,
             "changed_datasets": ["order_data"],
             "latest_data_time": "2026-11-05T09:00:00",
-            "record_path": "/tmp/record.json",
+            "record_path": f"/tmp/{run_id}.json",
             "log_path": "/tmp/record.log",
         },
     }
@@ -81,10 +92,12 @@ def test_workflow_refresh_then_monitor(monkeypatch, capsys):
 
 def test_workflow_blocks_monitor_on_failed_refresh(monkeypatch, capsys):
     def fake_refresh(job_id, params):
-        return {
-            "status": "failed", "returncode": 1,
-            "summary_json": {"status": "verification_failed", "error": "bad hash"},
-        }
+        refresh = _success_refresh()
+        refresh["status"] = "failed"
+        refresh["returncode"] = 1
+        refresh["summary_json"]["status"] = "verification_failed"
+        refresh["summary_json"]["error"] = "bad hash"
+        return refresh
 
     monkeypatch.setattr(monitor_sync, "run_job", fake_refresh)
     called = []
@@ -155,6 +168,40 @@ def test_workflow_dry_run_keeps_preview_cards(monkeypatch, capsys):
     assert monitor_sync.main(["--series", "LS9M1", "--phase", "launch", "--dry-run", "1"]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["result"]["cards"] == [card]
+
+
+@pytest.mark.parametrize("status", ["failed", "timeout", "verification_failed", "busy"])
+def test_allow_stale_never_waives_non_freshness_blocks(monkeypatch, capsys, status):
+    """ALLOW_STALE 只豁免 no_new_data_stale；不能绕过失败/超时/校验失败/busy。"""
+    def fake_refresh(job_id, params):
+        refresh = _success_refresh()
+        refresh["status"] = "failed"
+        refresh["returncode"] = 1
+        refresh["summary_json"]["status"] = status
+        return refresh
+
+    monkeypatch.setattr(monitor_sync, "run_job", fake_refresh)
+    commands = []
+    monkeypatch.setattr(monitor_sync.subprocess, "run", lambda *a, **k: commands.append(a) or _fail())
+    assert monitor_sync.main([
+        "--series", "LS9M1", "--phase", "launch", "--allow-stale", "1",
+    ]) == 1
+    assert commands == []
+    payload = json.loads(capsys.readouterr().out)
+    assert "allow_stale_override" not in payload["result"]["gate"]
+
+
+def test_allow_stale_does_not_waive_receipt_identity_mismatch(monkeypatch, capsys):
+    def fake_refresh(job_id, params):
+        refresh = _success_refresh()
+        refresh["job_id"] = "data_refresh_daily"
+        return refresh
+
+    monkeypatch.setattr(monitor_sync, "run_job", fake_refresh)
+    monkeypatch.setattr(monitor_sync.subprocess, "run", lambda *a, **k: _fail())
+    assert monitor_sync.main(["--allow-stale", "1", "--series", "LS9M1"]) == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["result"]["gate"]["code"] == "receipt_identity_mismatch"
 
 
 def test_monitor_command_flags():
