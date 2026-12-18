@@ -200,3 +200,26 @@ def test_retired_skill_is_removed_from_projection(tmp_path, monkeypatch):
     assert any("removed retired .opencode/skills/alpha" in change for change in changes)
     assert not (tmp_path / ".opencode/skills/alpha").exists()
     assert not (tmp_path / ".dsh/skills/alpha").exists()
+
+
+def test_archived_skill_is_frozen(tmp_path, monkeypatch):
+    manifest = _root(tmp_path)
+    monkeypatch.setattr(project, "ROOT", tmp_path)
+    monkeypatch.setattr(project, "MANIFEST", tmp_path / "registry.json")
+    project.generate(manifest)
+    item = manifest["capabilities"][0]
+    archived = tmp_path / "docs/archive/skills/alpha" / item["canonical"]
+    archived.parent.mkdir(parents=True)
+    (tmp_path / item["canonical"]).rename(archived)
+    item.update(status="retired", retired_on="2026-12-18", canonical=archived.relative_to(tmp_path).as_posix())
+    with pytest.raises(project.ProjectionError, match="active references"):
+        project._skills(manifest)
+    item.pop("smoke_argv")
+    project.generate(manifest)
+    for host in (".dsh", ".opencode"):
+        assert not (tmp_path / host / "skills/alpha").is_symlink()
+    run = dict(host="dsh", session_id="old", status="passed", created_at="2026-12-16", observed_capabilities=["alpha"])
+    manifest["verification_runs"] = [run]
+    assert not project._validate_verification_runs(manifest)
+    run["created_at"] = "2026-12-18"
+    assert project._validate_verification_runs(manifest)

@@ -25,7 +25,6 @@
 | 汽车上险查询 | `auto-product-segment` | 用户问某月上汽细分市场销量结构 | 问跨月细分市场趋势用 auto-sales-trend（topic=product） |
 | 汽车上险查询 | `auto-sales-trend` | 需要跨月趋势，或按主题查看某实体/市场的时间走势 | 只查单月某实体销量时，改用对应的单月查询；topic 必须属于允许的六个主题 |
 | 汽车上险查询 | `auto-dataset-status` | 需要确认可用月份、数据覆盖或版本时；查询参数不确定时先查它 | 已经有明确月份和实体时不要重复调用；直接执行对应查询 |
-| CPCA 零售简报 | `cpca-market-retail-poster` | 用户明确需要 CPCA 零售简报候选海报，或需要对指定日期做预检 | 普通销量查询或只要报告时不要生成；未经明确授权不得使用 mode=render |
 | 订单分析 | `daily_lock_count` | 用户要某一自然日的全量锁单总量（默认口径） | 需要车系、车型、城市过滤或日期区间时，本 Job 的参数白名单不提供这些字段；改用已有 CLI/Operator 并说明该入口未登记 Job |
 | 销售监控 | `monitor_sync` | 用户明确要「刷新订单并运行/发送销售监控」，即原 make monitor-sync 的流程 | 只要查看现有监控、不刷新数据时用 sales-monitor / sales-monitor-dry-run（尚未登记为 Job）；只需要刷新订单数据时用 data_refresh_order_data；未获发送授权时用 dry=1 |
 | 生产数据刷新 | `data_refresh_daily` | 日常订单与下发线索刷新（Daily pipeline） | 只需要单表时用对应 data_refresh_* Job；需要全量其余数据集时使用对应独立入口并另行授权 |
@@ -54,7 +53,6 @@
 | `auto-product-segment` | 产品细分市场结构 | 汽车上险查询 | 查询指定月份产品细分市场结构。 | `read-only` | `request` | 120 |
 | `auto-sales-trend` | 按主题查询月度销量趋势 | 汽车上险查询 | 按主题查询月度销量趋势（market/brand/model/geo/price/product）。 | `read-only` | `request` | 120 |
 | `auto-dataset-status` | 数据覆盖时间与可用性 | 汽车上险查询 | 查看上险数据覆盖月份、版本与可用性。 | `read-only` | — | 120 |
-| `cpca-market-retail-poster` | 全国乘用车市场零售简报海报 | CPCA 零售简报 | 全国乘用车市场零售简报海报：预检，并在显式 render 时生成候选图供人工验收。 | `model-generation-on-render` | — | 240 |
 | `daily_lock_count` | Daily Lock Count | 订单分析 | 查询指定自然日的全量锁单数。 | `read-only` | `date` | 120 |
 | `monitor_sync` | 刷新订单并运行销售监控 | 销售监控 | 通过 data_refresh_order_data 受控刷新订单数据，再按代际/阶段运行销售监控并（非 dry-run 时）发送飞书卡片。 | `production-write+external-notify` | — | 2700 |
 | `data_refresh_daily` | Data refresh daily + status | 生产数据刷新 | 刷新订单数据（order_data）与下发线索（assign_data），并读取状态、比较刷新前后。 | `production-write` | — | 2100 |
@@ -236,22 +234,6 @@
   - `request`（str，默认 `{}`）
 - **输入契约**：request 为 JSON 对象字符串；无必填字段；不接受文件路径、清单或 SQL。
 - **输出契约**：summary_json 为上险查询 Result Contract（status/scope/result/errors/warnings）；成功后数据在 result.tables[].rows。外层是 Job 执行记录（job_id/status/returncode/summary_json/artifacts/error）。
-
-### `cpca-market-retail-poster` · 全国乘用车市场零售简报海报
-
-- **类别**：CPCA 零售简报
-- **意图**：全国乘用车市场零售简报海报：预检，并在显式 render 时生成候选图供人工验收。
-- **副作用**：`model-generation-on-render`
-- **授权**：预检只读；mode=render 调用付费模型，须用户明确授权并走人工验收，不得自动生成。
-- **超时**：240 秒
-- **适用**：用户明确需要 CPCA 零售简报候选海报，或需要对指定日期做预检
-- **不适用**：普通销量查询或只要报告时不要生成；未经明确授权不得使用 mode=render
-- **参数**：
-  - `date`（pattern，默认 `latest`，pattern `latest|[0-9]{4}-[0-9]{2}-[0-9]{2}`）
-  - `mode`（pattern，默认 `dry-run`，pattern `dry-run|render`）
-  - `redraw`（pattern，默认 `none`，pattern `none|[0-9a-f]{32}`）
-- **输入契约**：date=latest 或 YYYY-MM-DD（默认 latest）；mode=dry-run 或 render（默认 dry-run）；redraw=none 或 32 位十六进制（默认 none）。
-- **输出契约**：summary_json 为海报 Job 回执：status（success|partial_success|error|null）、result.outcome 与 artifacts；pending_review 表示候选图待人工核对，不代表已验收或已发布。
 
 ### `daily_lock_count` · Daily Lock Count
 

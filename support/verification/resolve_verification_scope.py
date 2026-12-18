@@ -134,6 +134,8 @@ def resolve_scope(contract: dict, changed: list, include: list | None = None,
             targets[tid] = _static_target(contract, tid)
 
     for path in changed:
+        if path.startswith("docs/archive/skills/"):
+            continue
         file_rules = [r for r in contract["rules"] if any(match_path(path, p) for p in r["match"])]
         if not file_rules:
             unclassified.append(path)

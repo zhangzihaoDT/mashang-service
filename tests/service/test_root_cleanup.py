@@ -27,7 +27,7 @@ def test_discovery_links_only():
             continue
         name = row.split("\t", 1)[1]
         assert name.startswith((".opencode/skills/", ".dsh/skills/", "plugins/")), name
-        if name not in {".opencode/skills/diagram-design", ".opencode/skills/refresh-and-analyze"}:
+        if name not in {".opencode/skills/diagram-design"}:
             assert (ROOT / name).resolve(strict=True).is_relative_to(ROOT / "skills")
     if subprocess.run([sys.executable, "support/capabilities/project.py", "--check"], cwd=ROOT).returncode:
         raise AssertionError("Canonical Skill host projections or capability references are inconsistent")

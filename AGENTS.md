@@ -51,3 +51,5 @@
 - 用户直接授权的开发或研究仅覆盖指定范围。生产写入、数据刷新、飞书发送、常驻调度和权限变更须另有明确授权。发送前执行对应 dry-run，核验新鲜度、口径、收件范围和预览，过期数据默认阻断。预览不授予发送权限。
 - 保留 .env、.venv、原始数据及运行目录（含 `data/archive/`）。禁止提交密钥、会话、下载原件、生产数据或归档数据。MIIT 采集归平级 mashang-miit。Hub 和两代旧 Runtime 已退役。
 - 从根目录先运行 `make verify-scope` 再运行 `make verify`。有并行改动时两步传入相同的 VERIFY_CHANGED 文件列表。按 [验证契约](support/verification/README.md) 限定范围，避免重复执行。改动发布入口时核对旧调用与新入口的业务结果和错误契约。
+
+退役能力冻结在 `docs/archive/skills/`，仅供显式审计，不参与发现、执行、验证和维护。

@@ -43,7 +43,7 @@ testpaths = [
     "tests",
 ]
 pythonpath = ["."]
-addopts = "-q"
+addopts = "-q --ignore=docs/archive/skills"
 
 [tool.ruff]
 line-length = 100

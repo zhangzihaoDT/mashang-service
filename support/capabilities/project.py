@@ -8,6 +8,7 @@ Skill content, creates arbitrary aliases, or edits external upstream projections
 from __future__ import annotations
 
 import argparse
+from datetime import date
 import json
 import os
 import re
@@ -88,7 +89,11 @@ def _skills(manifest: dict) -> tuple[dict[str, dict], dict[str, dict]]:
         if item.get("kind") != "skill":
             continue
         skill_path = _safe_repo_path(item.get("canonical", ""))
-        if skill_path.name != "SKILL.md" or skill_path.parent.parent != (ROOT / "skills").resolve():
+        archived = item.get("status") == "retired" and item["canonical"].startswith("docs/archive/skills/")
+        if archived and any(item.get(key) for key in ("callables", "jobs", "tested", "smoke_argv")):
+            raise ProjectionError(f"archived Skill has active references: {item['id']}")
+        base = ROOT / "docs/archive/skills" / item["id"] / "skills" if archived else ROOT / "skills"
+        if skill_path.name != "SKILL.md" or skill_path.parent.parent != base.resolve() or skill_path.parent.name != item["id"]:
             raise ProjectionError(f"Canonical Skill must be skills/<name>/SKILL.md: {item.get('canonical')}")
         canonical_name = skill_path.parent.name
         name = item.get("projection_name", canonical_name)
@@ -97,6 +102,9 @@ def _skills(manifest: dict) -> tuple[dict[str, dict], dict[str, dict]]:
         if name in seen:
             raise ProjectionError(f"duplicate Skill capability id: {name}")
         seen.add(name)
+        if archived:
+            retired[name] = item
+            continue
         fm = _frontmatter(skill_path)
         expected_frontmatter_name = item.get("frontmatter_name", name)
         if fm.get("name") != expected_frontmatter_name:
@@ -117,8 +125,8 @@ def _skills(manifest: dict) -> tuple[dict[str, dict], dict[str, dict]]:
             raise ProjectionError(f"invalid status for {name}: {status!r}")
         _validate_capability_paths(item, name)
     canonical_dirs = {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")}
-    omitted = canonical_dirs - seen
-    unknown = seen - canonical_dirs
+    omitted = canonical_dirs - set(active) - {n for n, v in retired.items() if v["canonical"].startswith("skills/")}
+    unknown = seen - canonical_dirs - {n for n, v in retired.items() if v["canonical"].startswith("docs/archive/skills/")}
     if omitted or unknown:
         raise ProjectionError(f"registry/canonical Skill mismatch: missing={sorted(omitted)}, unknown={sorted(unknown)}")
     return active, retired
@@ -478,6 +486,13 @@ def _validate_verification_runs(manifest: dict) -> list[str]:
         if item.get("status") != "retired" and item.get("status") != "unavailable"
     }
     active_ids.update(item.get("id") for item in manifest.get("agent_entries", []))
+    # Historical observations remain auditable, but cannot validate new runs.
+    retired_on = {
+        name: item["retired_on"]
+        for item in manifest.get("capabilities", [])
+        if item.get("status") == "retired" and item.get("retired_on")
+        for name in [item["id"], *item.get("retired_commands", [])]
+    }
     for run in manifest.get("verification_runs", []):
         label = f"verification run {run.get('session_id', '<missing>')}"
         if run.get("host") not in {"dsh", "opencode"}:
@@ -494,7 +509,12 @@ def _validate_verification_runs(manifest: dict) -> list[str]:
             problems.append(f"{label}: observed/callable lists are required")
             continue
         for name in observed + callable_names:
-            if name not in active_ids:
+            day = str(run.get("created_at", ""))[:10]
+            try:
+                historical = name in retired_on and date.fromisoformat(day) < date.fromisoformat(retired_on[name])
+            except ValueError:
+                historical = False
+            if name not in active_ids and not historical:
                 problems.append(f"{label}: unknown or retired capability {name}")
         if not set(callable_names) <= set(observed):
             problems.append(f"{label}: callable_smoked must be a subset of observed_capabilities")
@@ -696,7 +716,7 @@ def render_matrix(manifest: dict) -> str:
         "",
         "## Inventory counts",
         "",
-        f"- Canonical Skills: {len(active) + len(retired)}; active/projectable: {len(active)}; retired/unavailable: {len(retired)}.",
+        f"- Canonical Skills: {len(active)}; active/projectable: {len(active)}; retired/unavailable: {len(retired)}.",
         f"- Host projections: `.dsh`: {len(active)} active Skills; `.opencode`: {len(active)} active Skills + {sum(len(v) for v in external.values())} explicit upstream exceptions.",
         f"- Non-Skill Agent entries: {len(manifest.get('agent_entries', []))}; production/inventory families: {len(manifest.get('capability_families', []))}; registered Jobs: {jobs_count}.",
         "- `Verified=Yes` requires both DSH and OpenCode independent new-Session evidence; `Partial` means one host or no safe callable smoke; `No` means no recorded evidence. It does not prove production data results or external authorization.",
@@ -772,7 +792,7 @@ def main(argv: list[str] | None = None) -> int:
                     file=sys.stderr,
                 )
                 return 1
-            print(f"Capability projection check passed: {len(manifest['capabilities'])} canonical Skills, 2 hosts.")
+            print(f"Capability projection check passed: {len(_skills(manifest)[0])} canonical Skills, 2 hosts.")
         return 0
     except (OSError, ValueError, KeyError, json.JSONDecodeError, ProjectionError) as exc:
         print(f"Capability projection check failed: {exc}",file=sys.stderr)

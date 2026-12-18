@@ -72,7 +72,6 @@ python -m jobs.cli --job data_refresh_config_attribute --format json
 
 可用单数据集 Job：`data_refresh_order_data`、`data_refresh_assign_data`、`data_refresh_config_attribute`、`data_refresh_lock_attribution`、`data_refresh_delivery_inventory`、`data_refresh_test_drive_data`。
 
-全国乘用车市场零售简报海报使用 `cpca-market-retail-poster`。默认预检，显式 `render` 调用固定模型，成图经人工核对后发布。参数、状态、产物和权限见 [CPCA 海报 Job 契约](../docs/数据获取/cpca_market_retail_poster_job.md)。
 
 ## Execution Contract
 
@@ -113,14 +112,9 @@ python -m jobs.cli --job data_refresh_config_attribute --format json
 各动力分母包含该组所有去重订单，缺少内饰和内饰冲突单列，未知动力单独报告。
 配置表没有业务时间列，结果分别报告文件更新时间和可匹配的最新锁单时间。
 
-## 刷新后分析
+## 只读快照查询
 
-Superagent 的 `refresh_snapshot` 组合操作按固定 Job 清单执行刷新，
-通过 `jobs.snapshot` 核对生产运行记录，并将所需数据集复制到 Ticket 的版本化只读目录。
-快照数据集来自 registry，查询输入以本次返回的文件路径为准。编排见
-`skills/refresh-and-analyze/SKILL.md`。
-
-只读查询可直接接收 Superagent 返回的 `snapshot_path`，无需再次复制或刷新。例如从业务仓库根目录运行：
+使用已授权的快照路径运行查询。
 
 ```bash
 .venv/bin/python -m jobs.ls8_mix --snapshot "/absolute/path/to/snapshot.json"

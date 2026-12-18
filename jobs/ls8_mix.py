@@ -65,7 +65,7 @@ def query_snapshot(manifest: Path) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--snapshot", type=Path, required=True, help="Path to refresh_snapshot's snapshot.json")
+    parser.add_argument("--snapshot", type=Path, required=True, help="Path to the read-only snapshot.json manifest")
     args = parser.parse_args()
     try:
         result = query_snapshot(args.snapshot)

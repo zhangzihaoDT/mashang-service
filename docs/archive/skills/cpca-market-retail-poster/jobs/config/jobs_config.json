@@ -1,0 +1,51 @@
+{
+    "cpca-market-retail-poster": {
+      "module": "apps",
+      "label": "全国乘用车市场零售简报海报",
+      "cwd": "{repo_root}",
+      "argv_template": [
+        "{python}",
+        "-m",
+        "apps.market.cpca_market_retail_poster",
+        "--date",
+        "{date}",
+        "--mode",
+        "{mode}",
+        "--redraw",
+        "{redraw}"
+      ],
+      "params": {
+        "date": {
+          "type": "pattern",
+          "pattern": "latest|[0-9]{4}-[0-9]{2}-[0-9]{2}",
+          "default": "latest"
+        },
+        "mode": {
+          "type": "pattern",
+          "pattern": "dry-run|render",
+          "default": "dry-run"
+        },
+        "redraw": {
+          "type": "pattern",
+          "pattern": "none|[0-9a-f]{32}",
+          "default": "none"
+        }
+      },
+      "summary": "json",
+      "summary_artifact_root": "outputs/charts/cpca_market_retail_poster",
+      "pending_summary_status": "partial_success",
+      "timeout_seconds": 240,
+      "category": "CPCA 零售简报",
+      "intent": "全国乘用车市场零售简报海报：预检，并在显式 render 时生成候选图供人工验收。",
+      "side_effect": "model-generation-on-render",
+      "authorization": "预检只读；mode=render 调用付费模型，须用户明确授权并走人工验收，不得自动生成。",
+      "applicable_when": [
+        "用户明确需要 CPCA 零售简报候选海报，或需要对指定日期做预检。"
+      ],
+      "not_applicable_when": [
+        "普通销量查询或只要报告时不要生成；未经明确授权不得使用 mode=render。"
+      ],
+      "input_contract": "date=latest 或 YYYY-MM-DD（默认 latest）；mode=dry-run 或 render（默认 dry-run）；redraw=none 或 32 位十六进制（默认 none）。",
+      "output_contract": "summary_json 为海报 Job 回执：status（success|partial_success|error|null）、result.outcome 与 artifacts；pending_review 表示候选图待人工核对，不代表已验收或已发布。"
+    }
+}

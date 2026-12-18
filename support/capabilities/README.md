@@ -22,7 +22,7 @@ make verify                  # 运行 scope 内验证
 
 规则：
 
-- 12 个 Canonical Skills 中，11 active 必须投影到 `.dsh/skills` 和 `.opencode/skills`；唯一 retired 的 `refresh-and-analyze` 不投影。
+- 8 个活跃 Skill 均投影到两个宿主。4 项退役记录仅指向 docs/archive/skills。
 - `.opencode/skills/diagram-design` 是显式仓外 upstream exception，不由本仓复制。
 - 私密运行配置、外部服务授权和宿主 Session 行为不得由 symlink、单测或当前实现 Session 的 `--help` 推断为 `Verified`；只有 `verification_runs` 中两个宿主的独立新 Session 回执（实际发现 + 至少一个安全可调用 smoke）才能驱动 `Verified`。
 - Capability Consumption Matrix 使用七个评价维度：Implemented、Tested、Discoverable、Configured、Callable、Verified、**Efficient**。`Efficient` 不得由测试通过、主观观感或单次耗时推断；只有 registry 的 `efficiency_evidence` 中已登记、且汇总通过全部门槛的正式基准证据才能驱动（当前唯一证据覆盖 `automotive-sales-query` + `mashang-diagram` 的 V1 Ranked Bar 联合消费流；不外推至 Diagram Capability Extension V1.1 的 Trend Line / Diverging Bar）。

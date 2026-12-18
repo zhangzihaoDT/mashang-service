@@ -50,16 +50,6 @@ python support/verification/validate_study_spec.py --spec <path> --json
 
 ---
 
-## Monthly Market Report Queries
-
-**文件**: `monthly_market_report_queries.yaml`
-
-**用途**: 24 个月度市场标准查询定义，供市场报告生成脚本使用。
-
-详见文件内注释。
-
----
-
 ## 重点关注新能源品牌
 
 **文件**: `重点关注新能源品牌.json`

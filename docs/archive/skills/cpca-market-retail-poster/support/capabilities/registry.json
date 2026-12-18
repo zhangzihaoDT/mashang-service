@@ -1,0 +1,40 @@
+{
+  "id": "cpca-poster-opencode-command",
+  "kind": "command",
+  "canonical": ".opencode/commands/cpca-market-retail-poster.md",
+  "tested": [
+    "tests/service/test_cpca_market_retail_poster_job.py"
+  ],
+  "smoke_argv": [
+    [
+      "{python}",
+      "-m",
+      "jobs.cli",
+      "--list"
+    ]
+  ],
+  "callables": [
+    ".opencode/commands/cpca-market-retail-poster.md"
+  ],
+  "callable_commands": [
+    ".venv/bin/python -B -m jobs.cli --job cpca-market-retail-poster --format json"
+  ],
+  "jobs": [
+    "cpca-market-retail-poster"
+  ],
+  "command_contract": {
+    "file": ".opencode/commands/cpca-market-retail-poster.md",
+    "must_contain": [
+      ".venv/bin/python -B -m jobs.cli --job cpca-market-retail-poster",
+      "mode=render"
+    ]
+  },
+  "runtime_config": [
+    {
+      "name": "model-generation authorization",
+      "availability": "per-request-explicit",
+      "verification": "not inferred from preview or command availability"
+    }
+  ],
+  "side_effect": "model-generation-explicit"
+}

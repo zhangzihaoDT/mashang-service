@@ -60,12 +60,6 @@
       "tier": "pytest",
       "description": "能力投影生成/检查器回归测试"
     },
-    "pytest:tests/service/test_monthly_market_report.py": {
-      "command": ["{python}", "-m", "pytest", "tests/service/test_monthly_market_report.py", "-q"],
-      "data_dependency": false,
-      "tier": "pytest",
-      "description": "月报 Canonical runner、Query Spec 与 Result Contract 回归"
-    },
     "eval.ci": {
       "command": [
         "{python}",
@@ -343,20 +337,6 @@
       ],
       "dynamic": null,
       "note": "Canonical Skill/入口/registry 改动核对生产路径、调用契约与 DSH/OpenCode 投影"
-    },
-    {
-      "id": "monthly-market-report",
-      "match": [
-        "skills/monthly-market-report/**",
-        "workspace/configs/monthly_market_report_queries.yaml",
-        "workspace/research_scripts/market_report/**",
-        "docs/业务能力/市场与竞争/monthly_market_report.md"
-      ],
-      "targets": [
-        "pytest:tests/service/test_monthly_market_report.py"
-      ],
-      "dynamic": null,
-      "note": "月报能力改动运行其 runner/query spec 契约回归"
     },
     {
       "id": "market-monitor",

@@ -43,7 +43,7 @@ ATP 价格视图按数据来源归入 Tableau-HS 订单域，不属于外部市�
 
 | 资产 | mashang-data 出口 / 资产 | 本项目消费入口 |
 |---|---|---|
-| CPCA Weekly | [briefing.v1.json](</Users/zihao_/Documents/github/mashang-data/exports/cpca/briefing.v1.json>) | [cpca_briefing_loader.py](../../data/loaders/cpca_briefing_loader.py)；CPCA Weekly 与零售海报 |
+| CPCA Weekly | [briefing.v1.json](</Users/zihao_/Documents/github/mashang-data/exports/cpca/briefing.v1.json>) | [cpca_briefing_loader.py](../../data/loaders/cpca_briefing_loader.py)；CPCA Weekly |
 | MIIT 数据及照片 | [pilot_parameters.csv](</Users/zihao_/Documents/github/mashang-data/MIIT/data/vehicle_parameters/pilot_parameters.csv>)、[vehicle_energy_match.csv](</Users/zihao_/Documents/github/mashang-data/MIIT/data/cross_source_matches/miit_tipmix/vehicle_energy_match.csv>)、[vehicle_photos](</Users/zihao_/Documents/github/mashang-data/MIIT/data/vehicle_photos/>) | MIIT Monitor |
 
 CPCA 已有独立只读出口契约；MIIT 当前仍由 MIIT Monitor 直接读取 `mashang-data/MIIT` 文件，尚无独立 export 契约。该缺口保留为后续治理项；本轮不改变消费链路。
