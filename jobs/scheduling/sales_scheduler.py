@@ -6,13 +6,14 @@
 
   Daily pipeline（每日 08:50）
     refresh_daily → dataset_validate → daily_observation_sync → monitor
-    refresh_daily 仅刷新订单数据 + 下发线索（update_all_datasets.py --scope daily）；
+    refresh_daily 通过 jobs.cli --job data_refresh_daily 受控刷新订单数据 + 下发线索
+    （jobs.production → update_all_datasets.py --scope daily；不再直调 updater）；
     试驾 / 锁单归因等其余数据集走 make allupdate 或独立更新入口。
     按依赖成功顺序串行：任一上游失败即中止后续步骤；
     monitor 是最后一步，使用同一批次、同一时点数据（不再按钟点单独触发）。
 
   Event monitoring（key day 17:00–23:00 每小时 :00）
-    refresh_order_data → monitor（刷新成功后执行）
+    refresh_order_data → monitor（jobs.cli --job data_refresh_order_data 刷新成功后执行）
 
 监控默认推送全部 active 阶段代际（--phase presale,launch）；
 可用 --phase presale（仅预售）或 --series CM3（限定代际）收窄。
@@ -44,6 +45,7 @@ canonical 入口 `make sales-scheduler` 默认 SERIES=CM3（仅监控 CM3）；
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import signal
 import subprocess
@@ -66,6 +68,7 @@ except ImportError:
 
 from knowledge.rules.definitions import load_business_definition
 from knowledge.rules.sales_phase import is_key_day  # noqa: E402
+from jobs.refresh_gate import evaluate_refresh_receipt  # noqa: E402
 LOG_DIR = REPO_ROOT / ".local/logs" / "scheduler"
 FULL_REFRESH_TIME = (8, 50)
 DEFAULT_KEY_HOURS = [17, 18, 19, 20, 21, 22, 23]
@@ -179,21 +182,81 @@ def _monitor_cmd(args, refresh_ts: datetime | None = None) -> list[str]:
     return cmd
 
 
-def _dispatch(action: str, args, now: datetime, refresh_ts: datetime | None = None) -> int:
+REFRESH_JOBS = {
+    "refresh_daily": "data_refresh_daily",
+    "refresh_order_data": "data_refresh_order_data",
+}
+
+
+def _refresh_job_command(action: str, output_path: Path | None = None) -> list[str]:
+    """Scheduler 的刷新动作只通过已登记的受控 Job 入口执行。"""
+    cmd = [
+        sys.executable,
+        "-m",
+        "jobs.cli",
+        "--job",
+        REFRESH_JOBS[action],
+        "--format",
+        "json",
+    ]
+    if output_path is not None:
+        cmd += ["--output", str(output_path)]
+    return cmd
+
+
+def _refresh_job_payload(command: list[str]) -> dict | None:
+    """Read the structured Job receipt written by `jobs.cli --output`."""
+    if "--output" not in command:
+        return None
+    path = Path(command[command.index("--output") + 1])
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return payload if isinstance(payload, dict) else None
+
+
+def _judge_refresh_payload(
+    payload: dict, now: datetime, bdef: dict | None, rc: int = 0,
+) -> int:
+    """Map the Job receipt (not just its exit code) to the scheduler gate decision."""
+    decision = evaluate_refresh_receipt(payload, now=now, bdef=bdef, rc=rc)
+    log(
+        ("✓ " if decision["decision"] == "continue" else "✗ ") + decision["reason"],
+        now,
+    )
+    return 0 if decision["decision"] == "continue" else 1
+
+
+def _run_refresh_job(action: str, args, now: datetime, bdef: dict | None) -> int:
+    """Run a registered refresh Job and gate on its structured receipt."""
+    output_path = _log_path(now).with_name(
+        f"{now:%Y-%m-%d.%H%M%S}-{action}.job-result.json"
+    )
+    rc = _run(_refresh_job_command(action, output_path), action, args.dry_run, now)
+    if args.dry_run:
+        return 0
+    payload = _refresh_job_payload(_refresh_job_command(action, output_path))
+    if payload is None:
+        log(f"✗ {action}: 缺少可解析的 Job 回执，不能用退出码代替；阻断后续发布", now)
+        return 1
+    return _judge_refresh_payload(payload, now, bdef, rc=rc)
+
+
+def _dispatch(
+    action: str, args, now: datetime, refresh_ts: datetime | None = None,
+    bdef: dict | None = None,
+) -> int:
     """按动作名执行对应子进程，返回 exit code。"""
-    if action == "refresh_daily":
-        return _run([sys.executable, str(REPO_ROOT / "data/updater" / "update_all_datasets.py"),
-                     "--scope", "daily"],
-                    "refresh_daily", args.dry_run, now)
+    if action in REFRESH_JOBS:
+        # 不再直接调用 updater；锁、前后核验和运行记录由 jobs.production 负责。
+        return _run_refresh_job(action, args, now, bdef)
     if action == "dataset_validate":
         return _run([sys.executable, str(REPO_ROOT / "data/contracts/dataset_validate.py")],
                     "dataset_validate", args.dry_run, now)
     if action == "daily_observation_sync":
         return _run([sys.executable, str(REPO_ROOT / "apps/sales_monitor/skills_order_observation_daily.py")],
                     "daily_observation_sync", args.dry_run, now)
-    if action == "refresh_order_data":
-        return _run([sys.executable, str(REPO_ROOT / "data/updater" / "order_data_to_parquet.py")],
-                    "refresh_order_data", args.dry_run, now)
     if action == "monitor":
         return _run(_monitor_cmd(args, refresh_ts), "monitor", args.dry_run, now)
     return 0
@@ -218,7 +281,7 @@ def process_batch(now: datetime, bdef: dict, args, fired: set[str]) -> None:
         if not chain_ok:
             log(f"跳过 {action}：上游步骤失败，本轮 batch 中止", now)
             continue
-        rc = _dispatch(action, args, now, refresh_ts=refresh_ts)
+        rc = _dispatch(action, args, now, refresh_ts=refresh_ts, bdef=bdef)
         if action in GATE_ACTIONS:
             chain_ok = rc == 0
         if action in REFRESH_ACTIONS and rc == 0:
@@ -228,8 +291,7 @@ def process_batch(now: datetime, bdef: dict, args, fired: set[str]) -> None:
 def run_once(args, bdef: dict) -> int:
     now = datetime.now()
     log("--once：执行一轮完整链路（刷新 + 监控）", now)
-    rc = _run([sys.executable, str(REPO_ROOT / "data/updater" / "order_data_to_parquet.py")],
-              "refresh_order_data", args.dry_run, now)
+    rc = _dispatch("refresh_order_data", args, now, bdef=bdef)
     if rc != 0:
         log("刷新失败，freshness gate 跳过 monitor：不用陈旧数据生成监控", now)
         return rc

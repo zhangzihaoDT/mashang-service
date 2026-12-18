@@ -21,13 +21,44 @@
 | `diagram-design` upstream exception | External | External | opencode only | Partial | Yes | No | No | Read-only upstream Skill consumed by mashang-diagram; not a Canonical Skill in this repository. |
 | `connectors` inventory family | Yes | Partial | AGENTS.md, connectors/ | Partial | Partial | No | No | Inventory source `connectors/`; not every entry is individually enrolled or behaviorally verified. |
 | `apps-and-make-entrypoints` inventory family | Yes | Partial | apps/README.md, Makefile | Partial | Partial | No | No | Inventory source `apps/`; not every entry is individually enrolled or behaviorally verified. |
-| `orders-and-sales-production-entrypoints` production family | Yes | Partial | skills/order-analysis, skills/automotive-sales-query, jobs-list, apps/README.md | Partial | Yes | No | No | All 23 Jobs checked against `jobs/config/jobs_config.json`; broad family still needs per-entry Agent behavioral verification. |
+| `orders-and-sales-production-entrypoints` production family | Yes | Partial | skills/order-analysis, skills/automotive-sales-query, jobs-list, jobs/README.md, docs/jobs/job_catalog.md | Partial | Yes | No | No | 10 Jobs checked against `jobs/config/jobs_config.json`; broad family still needs per-entry Agent behavioral verification. |
+
+## Job Catalog
+
+> 由 `jobs/config/jobs_config.json` 自动生成；逐项契约见 `docs/jobs/job_catalog.md`（`python -m jobs.cli --describe JOB_ID --format json`）。
+
+| Job ID | 类别 | 意图 | 副作用 | 必填参数 | 能力 |
+|---|---|---|---|---|---|
+| `auto-market-overview` | 汽车上险查询 | 查询指定月份全国乘用车市场总销量、同比与新能源渗透率。 | `read-only` | `request` | `automotive-sales-query` |
+| `auto-brand-sales` | 汽车上险查询 | 查询指定品牌在指定月份的销量。 | `read-only` | `request` | `automotive-sales-query` |
+| `auto-brand-breakdown` | 汽车上险查询 | 查询指定品牌某月按车型拆分的销量组成。 | `read-only` | `request` | `automotive-sales-query` |
+| `auto-model-sales` | 汽车上险查询 | 查询指定车型在指定月份的销量。 | `read-only` | `request` | `automotive-sales-query` |
+| `auto-model-energy-sales` | 汽车上险查询 | 查询指定车型某月、指定动力的销量。 | `read-only` | `request` | `automotive-sales-query` |
+| `auto-model-ranking` | 汽车上险查询 | 查询指定月份车型销量排名。 | `read-only` | `request` | `automotive-sales-query` |
+| `auto-brand-ranking` | 汽车上险查询 | 查询指定月份品牌销量排名。 | `read-only` | `request` | `automotive-sales-query` |
+| `auto-geo-sales` | 汽车上险查询 | 查询指定月份区域市场销量（可按区域/省份/城市等维度）。 | `read-only` | `request` | `automotive-sales-query` |
+| `auto-price-segment` | 汽车上险查询 | 查询指定月份价格带市场结构。 | `read-only` | `request` | `automotive-sales-query` |
+| `auto-product-segment` | 汽车上险查询 | 查询指定月份产品细分市场结构。 | `read-only` | `request` | `automotive-sales-query` |
+| `auto-sales-trend` | 汽车上险查询 | 按主题查询月度销量趋势（market/brand/model/geo/price/product）。 | `read-only` | `request` | `automotive-sales-query` |
+| `auto-dataset-status` | 汽车上险查询 | 查看上险数据覆盖月份、版本与可用性。 | `read-only` | — | `automotive-sales-query` |
+| `cpca-market-retail-poster` | CPCA 零售简报 | 全国乘用车市场零售简报海报：预检，并在显式 render 时生成候选图供人工验收。 | `model-generation-on-render` | — | `cpca-market-retail-poster`, `cpca-poster-opencode-command` |
+| `daily_lock_count` | 订单分析 | 查询指定自然日的全量锁单数。 | `read-only` | `date` | `order-analysis` |
+| `monitor_sync` | 销售监控 | 通过 data_refresh_order_data 受控刷新订单数据，再按代际/阶段运行销售监控并（非 dry-run 时）发送飞书卡片。 | `production-write+external-notify` | — | `orders-and-sales-production-entrypoints` |
+| `data_refresh_daily` | 生产数据刷新 | 刷新订单数据（order_data）与下发线索（assign_data），并读取状态、比较刷新前后。 | `production-write` | — | `orders-and-sales-production-entrypoints` |
+| `data_refresh_tableau_hs` | 生产数据刷新 | 一次刷新订单、选配、锁单归因和交付库存四张 Tableau HS 相关数据集。 | `production-write` | — | `orders-and-sales-production-entrypoints` |
+| `data_refresh_order_data` | 生产数据刷新 | 刷新订单数据（order_data）单表。 | `production-write` | — | `orders-and-sales-production-entrypoints` |
+| `data_refresh_assign_data` | 生产数据刷新 | 刷新下发线索（assign_data）单表。 | `production-write` | — | `orders-and-sales-production-entrypoints` |
+| `data_refresh_config_attribute` | 生产数据刷新 | 刷新选配信息（config_attribute）单表。 | `production-write` | — | `orders-and-sales-production-entrypoints` |
+| `data_refresh_lock_attribution` | 生产数据刷新 | 刷新锁单归因（lock_attribution）单表。 | `production-write` | — | `orders-and-sales-production-entrypoints` |
+| `update_tp_and_mix_ways_dataset` | 生产数据刷新 | 从 Tableau 更新并校验 TP&MIX-ways 上险六张月表及其 raw、registry、quality 与发布事务记录。 | `production-write` | — | `orders-and-sales-production-entrypoints` |
+| `data_refresh_delivery_inventory` | 生产数据刷新 | 刷新人交付-库存（delivery_inventory）单表。 | `production-write` | — | `orders-and-sales-production-entrypoints` |
+| `data_refresh_test_drive_data` | 生产数据刷新 | 刷新试驾数据（test_drive_data）单表。 | `production-write` | — | `orders-and-sales-production-entrypoints` |
 
 ## Inventory counts
 
 - Canonical Skills: 12; active/projectable: 11; retired/unavailable: 1.
 - Host projections: `.dsh`: 11 active Skills; `.opencode`: 11 active Skills + 1 explicit upstream exceptions.
-- Non-Skill Agent entries: 2; production/inventory families: 3; registered Jobs: 23.
+- Non-Skill Agent entries: 2; production/inventory families: 3; registered Jobs: 24.
 - `Verified=Yes` requires both DSH and OpenCode independent new-Session evidence; `Partial` means one host or no safe callable smoke; `No` means no recorded evidence. It does not prove production data results or external authorization.
 - `Efficient=Yes` requires a registered, accepted efficiency benchmark with a quality-equivalent fresh-session control and all approved thresholds met; `Partial` means registered evidence did not pass all gates; `No` means no recorded efficiency evidence (not a claim of slowness); retired rows are `N/A`.
 

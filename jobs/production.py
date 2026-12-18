@@ -6,15 +6,18 @@
     刷新订单、选配、锁单归因和交付库存，与 daily 共用生产写入锁。
 
   data-refresh-daily
-    在经验证的主 checkout 中运行 `make -j1 data-refresh-daily`，
-    随后自动运行 `make -j1 data-status`，并比较刷新前后的结构化数据集状态。
+    在经验证的主 checkout 中直接调用内部 updater（不再经 Makefile），
+    随后读取 data-status，并比较刷新前后的结构化数据集状态。
+
+Makefile 的 data-refresh-* 只是便捷入口：它委托 jobs.cli → 本模块，
+本模块直接调用 data/updater 的内部实现。禁止反向调用 make，避免循环委托。
 
 安全边界：
   - 只允许固定 job id；argv 由本模块固定拼装，不接收用户命令。
   - 拒绝 linked worktree / submodule：`.git` 必须是目录，且 git toplevel 必须等于目标仓库。
   - 文件锁阻止并发刷新；超时会终止整个子进程组。
   - 记录写入 `.local/logs/production-jobs/`（仓库已忽略），包含 JSON 运行记录、JSONL 事件和完整命令日志。
-  - 业务实现仍由 Makefile / dataset updater 承担；本模块只负责执行、加锁、超时与结果核验。
+  - 业务实现仍由 dataset updater 承担；本模块只负责执行、加锁、超时与结果核验。
 """
 
 from __future__ import annotations
@@ -25,7 +28,6 @@ import importlib.util
 import json
 import os
 import re
-import shutil
 import signal
 import subprocess
 import sys
@@ -43,7 +45,6 @@ from data.updater.refresh_validation import MANAGED_VALIDATION, inspect_dataset,
 
 JOB_ID = "data-refresh-daily"
 TABLEAU_HS_JOB = "data-refresh-tableau-hs"
-STATUS_TARGET = "data-status"
 DAILY_DATASETS = ("order_data", "assign_data")
 TP_MIX_JOB = "update-tp-and-mix-ways-dataset"
 JOB_DATASETS = {
@@ -63,6 +64,16 @@ JOB_DATASETS = {
     "data-refresh-lock-attribution": ("lock_attribution",),
     "data-refresh-delivery-inventory": ("delivery_inventory",),
     "data-refresh-test-drive-data": ("test_drive_data",),
+}
+REFRESH_SCOPES = {
+    JOB_ID: "daily",
+    TABLEAU_HS_JOB: "tableau-hs",
+    "data-refresh-order-data": "order_data",
+    "data-refresh-assign-data": "assign_data",
+    "data-refresh-config-attribute": "config_attribute",
+    "data-refresh-lock-attribution": "lock_attribution",
+    "data-refresh-delivery-inventory": "delivery_inventory",
+    "data-refresh-test-drive-data": "test_drive_data",
 }
 DEFAULT_TIMEOUT = 1800
 STATUS_TIMEOUT = 180
@@ -119,19 +130,15 @@ def verify_production_root(repo_root: str | Path, job: str = JOB_ID) -> Path:
         )
 
     required = (
-        "Makefile",
         ".venv/bin/python",
         "data/updater/update_all_datasets.py",
         "data/contracts/dataset_registry.py",
     )
+    if job == TP_MIX_JOB:
+        required += ("data/updater/update_tp_and_mix_ways_tableau.py",)
     missing = [name for name in required if not (root / name).exists()]
     if missing:
         raise ProductionJobError(f"生产仓库缺少 {', '.join(missing)}：{root}")
-
-    makefile = (root / "Makefile").read_text(encoding="utf-8", errors="replace")
-    for target in (job, STATUS_TARGET):
-        if target not in makefile.replace(":", " ").split():
-            raise ProductionJobError(f"Makefile 缺少受控目标 {target}：{root}")
 
     toplevel = Path(_git(root, "rev-parse", "--show-toplevel")).resolve()
     if toplevel != root:
@@ -141,9 +148,25 @@ def verify_production_root(repo_root: str | Path, job: str = JOB_ID) -> Path:
     return root
 
 
-def _make_command(target: str) -> list[str]:
-    make = shutil.which("make") or "/usr/bin/make"
-    return [make, "-j1", target]
+def refresh_command(job: str) -> list[str]:
+    """Internal updater argv for a production Job (never calls back into make)."""
+    if job == TP_MIX_JOB:
+        return [sys.executable, "data/updater/update_tp_and_mix_ways_tableau.py"]
+    if job not in REFRESH_SCOPES:
+        raise ProductionJobError(f"未登记的 job：{job}")
+    argv = [
+        sys.executable,
+        "data/updater/update_all_datasets.py",
+        "--scope",
+        REFRESH_SCOPES[job],
+    ]
+    if os.environ.get("MOBILE"):
+        argv.append("--mobile")
+    return argv
+
+
+def status_command() -> list[str]:
+    return [sys.executable, "data/updater/update_all_datasets.py", "--status-only"]
 
 
 def _atomic_json(path: Path, value: Any, *, exclusive: bool = False) -> None:
@@ -619,7 +642,7 @@ def run_job(
                 record["before"] = _target_snapshot(root, dataset_snapshot(root), job)
                 _append_event(events_path, {"at": utc_now(), "event": "snapshot_before", "run_id": run_id})
                 _write_record(record, record_path, latest_path)
-                refresh_argv = _make_command(job)
+                refresh_argv = refresh_command(job)
                 refresh_rc, refresh_s = run_logged(
                     refresh_argv, root, log_path, timeout, lock=lock,
                     journal=journal if job in MANAGED_VALIDATION else None,
@@ -627,7 +650,7 @@ def run_job(
                 record["refresh_returncode"] = refresh_rc
                 record["commands"].append({"argv": refresh_argv, "returncode": refresh_rc, "duration_s": refresh_s})
                 _write_record(record, record_path, latest_path)
-                status_argv = _make_command(STATUS_TARGET)
+                status_argv = status_command()
                 status_rc, status_s = run_logged(status_argv, root, log_path, STATUS_TIMEOUT, lock=lock)
                 record["status_returncode"] = status_rc
                 record["commands"].append({"argv": status_argv, "returncode": status_rc, "duration_s": status_s})
@@ -690,17 +713,99 @@ def latest_record(repo_root: str | Path, job: str = JOB_ID) -> dict:
         raise ProductionJobError(f"最新记录无法解析：{error}") from error
 
 
+MAINTENANCE_JOB = "data-refresh-full"
+MAINTENANCE_TIMEOUT = 3600
+
+
+def maintenance_command() -> list[str]:
+    """Full-dataset maintenance updater (no single Job covers this scope)."""
+    argv = [sys.executable, "data/updater/update_all_datasets.py"]
+    if os.environ.get("MOBILE"):
+        argv.append("--mobile")
+    return argv
+
+
+def run_maintenance(
+    repo_root: str | Path,
+    *,
+    timeout: int = MAINTENANCE_TIMEOUT,
+    requested_by: str = "",
+    run_id: str | None = None,
+) -> dict:
+    """Run the explicitly-authorized full maintenance under the shared write lock.
+
+    This is intentionally not one of the registered Jobs: full scope includes
+    datasets without a single Job. It still takes the same `data-refresh-daily.lock`
+    as every production Job so a full maintenance cannot race a scheduler refresh.
+    """
+    root = Path(repo_root).expanduser().resolve()
+    run_id = run_id or (
+        f"{MAINTENANCE_JOB}-{datetime.now().strftime('%Y%m%dT%H%M%S')}-{uuid.uuid4().hex[:8]}"
+    )
+    requested_by = (requested_by or os.getenv("MASHANG_JOB_REQUESTED_BY", ""))[:200]
+    record: dict = {
+        "version": 1, "job": MAINTENANCE_JOB, "maintenance": True,
+        "run_id": run_id, "status": "running", "started_at": utc_now(),
+        "finished_at": None, "duration_s": None, "repo_root": str(root),
+        "requested_by": requested_by, "timeout_seconds": timeout,
+        "commands": [], "error": None, "record_path": None, "log_path": None,
+    }
+    try:
+        _validate_run_id(run_id)
+        root = verify_production_root(root, JOB_ID)
+    except ProductionJobError as error:
+        record.update(status="failed", error=str(error), finished_at=utc_now(), duration_s=0)
+        return record
+
+    record_path, latest_path, log_path, _events_path = _record_paths(root, run_id, MAINTENANCE_JOB)
+    record.update(record_path=str(record_path), log_path=str(log_path))
+    try:
+        with JobLock(root, run_id, requested_by) as lock:
+            argv = maintenance_command()
+            rc, duration = run_logged(argv, root, log_path, timeout, lock=lock)
+            record["commands"].append({"argv": argv, "returncode": rc, "duration_s": duration})
+            record["refresh_returncode"] = rc
+            record["duration_s"] = round((datetime.now(timezone.utc) - datetime.fromisoformat(record["started_at"])).total_seconds(), 2)
+            record["finished_at"] = utc_now()
+            if rc == 0:
+                record["status"] = "success"
+            elif rc == 124:
+                record["status"] = "timeout"
+                record["error"] = f"执行超时（{timeout}s）"
+            else:
+                record["status"] = "failed"
+                record["error"] = f"updater exit={rc}"
+            _write_record(record, record_path, latest_path)
+    except JobBusy as error:
+        record.update(status="busy", error=str(error), finished_at=utc_now(), duration_s=0)
+        _write_record(record, record_path, latest_path)
+    return record
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["run", "status", "check", "recover"])
+    parser.add_argument("action", choices=["run", "status", "check", "recover", "maintenance"])
     parser.add_argument("job", nargs="?", default=JOB_ID)
     parser.add_argument("--repo-root", type=Path, required=True)
-    parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
+    parser.add_argument("--timeout", type=int, default=None)
     parser.add_argument("--requested-by", default="")
     parser.add_argument("--run-id", default="")
     args = parser.parse_args(argv)
 
     try:
+        if args.action == "maintenance":
+            if args.job != "full":
+                raise ProductionJobError(f"未登记的维护入口：{args.job}")
+            record = run_maintenance(
+                args.repo_root,
+                timeout=max(1, args.timeout if args.timeout is not None else MAINTENANCE_TIMEOUT),
+                requested_by=args.requested_by,
+                run_id=args.run_id or None,
+            )
+            print(json.dumps(record, ensure_ascii=False))
+            if record["status"] == "busy":
+                return 2
+            return 0 if record["status"] == "success" else 1
         if args.job not in JOB_DATASETS:
             raise ProductionJobError(f"未登记的 job：{args.job}")
         if args.action == "check":
@@ -717,7 +822,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         record = run_job(
             args.repo_root,
             job=args.job,
-            timeout=max(1, args.timeout),
+            timeout=max(1, args.timeout if args.timeout is not None else DEFAULT_TIMEOUT),
             requested_by=args.requested_by,
             run_id=args.run_id or None,
         )

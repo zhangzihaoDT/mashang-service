@@ -401,6 +401,18 @@ def _scheduler_args(**overrides):
     return sched, argparse.Namespace(**base)
 
 
+def _write_job_success_receipt(cmd, status="success"):
+    """Simulate the `jobs.cli --output` receipt for a fake scheduler run."""
+    if "--output" not in cmd:
+        return
+    path = Path(cmd[cmd.index("--output") + 1])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps({"status": "ok", "summary_json": {"status": status}}),
+        encoding="utf-8",
+    )
+
+
 def test_scheduler_monitor_cmd_default_phase_launch_presale(bdef):
     """常驻/--once 默认推送全部 active 阶段（presale,launch），支持显式收窄。"""
     sched, args = _scheduler_args(dry_run=True)
@@ -437,6 +449,7 @@ def test_scheduler_pipeline_passes_refresh_ts_to_monitor(bdef):
 
     def fake_run(cmd, label, dry_run, t):
         cmds[label] = cmd
+        _write_job_success_receipt(cmd)
         return 0
 
     mp = pytest.MonkeyPatch()
@@ -455,7 +468,10 @@ def test_scheduler_refresh_failure_no_refresh_ts_and_skips_monitor(bdef):
 
     def fake_run(cmd, label, dry_run, t):
         cmds[label] = cmd
-        return 1 if label == "refresh_daily" else 0
+        rc = 1 if label == "refresh_daily" else 0
+        if rc == 0:
+            _write_job_success_receipt(cmd)
+        return rc
 
     mp = pytest.MonkeyPatch()
     mp.setattr(sched, "_run", fake_run)
@@ -493,12 +509,127 @@ def test_scheduler_daily_pipeline_serial_order(bdef):
     ]
 
 
+def test_scheduler_refresh_dispatch_uses_registered_jobs(bdef):
+    """刷新动作必须通过 jobs.cli 受控 Job，不再直调 updater。"""
+    sched = _load_scheduler()
+    commands: dict[str, list[str]] = {}
+
+    def fake_run(cmd, label, dry_run, t):
+        commands[label] = cmd
+        _write_job_success_receipt(cmd)
+        return 0
+
+    monkeypatch = pytest.MonkeyPatch()
+    monkeypatch.setattr(sched, "_run", fake_run)
+    try:
+        sched.process_batch(datetime(2026, 9, 15, 8, 50), bdef, _scheduler_args()[1], set())
+        sched.process_batch(datetime(2026, 9, 10, 20, 0), bdef, _scheduler_args()[1], set())
+    finally:
+        monkeypatch.undo()
+
+    for action, job_id in (
+        ("refresh_daily", "data_refresh_daily"),
+        ("refresh_order_data", "data_refresh_order_data"),
+    ):
+        cmd = commands[action]
+        assert "jobs.cli" in cmd
+        assert cmd[cmd.index("--job") + 1] == job_id
+
+    monkeypatch = pytest.MonkeyPatch()
+    monkeypatch.setattr(sched, "_run", fake_run)
+    try:
+        assert sched.run_once(_scheduler_args()[1], bdef) == 0
+    finally:
+        monkeypatch.undo()
+    assert "jobs.cli" in commands["refresh_order_data"]
+
+
+def test_scheduler_job_status_gate(bdef, monkeypatch):
+    """Scheduler consumes inner Job status, not just the wrapper exit code."""
+    sched = _load_scheduler()
+    now = datetime(2026, 9, 15, 8, 50)
+    from data.loaders import order_freshness
+
+    monkeypatch.setattr(
+        order_freshness, "check",
+        lambda **kwargs: {"fresh": True, "refresh_source": "mtime", "refresh_age_minutes": 1},
+    )
+    assert sched._judge_refresh_payload(
+        {"status": "ok", "summary_json": {"status": "no_new_data"}}, now, bdef
+    ) == 0
+
+    monkeypatch.setattr(
+        order_freshness, "check",
+        lambda **kwargs: {"fresh": False, "reason": "data is stale"},
+    )
+    assert sched._judge_refresh_payload(
+        {"status": "ok", "summary_json": {"status": "no_new_data"}}, now, bdef
+    ) == 1
+
+    for status in ("failed", "timeout", "verification_failed", "busy"):
+        assert sched._judge_refresh_payload(
+            {"status": "failed", "summary_json": {"status": status}}, now, bdef, rc=1
+        ) == 1, status
+    assert sched._judge_refresh_payload(
+        {"status": "ok", "summary_json": {"status": "success"}}, now, bdef, rc=1
+    ) == 1
+    assert sched._judge_refresh_payload(
+        {"status": "ok", "summary_json": {"status": "unexpected"}}, now, bdef
+    ) == 1
+
+
+def test_scheduler_busy_blocks_monitor_and_does_not_retry(bdef):
+    """busy 时不发布、不在同一分钟重复执行。"""
+    sched = _load_scheduler()
+    calls: list[str] = []
+
+    def fake_run(cmd, label, dry_run, t):
+        calls.append(label)
+        if label == "refresh_order_data":
+            _write_job_success_receipt(cmd, status="busy")
+            return 1
+        return 0
+
+    monkeypatch = pytest.MonkeyPatch()
+    monkeypatch.setattr(sched, "_run", fake_run)
+    try:
+        fired: set[str] = set()
+        now = datetime(2026, 9, 10, 20, 0)
+        args = _scheduler_args()[1]
+        sched.process_batch(now, bdef, args, fired)
+        sched.process_batch(now, bdef, args, fired)
+    finally:
+        monkeypatch.undo()
+    assert calls == ["refresh_order_data"]
+
+
+def test_scheduler_missing_job_receipt_blocks_followup(bdef):
+    """退出码 0 但没有可解析的 Job 回执时，不能继续发布。"""
+    sched = _load_scheduler()
+    calls: list[str] = []
+
+    def fake_run(cmd, label, dry_run, t):
+        calls.append(label)
+        return 0
+
+    monkeypatch = pytest.MonkeyPatch()
+    monkeypatch.setattr(sched, "_run", fake_run)
+    try:
+        sched.process_batch(datetime(2026, 9, 15, 8, 50), bdef, _scheduler_args()[1], set())
+    finally:
+        monkeypatch.undo()
+    assert calls == ["refresh_daily"]
+
+
 def _run_chain(sched, now, bdef, result_map):
     calls: list[str] = []
 
     def fake_run(cmd, label, dry_run, t):
         calls.append(label)
-        return result_map.get(label, 0)
+        rc = result_map.get(label, 0)
+        if rc == 0:
+            _write_job_success_receipt(cmd)
+        return rc
 
     monkeypatch = pytest.MonkeyPatch()
     monkeypatch.setattr(sched, "_run", fake_run)
@@ -557,7 +688,10 @@ def test_scheduler_run_once_refresh_failure_skips_monitor(bdef):
 
     def fake_run(cmd, label, dry_run, t):
         calls.append(label)
-        return 1 if label == "refresh_order_data" else 0
+        rc = 1 if label == "refresh_order_data" else 0
+        if rc == 0:
+            _write_job_success_receipt(cmd)
+        return rc
 
     monkeypatch = pytest.MonkeyPatch()
     monkeypatch.setattr(sched, "_run", fake_run)
@@ -694,6 +828,7 @@ def test_scheduler_hot_reload_no_duplicate_dispatch(bdef, tmp_path):
 
     def fake_run(cmd, label, dry_run, t):
         calls.append(label)
+        _write_job_success_receipt(cmd)
         return 0
 
     mp = pytest.MonkeyPatch()

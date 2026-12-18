@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """jobs.production — hermetic tests for the controlled data-refresh-daily job.
 
-Every test uses a temporary repository and a temporary Makefile. No test reads or
+Every test uses a temporary repository with fixture updater scripts. No test reads or
 writes the real mashang-service dataset directory.
 """
 
@@ -9,7 +9,6 @@ import json
 import os
 import subprocess
 import sys
-import textwrap
 import time
 from pathlib import Path
 
@@ -98,7 +97,6 @@ def make_repo(tmp_path: Path, recipe: str) -> Path:
     (root / ".venv/bin/python").symlink_to(sys.executable)
     for folder in ("data/updater", "data/contracts", "data/production"):
         (root / folder).mkdir(parents=True, exist_ok=True)
-    (root / "data/updater/update_all_datasets.py").write_text("# fixture\n", encoding="utf-8")
     (root / "data/contracts/dataset_registry.py").write_text(REGISTRY, encoding="utf-8")
     (root / "state.json").write_text(
         json.dumps(
@@ -115,9 +113,24 @@ def make_repo(tmp_path: Path, recipe: str) -> Path:
     )
     (root / "write_data.py").write_text(WRITE_DATA)
     subprocess.run([sys.executable, "write_data.py"], cwd=root, check=True)
-    (root / "Makefile").write_text(
-        "data-refresh-daily:\n" + textwrap.indent(recipe, "\t")
-        + "\n\t@.venv/bin/python write_data.py\ndata-status:\n\t@echo data-status-ok\n",
+    recipe_lines = []
+    for raw_line in recipe.splitlines():
+        line = raw_line.strip()
+        if line.startswith("@"):
+            line = line[1:]
+        recipe_lines.append(line)
+    (root / "refresh_recipe.sh").write_text(
+        "set -e\n" + "\n".join(recipe_lines) + f"\n{sys.executable} write_data.py\n",
+        encoding="utf-8",
+    )
+    (root / "data/updater/update_all_datasets.py").write_text(
+        "import subprocess, sys\n"
+        "from pathlib import Path\n"
+        "if '--status-only' in sys.argv:\n"
+        "    print('data-status-ok')\n"
+        "    raise SystemExit(0)\n"
+        "root = Path(__file__).resolve().parents[2]\n"
+        "raise SystemExit(subprocess.run(['bash', str(root / 'refresh_recipe.sh')], cwd=str(root)).returncode)\n",
         encoding="utf-8",
     )
     subprocess.run(["git", "init", "-q"], cwd=root, check=True)
@@ -261,9 +274,7 @@ def test_adapter_contract_carries_structured_job_result(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("config_rows, expected", [(11, "success"), (0, "verification_failed")])
 def test_config_job_runs_only_config_target_and_verifies_only_config(tmp_path, monkeypatch, config_rows, expected):
-    root = make_repo(tmp_path, "@false")
-    with (root / "Makefile").open("a", encoding="utf-8") as handle:
-        handle.write("data-refresh-config-attribute:\n\t@echo config-only\n")
+    root = make_repo(tmp_path, "@true")
     states = iter([
         {"config_attribute": {"exists": True, "rows": 10, "file_mtime": "before"}, "order_data": {"rows": 100}},
         {"config_attribute": {"exists": True, "rows": config_rows, "file_mtime": "after"}, "order_data": {"rows": 99}},
@@ -272,7 +283,8 @@ def test_config_job_runs_only_config_target_and_verifies_only_config(tmp_path, m
     result = production.run_job(root, job="data-refresh-config-attribute", timeout=30)
     assert result["status"] == expected
     assert set(result["before"]) == set(result["after"]) == {"config_attribute"}
-    assert [command["argv"][-1] for command in result["commands"]] == ["data-refresh-config-attribute", "data-status"]
+    assert result["commands"][0]["argv"][-2:] == ["--scope", "config_attribute"]
+    assert result["commands"][1]["argv"][-1] == "--status-only"
 
 
 TABLEAU_ENV_VARS = (
@@ -314,13 +326,7 @@ def managed_repo(tmp_path, monkeypatch, outcomes):
             f"import sys,time\nfrom pathlib import Path\nimport pandas as pd\n"
             f"p=Path('data/production/{basename}')\nnew_time={date!r}\n{action}\n"
         )
-    (root / "Makefile").write_text(
-        "export MOBILE := 1\n"
-        "data-refresh-daily:\n\t@.venv/bin/python data/updater/update_all_datasets.py --mobile --scope daily\n"
-        "data-refresh-order-data:\n\t@.venv/bin/python data/updater/update_all_datasets.py --mobile --scope order_data\n"
-        "data-refresh-lock-attribution:\n\t@.venv/bin/python data/updater/update_all_datasets.py --mobile --scope lock_attribution\n"
-        "data-status:\n\t@.venv/bin/python data/updater/update_all_datasets.py --mobile --status-only\n"
-    )
+    monkeypatch.setenv("MOBILE", "1")
     assert root != _PRJ_ROOT
     assert root.is_relative_to(tmp_path)
     assert not (root / ".env").exists()
@@ -415,7 +421,7 @@ def test_recover_interrupted_runner_without_repeating_refresh(tmp_path, monkeypa
         assert (root / "waiting").exists()
         runner.kill()
         runner.wait(timeout=5)
-        # Make keeps the production lock until the updater returns, even after the runner dies.
+        # The updater process keeps the production lock until it returns, even after the runner dies.
         assert production.run_record(root, production.JOB_ID, run_id, recover=True)["status"] == "running"
         (root / "release").touch()
         deadline = time.monotonic() + 30
@@ -435,3 +441,37 @@ def test_recover_interrupted_runner_without_repeating_refresh(tmp_path, monkeypa
         if runner.poll() is None:
             runner.kill()
             runner.wait(timeout=5)
+
+
+def test_full_maintenance_runs_under_shared_production_lock(tmp_path):
+    """make data-refresh 的全量维护不是 23 个 Job 之一，但必须拿同一把写锁。"""
+    root = make_repo(tmp_path, ADVANCE)
+    record = production.run_maintenance(root, timeout=30, run_id="fixture-maintenance")
+    assert record["status"] == "success"
+    assert record["maintenance"] is True
+    assert record["job"] == production.MAINTENANCE_JOB
+    argv = record["commands"][0]["argv"]
+    assert argv[0] == sys.executable
+    assert argv[1] == "data/updater/update_all_datasets.py"
+    assert Path(record["record_path"]).exists()
+
+    lock = root / ".local/logs/production-jobs/data-refresh-daily.lock"
+    holder = subprocess.Popen(
+        [
+            sys.executable,
+            "-c",
+            "import fcntl,time,sys; f=open(sys.argv[1],'a+'); "
+            "fcntl.flock(f.fileno(),fcntl.LOCK_EX); print('locked',flush=True); time.sleep(20)",
+            str(lock),
+        ],
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert holder.stdout.readline().strip() == "locked"
+        busy = production.run_maintenance(root, timeout=5, run_id="fixture-maintenance-busy")
+        assert busy["status"] == "busy"
+        assert "已有" in busy["error"]
+    finally:
+        holder.terminate()
+        holder.wait(timeout=5)

@@ -6,7 +6,7 @@
 
 V3 Independent Rebuild 已完成，`main` 以 V3 独立架构作为正式建设基线，并进入 Usage-driven Development。六类核心资产为 Data、Knowledge、Skill、Operator、Connector 和 Plugin；Agent 按 Discovery Scope 从权威目录发现资产，应用复用同一份实现。
 
-旧架构与临时兼容层已退出。项目可从仓库独立安装、验证和运行；Scheduler 与 DSH-superagent 尚未重新接入，真实外部数据刷新和发布也尚未完成新架构下的生产验收。宿主发现链接不启动任务。
+旧架构与临时兼容层已退出。项目可从仓库独立安装、验证和运行。项目内部 Scheduler 已于 2026-12-17 通过 V3 Production Activation（LS9M1 上市日四轮真实刷新与飞书发布；临时实例已停止），具备独立生产调度能力；DSH-superagent 仍保持断开，长期无人值守生产尚未启用。详见 [Final Report](docs/releases/v3-production-activation-2026-12-17.md)。宿主发现链接不启动任务。
 
 ## 从业务问题开始
 
@@ -44,6 +44,8 @@ uv pip check --python .venv/bin/python
 从仓库根目录使用已配置的 Python 环境和获授权的本地数据。以下命令不会刷新数据或推送消息。
 
 ```sh
+.venv/bin/python -m jobs.cli --list --format json
+.venv/bin/python -m jobs.cli --describe auto-dataset-status --format json
 .venv/bin/python -m apps.cli.orders.daily_lock_count --help
 .venv/bin/python -m apps.cli.orders.lock_distribution --help
 .venv/bin/python -m apps.cli.orders.presale_intention_funnel --list
@@ -52,7 +54,9 @@ uv pip check --python .venv/bin/python
 .venv/bin/python -m jobs.cli --job auto-dataset-status --job-param 'request={}' --format json
 ```
 
-上市锁单和配置占比要求已验证的副本快照。上险查询先检查可用月，再按 Skill 选择查询。Job 回执见 summary_json，失败时保留错误码与可用范围。
+已登记的只读 Job 是 Agent 常规入口（发现/契约见 [Job Catalog](docs/jobs/job_catalog.md)）；上面的
+`apps.cli.orders.*` 为未登记 Job 的独立工具。上市锁单和配置占比要求已验证的副本快照。
+上险查询先检查可用月，再按 Skill 选择查询。Job 回执见 summary_json，失败时保留错误码与可用范围。
 
 ## 工程与运行
 
@@ -78,4 +82,4 @@ uv pip check --python .venv/bin/python
 
 ## 独立运行
 
-Scheduler 和 DSH-superagent 已断开。宿主发现链接不启动任务。受控执行见 [Jobs](jobs/README.md)，只读查询见上方示例。数据位置由 [Data](data/README.md) 维护。更新器、调度和外部发布须单独授权。
+旧 Scheduler 宿主和 DSH-superagent 的自动调度关系已断开。项目内部 Scheduler 已实现独立运行（`make sales-scheduler SERIES=...`，2026-12-17 生产验收；临时实例已停止），后续调度仍须逐次明确授权。宿主发现链接不启动任务。受控执行见 [Jobs](jobs/README.md)，只读查询见上方示例。数据位置由 [Data](data/README.md) 维护。更新器、调度和外部发布须单独授权。

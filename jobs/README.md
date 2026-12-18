@@ -6,18 +6,54 @@
 
 ```bash
 python -m jobs.cli --list
+python -m jobs.cli --list --format json
+python -m jobs.cli --describe daily_lock_count
+python -m jobs.cli --describe daily_lock_count --format json
 python -m jobs.cli --job daily_lock_count --job-param date=2026-11-03
 python -m jobs.cli --job data_refresh_daily --format json
 python -m jobs.cli --job daily_lock_count --job-param date=2026-11-03 --format json
 ```
 
-`data_refresh_daily` 是受控生产写入：只在主 checkout 执行
-`make data-refresh-daily`，随后自动执行 `make data-status`，并比较刷新前后的
-`order_data` / `assign_data` 状态。它拒绝 linked worktree、带执行锁和 30 分钟超时，
-返回 success / no_new_data / failed / timeout / verification_failed / busy。
+`jobs_config.json` 是 Job 的 **Single Source of Truth**。`--list --format json`
+给 Agent 结构化发现（`job_id`、`intent`、`side_effect`、`required_params` 等）；
+`--describe JOB_ID` 给单项执行契约（参数、输入/输出契约、副作用、授权、超时、适用条件）。
+完整目录见自动生成的 [Job Catalog](../docs/jobs/job_catalog.md)：由
+`python -m jobs.catalog --generate`（或 `make capabilities-generate`）生成，不要手改。
 
-`data_refresh_tableau_hs` 通过 `make data-refresh-tableau-hs` 更新
-`data/production/tableau-hs/` 的订单、选配、锁单归因和交付库存导出及对应 Parquet。
+**先直接、再发现。** Skill 的已知任务路由（例如 automotive-sales-query 的 Query ID →
+`auto-*`、order-analysis 的 `daily_lock_count`）直接按 Job ID 调用，不要先 `--list` /
+`--describe` / 读 README。只有任务或契约不确定时才用 `--describe JOB_ID`；仍不知道
+用哪个 Job 时再用 `--list --format json` 或 Job Catalog。
+
+`data_refresh_daily` 是受控生产写入：只在主 checkout 执行，内部直接调用
+dataset updater（不再反向调用 make），随后读取 data-status 并比较刷新前后的
+`order_data` / `assign_data` 状态。它拒绝 linked worktree、带共享执行锁和超时，
+返回 success / no_new_data / failed / timeout / verification_failed / busy。
+`make data-refresh-daily` 只是委托该 `jobs.cli` Job 的便捷入口。
+
+### 生产刷新入口边界
+
+- 9 个 `data_refresh_*` / `update_tp_and_mix_ways_dataset` 的受控入口是
+  `python -m jobs.cli --job <job_id>`；`make data-refresh-*` 与
+  `make update-tp-and-mix-ways-dataset` 委托同一 Job（不再直调 updater）。
+- 反向不发生委托：`jobs.production` 只调用 `data/updater/*` 内部实现，不调用 make，
+  因此不会形成 make ↔ jobs.production 的循环。
+- `make data-refresh` / `make allupdate` 覆盖全量数据集（含订单手机号映射、门店等
+  没有单个配套 Job 的数据集），是**需要明确授权的维护入口**，不要当作正常刷新路径。
+  `data-refresh` 通过 `python -m jobs.production maintenance full` 复用与全部
+  `data_refresh_*` Job 相同的生产写入锁并写 maintenance 运行记录；仍没有前后 hash
+  核验与按 run id 幂等。
+
+### monitor-sync Workflow Job
+
+`make monitor-sync SERIES=... PHASE=... [DRY=1] [ALLOW_STALE=1] [REFRESH_TS=...]`
+委托 `python -m jobs.cli --job monitor_sync`。该 Workflow Job 先执行已登记的
+`data_refresh_order_data`，按 Job 回执的 `status` 判定是否继续（`no_new_data` 需经
+order_freshness 验证；`failed` / `timeout` / `verification_failed` / `busy` 阻断），
+再调用销售监控并保持 `DRY=1` 的预览卡输出。`dry=1` 仍会刷新订单数据，只是不发送卡片。
+
+`data_refresh_tableau_hs` 更新 `data/production/tableau-hs/` 的订单、选配、锁单归因和
+交付库存导出及对应 Parquet。
 它复用主 checkout 校验、刷新前后状态核验，并与 `data_refresh_daily` 共用写入锁。
 该 Job 无可传入参数，刷新超时为 60 分钟。
 
@@ -59,7 +95,11 @@ python -m jobs.cli --job data_refresh_config_attribute --format json
 ## 新增 job
 
 在 `config/jobs_config.json` 的 `feature_jobs` 增加条目，声明 `argv_template`、`cwd`、
-`params`（含类型/必填/pattern）、`summary`、`artifacts`、`timeout_seconds` 即可，
+`params`（含类型/必填/pattern）、`summary`、`artifacts`、`timeout_seconds`，以及
+`category`、`intent`、`side_effect`、`authorization`、`applicable_when`、
+`not_applicable_when`、`input_contract`、`output_contract`；随后运行
+`python -m jobs.catalog --generate` 并在 `support/capabilities/registry.json` 归属能力，
+最后运行 `make capabilities-generate`、`make capabilities-check` 和 `make verify`。
 无需改动 adapter。
 
 ## LS8 内饰订单 Mix

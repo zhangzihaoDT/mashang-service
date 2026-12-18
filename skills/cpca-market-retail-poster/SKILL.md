@@ -9,6 +9,10 @@ description: 使用 Business Job 已准备的 briefing.json 和固定视觉资�
 
 程序入口为 `scripts/poster.py` 的 `render(briefing_path, template, reference, output)`，Job 直接调用。业务数据准备、重试控制、验收及发布由 Job 执行。同一次尝试的 `briefing.json` 用于生成和验收。
 
+Agent 常规入口是 `python -m jobs.cli --job cpca-market-retail-poster --format json`
+（先 `--describe cpca-market-retail-poster --format json` 看契约）。
+`scripts/poster.py` 只是 Job 调用的内部实现；下面的离线排查命令不要当作常规生成入口。
+
 离线排查可传入 Job 已生成的快照，查看最终 Prompt。
 
 ```bash

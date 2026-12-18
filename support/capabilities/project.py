@@ -19,6 +19,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "support/capabilities/registry.json"
 
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from jobs import catalog as job_catalog  # noqa: E402
+from jobs.catalog import render_matrix_section, validate_catalog  # noqa: E402
+
 
 class ProjectionError(RuntimeError):
     pass
@@ -335,14 +341,52 @@ def verify(manifest: dict) -> list[str]:
     problems.extend(_validate_agent_entries(manifest))
     problems.extend(_validate_verification_runs(manifest))
     problems.extend(_validate_efficiency_evidence(manifest))
+    problems.extend(validate_catalog(_jobs_config()))
     return problems
+
+
+def _jobs_config() -> dict:
+    data = json.loads(
+        (ROOT / "jobs/config/jobs_config.json").read_text(encoding="utf-8")
+    )
+    return data.get("feature_jobs", {})
+
+
+def _capability_job_links(manifest: dict) -> dict[str, list[str]]:
+    """Map each Job ID to the registered capabilities/agent entries that name it."""
+    owners: dict[str, list[str]] = {}
+
+    def add(job_id: str, owner: str) -> None:
+        if job_id not in owners:
+            owners[job_id] = []
+        if owner not in owners[job_id]:
+            owners[job_id].append(owner)
+
+    for item in manifest.get("capabilities", []):
+        for job_id in item.get("jobs", []):
+            add(job_id, item.get("id", "?"))
+    for item in manifest.get("agent_entries", []):
+        for job_id in item.get("jobs", []):
+            add(job_id, item.get("id", "?"))
+    for family in manifest.get("capability_families", []):
+        jobs = family.get("jobs", [])
+        if isinstance(jobs, list):
+            for job_id in jobs:
+                add(job_id, family.get("id", "?"))
+    return owners
 
 
 def _validate_agent_entries(manifest: dict) -> list[str]:
     problems: list[str] = []
     jobs_source = ROOT / "jobs/config/jobs_config.json"
     all_jobs = set(json.loads(jobs_source.read_text(encoding="utf-8"))["feature_jobs"])
+    # A Job is covered when any capability, agent entry or capability family
+    # names it explicitly. The family wildcard is intentionally gone.
     family_jobs: set[str] = set()
+    for item in manifest.get("capabilities", []):
+        family_jobs.update(item.get("jobs", []))
+    for item in manifest.get("agent_entries", []):
+        family_jobs.update(item.get("jobs", []))
 
     def check_reference(raw: str, label: str) -> None:
         if not isinstance(raw, str) or not raw:
@@ -644,6 +688,10 @@ def render_matrix(manifest: dict) -> str:
                 f"| `{family['id']}` | Partial | Partial | Partial | Partial | Partial | No | No | "
                 f"Unsupported family kind `{kind}`. |"
             )
+    jobs_config = _jobs_config()
+    if jobs_config:
+        lines.append("")
+        lines.append(render_matrix_section(jobs_config, _capability_job_links(manifest)))
     lines.extend([
         "",
         "## Inventory counts",
@@ -700,8 +748,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.generate:
             for change in generate(manifest): print(change)
             generate_matrix(manifest)
+            job_catalog.generate_catalog(_jobs_config(), ROOT / "docs/jobs/job_catalog.md")
+            print(f"Job Catalog written: docs/jobs/job_catalog.md ({len(_jobs_config())} jobs)")
         elif args.write_matrix:
             generate_matrix(manifest)
+            job_catalog.generate_catalog(_jobs_config(), ROOT / "docs/jobs/job_catalog.md")
         if args.check or not (args.generate or args.write_matrix):
             problems=verify(manifest)
             if problems:
@@ -712,6 +763,14 @@ def main(argv: list[str] | None = None) -> int:
             matrix=ROOT / manifest["matrix_path"]
             if not matrix.is_file() or matrix.read_text(encoding="utf-8") != expected:
                 print(f"generated capability matrix is stale: {manifest['matrix_path']}",file=sys.stderr)
+                return 1
+            expected_catalog = job_catalog.render_catalog(_jobs_config())
+            catalog = ROOT / "docs/jobs/job_catalog.md"
+            if not catalog.is_file() or catalog.read_text(encoding="utf-8") != expected_catalog:
+                print(
+                    "generated Job Catalog is stale: docs/jobs/job_catalog.md",
+                    file=sys.stderr,
+                )
                 return 1
             print(f"Capability projection check passed: {len(manifest['capabilities'])} canonical Skills, 2 hosts.")
         return 0

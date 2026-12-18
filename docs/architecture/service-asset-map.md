@@ -1,5 +1,7 @@
 # Service 生产资料关系图与六类资产对照
 
+> **2026-12-17 V3 Production Activation 更新**：项目内部 Scheduler（[jobs/scheduling/sales_scheduler.py](../../jobs/scheduling/sales_scheduler.py)）已实现独立运行，通过 `make sales-scheduler SERIES=LS9M1` + 前台进程托管 + `caffeinate -i` 完成 2026-12-17 20:00–23:00 四轮 LS9M1 真实刷新、指标计算、卡片生成与飞书 Webhook 发布，临时实例已停止。它属于 Service 的执行保障，不依赖旧 LaunchAgent 或 DSH-superagent；长期无人值守尚未启用。证据与缺口见 [V3 Production Activation Final Report](../releases/v3-production-activation-2026-12-17.md)。本文其余目录盘点仍是 2026-12-14 现状稿。
+
 2026-12-14 · 仓库现状盘点第一版 · [2027 架构 V2 原稿](agent-first-business-asset-architecture-2027-v2.md) 的实施顺序补充
 
 第一步先辨认已有资产及其依赖，第二步选真实任务验证缺口，第三步才决定需要怎样的 Plugin。保留订单插件作为已有样本。盘点按目录和代表性实现展开，未逐个评审全部脚本或确认全部部署状态。

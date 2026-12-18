@@ -14,6 +14,8 @@
 
 [Capability Consumption Matrix](architecture/capability-consumption-matrix.md)（Canonical Skill、CLI、Jobs、宿主投影与验证边界）
 
+[Job Catalog](jobs/job_catalog.md)（由 `jobs/config/jobs_config.json` 自动生成的全量 Job 目录与路由规则）
+
 [V3 Capability Consumption Audit](architecture/v3-capability-consumption-audit-2026-12-16.md)（先行审计问题清单，仅供追溯）
 
 ## 历史规划与基线（仅供追溯）
@@ -27,6 +29,8 @@
 [2027 Agent-first 业务生产资料架构 V2](architecture/agent-first-business-asset-architecture-2027-v2.md)（规划归档）
 
 ## 正式版本
+
+[V3 Production Activation · Final Report (2026-12-17)](releases/v3-production-activation-2026-12-17.md)（P0–P3 验收、LS9M1 上市日四轮独立 Scheduler 生产运行、可靠性缺口与提交说明）
 
 [mashang-service V3.0.0 · Independent Rebuild](releases/v3.0.0.md)（正式基线、回滚边界与 Release Notes）
 

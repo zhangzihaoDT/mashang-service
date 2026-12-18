@@ -5,8 +5,9 @@
 | 操作 | 入口 | 范围与影响 |
 |---|---|---|
 | 查看当前数据 | 先读 `data/production/dataset_registry.json`；需要重算时运行 `.venv/bin/python data/updater/update_all_datasets.py --status-only`；按当前文件重建登记表用 `make data-registry` | 登记表为刷新后快照；status-only 只读重算，不写登记表；data-registry 只写本地元数据 |
-| 每日刷新 | `make data-refresh-daily` | 写入订单和全局下发线索 |
-| 全量更新并校验 | `make allupdate` | 执行注册表对应的全量更新流程并校验 |
+| 每日刷新 | `.venv/bin/python -m jobs.cli --job data_refresh_daily`（`make data-refresh-daily` 为便捷入口） | 写入订单和全局下发线索；受控 Job 负责锁与前后核验 |
+| 单数据集 / Tableau HS 刷新 | `python -m jobs.cli --list --format json` 找 `data_refresh_*`，`--describe JOB_ID` 看契约 | 写入对应数据集；不要直接调用 updater 替代 |
+| 全量更新并校验 | `make allupdate` | **维护入口**：执行注册表对应的全量更新流程并校验；无单个配套 Job，须明确授权；复用同一把生产写入锁，但没有 Job 的前后 hash 核验与幂等回执 |
 | 校验本地数据 | `make data-validate` | 只读，检查数据集完整性 |
 | 每日观察同步 | `make data-pipeline` | 刷新后写入飞书，先按每日管道手册预检 |
 
@@ -14,7 +15,12 @@
 
 ## 按业务数据更新
 
-表中脚本从仓库根目录通过 `.venv/bin/python data/updater/<脚本>` 调用。执行单项前先核对该脚本的 `--help`，确认网络环境、输入路径与写入范围。
+表中 `data/updater/<脚本>` 是 Job 直接调用的**内部实现**；已知任务按 Skill 路由直接
+调用已登记 Job，只有任务或契约不确定时才用 `python -m jobs.cli --list --format json` /
+`--describe JOB_ID`。仅在没有对应 Job 或经明确授权的维护场景，才直接运行下面的脚本；
+执行前先核对该脚本的 `--help`，确认网络环境、输入路径与写入范围。`make data-refresh-*` 与
+`make update-tp-and-mix-ways-dataset` 已委托对应 Job；`make data-refresh` / `allupdate`
+是全量维护入口。
 
 | 数据域 | 脚本 | 产物与处理方式 |
 |---|---|---|

@@ -24,6 +24,13 @@ description: 查询本地 TP&MIX-ways 月度乘用车上险数据，支持市场
 
 **最短路径优先。** 先按根协议读取一次 `data/production/dataset_registry.json` 确认相关数据新鲜度；成功后不要重复读同一字段。用户已给出品牌/车型和月份、查询意图明确时，直接调用最少的标准 Job 并把 JSON 写入契约文件；不要先跑 `dataset_status`、列目录、读源码或 `--list` 做额外环境探索。成功的 `summary_json` 自带数据覆盖、版本与口径；多个互不依赖的只读查询可放在同一次 bash 中，各自保存一个 Result Contract。失败时读取 `errors[code]` 并据此补齐参数，不要猜数或直读底表。
 
+**先直接、再发现。** 上表的 Query ID 已给直接路由：Job ID 由 Query ID 加 `auto-` 前缀
+并把下划线换成连字符得到；按必填参数直接调用，不要再 `--list`、`--describe` 或读 README。
+只有任务不在表中、字段不确定或需要完整契约时，才用
+`python -m jobs.cli --describe <job_id> --format json`；仍不知道选哪个 Job 时用
+`python -m jobs.cli --list --format json`。`operators/market/automotive_query.py`
+是 Job 的内部实现，常规执行统一走 `jobs.cli`，不要直接调用它。
+
 | Query ID | 查询 | 必填参数 |
 |---|---|---|
 | `market_overview` | 全国上险总量、同比及新能源渗透率 | `month` |
@@ -65,8 +72,8 @@ Job ID 由 Query ID 加 `auto-` 前缀并把下划线换成连字符。月份格
 ```bash
 .venv/bin/python -m jobs.cli --job auto-brand-breakdown \
   --job-param 'request={"brand":"小鹏汽车","month":"2026-10"}' --format json
-.venv/bin/python operators/market/automotive_query.py \
-  --query dataset_status --format json
+.venv/bin/python -m jobs.cli --job auto-dataset-status \
+  --job-param 'request={}' --format json
 ```
 
 查询过程只读。不向 Job 传文件路径、清单或 SQL。

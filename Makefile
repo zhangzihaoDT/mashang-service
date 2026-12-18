@@ -3,7 +3,7 @@ PYTHON ?= .venv/bin/python
 	data-dict lock-demo parser-demo followup-demo numeric-eval reference-eval atp-demo backtest-demo \
 	lock-forecast invoice-forecast lock-attribution lock-attribution-compare \
 	inventory-status inventory-trend inventory-report \
-	jobs-list jobs-run \
+	jobs-list jobs-run jobs-catalog-generate jobs-catalog-check \
 	data-refresh data-refresh-daily data-refresh-tableau-hs allupdate data-registry data-validate observe-dry-run observe-sync data-pipeline-dry-run data-pipeline daily-ops \
 	sales-monitor sales-monitor-dry-run presale-snapshot presale-funnel monitor-sync sales-scheduler \
 	dc-inventory-change dc-inventory-change-date state-diagnosis \
@@ -188,6 +188,13 @@ inventory-report:
 jobs-list:
 	$(PYTHON) -m jobs.cli --list
 
+## jobs — 从 jobs/config/jobs_config.json 生成/校验文档目录（不手工维护第二份索引）
+jobs-catalog-generate:
+	$(PYTHON) -m jobs.catalog --generate
+
+jobs-catalog-check:
+	$(PYTHON) -m jobs.catalog --check
+
 ## jobs — 执行一个 job（确定性执行契约；按调用方授权）
 ## 用法: make jobs-run JOB=daily_lock_count JOB_PARAMS="--job-param date=2026-11-03"
 jobs-run:
@@ -210,23 +217,26 @@ jobs-run:
 ##       或各自独立更新入口维护（走“更新 + 整理”路径）。
 ##
 
-## Daily pipeline 数据刷新（canonical；写操作）：仅订单数据 + 下发线索
-## 办公网不可达时自动回退移动链路；可用 MOBILE=1 显式强制
+## Daily pipeline 数据刷新（写操作）：仅订单数据 + 下发线索。
+## 便捷入口：委托 jobs.cli → jobs.production 受控执行器（锁、前后核验、运行记录）。
+## 办公网不可达时自动回退移动链路；可用 MOBILE=1 显式强制。
 data-refresh-daily:
-	$(PYTHON) data/updater/update_all_datasets.py --scope daily $(if $(MOBILE),--mobile)
+	$(PYTHON) -m jobs.cli --job data_refresh_daily --format json
 
 data-refresh-tableau-hs:
-	$(PYTHON) data/updater/update_all_datasets.py --scope tableau-hs $(if $(MOBILE),--mobile)
+	$(PYTHON) -m jobs.cli --job data_refresh_tableau_hs --format json
 
 DATASET_REFRESH_TARGETS := data-refresh-order-data data-refresh-assign-data data-refresh-config-attribute data-refresh-lock-attribution data-refresh-delivery-inventory data-refresh-test-drive-data
 .PHONY: $(DATASET_REFRESH_TARGETS)
 $(DATASET_REFRESH_TARGETS): data-refresh-%:
-	$(PYTHON) data/updater/update_all_datasets.py --scope $(subst -,_,$*) $(if $(MOBILE),--mobile)
+	$(PYTHON) -m jobs.cli --job data_refresh_$(subst -,_,$*) --format json
 
-## 全量数据集刷新（写操作）：含试驾 / 锁单归因等其余数据集
+## 全量维护入口（写操作；无单个配套 Job）：含订单手机号映射、门店等不在 Job 范围内的数据集。
+## 这是维护入口：须单独明确授权；复用 jobs.production 的同一把生产写入锁（与全部
+## data_refresh_* Job 互斥），但无 Job 的前后 hash 核验与幂等回执；不要替代受控 Job。
 ## 办公网不可达时自动回退移动链路；可用 MOBILE=1 显式强制（如 make data-refresh MOBILE=1）
 data-refresh:
-	$(PYTHON) data/updater/update_all_datasets.py $(if $(MOBILE),--mobile)
+	$(PYTHON) -m jobs.production maintenance full --repo-root "$(CURDIR)"
 
 ## 全量更新 + 校验（allupdate；写操作）：data-refresh + data-validate
 ## canonical 全量更新入口：一次完成 full scope 全量数据集刷新
@@ -323,19 +333,18 @@ presale-funnel:
 ##   make monitor-sync SERIES=CM3 PHASE=presale          # 刷新订单表 + 推送预售小订监控
 ##   make monitor-sync SERIES=CM3 PHASE=presale DRY=1    # 仅预览（dry-run，不发送飞书）
 ## 说明:
+##   - Workflow Job `monitor_sync`：先经 data_refresh_order_data 受控刷新订单，再运行监控
 ##   - 仅刷新 order_data（非全量 make data-refresh）；MOBILE=1 走移动链路
 ##   - PHASE 省略时监控全部 active 阶段（presale + launch）
 ##   - 显式 SERIES+PHASE 时加 --force-phase：代际已进入 launch 后仍可按预售口径出快照
 ##   - 正式推送前建议先 DRY=1 预览；ALLOW_STALE=1 可跳过 freshness gate
 monitor-sync:
-	$(PYTHON) data/updater/order_data_to_parquet.py $(if $(MOBILE),--mobile) && \
-	$(PYTHON) apps/sales_monitor/vehicle_sales_monitor.py \
-		$(if $(SERIES),--series $(SERIES)) \
-		$(if $(PHASE),--phase $(PHASE)) \
-		$(if $(and $(SERIES),$(PHASE)),--force-phase) \
-		$(if $(DRY),--dry-run) \
-		$(if $(ALLOW_STALE),--allow-stale) \
-		$(if $(REFRESH_TS),--refresh-ts $(REFRESH_TS),--refresh-ts "$$(/bin/date +%Y-%m-%dT%H:%M:%S)")
+	$(PYTHON) -m jobs.cli --job monitor_sync --format json \
+		$(if $(SERIES),--job-param "series=$(SERIES)") \
+		$(if $(PHASE),--job-param "phase=$(PHASE)") \
+		$(if $(DRY),--job-param dry=1) \
+		$(if $(ALLOW_STALE),--job-param allow_stale=1) \
+		$(if $(REFRESH_TS),--job-param "refresh_ts=$(REFRESH_TS)")
 
 
 ## 常驻定时器：08:50 每日管道（刷新订单+下发线索→校验→同步→监控）+ key day 17-23 高频刷新/监控（配合 caffeinate -i）
@@ -400,7 +409,7 @@ shock-check:
 
 ## 增量更新 TP&MIX-ways 数据集（从 Tableau 拉取 → CSV → parquet）
 update-tp-and-mix-ways-dataset:
-	$(PYTHON) data/updater/update_tp_and_mix_ways_tableau.py
+	$(PYTHON) -m jobs.cli --job update_tp_and_mix_ways_dataset --format json
 
 ## 仅重新构建（不上 Tableau 下载，使用已有 CSV）
 rebuild-tp-and-mix-ways-dataset:
@@ -495,11 +504,13 @@ help:
 	@echo ""
 	@echo "=== jobs（确定性执行契约；按调用方授权）==="
 	@echo "make jobs-list        列出已声明确定性 job"
+	@echo "make jobs-catalog-generate  从 jobs_config.json 生成 docs/jobs/job_catalog.md"
+	@echo "make jobs-catalog-check     校验 Job Catalog 元数据与生成文件"
 	@echo "make jobs-run         JOB=daily_lock_count JOB_PARAMS=--job-param\ date=YYYY-MM-DD"
 	@echo ""
 	@echo "=== Daily Data Pipeline==="
 	@echo "make data-refresh-daily      仅刷新订单数据 + 下发线索（写操作；Daily pipeline 用）"
-	@echo "make data-refresh            全量刷新 dataset（写操作；含试驾 / 锁单归因）"
+	@echo "make data-refresh            全量维护入口（写操作；无单个 Job，明确授权）"
 	@echo "make allupdate               全量更新 + 校验 = data-refresh + data-validate（写操作）"
 	@echo "make data-registry           生成/更新运行时登记表（本地元数据；不刷新数据源）"
 	@echo "make capabilities-generate   生成 Canonical Skill 宿主投影与消费矩阵"

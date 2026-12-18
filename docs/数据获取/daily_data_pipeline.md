@@ -1,5 +1,14 @@
 # Daily Data Pipeline
 
+> **2026-12-18 入口调整**：`make data-refresh-daily`、`make data-refresh-tableau-hs`、
+> `make data-refresh-<dataset>` 与 `make update-tp-and-mix-ways-dataset` 现在只是
+> `python -m jobs.cli --job ...` 的便捷入口，由 jobs.production 负责共享写锁、刷新前后
+> 核验和运行记录。jobs.production 直接调用 `data/updater/*` 内部实现，不再反向调用
+> make，避免循环委托。`make data-refresh` / `make allupdate` 覆盖全量数据集（含没有
+> 单个配套 Job 的数据集），是**需要明确授权的维护入口**；复用同一把生产写入锁，
+> 但没有 Job 的前后 hash 核验与幂等回执。
+> 详见 [Job Catalog](../jobs/job_catalog.md) 与 [jobs/README.md](../../jobs/README.md)。
+
 ## 完整链路
 
 > canonical 入口为 `data-*` / `observe-*`；下表括号内为兼容旧名。
@@ -7,8 +16,8 @@
 ```
 make data-pipeline
   │
-  ├── 1. make data-refresh-daily
-  │     data/updater/update_all_datasets.py --scope daily
+  ├── 1. make data-refresh-daily（委托 python -m jobs.cli --job data_refresh_daily）
+  │     jobs.production → data/updater/update_all_datasets.py --scope daily
   │     仅从 Tableau 刷新 Daily pipeline 必需的两份数据：
   │       - data/production/order_data.parquet（订单数据）
   │       - data/production/assign_data.csv（下发线索）
@@ -92,9 +101,9 @@ make data-pipeline-dry-run      # data-validate + observe-dry-run
 ### 完整执行流程（写操作）
 
 ```bash
-make data-refresh-daily         # 仅刷新订单数据 + 下发线索（Daily pipeline 最小范围）
-make data-refresh               # 全量刷新 dataset（含试驾 / 锁单归因）
-make allupdate                  # 全量更新 + 校验 = data-refresh + data-validate
+make data-refresh-daily         # 委托 data_refresh_daily Job：订单数据 + 下发线索
+make data-refresh               # 全量维护入口（无单个配套 Job；需明确授权）
+make allupdate                  # 全量维护 + 校验 = data-refresh + data-validate
 make data-validate              # 校验
 make observe-dry-run            # 预检
 make observe-sync               # 同步到飞书

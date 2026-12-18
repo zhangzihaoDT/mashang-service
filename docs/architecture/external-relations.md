@@ -8,6 +8,8 @@
 - **证据边界**：`data/production/` 文件时间只能证明写入，不证明事件覆盖、质量或外部关系仍有效。代码、配置、文件存在、进程运行和历史回执分别在“证据状态”和“运行状态”中单列，不自动合成“当前有效关系”。
 - **数据治理状态（2026-12-16）**：本页保留外部关系的调查证据；资产的管理归属与生命周期以 [数据供给与生命周期治理](data-governance.md) 为准。FeedCoop 周度早源（D-06）、Gasgoo（D-07）、微信群聊（D-05）以及 D-10 中的 A3、audience、官网配置已退出管理并迁入 `data/archive/`；相关历史数据保留，但不再刷新或维护。D-04 中的 `store_info.csv` 仍是活跃依赖，不属于旧副本。`store_region_business_definition_data.csv` 改为知识资料，不再作为数据登记项。
 
+> **2026-12-17 生产状态更新（覆盖 2026-12-16 调查时点的 Scheduler 结论）**：`mashang-service` 已通过 V3 Production Activation，**Scheduler 已实现项目内部独立运行**。2026-12-17 18:25:33 CST 经 `make sales-scheduler SERIES=LS9M1` 启动（前台进程托管 + `caffeinate -i`，PID 42519），完成 20:00、21:00、22:00、23:00 四轮 LS9M1 上市监控的真实刷新、指标计算、卡片生成与飞书 Webhook 发送；23:17:33 已停止临时实例，未触发次日 08:50 每日链。旧 LaunchAgent、DSH-superagent 与外部 Scheduler Service 未恢复；长期无人值守**未**启用。本轮证据见 [V3 Production Activation Final Report](../releases/v3-production-activation-2026-12-17.md)。
+
 ## 三维分类
 
 | 维度 | 取值 | 判定含义 |
@@ -60,7 +62,7 @@
 | OpenCode Console 图像模型 | 有效（Skill/Job 路径） | 未核实 | 有到 2026-12-06 的历史生成日志；本次没有调用或检查当前额度。 |
 | OpenCode 宿主 | 有效（宿主配置） | 运行中（本机进程；仓库加载未核实） | 进程存在，但不能确认它当前加载本仓库；属于宿主关系而非已核验的 Service 调用链。 |
 | DSH-superagent prototype | 未知 | 运行中（进程/LaunchAgent；Service 调用未核实） | 仓库协议声明已断开，但本机存在进程；不能据此认定已连接 Service。 |
-| Scheduler | 已断开（常驻调度） | 无当前运行 | 本机无调度进程/直接 crontab/对应 LaunchAgent；仅有 2026-12-15 `--once` 日志。 |
+| Scheduler | 有效（项目内部独立运行，2026-12-17 验收） | 已停止（临时实例；非长期常驻） | 见 H-05 与 [V3 Production Activation Final Report](../releases/v3-production-activation-2026-12-17.md)；旧 LaunchAgent/外部宿主未恢复。 |
 | mashang-hub | 历史（已退役） | 已停止 | 2026-12-02 退役；本机无 Hub 进程、4096 未监听。 |
 | ChatGPT Data App | 历史（旧托管） | 未核实 | 仓库已迁出，不含旧托管配置；旧外部实例是否仍在线无法确认。 |
 
@@ -68,7 +70,7 @@
 
 1. **当前主要外部依赖**是 Tableau、`mashang-data` CPCA/MIIT 出口、Tesla 月报、飞书本机/应用通道和仓外原始数据；它们的“关系有效”与“当前运行中”被分开记录。实际最近证据多来自显式调用或已有文件，而不是新的自动任务。
 2. **宿主层存在实际进程，但接入关系并不相同**：当前 DSH Web 会话有效；本机观察到 OpenCode 进程，但其是否加载本仓库未核实；DSH-superagent 有进程和 LaunchAgent，却与仓库“已断开”的协议声明不一致，暂列未知。
-3. **Scheduler 没有发现常驻运行**：没有调度进程或直接 crontab/对应 LaunchAgent；历史日志有 2026-12-15 的 `--once` 记录。常驻调度仍属于断开/待授权状态。
+3. **Scheduler 已实现项目内部独立运行（2026-12-17 验收）**：通过 `make sales-scheduler SERIES=LS9M1` + 前台进程托管 + `caffeinate -i`，完成 LS9M1 20:00–23:00 四轮真实刷新、指标计算、卡片生成与飞书发布，23:17:33 已停止临时实例；未恢复旧 LaunchAgent/DSH-superagent，长期无人值守尚未启用。
 4. **Miaoda、GHCR、Sealos 有历史发布/部署回执，但当前线上状态未重新验证**。不能把历史 cutover 或本地静态构建当作当前线上可用证据。
 5. **能力已合并与宿主可发现是两件事**：`feishu_app` Provider 和 `feishu-notification` Skill 已在 `main` 并通过真实使用验收，但 Skill 未投影到 `.dsh/skills`、`.opencode/skills`，当前 DSH 会话也未暴露它；持久 allowlist 在调查时未配置。
 6. **证据不足的项保持未知**：例如 DSH-superagent 是否调用 Service、OpenCode 是否加载本仓库、GHCR/Sealos/Miaoda 当前线上状态、应用权限轮换，以及 `.env` 中无当前引用的变量归属，均未用推断补齐。
@@ -115,7 +117,7 @@
 | H-02 | **OpenCode**：独立开发、维护和研究宿主 | 宿主 → Service（文件/技能/配置）；[opencode.jsonc](../../opencode.jsonc) 启用本地 Playwright MCP（`npx @playwright/mcp@latest`）；`.opencode/skills/` 多个指向 `skills/` 的链接；`diagram-design` 指向仓外 sibling；调查时本机观察到 OpenCode server 进程 | **低/中**；用户/宿主维护进程和 MCP；Service 维护 Skill、命令和 `opencode.jsonc` | 有效（宿主配置） | 运行中（本机进程；仓库加载未核实） | 直接-当前（进程、配置文件、符号链接；核验 2026-12-16 午后） | 兼容：配置和技能适配器在；`feishu-notification` 未投影到 `.opencode/skills/`；`diagram-design` 为仓外链接。 | OpenCode 版本/会话是否使用本仓库、Playwright MCP 是否实际运行、仓外 link 版本与可达性。 |
 | H-03 | **Codex / Codex plugin host**：Codex 会话与本地插件发现 | 宿主 → Service（读取插件/Skill/文档）；[.agents/plugins/marketplace.json](../../.agents/plugins/marketplace.json)、[plugins/automotive-order-analysis/.codex-plugin/plugin.json](../../plugins/automotive-order-analysis/.codex-plugin/plugin.json) | **低**；宿主维护安装/权限；Service 维护插件包 | 潜在（插件清单） | 无当前运行 | 代码/配置（marketplace、插件 manifest；核验 2026-12-16 午后） | 兼容：插件为 Codex 清单格式；安装不授予数据权限。 | 是否已安装、加载版本/commit、是否需要重新打包或签名。 |
 | H-04 | **DSH-superagent prototype**：外部 Agent 调度/执行宿主；曾通过 Jobs/快照消费 Service | 外部宿主 → Service（历史 Jobs/相关数据）；Service 不自动调用宿主；[AGENTS.md](../../AGENTS.md) 和 [README.md](../../README.md) 声明 DSH-superagent 已断开；[docs/architecture/migration-v3-p0.md](migration-v3-p0.md) 记录历史核对；调查时本机有 `local.dsh.superagent` LaunchAgent（RunAtLoad/KeepAlive）及 `dsh --profile superagent --no-open` 进程 | **高（历史）/中（进程）**；外部宿主维护身份、调度和权限；Service 只维护被调用入口 | 未知（协议断开但进程存在） | 运行中（进程/LaunchAgent；Service 调用未核实） | 直接-当前（本机进程、LaunchAgent；核验 2026-12-16 午后）加文档（协议与历史核对） | 未重新验证：历史审计文档含 V3 前路径；需独立复核后才可恢复接入。 | 该进程实际 profile/用途、是否调用 Service、部署版本、是否需要隔离。 |
-| H-05 | **Service Scheduler（本地常驻编排脚本）**：`jobs/scheduling/sales_scheduler.py` 的 Daily pipeline/event monitoring | 本地脚本 → Service 数据刷新与监控；依赖 Tableau、Feishu 等；[jobs/scheduling/sales_scheduler.py](../../jobs/scheduling/sales_scheduler.py)；日志 `.local/logs/scheduler/` | **中**；Service 维护脚本；恢复常驻需单独授权调度和外部副作用 | 已断开（常驻调度） | 无当前运行（仅有历史 `--once` 日志；无进程） | 直接-当前（进程/crontab/LaunchAgents 检查；核验 2026-12-16 午后）加直接-历史（2026-12-15 日志） | 脚本在 V3 中保留；自动化恢复属于独立调度授权，不在本清单内。 | 日志中的 `--once` 由谁触发、是否仍有间接调度、恢复后是否允许自动推送。 |
+| H-05 | **Service Scheduler（项目内部独立运行）**：`jobs/scheduling/sales_scheduler.py` 的 Daily pipeline/event monitoring | 本地脚本 → Service 数据刷新与监控；依赖 Tableau、Feishu 等；[jobs/scheduling/sales_scheduler.py](../../jobs/scheduling/sales_scheduler.py)；日志 `.local/logs/scheduler/` | **中**；Service 维护脚本；每次调度和外部副作用须单独授权 | 有效（项目内部独立运行，2026-12-17 验收） | 已停止（临时实例，23:17:33；非长期常驻） | 直接-当前/历史：`make sales-scheduler SERIES=LS9M1`、PID 42519、20:00–23:00 四轮日志与 Webhook 成功回执；[Final Report](../releases/v3-production-activation-2026-12-17.md) | 项目内部独立运行，不依赖旧 LaunchAgent 或 DSH-superagent；长期无人值守未启用。 | 长期常驻、故障恢复、合盖休眠、dataset_registry 同步、svc 观察接入。 |
 | H-06 | **mashang-hub / Hub Worker**：历史个人任务编排和远程执行 | 外部 Hub → OpenCode/Worker → Service（历史）；sibling `../mashang-hub` README 明确 `DECOMMISSIONED (2026-12-02)`；本机无 Hub 进程，`127.0.0.1:4096` 未监听 | **低（退役）**；无当前维护责任；历史记录保留 | 历史（已退役） | 已停止（无进程/端口） | 直接-当前（进程/端口观察）加文档（README）；核验 2026-12-16 午后 | 不兼容为当前链路；只保留历史检索价值。 | 除非明确重新激活；任何恢复都需新决策。 |
 | H-07 | **ChatGPT Data App（旧托管）**：CPCA Weekly 旧版发布位置 | 外部 ChatGPT 托管 → 外部读者（历史）；Service 仓库已迁出；[apps/CPCA_weekly/README.md](../../apps/CPCA_weekly/README.md) 记录从 `china-automotive-market-monitor` 迁出、旧 `.openai/hosting.json` 和 Data App 运行时不保留；旧外部实例不会自动下线 | **低**；旧应用所有者需自行在 ChatGPT 侧取消发布；本仓库不控制 | 历史（旧托管） | 未核实 | 文档（README；2026-12-16 午后读取） | 非当前 V3 交付；仅作为迁移来源和历史说明。 | 旧实例是否仍在线、是否含过期内容、是否应由所有权人取消发布。 |
 | H-08 | **Codex App Server**：P0 冷启动评测所用的外部模型/工具宿主 | 外部评测宿主 → 归档的 Service 源码/合成数据；不是生产调用；[docs/architecture/migration-v3-p0-cold-start.md](migration-v3-p0-cold-start.md) 记录 Codex App Server 0.174.0、模型 `gpt-6.2-sol`、30 个只读会话；证据在 `workspace/scratch/v3-p0-evidence/`（忽略/本地） | **低（一次性评测）**；评测者维护环境和记录；Service 提供冻结源码 | 历史（P0 评测） | 无当前运行 | 文档/历史（P0 文档与本地证据；核验 2026-12-16 午后） | 非生产链路；V3 评测基线已记录。 | 当前模型服务版本、凭证、是否重放；不在本阶段恢复。 |
@@ -145,7 +147,7 @@
 ### 5.1 需要优先确认的运行事实
 
 - **DSH-superagent 的真实连接关系**：本机有常驻 LaunchAgent/进程，但 Service 协议写着已断开。需要确认它是否只为其他项目运行、是否读取本仓库、是否仍能调用 Service Jobs；在确认前不得据此恢复或扩展调用。
-- **Scheduler 是否还有间接调度**：未发现直接进程、crontab、LaunchAgent，但历史日志和外部宿主可能间接启动 `--once`。需要在调度所有者和宿主机层面确认。
+- **Scheduler 独立性已确认（2026-12-17）**：项目内部独立 Scheduler 以 Makefile 入口完成 LS9M1 四轮生产验收，临时实例已停止；旧 LaunchAgent/外部宿主关系仍未恢复。长期无人值守与故障恢复未验证。
 - **当前 DSH / OpenCode 宿主的版本与加载范围**：本次只观察到进程和文件配置；需要确认宿主实际使用的仓库、Skill 投影和浏览器 MCP 状态。
 
 ### 5.2 发现可发现性与配置缺口
