@@ -56,6 +56,7 @@
 - [数据字典脚本](共享规范/data_dictionary.md)
 - [核心指标](../knowledge/metrics/metric_definitions.md) · [术语](../knowledge/entities/business_glossary.md) · [时间规则](../knowledge/rules/time_window_rules.md) · [车型映射](../knowledge/entities/vehicle_mapping.md)
 - [字段级 Schema](../data/contracts/schema.md) · [指标注册表](../knowledge/metrics/metrics.json)
+- [VIN AS Time Analyzer](vin_as_time.md)（VIN 序列完整性、相关性、顺序一致性、时间字段对比与时间轴）
 
 ### 执行与项目治理
 

@@ -56,6 +56,22 @@ def test_all_derived_and_relations_documented():
     assert not missing_relations, f"metric_relations 未写入文档: {missing_relations}"
 
 
+def test_as_to_delivery_period_contract():
+    """AS 至交付周期是自然日差，不是交付日零点与 AS 时刻的时间戳差。"""
+    cfg = _METRICS["derived_metrics"]["AS 至交付周期"]
+    assert cfg["field"] == "as_to_delivery_days"
+    assert cfg["formula"] == "delivery_date.date() - real_as_offline_time.date()"
+    assert cfg["unit"] == "day" and cfg["time_granularity"] == "date"
+    assert cfg["grain"] == "vehicle"
+    assert cfg["display_precision"] == 1
+    assert cfg["missing_handling"] == "exclude_from_aggregation_and_disclose_separately"
+    assert cfg["negative_handling"] == "flag_separately_and_review"
+    assert cfg["join"] == {"dataset": "delivery_inventory", "on": "vin"}
+    doc = _METRIC_DOC.read_text(encoding="utf-8")
+    assert "as_to_delivery_days" in doc
+    assert "delivery_date.date() - real_as_offline_time.date()" in doc
+
+
 def test_reference_doc_paths_exist():
     """reference 文档中引用的脚本/代码路径必须存在；`scripts/` 已删除，出现即失败。"""
     # CI 不携带生产文件。按登记与 ATP 原始导出契约核对，避免拼错路径被忽略。
@@ -311,4 +327,3 @@ def test_product_route_terminology_matches_docs_and_registered_groups():
     if missing_glossary:
         problems.append(f"business_glossary.md 缺路线术语: {missing_glossary}")
     assert not problems, "产品路线别名定义错误或文档未同步:\n" + "\n".join(problems)
-

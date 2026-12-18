@@ -314,6 +314,24 @@
     }
   },
   "derived_metrics": {
+    "AS 至交付周期": {
+      "dataset": "order_data",
+      "field": "as_to_delivery_days",
+      "source_fields": ["delivery_date", "real_as_offline_time"],
+      "join": {"dataset": "delivery_inventory", "on": "vin"},
+      "agg": "mean",
+      "aggregations": ["mean", "median"],
+      "time_field": "delivery_date",
+      "unit": "day",
+      "grain": "vehicle",
+      "time_granularity": "date",
+      "formula": "delivery_date.date() - real_as_offline_time.date()",
+      "display_precision": 1,
+      "missing_handling": "exclude_from_aggregation_and_disclose_separately",
+      "negative_handling": "flag_separately_and_review",
+      "description": "AS 事件日期至交付日期的整数自然日差；不使用交付日零点与 AS 时刻的时间戳差；缺失不参与计算并单独披露；负值单独标记并核查，不混入正式汇总",
+      "aliases": ["as_to_delivery_days", "AS 至交付天数", "AS至交付周期"]
+    },
     "下发线索至锁单时间间隔（天）": {
       "field": "first_assign_lock_time",
       "source_fields": ["lock_time", "first_assign_time"],
