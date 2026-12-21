@@ -44,13 +44,27 @@ def get_operator_catalog_md() -> str:
     for i, entry in enumerate(catalog, 1):
         title = entry.get("title", "")
         summary = entry.get("summary", "")
-        lines.append(f"{i}. **{title}**: {summary}")
+        callable_name = entry.get("callable")
+        call_suffix = f" · 直接调用 `{callable_name}`" if callable_name else ""
+        parent = entry.get("parent_operator")
+        relation_suffix = f" · 下游母算子 `{parent}`" if parent else ""
+        lines.append(f"{i}. **{title}**: {summary}{relation_suffix}{call_suffix}")
     return "\n".join(lines) + "\n"
 
 
 def get_registered_intents() -> list[str]:
     registry = _load_registry()
     return list(registry.get("intent_map", {}).keys())
+
+
+def get_registered_operator_callables() -> dict[str, str]:
+    """Return explicitly registered direct-call Operators, including multi-dataset operators."""
+    registry = _load_registry()
+    return {
+        name: cfg["callable"]
+        for name, cfg in registry.get("operators", {}).items()
+        if cfg.get("callable")
+    }
 
 
 def resolve_intent_from_plan(plan: dict) -> str | None:

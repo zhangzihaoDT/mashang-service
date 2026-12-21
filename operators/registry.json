@@ -1,12 +1,25 @@
 {
   "operators": {
     "active_store": {
-      "name": "在营门店",
+      "name": "在营门店（母集计数）",
       "intent": "active_store",
       "dataset": "order_data",
       "description": "统计每天在营门店数（30天滚动窗口内存在订单活动且已开业的门店去重计数）",
       "parameters": {
         "required": ["df", "start", "end"],
+        "optional": []
+      }
+    },
+    "store_network_distribution": {
+      "name": "在营门店结构分布（基于在营门店母集）",
+      "intent": "store_network_distribution",
+      "dataset": ["order_data", "store_daily_leads", "store_info"],
+      "callable": "operators.store_network_distribution.run_store_network_distribution_operator",
+      "parent_operator": "active_store",
+      "role": "breakdown",
+      "description": "active_store_base 的下游结构分析。严格沿用 active_store 原始在营 store_name 母集和有效门店分母，利用门店线索表最近身份桥接 Dealer Code 后统计 Store Info Dealer_type，并按订单 store_city 经 city_tier 分类。缺失或歧义归入未知并保留分母。",
+      "parameters": {
+        "required": ["orders", "leads", "store_info", "as_of"],
         "optional": []
       }
     },

@@ -108,19 +108,11 @@ def get_data_path_md() -> Path:
 
 
 def get_store_info_csv_path() -> Optional[Path]:
-    """从 data_path.md 的『门店信息』条目解析 store_info.csv 绝对路径。"""
-    md = get_data_path_md()
-    if not md.exists():
-        return None
-    for line in md.read_text(encoding="utf-8").splitlines():
-        if "：" not in line:
-            continue
-        desc, path_raw = line.split("：", 1)
-        if "门店信息" in desc:
-            path = Path(path_raw.strip().replace("\\_", "_").replace("\\", ""))
-            if path.exists():
-                return path
-    return None
+    """返回 Registry 唯一登记的仓库内门店主数据路径（仅存在时返回）。"""
+    from data.contracts.dataset_registry import DATASETS_BY_KEY
+
+    path = DATASETS_BY_KEY["store_info"].path
+    return path if path.is_file() else None
 
 
 def _normalize_name(name: Any) -> str:

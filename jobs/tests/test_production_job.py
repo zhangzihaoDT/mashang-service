@@ -331,7 +331,6 @@ def managed_repo(tmp_path, monkeypatch, outcomes):
     assert root.is_relative_to(tmp_path)
     assert not (root / ".env").exists()
     monkeypatch.delenv("MASHANG_JOB_RUN_ID", raising=False)
-    monkeypatch.setenv("STORE_INFO_CSV", str(root / "data/production/store_info.csv"))
     return root
 
 

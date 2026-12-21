@@ -33,7 +33,7 @@ def test_no_store_returns_error():
     assert r.returncode == 2
 
 
-@pytest.mark.skipif(sl.get_store_info_csv_path() is None, reason="本机 external store_info.csv 不存在")
+@pytest.mark.skipif(sl.get_store_info_csv_path() is None, reason="data/production/store_info.csv 不存在")
 def test_json_smoke():
     r = _run("遵义吾悦广场城市展厅", "重庆万州万达城市展厅", "--format", "json")
     assert r.returncode == 0, r.stderr[-2000:]
@@ -49,7 +49,7 @@ def test_json_smoke():
         assert row["城市分布"]
 
 
-@pytest.mark.skipif(sl.get_store_info_csv_path() is None, reason="本机 external store_info.csv 不存在")
+@pytest.mark.skipif(sl.get_store_info_csv_path() is None, reason="data/production/store_info.csv 不存在")
 def test_unmatched_store():
     r = _run("__不存在的门店__", "--format", "json")
     assert r.returncode == 0, r.stderr[-2000:]

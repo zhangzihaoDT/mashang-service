@@ -33,13 +33,8 @@ REGISTRY_SNAPSHOT_PATH = DATASET_DIR / "dataset_registry.json"
 REGISTRY_SNAPSHOT_CONTRACT = "mashang-service.dataset-registry"
 REGISTRY_SNAPSHOT_SCHEMA_VERSION = 1
 
-# 门店主数据落在仓库外的 original 目录；允许用环境变量覆盖，默认保持历史路径。
-STORE_INFO_CSV = Path(
-    os.getenv(
-        "STORE_INFO_CSV",
-        "/Users/zihao_/Documents/coding/dataset/original/store_info.csv",
-    )
-)
+# 门店主数据与其他正式生产数据统一存放在仓库 data/production 下。
+STORE_INFO_CSV = DATASET_DIR / "store_info.csv"
 
 
 @dataclass(frozen=True)
@@ -144,6 +139,8 @@ DATASETS: tuple[DatasetSpec, ...] = (
         "门店主数据",
         STORE_INFO_CSV,
         "5",
+        required=True,
+        key_fields=("Dealer Code",),
         grain="门店主数据记录",
         purpose="门店、经销商主体与区域映射，按分析时点核对在营范围。",
     ),

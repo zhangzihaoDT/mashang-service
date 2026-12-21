@@ -1,7 +1,13 @@
 [
   {
-    "title": "在营门店",
+    "title": "在营门店（母集计数）",
     "summary": "对窗口内每一天，统计门店在当天及往前29天（共30天窗口）存在订单活动、且开店日 <= 当天的不重复门店数。"
+  },
+  {
+    "title": "在营门店结构分布（active_store 母集）",
+    "summary": "active_store 的下游结构统计，显式传入订单、store_daily_leads、store_info 与统计日。严格复用 active_store 的原始 store_name 有效名单与分母；门店类型经最近无歧义门店代码映射到 Dealer Code 后统计 Dealer_type；城市取订单 store_city 并调用 city_tier 分类。未映射/冲突均计未知并保留分母。",
+    "callable": "operators.store_network_distribution.run_store_network_distribution_operator",
+    "parent_operator": "active_store"
   },
   {
     "title": "留存小订（计数）",

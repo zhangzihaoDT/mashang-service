@@ -6,8 +6,8 @@
 数据来源视图（Tableau REST API）:
     https://tableau-hs.immotors.com/#/views/7/store_info_1
 
-输出文件（外部 original 目录，与 data_path.md 登记一致）:
-    ~/Documents/coding/dataset/original/store_info.csv
+输出文件（仓库正式生产数据目录，与 Registry 登记一致）:
+    data/production/store_info.csv
 
 门店主数据包含字段: Bloc Name / Dealer Code / Dealer Name Fc / Dealer_type /
 Province / City / Region / Store Create Status（开业/暂停/在建/停业）/ 开业时间等。
@@ -15,7 +15,7 @@ Province / City / Region / Store Create Status（开业/暂停/在建/停业）/
 需另从门店明细表获取。
 
 用法:
-    python data/updater/store_info_to_csv.py            # 导出并覆盖 external store_info.csv
+    python data/updater/store_info_to_csv.py            # 导出并覆盖 data/production/store_info.csv
     python data/updater/store_info_to_csv.py --timeout 600
     python data/updater/store_info_to_csv.py --dry-run  # 只导出校验不写盘
 """
@@ -30,9 +30,10 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 STORE_INFO_VIEW = "https://tableau-hs.immotors.com/#/views/7/store_info_1"
-STORE_INFO_OUTPUT_CSV = Path(
-    "/Users/zihao_/Documents/coding/dataset/original/store_info.csv"
-)
+sys.path.insert(0, str(REPO_ROOT))
+from data.contracts.dataset_registry import DATASETS_BY_KEY  # noqa: E402
+
+STORE_INFO_OUTPUT_CSV = DATASETS_BY_KEY["store_info"].path
 
 # 校验时必需的列（缺失任一列视为视图不匹配，拒绝覆盖）
 REQUIRED_COLUMNS = [
@@ -93,10 +94,10 @@ def validate_csv(path: Path) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="门店信息主数据：Tableau → external store_info.csv")
+    parser = argparse.ArgumentParser(description="门店信息主数据：Tableau → data/production/store_info.csv")
     parser.add_argument("--timeout", type=int, default=600, help="Tableau 导出超时（秒）")
     parser.add_argument("--mobile", action="store_true", help="使用移动端/非办公网络服务器地址导出")
-    parser.add_argument("--dry-run", action="store_true", help="仅导出到临时文件校验，不覆盖 external store_info.csv")
+    parser.add_argument("--dry-run", action="store_true", help="仅导出到临时文件校验，不覆盖正式 store_info.csv")
     parser.add_argument(
         "--view",
         default=STORE_INFO_VIEW,
@@ -114,10 +115,10 @@ def main(argv: list[str] | None = None) -> int:
     exporter = import_tableau_exporter()
 
     if args.dry_run:
-        tmp_path = REPO_ROOT / "data/production" / "store_info_export_check.csv"
+        tmp_path = STORE_INFO_OUTPUT_CSV.with_name("store_info_export_check.csv")
         print("🧪 dry-run 模式：导出到临时文件，不覆盖正式文件")
     else:
-        tmp_path = STORE_INFO_OUTPUT_CSV.with_suffix(".csv.tmp")
+        tmp_path = STORE_INFO_OUTPUT_CSV.with_name("store_info_export_pending.csv")
 
     ok = exporter.export_tableau_csv_to_original(
         view=args.view,

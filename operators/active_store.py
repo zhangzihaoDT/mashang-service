@@ -1,3 +1,4 @@
+"""active_store_base：有效门店母集与日计数。"""
 import pandas as pd
 
 
@@ -13,7 +14,7 @@ def _to_day_series(df: pd.DataFrame) -> pd.Series:
 
 
 def get_active_store_names(df: pd.DataFrame, target_date: pd.Timestamp) -> pd.Index:
-    """返回固定30日口径的原始门店名名单，供计数和门店分布共同消费。"""
+    """返回固定30日口径的原始门店名母集，供 base 计数和结构分布共同消费。"""
     work = df.copy()
     work["date"] = _to_day_series(work)
     work["store_create_date"] = pd.to_datetime(work.get("store_create_date"), errors="coerce")

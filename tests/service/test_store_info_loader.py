@@ -1,6 +1,6 @@
 """Tests: store_info_schema.json + store_info_loader（门店/经销商主数据）。
 
-数据相关断言在外部 CSV 存在时执行；缺失时跳过（CI 不依赖本机 original 目录）。
+数据相关断言在正式生产 CSV 存在时执行；缺失时跳过（CI 不依赖生产数据目录）。
 """
 
 import json
@@ -86,6 +86,13 @@ def test_schema_registered_in_data_path_md():
     assert "store_info_loader" in text or "store_info_schema.json" in text
 
 
+def test_store_info_path_comes_from_dataset_registry():
+    from data.contracts.dataset_registry import DATASETS_BY_KEY
+
+    assert sl.get_store_info_csv_path() == DATASETS_BY_KEY["store_info"].path
+    assert DATASETS_BY_KEY["store_info"].path == _PRJ / "data/production/store_info.csv"
+
+
 def _has_csv():
     return sl.get_store_info_csv_path() is not None
 
@@ -100,7 +107,7 @@ def fixed_store_info_csv(monkeypatch):
     sl.load_store_info_raw.cache_clear()
 
 
-@pytest.mark.skipif(not _has_csv(), reason="本机 external store_info.csv 不存在")
+@pytest.mark.skipif(not _has_csv(), reason="data/production/store_info.csv 不存在")
 def test_load_store_info_summary():
     s = sl.summary()
     assert s["loaded"] is True
@@ -110,7 +117,7 @@ def test_load_store_info_summary():
     assert s["unique_codes"] == s["rows"]
 
 
-@pytest.mark.skipif(not _has_csv(), reason="本机 external store_info.csv 不存在")
+@pytest.mark.skipif(not _has_csv(), reason="data/production/store_info.csv 不存在")
 def test_dealer_type_and_status_enums():
     df = sl.load_store_info()
     assert df is not None
@@ -121,7 +128,7 @@ def test_dealer_type_and_status_enums():
     assert "全部" not in statuses and "全部" not in types
 
 
-@pytest.mark.skipif(not _has_csv(), reason="本机 external store_info.csv 不存在")
+@pytest.mark.skipif(not _has_csv(), reason="data/production/store_info.csv 不存在")
 def test_resolve_known_stores():
     cases = {
         "合肥包河": {"bloc": "上海易茂"},
@@ -134,7 +141,7 @@ def test_resolve_known_stores():
         assert info["bloc_name"] == want["bloc"], f"{store} bloc 不一致: {info}"
 
 
-@pytest.mark.skipif(not _has_csv(), reason="本机 external store_info.csv 不存在")
+@pytest.mark.skipif(not _has_csv(), reason="data/production/store_info.csv 不存在")
 def test_load_store_info_has_store_format():
     df = sl.load_store_info()
     assert df is not None
@@ -164,7 +171,7 @@ def test_list_stores_by_format_uses_fixed_data(fixed_store_info_csv):
     assert sl.list_stores_by_format("__不存在形态__") == []
 
 
-@pytest.mark.skipif(not _has_csv(), reason="本机 external store_info.csv 不存在")
+@pytest.mark.skipif(not _has_csv(), reason="data/production/store_info.csv 不存在")
 def test_resolve_returns_expected_fields():
     info = sl.resolve_dealer_info("上海宝山高境")
     assert info is not None
