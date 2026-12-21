@@ -268,14 +268,13 @@
       "match": [
         "data/loaders/order_freshness.py",
         "operators/orders/presale.py",
-        "apps/sales_monitor/**",
-        "jobs/scheduling/**"
+        "apps/sales_monitor/**"
       ],
       "targets": [
         "pytest.monitor-runtime"
       ],
       "dynamic": null,
-      "note": "预售、上市、快照及调度回归"
+      "note": "预售、上市及快照回归"
     },
     {
       "id": "order-semantics",

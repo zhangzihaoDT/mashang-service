@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_retired_roots():
     for name in ("shared", "scripts", "dataset", "capabilities", "raw", "results",
                  "logs", "scratch", "workspace/registry", "workspace/eval",
-                 "workspace/utility_scripts", "workspace/business_scripts", "workspace/tests"):
+                 "workspace/utility_scripts", "workspace/business_scripts", "workspace/tests",
+                 "workspace/plans", "jobs/scheduling"):
         path = ROOT / name
         assert not path.exists() and not path.is_symlink(), name
     for source in ("eval/run_eval.py", "data/contracts/dataset_registry.py",

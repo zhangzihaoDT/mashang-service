@@ -4,7 +4,7 @@
 
 ## 架构现状
 
-[外部关系清单](architecture/external-relations.md)（以 `a112c8b` 为基线，记录数据源、外部接口、Agent 宿主、部署渠道、平级项目与外部消费关系）
+[外部关系清单](architecture/external-relations.md)（2026-12-21 复核；记录数据源、外部接口、Agent 宿主、部署渠道、平级项目与外部消费关系）
 
 [数据供给与生命周期治理](architecture/data-governance.md)（供给方责任、活跃资产与 2026-12-16 退出管理范围）
 
@@ -29,6 +29,8 @@
 [2027 Agent-first 业务生产资料架构 V2](architecture/agent-first-business-asset-architecture-2027-v2.md)（规划归档）
 
 ## 正式版本
+
+[External Runtime Retirement V1.0 (2026-12-21)](releases/external-runtime-retirement-v1.md)（退役项目内部常驻 Scheduler 与 DSH-superagent，清理过时 Plans 和旧标签，保留 DSH 原生自动化、飞书与 Sealos 链路）
 
 [V3 Production Activation · Final Report (2026-12-17)](releases/v3-production-activation-2026-12-17.md)（P0–P3 验收、LS9M1 上市日四轮独立 Scheduler 生产运行、可靠性缺口与提交说明）
 

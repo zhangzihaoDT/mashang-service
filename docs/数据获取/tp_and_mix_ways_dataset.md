@@ -142,7 +142,7 @@ Tableau 表头别名由 `COLUMN_ALIASES` 归一化，不依赖列出现顺序。
 
 ---
 
-## DSH-superagent / 其他授权上层如何读取
+## 其他授权上层如何读取
 
 与 workspace 导入方式一致：
 

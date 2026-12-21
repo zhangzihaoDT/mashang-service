@@ -1,6 +1,6 @@
 # Service 生产资料关系图与六类资产对照
 
-> **2026-12-17 V3 Production Activation 更新**：项目内部 Scheduler（[jobs/scheduling/sales_scheduler.py](../../jobs/scheduling/sales_scheduler.py)）已实现独立运行，通过 `make sales-scheduler SERIES=LS9M1` + 前台进程托管 + `caffeinate -i` 完成 2026-12-17 20:00–23:00 四轮 LS9M1 真实刷新、指标计算、卡片生成与飞书 Webhook 发布，临时实例已停止。它属于 Service 的执行保障，不依赖旧 LaunchAgent 或 DSH-superagent；长期无人值守尚未启用。证据与缺口见 [V3 Production Activation Final Report](../releases/v3-production-activation-2026-12-17.md)。本文其余目录盘点仍是 2026-12-14 现状稿。
+> **2026-12-21 External Runtime Retirement V1.0 更新**：项目内部常驻 Scheduler、旧 Scheduler 宿主和 DSH-superagent 已退役，`jobs/scheduling/`、`make sales-scheduler` 与过时 `workspace/plans/` 已移除；DSH 原生自动化两条现有任务及其业务入口保留。退役证据见 [External Runtime Retirement V1.0](../releases/external-runtime-retirement-v1.md)。2026-12-17 的 Scheduler 生产验收记录仍见 [V3 Production Activation Final Report](../releases/v3-production-activation-2026-12-17.md)，但本页其余目录盘点仍是 2026-12-14 现状稿。
 
 2026-12-14 · 仓库现状盘点第一版 · [2027 架构 V2 原稿](agent-first-business-asset-architecture-2027-v2.md) 的实施顺序补充
 
@@ -64,7 +64,7 @@
 | 位置 | 职责 |
 |---|---|
 | jobs/、workspace/utils/snapshot_query.py、result_contract.py（后两者在 workspace/utils 下） | 参数、执行、快照校验和结果契约。快照内容归 Data 与 Knowledge，校验机制属于执行保障 |
-| workspace/registry/、shared/operators/registry.json、operator_catalog.json、workspace/plans/ | 现有索引、描述和计划。注册状态不能证明已接入或获授权 |
+| workspace/registry/、shared/operators/registry.json、operator_catalog.json | 现有索引和描述。`workspace/plans/` 已随 External Runtime Retirement V1.0 移除；注册状态不能证明已接入或获授权 |
 | workspace/eval/、workspace/tests/、jobs/tests/、.opencode/verification/ | 验证与治理 |
 | apps/、workspace/outputs/、workspace/scratch/ | 消费应用、历史成果和实验。提炼经验前保留来源与适用条件 |
 | Makefile、根配置、AGENTS.md、.opencode/commands/ | 工程环境、操作入口和规则 |

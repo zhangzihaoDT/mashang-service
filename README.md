@@ -6,7 +6,7 @@
 
 V3 Independent Rebuild 已完成，`main` 以 V3 独立架构作为正式建设基线，并进入 Usage-driven Development。六类核心资产为 Data、Knowledge、Skill、Operator、Connector 和 Plugin；Agent 按 Discovery Scope 从权威目录发现资产，应用复用同一份实现。
 
-旧架构与临时兼容层已退出。项目可从仓库独立安装、验证和运行。项目内部 Scheduler 已于 2026-12-17 通过 V3 Production Activation（LS9M1 上市日四轮真实刷新与飞书发布；临时实例已停止），具备独立生产调度能力；DSH-superagent 仍保持断开，长期无人值守生产尚未启用。详见 [Final Report](docs/releases/v3-production-activation-2026-12-17.md)。宿主发现链接不启动任务。
+旧架构与临时兼容层已退出。项目可从仓库独立安装、验证和运行。**External Runtime Retirement V1.0（2026-12-21）已退役项目内部常驻 Scheduler 和 DSH-superagent；现有两条 DSH 原生自动化任务及其底层业务入口保持不变。** 历史验收见 [V3 Production Activation](docs/releases/v3-production-activation-2026-12-17.md) 和 [External Runtime Retirement V1.0](docs/releases/external-runtime-retirement-v1.md)。宿主发现链接不启动任务。
 
 ## 从业务问题开始
 
@@ -82,4 +82,4 @@ uv pip check --python .venv/bin/python
 
 ## 独立运行
 
-旧 Scheduler 宿主和 DSH-superagent 的自动调度关系已断开。项目内部 Scheduler 已实现独立运行（`make sales-scheduler SERIES=...`，2026-12-17 生产验收；临时实例已停止），后续调度仍须逐次明确授权。宿主发现链接不启动任务。受控执行见 [Jobs](jobs/README.md)，只读查询见上方示例。数据位置由 [Data](data/README.md) 维护。更新器、调度和外部发布须单独授权。
+External Runtime Retirement V1.0（2026-12-21）已退役旧 Scheduler 宿主、项目内部常驻 Scheduler 和 DSH-superagent；不得恢复 `make sales-scheduler`、旧 LaunchAgent 或宿主自动调用。现有 DSH 原生自动化任务及其业务执行入口仍由 DSH schedule、apps 和 Jobs 提供。宿主发现链接不启动任务。其他受控执行见 [Jobs](jobs/README.md)，只读查询见上方示例。数据位置由 [Data](data/README.md) 维护。更新器、调度和外部发布须单独授权。

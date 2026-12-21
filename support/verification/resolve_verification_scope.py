@@ -165,7 +165,7 @@ def resolve_scope(contract: dict, changed: list, include: list | None = None,
                         "data_dependency": False,
                         "description": f"改动测试文件 {path}", "source": "dynamic",
                     }
-                elif not _is_package_init(path) and not path.startswith("jobs/scheduling/"):
+                elif not _is_package_init(path):
                     tid = f"smoke:{path}"
                     targets[tid] = {
                         "id": tid, "command": ["{python}", path, "--help"],

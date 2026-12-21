@@ -220,7 +220,6 @@ def test_monitor_libraries_select_behavior_checks_without_cli_smoke():
         ("knowledge/rules/definitions.py", "pytest.monitor-runtime"),
         ("operators/orders/daily.py", "pytest.scripts"),
         ("apps/sales_monitor/daily_card.py", "pytest.scripts"),
-        ("jobs/scheduling/sales_scheduler.py", "pytest.monitor-runtime"),
     ):
         scope = rvs.resolve_scope(_contract(), [path])
         assert scope["decision"] == "run"

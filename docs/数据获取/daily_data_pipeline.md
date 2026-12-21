@@ -59,7 +59,7 @@ make data-pipeline
 | 数据校验 | `data/contracts/dataset_validate.py` | 轻量检查 dataset 状态 | ❌ |
 | 观察计算 | `apps/sales_monitor/skills_order_observation_daily.py` | 每日锁单/开票/预测/达成率 | ❌ (dry-run) / ✅ (sync) |
 | 分析消费 | `business_scripts/` | 稳定分析能力 | ❌ |
-| 确定性执行契约 | `jobs/` | Service Job（供 DSH-superagent 等授权调用方使用） | ❌ |
+| 确定性执行契约 | `jobs/` | Service Job（供 DSH 原生自动化等授权调用方使用） | ❌ |
 
 > **锁单口径对齐**：`skills_order_observation_daily.py` 的锁单统计与上市/预售监控（`utils/monitors/`）同源——按 `order_number` 去重、剔除测试单（`operators.orders.filters.flag_test_orders`：总部主理店 + 假身份号，**或** buyer/owner 身份号为占位号 `9999999`）、LS6 代际分类复用 `operators.series_group_logic.apply_series_group_logic`。唯一差异是时间窗口：观察为**单日**（自然日）；上市监控卡片「上市至今累计锁单」自上市开放时刻起累计，并另有「当日锁单」行。开票口径不属于本次对齐范围（仍为全量开票，不剔测试单）。
 
@@ -74,7 +74,7 @@ utility_scripts/           ← 工具层（校验、观察、DataOps）
     ↓ 消费
 business_scripts/           ← 分析能力层
     ↓ 契约
-jobs/                      ← 确定性执行契约层（DSH-superagent 等授权调用方使用）
+jobs/                      ← 确定性执行契约层（DSH 原生自动化等授权调用方使用）
 ```
 
 ## Makefile 命令
@@ -194,11 +194,11 @@ python data/updater/update_all_datasets.py --mobile
 | "数据更新并同步" | `make data-pipeline` |
 | "预检数据" | `make data-pipeline-dry-run` |
 
-## 与 jobs / DSH-superagent 的关系
+## 与 jobs / 外部宿主的关系
 
 - `jobs/` 是确定性执行契约层（service job），**不负责数据源刷新**（那是 `data/updater/` 的职责）
 - `jobs/` **不调度 `utility_scripts/`**（包括 dataset_validate 和 skills_order_observation_daily）
-- `jobs/` **不响应"数据更新并同步"这类自然语言指令**；外部任务由 DSH-superagent 按其授权和任务编排规则处理
+- `jobs/` **不响应"数据更新并同步"这类自然语言指令**；外部任务由已授权的 DSH 原生自动化或调用宿主按其授权和任务编排规则处理
 - mashang-Hub、Hub Worker、`mashang_runtime/` 与 `mashang_runtime_v2/` 均已退役；OpenCode 是独立执行入口，不是该链路的下游
 - 如果要产品化每日数据同步能力，需在 `jobs/` 定义确定性 job，并带 `dry-run` / `execute` 安全边界
 

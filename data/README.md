@@ -41,6 +41,6 @@
 
 ## 其他边界
 
-- `original` 中的 `store_info.csv` 是门店活跃依赖、SAIC 集团订单日报是活跃外部数据源、`order_data_2023/2024/2025/2026_0428.csv` 是 Tableau-HS 订单域的历史重建输入，均不在 `data/archive/`。
+- `original` 中的 `store_info.csv` 是已不再被活跃代码读取的旧副本；SAIC 集团订单日报是活跃外部数据源，`order_data_2023/2024/2025/2026_0428.csv` 是 Tableau-HS 订单域的历史重建输入，均不在 `data/archive/`。
 - `store_region_business_definition_data.csv` 已从数据登记改为知识资料，见 [智己大区分布](../knowledge/entities/store_region_business_definition.md)。
 - CPCA Weekly、MIIT 数据由 `mashang-data` 负责，Service 只消费其出口，不复制到本项目 `data/`。

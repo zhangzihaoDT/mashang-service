@@ -2,6 +2,8 @@
 
 2026-12-16 · 本轮按供给方明确数据责任与退出范围。退出项停止活跃入口，历史数据已迁入 `data/archive/`，只读冻结、不再维护。
 
+> **2026-12-21 路径更新**：`store_info.csv` 已迁到 `data/production/`，由 Tableau 直写，见 [dataset_registry.py](../../data/contracts/dataset_registry.py) 和 [store_info_to_csv.py](../../data/updater/store_info_to_csv.py)。下文保留 2026-12-16 时点的迁移记录。
+
 本页记录**管理归属与生命周期**；活跃数据集的读取、校验清单以 [dataset_registry.py](../../data/contracts/dataset_registry.py) 为单一来源，更新操作见 [数据集获取与更新操作手册](../数据获取/dataset_operations.md)，外部关系与运行状态见 [external-relations.md](external-relations.md)。三者范围不同，不互相替代。刷新后的新鲜度快照写入 `data/production/dataset_registry.json`；它由刷新入口生成，不是静态登记源。
 
 ## 1. 活跃管理归属
@@ -16,7 +18,7 @@
 | 下发线索 | Tableau `core_metric_observation/assign` | [assign_data.csv](../../data/production/assign_data.csv) |
 | 试驾 | Tableau `core_metric_observation/7` | [test_drive_data.csv](../../data/production/test_drive_data.csv) |
 | 交付-库存 | Tableau `vin-table` → [tableau-hs/delivery](../../data/production/tableau-hs/delivery) | [delivery_inventory.parquet](../../data/production/delivery_inventory.parquet) |
-| 门店主数据 | Tableau `store_info_1` | [store_info.csv](</Users/zihao_/Documents/coding/dataset/original/store_info.csv>)；物理路径仍在仓库外，属于活跃依赖 |
+| 门店主数据 | Tableau `store_info_1` | [store_info.csv](../../data/production/store_info.csv) |
 | 门店下发线索 | Tableau `leads_assign_city_store2_1` | [store_daily_leads.csv](../../data/production/store_daily_leads.csv) |
 | 订单-手机号映射 | Tableau 手机号视图 → `tableau-hs/orders/order_phone_map.csv` | [order_phone_map.parquet](../../data/production/order_phone_map.parquet) |
 | 锁单归因 | Tableau `1h/sheet10` → [tableau-hs/attribution](../../data/production/tableau-hs/attribution) | [lock_attribution_data.parquet](../../data/production/lock_attribution_data.parquet) |

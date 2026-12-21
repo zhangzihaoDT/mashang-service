@@ -500,7 +500,7 @@ order_phone_map.lead_phone_md5 → lock_attribution_data.lc_user_phone_md5
 更新入口：`data/updater/order_phone_map_to_parquet.py`（`make allupdate` 的 STEP 2；
 `--no-export` 仅整理本地 CSV，`--input` 指定输入）。
 
-### store_info.csv — 门店/经销商主数据（外部 original 目录，非 data/production/）
+### store_info.csv — 门店/经销商主数据（`data/production/`）
 
 > 字段级机器可读定义见 `data/contracts/store_info_schema.json`；读取统一走
 > `data/loaders/store_info_loader.py`（含 store_name 简称 → 经销商归属解析）。
@@ -547,7 +547,7 @@ order_phone_map.lead_phone_md5 → lock_attribution_data.lc_user_phone_md5
   `bloc_name / dealer_type / store_format / region_name / city_name / dealer_code`。
 - 覆盖约 92% 门店；popup 快闪店、跨集团同名、作废/新址门店可能不命中，需人工补录。
 
-**数据源**：`data/updater/store_info_to_csv.py`（Tableau store_info_1 视图 → external original）。
+**数据源**：`data/updater/store_info_to_csv.py`（Tableau store_info_1 视图 → `data/production/store_info.csv`）。
 
 ## 3. 微信群聊消息 (wechat_sync)
 

@@ -39,7 +39,7 @@
 3. 优先复用现有只读命令。追问沿用未被替换的时间、实体和过滤条件，口径有歧义时澄清。上险缺月与无匹配分别报告，不补零。结论附数据来源、统计截止、窗口、过滤、口径和局限，区分事实与推断。
 4. CLI 只解析参数、组合资产和展示。受控执行由 [Jobs](jobs/README.md) 限制入口、参数与副作用。已知任务按 Skill 的直接路由调用，**不要先 `--list` / `--describe` / 读 README**；仅当任务未知或契约不确定时才用 `python -m jobs.cli --list --format json` / `--describe JOB_ID`，完整目录见从 jobs_config 生成的 [Job Catalog](docs/jobs/job_catalog.md)。按 [Result Contract](jobs/result_contract.py) 返回 scope、result、followup_context 和错误。检查外层执行状态与内层业务状态，部分成功须列明缺口。
 5. 研究与实验在 [workspace](workspace/AGENTS.md)。一次性研究可只交付结果。发现可复用缺口时按上表选择资产，更新唯一来源、使用说明和相应验证。不得另建平行实现或在 CLI、Job、宿主配置内堆积业务规则。
-6. 新增/修改面向 Agent 的生产能力时，先维护 Canonical Skill/实现，再登记 [Capability Consumption Registry](support/capabilities/registry.json)：声明 status、CLI/Job、运行配置类型、side effect、测试和 host projection。使用 `make capabilities-generate` 生成 `.dsh/skills` / `.opencode/skills` 链接及矩阵；运行 `make capabilities-check` 和 `make verify`。不得手工复制 Skill 内容、另建第二业务实现、把 `runtime-only` 配置写入 Git，或将 retired/unavailable Skill 投影为可发现入口。外部 upstream、私密配置和宿主授权必须作为 exception/runtime-only 明确登记，不能由链接存在推断 `Verified`。跨仓库能力变更还须使用[独立 Session 验证清单](support/capabilities/independent-session-check.md)验收实际消费。迭代中不得恢复旧 Scheduler 宿主/DSH-superagent 外部关系；项目内部 Scheduler 独立运行已通过 2026-12-17 验收，但不代表长期无人值守已启用。
+6. 新增/修改面向 Agent 的生产能力时，先维护 Canonical Skill/实现，再登记 [Capability Consumption Registry](support/capabilities/registry.json)：声明 status、CLI/Job、运行配置类型、side effect、测试和 host projection。使用 `make capabilities-generate` 生成 `.dsh/skills` / `.opencode/skills` 链接及矩阵；运行 `make capabilities-check` 和 `make verify`。不得手工复制 Skill 内容、另建第二业务实现、把 `runtime-only` 配置写入 Git，或将 retired/unavailable Skill 投影为可发现入口。外部 upstream、私密配置和宿主授权必须作为 exception/runtime-only 明确登记，不能由链接存在推断 `Verified`。跨仓库能力变更还须使用[独立 Session 验证清单](support/capabilities/independent-session-check.md)验收实际消费。迭代中不得恢复已退役的旧 Scheduler 宿主、项目内部常驻 Scheduler 或 DSH-superagent，也不得引入新的调度框架；现有 DSH 原生自动化任务及其业务执行链路保持不变，见 [External Runtime Retirement V1.0](docs/releases/external-runtime-retirement-v1.md)。
 
 口径冲突时列明来源与影响，解决前不得合并结果。历史案例只能作为线索。城市拆分要注明上牌城市或门店城市，并将未知城市计入总量核对。可用 `.venv/bin/python apps/cli/data_dictionary.py --metric 锁单 --format json` 反查指标。
 
@@ -47,7 +47,7 @@
 
 - Plugin 与 Data 独立版本化。插件不携带生产数据或凭证，安装不授予数据访问权。独立交付须另验安装和授权读取。
 
-- 旧 Scheduler 宿主和 DSH-superagent 的自动调度关系已断开。项目内部 Scheduler 已实现独立运行（`jobs/scheduling/sales_scheduler.py`，2026-12-17 生产验收），调度仍须逐次明确授权；不得恢复旧 LaunchAgent 或宿主自动调用。独立运行从 apps 或 jobs 进入。外部业务任务不得修改代码、配置、规则、依赖或测试。遇阻说明原因，交由独立开发任务处理。
+- External Runtime Retirement V1.0（2026-12-21）已退役旧 Scheduler 宿主、项目内部常驻 Scheduler 和 DSH-superagent。不得恢复 `jobs/scheduling` 调度实现、`make sales-scheduler`、旧 LaunchAgent、宿主自动调用或常驻调度入口。现有 DSH 原生自动化任务及其底层 apps/jobs/skills 业务能力保持有效；外部业务任务不得修改代码、配置、规则、依赖或测试。遇阻说明原因，交由独立开发任务处理。
 - 用户直接授权的开发或研究仅覆盖指定范围。生产写入、数据刷新、飞书发送、常驻调度和权限变更须另有明确授权。发送前执行对应 dry-run，核验新鲜度、口径、收件范围和预览，过期数据默认阻断。预览不授予发送权限。
 - 保留 .env、.venv、原始数据及运行目录（含 `data/archive/`）。禁止提交密钥、会话、下载原件、生产数据或归档数据。MIIT 采集归平级 mashang-miit。Hub 和两代旧 Runtime 已退役。
 - 从根目录先运行 `make verify-scope` 再运行 `make verify`。有并行改动时两步传入相同的 VERIFY_CHANGED 文件列表。按 [验证契约](support/verification/README.md) 限定范围，避免重复执行。改动发布入口时核对旧调用与新入口的业务结果和错误契约。

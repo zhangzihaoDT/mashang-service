@@ -1,5 +1,7 @@
 # V3 Production Activation · Final Report
 
+> **2026-12-21 历史记录说明**：[External Runtime Retirement V1.0](external-runtime-retirement-v1.md) P1 已移除本文所述的 `jobs/scheduling/sales_scheduler.py` 与 `make sales-scheduler` 入口。本文保留为 2026-12-17 的历史验收记录，不表示 Scheduler 仍存在或可恢复运行。
+
 **日期：** 2026-12-17（Asia/Shanghai）
 
 **最终验收状态：PASS**
