@@ -54,6 +54,7 @@ def compute_funnel(
     generation: str,
     as_of: pd.Timestamp,
     include_test_orders: bool,
+    *, include_launch_day: bool = False,
 ) -> dict:
     open_ts, close_ts = resolve_window(bdef, generation)
     cutoff = as_of.normalize() + pd.Timedelta(days=1)
@@ -123,5 +124,21 @@ def compute_funnel(
         "test_orders_excluded": 0 if include_test_orders else test_orders,
         "presale_ongoing": bool(as_of.normalize() < close_ts),
     }
+    if include_launch_day and cutoff >= close_ts:
+        # 锁定上市自然日支付的小订；后续锁单随观察日推进，不能早于支付。
+        launch_day = close_ts - pd.Timedelta(days=1)
+        paid = cohort["intention_payment_time"]
+        on_day = paid.ge(launch_day)
+        converted = on_day & lock_mask & lock_ts.ge(paid)
+        day_total = int(on_day.sum())
+        row.update(
+            launch_day_intentions=day_total,
+            launch_day_intention_share=day_total / total if total else None,
+            launch_day_intention_locks=int(converted.sum()),
+            launch_day_same_day_locks=int((converted & lock_ts.lt(close_ts)).sum()),
+            presale_locks_on_launch_day=int((lock_mask & lock_ts.ge(paid) &
+                                              lock_ts.ge(launch_day) & lock_ts.lt(close_ts)).sum()),
+            launch_day_reversed_locks=int((on_day & lock_mask & lock_ts.lt(paid)).sum()),
+        )
     assert locked_only + deposit_not_locked + refunded_not_progressed + pending == total
     return row

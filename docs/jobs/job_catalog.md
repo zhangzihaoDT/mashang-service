@@ -266,7 +266,7 @@
   - `generation`（pattern，必填，pattern `[A-Za-z0-9_]+`）
   - `as_of`（date，必填）
 - **输入契约**：generation 为业务定义代际，as_of 为 YYYY-MM-DD 完整观察日，两项必填。
-- **输出契约**：summary_json 为 Result Contract，result.modules 含五模块 19 项及状态（含活跃门店数及城市分级），profiles 含年龄和上牌城市等级。缺项返回 partial_success。
+- **输出契约**：summary_json 为 Result Contract，result.modules 含五模块 21 项及状态（含活跃门店数及城市分级），profiles 含年龄和上牌城市等级。缺项返回 partial_success。
 
 ### `inventory_distribution` · 库存结构查询（Inventory Distribution）
 

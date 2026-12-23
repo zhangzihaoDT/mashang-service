@@ -470,7 +470,7 @@
       "applicable_when": ["复盘单个代际从上市到观察日的核心指标和数据覆盖。"],
       "not_applicable_when": ["跨代际等日龄对比、数据刷新或发送。"],
       "input_contract": "generation 为业务定义代际，as_of 为 YYYY-MM-DD 完整观察日，两项必填。",
-      "output_contract": "summary_json 为 Result Contract，result.modules 含五模块 19 项及状态（含活跃门店数及城市分级），profiles 含年龄和上牌城市等级。缺项返回 partial_success。"
+      "output_contract": "summary_json 为 Result Contract，result.modules 含五模块 21 项及状态（含活跃门店数及城市分级），profiles 含年龄和上牌城市等级。缺项返回 partial_success。"
     },
     "inventory_distribution": {
       "module": "jobs",

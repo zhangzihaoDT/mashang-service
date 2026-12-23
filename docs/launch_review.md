@@ -12,6 +12,8 @@
 
 ## 上市复盘专项口径
 
+- launch_day_intention_share 与 launch_day_intention_locks。上市当日小订占比为预售池中上市自然日支付的小订数除以总预售订单数。上市当日小订转锁单数统计同一批小订从支付至观察日末已锁单的订单数，包含跨日转化。按订单号去重，剔除测试单，支付窗口含上市日零点、不含次日零点。预售池为空时返回空值。presale.data 中 launch_day_intentions 为分子，launch_day_same_day_locks 为当天支付且当天锁单数，presale_locks_on_launch_day 为全部预售池在上市当天转锁单数。
+
 - period_drive_rate(drives, assignments, start, end) 在左闭右开日期范围内分别汇总 test_drive_data 的试驾量与 assign_data 的下发线索数，返回 drives、leads、drive_rate。两张表均为全局日汇总，不代表单一代际。试驾总量列可通过 drive_field 明确指定。缺日、重日、非法计数报错，分母零返回空。
 - core_competitor_mix 使用与 core_competitor_tp 相同的入参、月份与竞品匹配。按车型内 sub_model 合并动力等明细，未知版本保留在分母。comparison 按车内销量名次并排展示版本及占比，名次相同不代表配置等价。缺车或销量为零时不生成虚假份额。
 
@@ -32,7 +34,7 @@
 
 两个参数必填。Job 读取本地登记生产表，返回本次业务定义 SHA-256 和各表截止时间。只接受已覆盖的完整观察日。按当前属性回看历史事件，不保证能还原当日尚未回填的属性。无可确认开放时刻或用户车母集时返回 error。
 
-外层 status=ok 后读取 summary_json。result.modules 的 launch、product、conversion、channel、delivery 合计 19 项，每项包含 status、data、reason。缺数时保留可计算项并返回 partial_success。result.profiles 单列年龄和上牌城市等级。followup_context 可用于追问。使用方法见 [上市复盘 Skill](../skills/launch-review/SKILL.md)。
+外层 status=ok 后读取 summary_json。result.modules 的 launch、product、conversion、channel、delivery 合计 21 项，每项包含 status、data、reason。缺数时保留可计算项并返回 partial_success。result.profiles 单列年龄和上牌城市等级。上牌城市按 license_city 和第一财经 337 城市原始分级（granularity=official）分列一线、新一线、二线、三线、四线、五线及未知，占比以全部用户车锁单为分母。followup_context 可用于追问。使用方法见 [上市复盘 Skill](../skills/launch-review/SKILL.md)。
 
 
 ### 产品配置

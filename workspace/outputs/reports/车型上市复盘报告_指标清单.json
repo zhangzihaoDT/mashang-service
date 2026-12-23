@@ -3,9 +3,9 @@
   "说明": "按模块、分组展开的指标清单；计算方式留空的指标待补充。",
   "算子覆盖口径": "按仓库 operators/ 内现有可复用实现判断（含 orders/、market/），包括通过现成日期、过滤和分组参数取得的输出；需要另写阈值、差值、组合或新口径逻辑的指标不打勾。应用层看板和研究脚本不计入算子覆盖。",
   "算子覆盖统计": {
-    "已覆盖": 43,
+    "已覆盖": 45,
     "未覆盖": 36,
-    "总计": 79
+    "总计": 81
   },
   "模块": [
     {
@@ -19,6 +19,18 @@
               "计算方式": "",
               "算子覆盖": "✓",
               "覆盖算子": "operators/orders/presale_funnel.py · compute_funnel → cohort_total"
+            },
+            {
+              "指标名称": "上市当日小订占比",
+              "计算方式": "上市自然日支付的小订数 / 总预售订单数",
+              "算子覆盖": "✓",
+              "覆盖算子": "operators/orders/presale_funnel.py · compute_funnel(include_launch_day=True) → launch_day_intention_share"
+            },
+            {
+              "指标名称": "上市当日小订转锁单数",
+              "计算方式": "上市自然日支付的小订中，自支付起截至观察日末已锁单的去重订单数",
+              "算子覆盖": "✓",
+              "覆盖算子": "operators/orders/presale_funnel.py · compute_funnel(include_launch_day=True) → launch_day_intention_locks"
             },
             {
               "指标名称": "上市锁单量",
@@ -108,7 +120,7 @@
             },
             {
               "指标名称": "城市等级分布",
-              "计算方式": "",
+              "计算方式": "上牌城市按 license_city 和第一财经 337 城市原始分级（granularity=official）分列一线、新一线、二线、三线、四线、五线及未知，占比以全部用户车锁单为分母。",
               "算子覆盖": "✓",
               "覆盖算子": "operators/city_tier.py · run_city_tier_distribution_operator → rows"
             },

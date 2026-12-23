@@ -103,7 +103,8 @@ def compute(frames, definition, generation, day):
         except (KeyError, ValueError, TypeError):
             return None
 
-    funnel = optional(lambda: presale_funnel.compute_funnel(orders, definition, generation, day, False))
+    funnel = optional(lambda: presale_funnel.compute_funnel(
+        orders, definition, generation, day, False, include_launch_day=True))
     add("launch", "presale", funnel, None if funnel else "未配置有效预售窗口")
     locks = {key: info[key] for key in (
         "cumulative_lock_count", "cumulative_user_car_lock_count", "daily_lock_count",
@@ -111,6 +112,13 @@ def compute(frames, definition, generation, day):
     add("launch", "locks", locks)
     rate = funnel["lock_total_rate"] if funnel and funnel["cohort_total"] else None
     add("launch", "presale_lock_rate", rate, "预售池为空或不可用" if rate is None else None)
+
+    share = (funnel or {}).get("launch_day_intention_share")
+    converted = (funnel or {}).get("launch_day_intention_locks") if share is not None else None
+    gap = "预售池为空或不可用" if share is None else None
+    add("launch", "launch_day_intention_share", share, gap)
+    add("launch", "launch_day_intention_locks", converted,
+        gap or ("锁单早于小订支付，已剔除" if funnel["launch_day_reversed_locks"] else None))
 
     gender = optional(lambda: review.gender_distribution(target))
     add("product", "gender", gender, "缺少车主性别字段" if not gender else "存在未知车主性别" if gender["known"] < n else None)
@@ -145,7 +153,9 @@ def compute(frames, definition, generation, day):
     dates = listing.date().isoformat(), end.date().isoformat()
     profiles = {
         "age": run_age_cohort_operator(target, "年龄分布", *dates, None, "buyer_age"),
-        "city_tier": run_city_tier_distribution_operator(target, *dates, None, "license_city"),
+        "city_tier": run_city_tier_distribution_operator(
+            target, *dates, None, "license_city", granularity="official"
+        ),
     }
     for name, profile in profiles.items():
         if profile.get("error"):

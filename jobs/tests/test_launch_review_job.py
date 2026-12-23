@@ -44,7 +44,7 @@ def test_partial_and_privacy(frames):
     out = job.build_contract("LS9M1", "2026-12-17")
     assert out["status"] == "partial_success", out["errors"]
     assert "private" not in json.dumps(out, allow_nan=False)
-    assert sum(out["result"]["summary"].values()) == 19
+    assert sum(out["result"]["summary"].values()) == 21
     groups = out["result"]["modules"]
     assert groups["delivery"]["lock_to_delivery"]["data"]["valid"] == 0
     assert groups["product"]["versions"]["data"]["counts"] == {"Hyper": 1}
@@ -55,6 +55,17 @@ def test_partial_and_privacy(frames):
     assert groups["conversion"]["leads"]["data"] == 10
     assert groups["conversion"]["drive_rate"]["status"] == "FAIL"
     assert out["followup_context"]["generation"] == "LS9M1"
+
+
+def test_license_city_official_tiers(frames):
+    frames["order_data"]["license_city"] = "忻州市"
+    result = job.build_contract("LS9M1", "2026-12-17")["result"]
+    city = result["profiles"]["city_tier"]
+    assert city["granularity"] == "official"
+    assert city["city_field"] == "license_city"
+    assert [row["tier"] for row in city["rows"]] == ["一线", "新一线", "二线", "三线", "四线", "五线", "未知"]
+    assert [row["count"] for row in city["rows"]] == [0, 0, 0, 0, 0, 1, 0]
+    assert city["total"] == result["retail_locks"]
 
 
 def test_incomplete_day(frames):
@@ -71,7 +82,7 @@ def test_config_dimensions_are_not_metrics(frames):
     config["Order Number"] = "private1"
     frames.update(config_attribute=lambda ids: config, config_semantics={})
     result = job.build_contract("LS9M1", "2026-12-17")["result"]
-    assert sum(result["summary"].values()) == 19
+    assert sum(result["summary"].values()) == 21
     product = result["modules"]["product"]
     assert product["config_selection_rate"]["status"] == "PASS"
     ranks = product["config_preference_ranking"]["data"]
@@ -96,3 +107,26 @@ def test_config_known_base_and_observed_dimensions():
     assert reason is None
     assert [row["dimension"] for row in ranks] == ["外饰"]
     assert _configuration(target, config.iloc[:0], {}, "LS9", "LS9M1")[0] is None
+
+
+def test_launch_day_cohort(frames):
+    from operators.orders.presale_funnel import compute_funnel
+    definition = json.loads(job.BUSINESS_DEFINITION_PATH.read_bytes())
+    orders = pd.concat([frames["order_data"].iloc[:1]] * 7, ignore_index=True)
+    orders["order_number"] = list("abcdefg")
+    orders["series_group_logic"] = "LS9M1"
+    orders["intention_payment_time"] = pd.to_datetime([
+        "2026-12-16 23:59", "2026-12-17 00:00", "2026-12-17 23:59",
+        "2026-12-18 00:00", "2026-12-17 10:00", "2026-12-17 11:00", "2026-12-17 12:00"])
+    orders["lock_time"] = pd.to_datetime([
+        "2026-12-17 20:00", "2026-12-17 21:00", "2026-12-22 23:59",
+        "2026-12-19 00:00", "2026-12-23 00:00", "2026-12-17 09:00", None])
+    orders = pd.concat([orders, orders.iloc[:2]], ignore_index=True)
+    for day, expected in [(17, 1), (22, 2)]:
+        out = compute_funnel(orders, definition, "LS9M1", pd.Timestamp(2026, 12, day),
+                             False, include_launch_day=True)
+        assert out["launch_day_intention_share"] == 5 / 6
+        assert out["launch_day_intention_locks"] == expected
+        assert out["launch_day_same_day_locks"] == 1
+        assert out["presale_locks_on_launch_day"] == 2
+        assert out["launch_day_reversed_locks"] == 1
