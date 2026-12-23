@@ -1,10 +1,13 @@
-"""产品属性解析 —— product_name → 代际 → 版本 → 动力类型（单一事实来源）。
+"""产品属性解析 —— product_name → 代际 → 版本 → 动力类型。
 
 设计原则（knowledge/rules/business_definition.json）：
 
-  product_name → series_group_logic（代际）
-               → product_version_logic（版本）
-               → product_version_series.power_type（动力类型）
+  LS8 / LS8Neo：product_name → series_group_logic（代际）
+                            → product_version_logic（版本）
+                            → product_version_series.power_type（动力类型）
+  其他车系：    product_name → series_group_logic → model_series_mapping（车系）
+                            → product_type_logic 的明确规格 token
+  无命中时按 product_power_fallback 或已交付库存规则补充动力。
   座位、电池容量独立识别，不参与动力判定。
 
 为什么不再各自猜测动力类型：
@@ -14,12 +17,13 @@
   新增纯电版本只需在 product_version_series 补一行，不必再改多处 SQL/正则。
 
 对生产口径的守护：
-  product_version_series 未覆盖的 LS8/LS8Neo product_name 不是静默猜一个动力，
+  product_version_series 未覆盖且未批准补充的 LS8/LS8Neo product_name 不是静默猜一个动力，
   而是返回 动力=未知 并在 warnings 中列出，避免新名字悄悄改变增程/纯电拆分。
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 import pandas as pd
@@ -170,13 +174,75 @@ def _series_table(series_key: str, bdef: dict) -> dict:
     return {}
 
 
-def _power_for_series(series_key: str, version: pd.Series, bdef: dict) -> tuple[pd.Series, list[str]]:
+def _approved_power(df: pd.DataFrame, generation: pd.Series, bdef: dict) -> pd.Series:
+    """按批准的代际与完整商品名限定范围，再读取对应粒度的动力。"""
+    rules = bdef.get("product_power_fallback") or {}
+    result = pd.Series(UNKNOWN, index=df.index, dtype="object")
+    for gen, scope in rules.get("approved_products", {}).items():
+        family = scope["series"]
+        label = (
+            rules.get("exact_version", {}).get(gen)
+            or rules.get("generation", {}).get(gen)
+            or rules.get("series", {}).get(family)
+        )
+        if label not in ("纯电", "增程"):
+            continue
+        mask = generation.eq(gen) & df["product_name"].isin(scope["names"])
+        if "series" in df:
+            mask &= df["series"].eq(family).fillna(False)
+        result.loc[mask] = label
+    return result
+
+
+def _inventory_power(df, generation, bdef, config, fallback):
+    """仅用当前订单快照和显式提供的选配。缺失或相互矛盾的电池记录不采信。"""
+    rules = bdef.get("delivered_inventory_power") or {}
+    if not rules or not {"order_number", "delivery_date", "series"} <= set(df):
+        return fallback
+    products = rules["products"]
+    eligible = (
+        df["product_name"].isin(products)
+        & pd.to_datetime(df["delivery_date"], errors="coerce").notna()
+        & df["order_number"].astype("string").str.strip().ne("").fillna(False)
+    )
+    if not eligible.any():
+        return fallback
+    battery = rules["battery"]
+    confirmed = []
+    fields = ["Order Number", "Attribute", "attribute_code", "value_code", "value"]
+    if config is not None and set(fields) <= set(config):
+        rows = config.loc[config["Order Number"].isin(df.loc[eligible, "order_number"]), fields]
+        named = rows["Attribute"].eq(battery["attribute"]).fillna(False)
+        coded = rows["attribute_code"].eq(battery["attribute_code"]).fillna(False)
+        rows = rows.loc[named | coded].drop_duplicates()
+        expected = rows["value_code"].map(battery["values"])
+        valid = (
+            rows["Attribute"].eq(battery["attribute"])
+            & rows["attribute_code"].eq(battery["attribute_code"])
+            & expected.notna() & rows["value"].eq(expected)
+            & ~rows["Order Number"].duplicated(keep=False)
+        )
+        confirmed = rows.loc[valid.fillna(False), "Order Number"]
+    for name, rule in products.items():
+        match = (eligible & df["product_name"].eq(name) & df["series"].eq(rule["series"])
+                 & generation.eq(rule["generation"]) & fallback.eq(UNKNOWN))
+        if rule.get("requires_battery"):
+            fallback.loc[match & df["order_number"].isin(confirmed)] = battery["power_type"]
+        else:
+            fallback.loc[match] = rule["power_type"]
+    return fallback
+
+
+def _power_for_series(
+    series_key: str, version: pd.Series, bdef: dict, fallback: pd.Series
+) -> tuple[pd.Series, list[str]]:
     table = _series_table(series_key, bdef)
     out = pd.Series([UNKNOWN] * len(version), index=version.index, dtype="object")
     for version_name, meta in table.items():
         power = (meta or {}).get("power_type")
         if power:
             out = out.where(~version.eq(version_name), other=power)
+    out = out.where(~version.eq(UNCLASSIFIED), fallback)
     unmatched = sorted(version[out.eq(UNKNOWN)].dropna().unique().tolist())
     warnings = []
     if unmatched:
@@ -197,6 +263,59 @@ def _battery_for_series(series_key: str, version: pd.Series, bdef: dict) -> pd.S
     return out
 
 
+def _spec_token_match(product_name: pd.Series, token: object) -> pd.Series:
+    """明确规格 token：数字按完整数字段匹配，文字去空白后匹配。
+
+    数字段前后不能再是数字，避免 52 命中 152/520；后面紧跟中文词的（如「66周年」）
+    不算规格。例如 52/66/93/103 都是完整数字 token，而不是 `LIKE '%52%'` 子串。
+    """
+    value = str(token).strip()
+    if not value:
+        return pd.Series(False, index=product_name.index)
+    if value.isdigit():
+        pattern = rf"(?<!\d){re.escape(value)}(?!\d)(?!\s*[\u4e00-\u9fff])"
+        return product_name.str.contains(pattern, regex=True, na=False)
+    compact = product_name.str.replace(r"\s+", "", regex=True)
+    return compact.str.contains(value, case=False, regex=False, na=False)
+
+
+def _power_type_from_specs(
+    product_name: pd.Series,
+    generation: pd.Series,
+    bdef: dict,
+    fallback: pd.Series,
+) -> pd.Series:
+    """明确规格优先，冲突保留未知，只有无命中才使用审批结果。"""
+    family_by_generation = {
+        gen: family
+        for family, generations in (bdef.get("model_series_mapping") or {}).items()
+        for gen in generations
+    }
+    family = generation.map(family_by_generation).fillna("")
+    names = product_name.astype("string").fillna("").astype(str)
+    out = pd.Series([UNKNOWN] * len(names), index=names.index, dtype="object")
+    matched = pd.Series(False, index=names.index)
+    ambiguous = pd.Series(False, index=names.index)
+    logic = bdef.get("product_type_logic") or {}
+
+    for family_key, labels in logic.items():
+        family_mask = family.eq(family_key)
+        if not family_mask.any():
+            continue
+        for label, tokens in labels.items():
+            if isinstance(tokens, str) or not isinstance(tokens, (list, tuple)):
+                tokens = [tokens]
+            for token in tokens:
+                hit = family_mask & _spec_token_match(names, token)
+                conflict = hit & matched & out.ne(label)
+                ambiguous |= conflict
+                newly = hit & ~matched
+                out = out.where(~newly, other=label)
+                matched |= hit
+
+    return out.where(matched, fallback).mask(ambiguous, UNKNOWN)
+
+
 def product_type_of(product_name: str, bdef: dict) -> str:
     """单个 product_name 的动力类型（增程/纯电/未知）。无法解析返回「未知」，不默认纯电。"""
     if product_name is None:
@@ -208,9 +327,12 @@ def product_type_of(product_name: str, bdef: dict) -> str:
     return str(resolve_product_attributes(frame, bdef).power_type.iloc[0])
 
 
-def resolve_product_attributes(df: pd.DataFrame, bdef: dict) -> ProductAttributes:
+def resolve_product_attributes(
+    df: pd.DataFrame, bdef: dict, *, config: pd.DataFrame | None = None
+) -> ProductAttributes:
     """解析整表产品归属：代际 / 版本 / 动力 / 座位 / 电池。
 
+    config 为同快照选配长表，仅已交付库存商品使用。
     输入 df 需含 product_name；若已含 series_group_logic 列则直接复用（避免重复分类）。
     """
     if "product_name" not in df.columns:
@@ -240,6 +362,8 @@ def resolve_product_attributes(df: pd.DataFrame, bdef: dict) -> ProductAttribute
             if mask.any():
                 version = version.where(~mask, other=_first_match(product_name[mask], rules, UNCLASSIFIED))
 
+    fallback = _approved_power(df, generation, bdef)
+    fallback = _inventory_power(df, generation, bdef, config, fallback)
     power = pd.Series([UNKNOWN] * len(df), index=df.index, dtype="object")
     battery = pd.Series([KWH_NOT_CONFIRMED] * len(df), index=df.index, dtype="object")
     warnings: list[str] = []
@@ -249,21 +373,20 @@ def resolve_product_attributes(df: pd.DataFrame, bdef: dict) -> ProductAttribute
             continue
         if gen_key not in SERIES_WITH_VERSION_POWER:
             continue
-        p, w = _power_for_series(gen_key, version[mask], bdef)
+        p, w = _power_for_series(gen_key, version[mask], bdef, fallback[mask])
         power = power.where(~mask, other=p)
         battery = battery.where(~mask, other=_battery_for_series(gen_key, version[mask], bdef))
         warnings.extend(w)
 
-    # 非版本字典管理的车系（LS6 / L6 / LS9…）：沿用 product_type_logic 模糊规则
+    # 非版本字典管理车系（LS6 / L6 / LS9…）：按车系 + 明确规格 token 匹配，不猜。
     rest = ~generation.isin(SERIES_WITH_VERSION_POWER)
     if rest.any():
-        pname = product_name[rest]
-        rest_power = pd.Series([UNKNOWN] * len(pname), index=pname.index, dtype="object")
-        for ptype, expr in (bdef.get("product_type_logic") or {}).items():
-            if not expr:
-                continue
-            mask = _eval_expr(pname, str(expr))
-            rest_power = rest_power.where(~mask, other=ptype)
+        rest_power = _power_type_from_specs(
+            product_name[rest],
+            generation[rest],
+            bdef,
+            fallback[rest],
+        )
         power = power.where(~rest, other=rest_power)
 
     return ProductAttributes(

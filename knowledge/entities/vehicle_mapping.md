@@ -81,14 +81,22 @@ LS9 → [LS9, LS9M1]
 
 ## 能源类型 (product_type_logic)
 
-| 能源类型 | 匹配规则 |
-|----------|----------|
-| 增程 (REEV) | product_name LIKE '%52%' OR product_name LIKE '%66%' |
-| 纯电 (BEV) | product_name LIKE '%93%' OR product_name LIKE '%103%' OR NOT (product_name LIKE '%52%' OR product_name LIKE '%66%') |
+非 LS8 车系按「车系 + 明确规格」判定：先用 `series_group_logic` 经 `model_series_mapping`
+回推车系，再在本车系的规格 token 中匹配（数字按完整数字段匹配，不做 `%52%` 子串匹配；
+后面紧跟中文词的，如「66周年」，不算规格；文字 token 去空白后按词面匹配）。
+
+| 车系 | 增程 (REEV) 明确规格 | 纯电 (BEV) 明确规格 |
+|------|----------------------|--------------------|
+| LS6 | 52、66、增程 | 76、83、92、100、103、纯电 |
+| L6 | — | 75、76、93、100、纯电 |
+| LS9 / LS9M1 | 52、66、Hyper、增程 | — |
 
 **注意**：
-- 本表仅适用于 LS6 / L6 / LS9 等非 LS8 车系。
-- **LS8 / LS8Neo 的动力类型由 `product_version_series` 唯一决定**，不走本表；93/103 是纯电电量段，不要再用「含 52/66 即增程」的旧规则。
+- 同时命中增程/纯电保留未知。无命中仅查 product_power_fallback，已交付库存商品另见下方 P1.2；**不再使用「不含 52/66 即纯电」兜底**。
+- P1.2 仅接受已交付、订单号有效且车系和代际一致的 delivered_inventory_power 完整商品名。全新智己L6 库存导入按 DM1 纯电。LS8/LS9 指定库存商品须按订单号关联同一分析快照选配，动力电池 OP-Battery 的 52/66 编码和显示值一致且无冲突才补增程。缺选配不推断，CM2 库存和 LS8 103 RWD 5座仍未知。只补动力，不补版本或电量。调用方可用 read_inventory_config 读取选配并传给 resolve_product_attributes 的 config 参数。
+- LS9 Hyper（含全新 LS9 Hyper）明确登记为增程。
+- P1.1 仅限 approved_products 中的代际和完整商品名，输入有 series 时还须车系一致。L6、L7、LS7 为纯电，LS9（含 LS9M1）为增程。CM0、CM1、CM3、LS8Neo 为纯电。CM2 仅新一代智己LS6 的 Pro、Max、Max+、Pro Max、Ultra 五个完整版本为纯电。新商品需另行审核。VIN 不参与判定。
+- **LS8 / LS8Neo 的动力类型优先读取 `product_version_series`**，不走本表；93/103 是纯电电量段，不要再用「含 52/66 即增程」的旧规则。
 - 数据集中无 `product_type` 字段；新代码优先调用 `resolve_product_attributes`，本表只作旧脚本兼容兜底。
 
 ## 驱动形式 (drive_type_logic)
@@ -137,8 +145,9 @@ classified = classify_product_names(orders, "LS8")
 
 ### 版本动力字典 (product_version_series)
 
-`business_definition.json → product_version_series` 是动力类型的**单一事实来源**：
-`product_name → series_group_logic（代际）→ product_version（版本）→ power_type（动力）`。
+`business_definition.json → product_version_series` 是 **LS8 / LS8Neo** 动力类型的
+单一事实来源：`product_name → series_group_logic（代际）→ product_version（版本）→ power_type（动力）`。
+非 LS8 车系见上节 `product_type_logic` 的「车系 + 明确规格」规则。
 
 | 车系 | 版本 | 动力 | battery_kwh |
 |------|------|------|-------------|
@@ -149,17 +158,17 @@ classified = classify_product_names(orders, "LS8")
 | LS8Neo | NEO93 Max+ | 纯电 | 未证实 |
 | LS8Neo | NEO103 Max+ | 纯电 | 未证实 |
 
-- 动力类型只由本表决定；新增版本先补字典，不要改 `product_type_logic`。
+- **LS8 / LS8Neo** 的动力类型优先读取本表；新增版本先补字典，不要改 `product_type_logic`。
 - JSON 中 `product_version_series.series` 把 NEO93/NEO103 挂在 `LS8` 键下（同一车系字典）；
   而 `product_version_logic` 用独立的 `LS8Neo` 代际组匹配 `NEO93 Max+` / `NEO103 Max+`。上表按代际分开展示以便对照。
 - `battery_kwh` 为 `null` 表示未证实，不得用版本编号（52/66/93/103）回填。
-- 版本未登记时必须返回「未知」并告警，不得默认纯电。
+- 除已批准的智己LS8 NEO 裸名和 P1.2 已核实库存仅补动力外，版本未登记时必须返回「未知」并告警，不得默认纯电。
 
 #### LS8 口径补充
 
 - **裸名 `智己LS8` 订单**：2026-10-29 审计时点，`product_name` 去空格等于 `智己LS8` 的订单全部未锁单，属预售占位定金单，不能回填具体版本；做版本/动力占比时需显式排除并标注，不得默认归入任一版本。
 - **LS8 66 Ultra 占比**：分子按 `product_version == '66 Ultra'`，不能用 `product_name` 包含 "66" 判断（例如「66周年纪念版」会误计）；分母为 LS8 代际组（`series_group_logic == 'LS8'`），不含 `LS8Neo`；窗口起点为 `time_periods.LS8.end`（上市日），不是预售 `start`。
-- **动力未知**：版本字典未登记的 LS8/LS8Neo 版本返回「未知」并告警，不得默认归为纯电或增程。
+- **动力未知**：除已批准的 NEO 裸名和 P1.2 已核实库存外，版本字典未登记的 LS8/LS8Neo 版本返回「未知」并告警，不得默认归为纯电或增程。
 
 ### 产品路线术语 (product_route_terminology_mapping)
 

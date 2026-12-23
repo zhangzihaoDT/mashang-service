@@ -76,8 +76,11 @@ def _format_lock_model_detail(stats) -> str:
         if gen.get("CM3"):
             parts.append(f"CM3：{gen.get('CM3')}")
         if gen.get("CM2"):
+            unknown = cm2_ptype.get("未知", 0)
+            unknown_text = f"/未知:{unknown}" if unknown else ""
             parts.append(
-                f"CM2:{gen.get('CM2')}(增程:{cm2_ptype.get('增程', 0)}/纯电:{cm2_ptype.get('纯电', 0)})"
+                f"CM2:{gen.get('CM2')}(增程:{cm2_ptype.get('增程', 0)}"
+                f"/纯电:{cm2_ptype.get('纯电', 0)}{unknown_text})"
             )
         if gen.get("CM1"):
             parts.append(f"CM1:{gen.get('CM1')}")

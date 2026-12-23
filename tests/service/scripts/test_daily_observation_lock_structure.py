@@ -82,6 +82,15 @@ def test_ls8_lock_line_includes_neo_in_electric_split():
     assert presenter._format_lock_model_detail(stats) == '｜增程:1/纯电:3/未知:1'
 
 
+def test_cm2_power_line_shows_unknown_when_no_spec():
+    stats = {
+        "count": 3,
+        "gen_counts": {"CM3": 0, "CM2": 3, "CM1": 0, "CM0": 0},
+        "cm2_ptype": {"增程": 1, "纯电": 1, "未知": 1},
+    }
+    assert "CM2:3(增程:1/纯电:1/未知:1)" in presenter._format_lock_model_detail(stats)
+
+
 def test_ls9_formats_versions_on_one_line_without_seats():
     text = presenter._format_lock_model_detail({
         'show_seats': False,

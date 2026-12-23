@@ -54,10 +54,10 @@ M/T 是车系内的产品生命周期与技术路线称谓，不是跨车系通�
 
 ## 能源类型
 
-| 类型 | 匹配规则 |
-|------|----------|
-| 增程 (REEV) | `product_name` 包含 "52" 或 "66"（对应 52kwh/66kwh 电池） |
-| 纯电 (BEV) | `product_name` 不包含 "52" 且不包含 "66" |
+`product_type`（实现字段 `power_type`）不由单一子串规则决定：LS8 / LS8Neo 由
+`product_version_series` 的版本 `power_type` 优先决定；其他车系按
+`product_type_logic` 的「车系 + 明确规格 token」判定。无命中时仅按 `product_power_fallback` 和已交付库存 `delivered_inventory_power` 已批准的商品补充动力，冲突和未批准商品保留「未知」。
+具体规则与 token 见 [vehicle_mapping.md](vehicle_mapping.md#能源类型-product_type_logic)。
 
 ## 电池容量分组
 
