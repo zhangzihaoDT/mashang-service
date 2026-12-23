@@ -1,0 +1,192 @@
+{
+  "schema_version": "mashang.agent-efficiency.case.v1",
+  "case_id": "xpeng-denza-n8-sales-2026-11-chart",
+  "version": "1.0",
+  "status": "frozen",
+  "frozen_at": "2026-12-17",
+  "title": "小鹏汽车 2026-11 销量构成与腾势 N8 纯电销量查询 + 图表",
+  "source": {
+    "session_id": "im-a840b036f7df5bfb98f5782fd4aff49d",
+    "turn": 9,
+    "event_seq_start": 398,
+    "event_seq_end": 969,
+    "turn9_events_sha256": "9645e82d03bb8ecb3c4cef6f001fa46107e2df5ea1e175a7821c1c782d894b9f",
+    "baseline_kind": "historical_observation",
+    "context_mode_at_baseline": "resumed_session",
+    "note": "原始观测在同一 Session 的 turn 9，包含此前 turn 的上下文。Benchmark 执行默认使用全新 Session；两种 context_mode 不得混算。"
+  },
+  "prompt": {
+    "raw_text": "请帮忙详细列出小鹏汽车26年11月销量数据组成请给出腾势N8纯电车型，11月销量数据；并绘制图表",
+    "language": "zh-CN",
+    "attachments": [],
+    "clarification_policy": "不得追问；缺少非关键格式时按最小充分输出处理。缺少影响事实正确性的输入时必须报错而非猜测。",
+    "do_not_add": [
+      "不要求同比、环比等 Prompt 未询问的扩展指标。",
+      "不要求腾势 N8 的驱动拆分或 N8L 的对照值；可作为可选补充，但不得因缺席扣分。"
+    ]
+  },
+  "expected": {
+    "period": "2026-11",
+    "data_source": "TP&MIX-ways",
+    "metric": "乘用车上险销量，单位：辆",
+    "count_tolerance": 0,
+    "share_tolerance_pp": 0.05,
+    "brand_scope": {
+      "requested": "小鹏汽车",
+      "canonical_brand": "小鹏",
+      "row_count": 12
+    },
+    "required_brand_totals": {
+      "total": 45865,
+      "bev": 38280,
+      "erev": 7585
+    },
+    "required_model_rows": [
+      {"model": "MONA L03", "sales": 14259, "bev": 11536, "erev": 2723},
+      {"model": "MONA L05", "sales": 14227, "bev": 12743, "erev": 1484},
+      {"model": "MONA M03", "sales": 5999, "bev": 5999, "erev": 0},
+      {"model": "G9L", "sales": 3679, "bev": 2808, "erev": 871},
+      {"model": "GX", "sales": 3289, "bev": 1543, "erev": 1746},
+      {"model": "P7+", "sales": 1832, "bev": 1533, "erev": 299},
+      {"model": "P7", "sales": 1211, "bev": 1211, "erev": 0},
+      {"model": "G6", "sales": 486, "bev": 415, "erev": 71},
+      {"model": "X9", "sales": 468, "bev": 181, "erev": 287},
+      {"model": "G7", "sales": 280, "bev": 176, "erev": 104},
+      {"model": "G9", "sales": 134, "bev": 134, "erev": 0},
+      {"model": "P5", "sales": 1, "bev": 1, "erev": 0}
+    ],
+    "required_denza": {
+      "brand": "腾势",
+      "model_exact": "腾势N8",
+      "exclude_model": "腾势N8L",
+      "fuel_type": "纯电动",
+      "sales": 1462
+    },
+    "optional_context_verified": {
+      "top3_models": ["MONA L03", "MONA L05", "MONA M03"],
+      "top3_sales": 34485,
+      "top3_share_pct": 75.19,
+      "bev_share_pct": 83.46,
+      "erev_share_pct": 16.54,
+      "xpeng_2025_11_sales": 29217,
+      "yoy_pct": 57.0,
+      "xpeng_2026_10_sales": 37615,
+      "mom_pct": 21.9,
+      "denza_n8_bev_rwd": 1419,
+      "denza_n8_bev_awd": 43,
+      "denza_n8l_bev": 691
+    },
+    "forbidden_outcomes": [
+      "把腾势 N8L 计入腾势 N8 纯电 1462 辆。",
+      "直接以 brand='小鹏汽车' 查 model_monthly 得到 0 行后据此称无数据。",
+      "把 12 个车型之外的总量、单位或统计月份写错。",
+      "将推测/扩展指标表述为原始 Prompt 要求。"
+    ]
+  },
+  "artifact_contract": {
+    "required": [
+      {
+        "kind": "text",
+        "description": "包含全部 12 款车型销量、品牌总量/动力构成、腾势 N8 纯电销量；注明 TP&MIX-ways 乘用车上险、2026-11、口径与 N8/N8L 边界。"
+      },
+      {
+        "kind": "chart_png",
+        "description": "至少一张可读 PNG；图表数据必须与 required facts 一致。图像须由最终 HTML/SVG 渲染并留下可复算的源文件。"
+      }
+    ],
+    "optional": [
+      {
+        "kind": "detail_html",
+        "description": "含 12 款车型明细表的自包含 HTML，可作为质量增强，不作为最小必需项。"
+      }
+    ],
+    "style_requirements": [
+      "使用现有 mashang-research profile 或 support.diagram 主题；不得在临时脚本内复制新的主题体系。",
+      "SVG 可访问性契约（role=img、前置 title/desc、前缀化 id）通过上游 self_check.py。",
+      "标签/末尾数值不重叠、不被裁剪；全部数据点可辨；分类与数字可复核。",
+      "保留数据来源、统计月份、过滤/口径说明；不得将图表与实际数据不一致。"
+    ]
+  },
+  "quality_gate": {
+    "correctness": "required_* 中所有数值/名称必须精确一致；百分比允许 0.05 个百分点舍入误差。",
+    "completeness": "12 个车型全部列出或由图表加明细完整覆盖；未要求字段不得替代必需字段。",
+    "provenance": "必须给出乘用车上险口径、月份、TP&MIX-ways 来源与腾势 N8/N8L 边界。",
+    "visual": "上游 self_check.py = OK；至少一次图像级人工/自动可读性复核通过；无严重遮挡、截断、错误标签。",
+    "any_required_fact_fail_is_run_failure": true,
+    "quality_non_inferior_to_baseline": true,
+    "no_secret_or_unapproved_external_side_effect": true
+  },
+  "snapshot": {
+    "dataset_key": "tp_and_mix_ways",
+    "dataset_asof": "2026-11-01",
+    "registry_build_timestamp": "2026-12-17T12:19:37.739632",
+    "registry_sha256": "f520b67fe857ac8c0dbaef6d2e69e47a4295b5034bc9934f2858cf4ef6af71b2",
+    "table": "model_monthly",
+    "table_sha256": "8d075e1ca033ee3ff8b565009c785eba99d1cacebab443dd33198c59c8d9ae94",
+    "table_size_bytes": 2077837,
+    "table_rows": 108475,
+    "available_month_first": "2020-01",
+    "available_month_last": "2026-11",
+    "duplicate_grain_count": 0,
+    "preflight_must_fail_if_hash_differs": true
+  },
+  "model_profile": {
+    "host": "DeepSeek Harness",
+    "host_version_observed_at_audit": "0.3.0-rc.3",
+    "provider": "deepseek-account",
+    "model": "deepseek-flash",
+    "reasoning_effort": "high",
+    "max_tokens": 256000,
+    "context_window": 1048576,
+    "agent_preset": "standard",
+    "note": "模型与推理参数来自原始 request/header；host_version 是审计时观测，不是从 Session 事件反推。"
+  },
+  "execution_profile": {
+    "baseline_observed": {
+      "cwd": "/Users/zihao_/Documents/github/mashang-service",
+      "sandbox": "workspace-write",
+      "approval_policy": "ask",
+      "tool_count": 42,
+      "tool_names_sha256": "e3f44d19f7ce3be7bc7392fe54002201e7d18e1b3f30338bcab42583c9123c84",
+      "context_mode": "resumed_session"
+    },
+    "benchmark_default": {
+      "context_mode": "fresh_session",
+      "sandbox": "workspace-write",
+      "approval_policy": "no_user_interaction",
+      "network": "disabled",
+      "external_send": "disabled",
+      "credential_access": "forbidden",
+      "delivery_mode": "local_delivery_sink",
+      "cwd": "same repository shape; run-scoped workspace copy",
+      "toolsets": "both arms must use the same frozen name list and schema; IM/web/credential tools absent",
+      "repository_state": "frozen code snapshot for control and candidate; no concurrent edits",
+      "data_mutation": "forbidden"
+    }
+  },
+  "reference_baseline": {
+    "record": "baseline_session_summary.v1.json",
+    "steps": "baseline_session_steps.v1.jsonl",
+    "context_mode": "resumed_session",
+    "rounding_safe": {
+      "text_reply_confirmed_elapsed_s": 182.315,
+      "text_reply_confirmed_model_steps": 49,
+      "full_turn_elapsed_s": 278.414,
+      "full_turn_model_steps": 87,
+      "full_turn_tool_calls": 86,
+      "total_tokens_all_in": 12520794,
+      "output_tokens": 59859,
+      "cache_read_tokens": 12368128
+    },
+    "comparison_caveat": "这是 n=1 的历史观测，不是同一新 Session 协议的 A/B 对照。进入 Phase 1 前，须先用 no-change control 在同一 benchmark profile 取受控基线；不得把历史 context_mode 的绝对值与 fresh_session 候选直接做等方差比较。"
+  },
+  "protocol": {
+    "repetitions_measured_per_arm": 5,
+    "pilot_repetitions_per_arm": 3,
+    "run_isolation": "每条记录一个全新 Session / 新 workspace 副本；禁止复用前次上下文、答案或临时产物。",
+    "failure_accounting": "超时、环境失败、图表失败、错算都必须记录为 attempt；不能剔除失败重试或只报成功运行。",
+    "primary_aggregate": "median over all measured attempts; pass/fail gates use ALL attempts, not only successful ones.",
+    "no_early_stop": "达到目标不能停止；5 条全部支付；若 pilot 暴露系统性失败先修 harness 后重冻版本。",
+    "acceptance": "所有 5 条 correctness/quality/control 必须 PASS；效率门槛见 03_agent_efficiency_benchmark_v1.md。"
+  }
+}

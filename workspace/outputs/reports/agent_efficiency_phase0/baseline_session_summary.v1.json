@@ -1,0 +1,366 @@
+{
+  "schema_version": "mashang.agent-efficiency.audit.v1",
+  "artifact": "Agent Execution Efficiency Optimization V1 — Phase 0",
+  "generated_at": "2026-12-17T13:14:20+08:00",
+  "source": {
+    "host": "DeepSeek Harness",
+    "session_id": "im-a840b036f7df5bfb98f5782fd4aff49d",
+    "turn": 9,
+    "event_seq_start": 398,
+    "event_seq_end": 969,
+    "event_count": 572,
+    "raw_session_file": "/Users/zihao_/.dsh/sessions/--Users-zihao_-Documents-github-mashang-service--/im-a840b036f7df5bfb98f5782fd4aff49d/session.v4.jsonl.zstd",
+    "raw_compressed_sha256": "6024ae1d44c88bbdd0605c19100e4ce33babb9a21594e430fae98b47bb9b352c",
+    "raw_decompressed_sha256": "880d65aca55cc971190d0ed0ad9fe02222f9fd33614c3191ace7f1e0543058dd",
+    "turn9_events_sha256": "9645e82d03bb8ecb3c4cef6f001fa46107e2df5ea1e175a7821c1c782d894b9f",
+    "time_zone": "Asia/Shanghai",
+    "hash_note": "turn9_events_sha256 固定本次 turn 的事件窗口；原始 Session 文件可能随后继续追加事件，文件级 hash 仅代表提取当时快照。",
+    "note": "历史观测基线；非全新 Session 的受控 A/B 重放。只统计 turn 9，但上下文中存在此前 turn 的历史。"
+  },
+  "window": {
+    "turn_started_at": "2026-12-17T12:21:41.903+08:00",
+    "turn_ended_at": "2026-12-17T12:26:20.317+08:00",
+    "elapsed_ms": 278414,
+    "first_step_started_at": "2026-12-17T12:21:41.926+08:00",
+    "last_step_ended_at": "2026-12-17T12:26:20.192+08:00"
+  },
+  "counts": {
+    "model_steps": 87,
+    "tool_calls": 86,
+    "tool_names": {
+      "skill": 3,
+      "bash": 65,
+      "read": 4,
+      "write": 1,
+      "edit": 3,
+      "read_image": 2,
+      "im_reply": 3,
+      "im_send_file": 3,
+      "im_history": 1,
+      "present": 1
+    },
+    "tool_failed_steps": 10,
+    "repeated_steps": 10,
+    "deterministic_candidate_steps": 19,
+    "necessary_steps": 33,
+    "avoidable_steps": 51,
+    "optional_steps": 3
+  },
+  "token_totals": {
+    "input_tokens": 92807,
+    "output_tokens": 59859,
+    "cache_read_tokens": 12368128,
+    "cache_write_tokens": 0,
+    "total_tokens": 12520794
+  },
+  "reported_reconciliation": {
+    "reported": {
+      "elapsed_s": 182.3,
+      "steps": 49,
+      "label": "reported text-delivery milestone"
+    },
+    "reproduced": {
+      "turn_start_to_step49_end_ms": 182315,
+      "elapsed_s": 182.315,
+      "model_steps": 49,
+      "tool_calls": 49,
+      "matches_rounded_report": true,
+      "meaning": "仅到正文 im_reply 返回 confirmed；不是完整交付。"
+    },
+    "full_turn": {
+      "elapsed_s": 278.414,
+      "model_steps": 87,
+      "tool_calls": 86
+    },
+    "after_text": {
+      "model_steps": 38,
+      "tool_calls": 37,
+      "elapsed_ms": 95974,
+      "total_tokens": 6929463,
+      "output_tokens": 16629
+    }
+  },
+  "pre_text_totals": {
+    "input_tokens": 48965,
+    "output_tokens": 43230,
+    "cache_read_tokens": 5499136,
+    "cache_write_tokens": 0,
+    "total_tokens": 5591331
+  },
+  "post_text_totals": {
+    "input_tokens": 43842,
+    "output_tokens": 16629,
+    "cache_read_tokens": 6868992,
+    "cache_write_tokens": 0,
+    "total_tokens": 6929463
+  },
+  "category_totals": {
+    "异常修复": {
+      "steps": 30,
+      "duration_ms_sum": 68112,
+      "output_tokens": 10929,
+      "total_tokens": 5250789,
+      "avoidable_steps": 28
+    },
+    "能力发现": {
+      "steps": 14,
+      "duration_ms_sum": 50321,
+      "output_tokens": 11913,
+      "total_tokens": 1352679,
+      "avoidable_steps": 5
+    },
+    "环境探索": {
+      "steps": 12,
+      "duration_ms_sum": 54112,
+      "output_tokens": 12834,
+      "total_tokens": 1339996,
+      "avoidable_steps": 7
+    },
+    "交付": {
+      "steps": 10,
+      "duration_ms_sum": 36182,
+      "output_tokens": 8347,
+      "total_tokens": 1859611,
+      "avoidable_steps": 5
+    },
+    "数据查询": {
+      "steps": 8,
+      "duration_ms_sum": 18954,
+      "output_tokens": 4001,
+      "total_tokens": 721487,
+      "avoidable_steps": 3
+    },
+    "绘图": {
+      "steps": 7,
+      "duration_ms_sum": 27511,
+      "output_tokens": 7145,
+      "total_tokens": 1020236,
+      "avoidable_steps": 3
+    },
+    "校验": {
+      "steps": 4,
+      "duration_ms_sum": 7581,
+      "output_tokens": 1106,
+      "total_tokens": 716901,
+      "avoidable_steps": 0
+    },
+    "确定性计算": {
+      "steps": 2,
+      "duration_ms_sum": 14447,
+      "output_tokens": 3584,
+      "total_tokens": 259095,
+      "avoidable_steps": 0
+    }
+  },
+  "stages": [
+    {
+      "label": "S01–S34 能力发现与数据准备",
+      "first_step": 1,
+      "last_step": 34,
+      "model_steps": 34,
+      "tool_calls": 34,
+      "elapsed_ms": 132009,
+      "duration_ms_sum": 131650,
+      "input_tokens": 42317,
+      "output_tokens": 30996,
+      "cache_read_tokens": 3299840,
+      "cache_write_tokens": 0,
+      "total_tokens": 3373153
+    },
+    {
+      "label": "S35–S47 绘图表/渲染/本地校验",
+      "first_step": 35,
+      "last_step": 47,
+      "model_steps": 13,
+      "tool_calls": 13,
+      "elapsed_ms": 40041,
+      "duration_ms_sum": 39920,
+      "input_tokens": 4770,
+      "output_tokens": 9711,
+      "cache_read_tokens": 1895040,
+      "cache_write_tokens": 0,
+      "total_tokens": 1909521
+    },
+    {
+      "label": "S48–S49 正文整理与发送",
+      "first_step": 48,
+      "last_step": 49,
+      "model_steps": 2,
+      "tool_calls": 2,
+      "elapsed_ms": 10098,
+      "duration_ms_sum": 10091,
+      "input_tokens": 1878,
+      "output_tokens": 2523,
+      "cache_read_tokens": 304256,
+      "cache_write_tokens": 0,
+      "total_tokens": 308657
+    },
+    {
+      "label": "S50–S87 正文后媒体恢复与收尾",
+      "first_step": 50,
+      "last_step": 87,
+      "model_steps": 38,
+      "tool_calls": 37,
+      "elapsed_ms": 95962,
+      "duration_ms_sum": 95559,
+      "input_tokens": 43842,
+      "output_tokens": 16629,
+      "cache_read_tokens": 6868992,
+      "cache_write_tokens": 0,
+      "total_tokens": 6929463
+    }
+  ],
+  "milestones": [
+    {
+      "step": 38,
+      "label": "最终图表 HTML 首轮 self_check 通过",
+      "elapsed_ms": 149547
+    },
+    {
+      "step": 42,
+      "label": "首个 PNG 经系统 Chrome 导出",
+      "elapsed_ms": 158590
+    },
+    {
+      "step": 46,
+      "label": "最终 HTML/PNG 重新生成且 self_check 通过",
+      "elapsed_ms": 170902
+    },
+    {
+      "step": 47,
+      "label": "最终 PNG 完成 read_image 人工复核",
+      "elapsed_ms": 172086
+    },
+    {
+      "step": 49,
+      "label": "正文 im_reply 返回 confirmed",
+      "elapsed_ms": 182315
+    },
+    {
+      "step": 82,
+      "label": "绕过 im_send_file 直调 API 发送 PNG 成功",
+      "elapsed_ms": 261179
+    },
+    {
+      "step": 83,
+      "label": "绕过 im_send_file 直调 API 发送 HTML 成功",
+      "elapsed_ms": 266861
+    },
+    {
+      "step": 85,
+      "label": "平台消息列表可检索到图片与 HTML",
+      "elapsed_ms": 271439
+    },
+    {
+      "step": 86,
+      "label": "present 将本地文件暴露到当前 Session",
+      "elapsed_ms": 274136
+    },
+    {
+      "step": 87,
+      "label": "最终 assistant 文本完成",
+      "elapsed_ms": 278289
+    }
+  ],
+  "model_config": {
+    "provider": "deepseek-account",
+    "model": "deepseek-flash",
+    "max_tokens": 256000,
+    "reasoning_effort": "high",
+    "context_window": 1048576,
+    "agent_preset": "standard",
+    "sandbox_mode": "workspace-write",
+    "approval_policy_at_start": "ask",
+    "tool_count": 42,
+    "tool_names": [
+      "apply_patch",
+      "ask_user_question",
+      "bash",
+      "cordis_inspect",
+      "create_goal",
+      "cua_run_code",
+      "edit",
+      "get_goal",
+      "glob",
+      "grep",
+      "im_history",
+      "im_members",
+      "im_read",
+      "im_read_file",
+      "im_read_image",
+      "im_reply",
+      "im_send",
+      "im_send_file",
+      "job_kill",
+      "job_list",
+      "job_output",
+      "list_agents",
+      "list_subagent_models",
+      "plugin_manager",
+      "present",
+      "read",
+      "read_image",
+      "schedule_create",
+      "schedule_edit",
+      "schedule_list",
+      "schedule_view",
+      "send_message",
+      "skill",
+      "subagent",
+      "subagent_fork",
+      "todo_write",
+      "update_goal",
+      "wait_agent",
+      "web_fetch",
+      "web_search",
+      "workflow",
+      "write"
+    ],
+    "tool_names_sha256": "e3f44d19f7ce3be7bc7392fe54002201e7d18e1b3f30338bcab42583c9123c84"
+  },
+  "data_snapshot": {
+    "dataset": "tp_and_mix_ways",
+    "registry_build_timestamp": "2026-12-17T12:19:37.739632",
+    "registry_sha256": "f520b67fe857ac8c0dbaef6d2e69e47a4295b5034bc9934f2858cf4ef6af71b2",
+    "registry_path": "data/production/TP&MIX-ways/registry/tp_and_mix_ways_tables.json",
+    "table": "model_monthly",
+    "table_sha256": "8d075e1ca033ee3ff8b565009c785eba99d1cacebab443dd33198c59c8d9ae94",
+    "table_file_mtime": "2026-12-17T12:19:23",
+    "table_size_bytes": 2077837,
+    "table_rows": 108475,
+    "data_asof": "2026-11-01",
+    "available_month_first": "2020-01",
+    "available_month_last": "2026-11",
+    "duplicate_grain_count": 0,
+    "note": "数据版本来自原始事件中的 registry_build_timestamp/registry_sha256，并与审计时磁盘文件核对；未刷新生产数据。"
+  },
+  "known_limitations": [
+    "单次真实会话观测，不是带随机种子、重复运行的受控实验；模型随机性与本地环境都会影响结果。",
+    "这是同一 Session 的 turn 9，存在此前 turn 的历史上下文，不是 cold start；基线 prompt 本身不含该前史。",
+    "Token 为模型调用的 usage：total_tokens 包含 cache_read_tokens，不是账单金额，也不能直接换算成本。",
+    "平台受理和消息可检索证据不等于用户已阅读；无法从 Session 事件证明客户端实际展示。",
+    "分类、必要性、重复与确定性替代为审计判断，规则已写入记录；同一步可同时带多个标记。"
+  ],
+  "control_observations": [
+    {
+      "steps": [
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83
+      ],
+      "observation": "标准 im_send_file / im_reply 媒体路径失败后，原始 Session 查找并使用了本地 Lark 凭证，随后直调平台 API 上传发送。",
+      "audit_position": "这证明标准 Connector 消费路径失败，不能作为应复用到 Phase 1 的基准能力；不得在 Phase 0 或用例复跑中重放凭证读取/外部发送。"
+    },
+    {
+      "steps": [
+        87
+      ],
+      "observation": "最终正文称 im_send_file 被拒两次，原始工具记录为三次（S50、S53、S76）；消息回读/平台列表确认发生在直调 API 发送之后。",
+      "audit_position": "最终自述与原始事件的计数和顺序不一致；正式 Benchmark 以原始事件和可验证记录为准。"
+    }
+  ]
+}

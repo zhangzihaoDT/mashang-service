@@ -1,0 +1,53 @@
+{
+  "schema_version": "mashang.agent-efficiency.phase0-manifest.v1",
+  "generated_at": "2026-12-17T13:19:01+08:00",
+  "scope": "Agent Execution Efficiency Optimization V1 — Phase 0",
+  "files": [
+    {
+      "path": "01_session_execution_audit.md",
+      "sha256": "d9c5eed80473e4d72a69435073c183ee4b70a2eb77d605e43397656cf494682b",
+      "bytes": 27156
+    },
+    {
+      "path": "02_diagram_capability_audit.md",
+      "sha256": "46b6a35f8cbe0560ebfb4494dae414245d2154b2dffcf0be378c5896d91fecfe",
+      "bytes": 20561
+    },
+    {
+      "path": "03_agent_efficiency_benchmark_v1.md",
+      "sha256": "868e40f357fb65acc91770f78bcbe2e626782c49f27b88b7b4a9a9d68e7bd4a3",
+      "bytes": 17054
+    },
+    {
+      "path": "04_implementation_proposal.md",
+      "sha256": "996028c826c89b34f1ac4d8efe22f924c8b2ce15bbd6ad322e211a116d121502",
+      "bytes": 21344
+    },
+    {
+      "path": "README.md",
+      "sha256": "3fd7a28492339b19010d199abcca9d8ba351b2fb09270605be12a7cb2afcc0e9",
+      "bytes": 5019
+    },
+    {
+      "path": "baseline_session_steps.v1.jsonl",
+      "sha256": "d4b6395e99e5588ca2f63d177f31b104264faaaf6175832ab8a7b204bc8ab1ac",
+      "bytes": 102156
+    },
+    {
+      "path": "baseline_session_summary.v1.json",
+      "sha256": "3e8c99e49918df5c228da7b482e8bbf6538b5270e0316cc562ee437c3b02cd13",
+      "bytes": 10900
+    },
+    {
+      "path": "benchmark_case.v1.json",
+      "sha256": "4228354e6b91f6dd68e52043fc02ba8e1e3df3ca6622de2655fb6f4def7b9284",
+      "bytes": 8930
+    },
+    {
+      "path": "benchmark_record.schema.v1.json",
+      "sha256": "072e6add49057fca1e3ab71ead16cf45c938866c8513da16d5c761ef1734599b",
+      "bytes": 7963
+    }
+  ],
+  "case_sha256": "4228354e6b91f6dd68e52043fc02ba8e1e3df3ca6622de2655fb6f4def7b9284"
+}
