@@ -88,6 +88,11 @@ def build_contract(generation, as_of):
             raise ReviewError("观察日早于正式上市日")
         frames, warnings = _load(scope, day)
         result, gaps = compute(frames, definition, generation, day)
+        scope["order_scope"] = {
+            "presale_pool": "全类型非测试小订，保留空类型",
+            "presale_conversion": "池内用户车，支付至观察日末锁单",
+            "launch_locks": "用户车，上市开放至观察日末",
+        }
         scope["time_window"] = result["window"]
         warnings.extend(gaps)
         build = build_partial_contract if warnings else build_success_contract

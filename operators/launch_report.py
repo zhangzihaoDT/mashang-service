@@ -76,12 +76,12 @@ def compute(frames, definition, generation, day):
     if raw.lock_time.max() < end or pd.isna(raw.lock_time.max()):
         raise ReviewError("锁单数据未覆盖完整观察日")
     orders = apply_series_group_logic(raw.copy(), definition)
-    info = launch.compute(orders, definition, day, generation, include_checks=True)
+    retail_orders = orders.loc[orders.order_type.eq("用户车")]
+    retail = filters.filter_test_orders(retail_orders, definition)
+    info = launch.compute(retail_orders, definition, day, generation, include_checks=True)
     opened = pd.Timestamp(info["launch_open_at"])
     if pd.isna(opened) or opened >= end or info["launch_open_source"] != "first_qualifying_lock":
         raise ReviewError("截至观察日无可确认的上市开放时刻")
-    retail = filters.filter_test_orders(orders, definition)
-    retail = retail.loc[retail.order_type.eq("用户车")]
     target = retail.loc[retail.series_group_logic.eq(generation) &
                         retail.lock_time.between(opened, cutoff)].copy()
     n = len(target)
@@ -104,14 +104,15 @@ def compute(frames, definition, generation, day):
             return None
 
     funnel = optional(lambda: presale_funnel.compute_funnel(
-        orders, definition, generation, day, False, include_launch_day=True))
+        orders, definition, generation, day, False, include_launch_day=True, retail_conversion=True))
     add("launch", "presale", funnel, None if funnel else "未配置有效预售窗口")
     locks = {key: info[key] for key in (
         "cumulative_lock_count", "cumulative_user_car_lock_count", "daily_lock_count",
         "cumulative_intention_conv", "cumulative_direct_lock", "test_orders_excluded")}
     add("launch", "locks", locks)
     rate = funnel["lock_total_rate"] if funnel and funnel["cohort_total"] else None
-    add("launch", "presale_lock_rate", rate, "预售池为空或不可用" if rate is None else None)
+    add("launch", "presale_lock_rate", rate, "预售池为空或不可用" if rate is None else
+        "用户车锁单早于小订支付，已剔除" if funnel["reversed_retail_locks"] else None)
 
     share = (funnel or {}).get("launch_day_intention_share")
     converted = (funnel or {}).get("launch_day_intention_locks") if share is not None else None

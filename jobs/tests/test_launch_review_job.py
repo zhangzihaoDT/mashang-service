@@ -130,3 +130,28 @@ def test_launch_day_cohort(frames):
         assert out["launch_day_same_day_locks"] == 1
         assert out["presale_locks_on_launch_day"] == 2
         assert out["launch_day_reversed_locks"] == 1
+
+
+def test_full_pool_retail_conversion(frames):
+    orders = pd.concat([frames["order_data"].iloc[:1]] * 6, ignore_index=True)
+    orders["order_number"] = list("abcdef")
+    orders["order_type"] = ["用户车", None, "员工", "用户车", None, "用户车"]
+    orders.loc[1:4, "intention_payment_time"] = pd.Timestamp("2026-12-17 10:00")
+    orders.loc[1, "lock_time"] = pd.NaT
+    orders.loc[3, "lock_time"] = pd.Timestamp("2026-12-18 10:00")
+    orders.loc[5, "lock_time"] = pd.Timestamp("2026-12-19 10:00")
+    frames["order_data"] = orders
+    result = job.build_contract("LS9M1", "2026-12-18")
+    launch = result["result"]["modules"]["launch"]
+    pool = launch["presale"]["data"]
+    assert pool["cohort_total"] == 6 and pool["missing_order_type"] == 2
+    assert pool["all_type_locks"] == 4 and pool["other_or_unknown_locks"] == 2
+    assert pool["pending"] == 2 and pool["lock_total"] == 2
+    assert launch["presale_lock_rate"]["data"] == 2 / 6
+    assert launch["launch_day_intention_share"]["data"] == 4 / 6
+    assert launch["launch_day_intention_locks"]["data"] == 1
+    assert pool["launch_day_same_day_locks"] == 0
+    assert pool["prelaunch_lock_rate"] == 1 / 2
+    assert pool["launch_day_lock_rate"] == 1 / 4
+    assert launch["locks"]["data"]["cumulative_lock_count"] == 2
+    assert launch["locks"]["data"]["cumulative_intention_conv"] == 2

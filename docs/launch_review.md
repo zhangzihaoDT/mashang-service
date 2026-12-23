@@ -12,7 +12,9 @@
 
 ## 上市复盘专项口径
 
-- launch_day_intention_share 与 launch_day_intention_locks。上市当日小订占比为预售池中上市自然日支付的小订数除以总预售订单数。上市当日小订转锁单数统计同一批小订从支付至观察日末已锁单的订单数，包含跨日转化。按订单号去重，剔除测试单，支付窗口含上市日零点、不含次日零点。预售池为空时返回空值。presale.data 中 launch_day_intentions 为分子，launch_day_same_day_locks 为当天支付且当天锁单数，presale_locks_on_launch_day 为全部预售池在上市当天转锁单数。
+- 上市复盘调用 compute_funnel 时传入完整订单，启用 retail_conversion 和 include_launch_day。通用漏斗默认仍统计全类型锁单。按代际小订支付窗口建池，剔除测试单并按订单号去重，cohort_total 保留其他类型和空类型，missing_order_type 为类型未填量。lock_total 和 locked_only 仅计支付至观察日末已锁的用户车。presale_lock_rate 等于 lock_total / cohort_total，空池返回空值。
+- all_type_locks 等于 lock_total、其他或空类型已锁 other_or_unknown_locks、支付前已锁用户车 reversed_retail_locks 之和。全类型已锁与大定未锁、退订未推进、待转化四项互斥。上市开放前的有效转化计入预售转化，上市锁单及来源拆分仅统计开放起的用户车。
+- presale.data 按上市自然日零点拆为上市日前和上市当日两批，分别读取 prelaunch_intentions、prelaunch_intention_locks、prelaunch_lock_rate 和 launch_day_intentions、launch_day_intention_locks、launch_day_lock_rate。各批转化率分母为本批全部小订，空批返回空值。launch_day_intention_share 为当日小订量除以总预售池。当日小订转锁含跨日转化，launch_day_same_day_locks 仅当天支付且当天锁单，presale_locks_on_launch_day 为全部预售池在上市当天转锁的用户车。
 
 - period_drive_rate(drives, assignments, start, end) 在左闭右开日期范围内分别汇总 test_drive_data 的试驾量与 assign_data 的下发线索数，返回 drives、leads、drive_rate。两张表均为全局日汇总，不代表单一代际。试驾总量列可通过 drive_field 明确指定。缺日、重日、非法计数报错，分母零返回空。
 - core_competitor_mix 使用与 core_competitor_tp 相同的入参、月份与竞品匹配。按车型内 sub_model 合并动力等明细，未知版本保留在分母。comparison 按车内销量名次并排展示版本及占比，名次相同不代表配置等价。缺车或销量为零时不生成虚假份额。

@@ -54,8 +54,9 @@ def compute_funnel(
     generation: str,
     as_of: pd.Timestamp,
     include_test_orders: bool,
-    *, include_launch_day: bool = False,
+    *, include_launch_day: bool = False, retail_conversion: bool = False,
 ) -> dict:
+    """上市复盘传入完整订单，retail_conversion 只收紧转化分子，不预筛小订池。"""
     open_ts, close_ts = resolve_window(bdef, generation)
     cutoff = as_of.normalize() + pd.Timedelta(days=1)
 
@@ -124,6 +125,22 @@ def compute_funnel(
         "test_orders_excluded": 0 if include_test_orders else test_orders,
         "presale_ongoing": bool(as_of.normalize() < close_ts),
     }
+    if retail_conversion:
+        retail = cohort["order_type"].eq("用户车").fillna(False)
+        paid = cohort["intention_payment_time"]
+        eligible = lock_mask & retail & lock_ts.ge(paid)
+        converted_total = int(eligible.sum())
+        row.update(
+            all_type_locks=locked,
+            other_or_unknown_locks=int((lock_mask & ~retail).sum()),
+            reversed_retail_locks=int((lock_mask & retail & lock_ts.lt(paid)).sum()),
+            missing_order_type=int(cohort["order_type"].astype("string").fillna("").str.strip().eq("").sum()),
+            lock_total=converted_total, locked_only=converted_total,
+            lock_total_rate=converted_total / total if total else None,
+            locked_rate=converted_total / total if total else None,
+        )
+        # 已锁但不符合转化口径的订单仍在池内，不得回流至大定、退订或待转化。
+        lock_mask = lock_mask & retail
     if include_launch_day and cutoff >= close_ts:
         # 锁定上市自然日支付的小订；后续锁单随观察日推进，不能早于支付。
         launch_day = close_ts - pd.Timedelta(days=1)
@@ -140,5 +157,14 @@ def compute_funnel(
                                               lock_ts.ge(launch_day) & lock_ts.lt(close_ts)).sum()),
             launch_day_reversed_locks=int((on_day & lock_mask & lock_ts.lt(paid)).sum()),
         )
-    assert locked_only + deposit_not_locked + refunded_not_progressed + pending == total
+        if retail_conversion:
+            before = total - day_total
+            before_locks = row["lock_total"] - row["launch_day_intention_locks"]
+            row.update(
+                prelaunch_intentions=before, prelaunch_intention_locks=before_locks,
+                prelaunch_lock_rate=before_locks / before if before else None,
+                launch_day_lock_rate=row["launch_day_intention_locks"] / day_total if day_total else None,
+            )
+    excluded = row.get("other_or_unknown_locks", 0) + row.get("reversed_retail_locks", 0)
+    assert row["locked_only"] + excluded + deposit_not_locked + refunded_not_progressed + pending == total
     return row
