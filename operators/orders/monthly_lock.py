@@ -23,7 +23,8 @@ import pandas as pd
 
 from operators.series_group_logic import apply_series_group_logic
 from operators.orders.filters import flag_test_orders
-from data.contracts.dataset_registry import DATASET_DIR
+from data.contracts.dataset_registry import DATASET_DIR, DATASETS_BY_KEY
+from data.loaders.order_config import read_inventory_config
 from operators.product_attributes import resolve_product_attributes
 
 DEFAULT_ORDER_PATH = DATASET_DIR / "order_data.parquet"
@@ -107,6 +108,7 @@ def prepare_locked_orders(
     series_list: list[str],
     *,
     verbose: bool = True,
+    config: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """对月度锁单应用业务分组，并检查订单在分组维度上的唯一归属。"""
     locked = locked_month.copy()
@@ -122,7 +124,7 @@ def prepare_locked_orders(
     locked = locked[locked["order_number"].notna()].copy()
 
     # 同一订单重复行可去重；若其车型/代际/动力属性冲突，则不能安全拆分。
-    locked["power_type"] = resolve_product_attributes(locked, bd).power_type
+    locked["power_type"] = resolve_product_attributes(locked, bd, config=config).power_type
     for dimension in ("series_group_logic", "product_name", "power_type"):
         conflicts = locked.groupby("order_number", dropna=False)[dimension].nunique(
             dropna=False
@@ -165,6 +167,7 @@ def load_range_scope(
 ) -> MonthlyLockScope:
     """读取订单表并返回跨月窗口的锁单口径结果（含分月汇总）。"""
     start, end, months = _month_span(month_start, month_end)
+    local_snapshot = orders is None and order_path is None
     if orders is None:
         path = Path(order_path) if order_path is not None else DEFAULT_ORDER_PATH
         if not path.is_file():
@@ -198,7 +201,12 @@ def load_range_scope(
     )
     monthly_total = int(window["order_number"].nunique())
 
-    locked = prepare_locked_orders(window, bd, series_list, verbose=verbose)
+    config = None
+    if local_snapshot:
+        config_path = DATASETS_BY_KEY["config_attribute"].path
+        if config_path.is_file():
+            config = read_inventory_config(config_path, window, bd)
+    locked = prepare_locked_orders(window, bd, series_list, verbose=verbose, config=config)
     return MonthlyLockScope(
         month=f"{month_start}~{month_end}",
         month_label=f"{month_start} 至 {month_end}",

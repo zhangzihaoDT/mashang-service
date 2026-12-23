@@ -1,7 +1,8 @@
-"""产品属性解析回归：product_name → 代际 → 版本 → 动力（版本字典为单一事实来源）。
+"""产品属性解析回归：product_name → 代际 → 版本 → 动力。
 
 治理目标：
-  - 动力类型只由 product_version_series 决定，不由 52/66 模糊匹配决定；
+  - LS8/LS8Neo 的动力类型优先由 product_version_series 决定，允许已批准裸名；
+  - 其他车系按车系 + 明确规格匹配，无明确依据返回「未知」，不得默认纯电；
   - 新增纯电版本（如 93 RWD / NEO 103 Max+）只改版本字典；
   - 字典未覆盖的版本必须显式「未知」并告警，不得静默归类；
   - 电池容量不复用版本编号（52/66/93/103 不等于实测 kWh）。
@@ -70,10 +71,10 @@ def test_93_rwd_is_bev_not_reengineered_by_52_66_heuristic():
     assert _resolve(["LS8 93 RWD 5座"], stripped).power_type.tolist() == ["未知"]
 
 
-def test_bare_name_and_new_version_are_unknown_with_warning():
+def test_only_approved_neo_bare_name_gets_power():
     a = _resolve(["智己LS8", "智己LS8 NEO", "智己LS8 新版本 5座"])
     assert a.version.tolist()[:2] == [UNCLASSIFIED, UNCLASSIFIED]
-    assert a.power_type.tolist() == [UNKNOWN, UNKNOWN, UNKNOWN]
+    assert a.power_type.tolist() == [UNKNOWN, "纯电", UNKNOWN]
     assert a.warnings, "未登记版本必须告警，不得静默归类"
     assert any("product_version_series" in w for w in a.warnings)
 
@@ -124,25 +125,68 @@ def test_neo_generation_inherits_ls8_family_version_table():
     assert a.power_type.tolist() == ["纯电", "纯电"]
 
 
-def test_non_ls8_series_keep_legacy_rule():
-    """非版本字典车系（LS6/L6/LS9）继续走 product_type_logic，行为不变。"""
+def test_non_ls8_series_use_series_specs_and_unknown_without_evidence():
+    """非 LS8 车系按明确规格判定；无规格纯电版本、裸名不得默认纯电。"""
     a = _resolve(
         [
             "全新一代智己LS6 52 Max",   # CM3 增程
-            "全新一代智己LS6 Ultra",     # CM3 纯电
-            "智己L6",                   # 裸名 → 无 52/66 → 纯电（历史口径）
+            "LS6 103 Max 上汽一亿台限定版",  # CM2 纯电明确规格
+            "LS6 M1 100AWD Max",        # CM0 纯电明确规格
+            "LS6 M3 92 RWD",            # CM3 纯电明确规格
+            "全新L6 100AWD 空悬",         # DM1 纯电明确规格
+            "全新一代智己LS6 Ultra",      # CM3 审批清单 → 纯电
+            "智己L6",                    # 裸名 → 审批清单 → 纯电
         ]
     )
-    assert a.generation.tolist() == ["CM3", "CM3", "DM0"]
-    assert a.power_type.tolist() == ["增程", "纯电", "纯电"]
+    assert a.generation.tolist() == ["CM3", "CM2", "CM0", "CM3", "DM1", "CM3", "DM0"]
+    assert a.power_type.tolist() == ["增程", "纯电", "纯电", "纯电", "纯电", "纯电", "纯电"]
 
 
-def test_product_type_logic_bev_rule_covers_93_103():
-    """product_type_logic 的纯电定义需显式包含 93/103 电量段。"""
+def test_ls9_hyper_is_explicitly_erev():
+    """LS9 Hyper（含全新 LS9 Hyper）明确登记为增程，不再落纯电。"""
+    a = _resolve(
+        ["智己LS9 Hyper", "全新智己LS9 Hyper", "智己LS9 66 Hyper"]
+    )
+    assert a.power_type.tolist() == ["增程", "增程", "增程"]
+
+
+def test_unspecified_inventory_import_is_unknown():
+    """无规格库存导入没有明确规格，不得由旧兜底判成纯电。"""
+    a = _resolve(
+        [
+            "全新智己L6 库存导入",
+            "新一代智己LS6 库存导入",
+            "智己LS8 库存导入",
+            "LS9 库存导入",
+            "智己LS9库存导入",
+        ]
+    )
+    assert a.power_type.tolist() == ["未知"] * 5
+
+
+def test_specs_are_series_scoped_and_token_bounded():
+    """规格必须属于本车系；数字按完整数字段匹配，不做 52/66 子串匹配。"""
+    a = _resolve(
+        [
+            "LS6 52 Max",
+            "LS6 66周年纪念版",   # 66 后面紧跟中文词，不算电池规格
+            "LS6 152 Max",        # 52 不是独立数字段
+            "LS7 52 Max",         # 52 不属于 LS7
+        ]
+    )
+    assert a.power_type.tolist() == ["增程", "未知", "未知", "未知"]
+
+
+def test_product_type_logic_has_series_specs_and_no_pure_fallback():
+    """product_type_logic 改为按车系的明确规格，不再有 NOT LIKE 52/66 的兜底。"""
     bdef = _bdef()
-    bev = bdef["product_type_logic"]["纯电"]
-    assert "%93%" in bev.replace(" ", "")
-    assert "%103%" in bev.replace(" ", "")
+    logic = bdef["product_type_logic"]
+    assert set(logic) == {"LS6", "L6", "LS9"}
+    assert {"52", "66"} <= set(logic["LS6"]["增程"])
+    assert {"76", "83", "92", "100", "103"} <= set(logic["LS6"]["纯电"])
+    assert {"75", "76", "93", "100"} <= set(logic["L6"]["纯电"])
+    assert "Hyper" in logic["LS9"]["增程"]
+    assert "NOT LIKE" not in json.dumps(logic)
 
 
 @pytest.mark.parametrize(
@@ -194,3 +238,55 @@ def test_quick_lock_ratio_uses_shared_resolver():
     # 裸名不再被「无 52/66 ⇒ 纯电」兜底成纯电
     assert mod.product_type_of("智己LS8", bdef) == "未知"
     assert mod.product_type_of(None, bdef) == "未知"
+
+
+def test_approved_power_scope():
+    names = ["智己L6", "L7 Pro", "LS7 Elite AWD", "智己LS6", "全新智己LS6",
+             "全新一代智己LS6", "智己LS8 NEO", "智己LS9", "全新智己LS9"]
+    a = _resolve(names)
+    assert a.power_type.tolist() == ["纯电"] * 7 + ["增程"] * 2
+    assert a.version.iloc[6] == UNCLASSIFIED
+    assert a.battery_kwh.iloc[6] == KWH_NOT_CONFIRMED
+    assert not a.warnings
+    cm2 = ["新一代智己LS6 " + v for v in ("Pro", "Max", "Max+", "Pro Max", "Ultra")]
+    assert _resolve(cm2).power_type.tolist() == ["纯电"] * 5
+    other = ["新一代智己LS6", "新一代智己LS6 Max 特别版", "LS8 103 RWD 5座",
+             "智己LS8 NEO 未登记", "智己L6 新商品", "LS6 52 76 Max"]
+    assert _resolve(other).power_type.tolist() == [UNKNOWN] * len(other)
+
+
+def test_approved_power_respects_specs_and_series():
+    bdef = _bdef()
+    bdef["product_type_logic"]["LS6"]["增程"].append("ProMax")
+    name = "新一代智己LS6 Pro Max"
+    assert _resolve([name], bdef).power_type.iloc[0] == "增程"
+    bdef["product_type_logic"]["LS6"]["纯电"].append("ProMax")
+    assert _resolve([name], bdef).power_type.iloc[0] == UNKNOWN
+    frame = pd.DataFrame({"product_name": ["智己L6", "智己L6"], "series": ["LS9", "L6"]})
+    assert resolve_product_attributes(frame, _bdef()).power_type.tolist() == [UNKNOWN, "纯电"]
+
+
+def test_delivered_inventory_requires_order_evidence():
+    frame = pd.DataFrame({
+        "order_number": list("abcdefghijk"),
+        "series": ["L6", "LS9", "LS9", "LS6", "LS8", "LS8", "LS8", "LS8", "LS8", "LS8", "LS8"],
+        "product_name": ["全新智己L6 库存导入", "智己LS9库存导入", "LS9 库存导入",
+                         "新一代智己LS6 库存导入", "LS8 103 RWD 5座"] + ["智己LS8 库存导入"] * 6,
+        "delivery_date": ["2026-01-01"] * 10 + [None],
+    })
+    config = pd.DataFrame({
+        "Order Number": list("bcdeffgghijk"),
+        "Attribute": "动力电池",
+        "attribute_code": "OP-Battery",
+        "value_code": ["52", "66", "52", "52", "52", "52", "52", "66", "52", "52", "52", "52"],
+    })
+    config["value"] = config["value_code"] + "度电池"
+    config.loc[config["Order Number"].eq("h"), "value"] = "66度电池"
+    config.loc[config["Order Number"].eq("i"), "attribute_code"] = "other"
+    config.loc[config["Order Number"].eq("j"), "Attribute"] = "other"
+    result = resolve_product_attributes(frame, _bdef(), config=config)
+    assert result.power_type.tolist() == ["纯电", "增程", "增程", UNKNOWN, UNKNOWN, "增程"] + [UNKNOWN] * 5
+    assert result.battery_kwh.eq(KWH_NOT_CONFIRMED).all()
+    assert resolve_product_attributes(frame, _bdef()).power_type.tolist() == ["纯电"] + [UNKNOWN] * 10
+    frame["delivery_date"] = None
+    assert resolve_product_attributes(frame, _bdef(), config=config).power_type.eq(UNKNOWN).all()

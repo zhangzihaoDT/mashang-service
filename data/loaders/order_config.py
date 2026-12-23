@@ -26,3 +26,14 @@ def read_config(path: Path, order_ids) -> pd.DataFrame:
     for column in ("Attribute", "value", *CONFIG_CODES):
         config[column] = config[column].str.strip().replace("", pd.NA)
     return config
+
+
+def read_inventory_config(path: Path, orders: pd.DataFrame, bdef: dict) -> pd.DataFrame | None:
+    """只读本次订单中需要电池佐证的库存商品，路径由调用方指定。"""
+    products = bdef.get("delivered_inventory_power", {}).get("products", {})
+    names = [name for name, rule in products.items() if rule.get("requires_battery")]
+    if not names or not {"product_name", "delivery_date", "order_number"} <= set(orders):
+        return None
+    mask = orders["product_name"].isin(names) & orders["delivery_date"].notna()
+    ids = orders.loc[mask, "order_number"].dropna().unique()
+    return read_config(path, pd.Index(ids)) if len(ids) else None

@@ -20,7 +20,7 @@ def apply_business_logic(df: pd.DataFrame, bdef: dict) -> pd.DataFrame:
 
     df = apply_series_group_logic(df, bdef)
 
-    # 动力类型由版本字典（product_version_series）决定，不再靠 product_type_logic 猜测
+    # 动力类型由 canonical resolve_product_attributes 决定（LS8 版本字典；其余车系明确规格）
     attrs = resolve_product_attributes(df, bdef)
     df["product_version"] = attrs.version
     df["product_type"] = attrs.power_type
