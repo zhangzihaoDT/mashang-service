@@ -118,6 +118,14 @@ def lock_to_delivery(orders, *, timestamp_field=None):
                      calendar=timestamp_field is None)
 
 
+def display_tier_rows(*groups):
+    """输入各期完整城市分级行。仅在每期未知数均明确为零时隐藏未知行。"""
+    hide = all(any(row["tier"] == UNKNOWN_TIER and row["count"] == 0 for row in rows)
+               for rows in groups)
+    return tuple([row for row in rows if not hide or row["tier"] != UNKNOWN_TIER]
+                 for rows in groups)
+
+
 def active_city_coverage(orders, as_of):
     """全网近 30 日有效门店，按第一财经 2025 年版完整榜单去重。"""
     day = pd.Timestamp(as_of).normalize()
@@ -277,13 +285,17 @@ def launch_store_locks(all_orders, generation, *, launch_open, as_of):
     active_total = int(counts.sum())
     rows = []
     for label, lower, upper in (("0–30", 0, 30), ("31–60", 31, 60),
-                                ("61–90", 61, 90), ("91+", 91, None)):
+                                ("61–90", 61, 90), ("91–365", 91, 365),
+                                ("366+", 366, None)):
         mask = ages.ge(lower) if upper is None else ages.between(lower, upper)
         stores = int(mask.sum())
         n = int(counts[mask].sum())
         rows.append({"age_days": label, "stores": stores, "store_share": stores / len(active),
                      "locks": n, "lock_share": n / active_total if active_total else None,
                      "locks_per_store": n / stores if stores else None})
+    if (sum(row["stores"] for row in rows) != len(active)
+            or sum(row["locks"] for row in rows) != active_total):
+        raise ValueError("店龄分档与有效门店数或锁单数不一致")
     return {"generation": generation, "active_stores": len(active), "locks": len(locks),
             "locks_per_store": len(locks) / len(active), "active_store_locks": active_total, "zero_lock_stores": int(counts.eq(0).sum()),
             "unassigned_or_inactive_locks": len(locks) - active_total, "age_rows": rows}

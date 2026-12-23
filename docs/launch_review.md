@@ -6,6 +6,7 @@
 - lead_to_lock(orders) 使用订单表首次下发时间，按 (lock_time − first_assign_time) / 24 小时计算天数。缺失和逆序单列，不纳入均值及中位数。
 - lock_to_delivery(orders) 使用 delivery_date 与锁单日期之差。传 timestamp_field 指定实际交付时间戳列时按 24 小时折天。两个周期均返回逐单天数、均值、中位数和缺失、逆序计数，零天有效。
 - 渠道 active_store_count 复用 get_active_store_names。观察日已开业、含当日在内近 30 天有全网零售订单的门店，按原始店名去重。按 store_city 和第一财经 2025 官方六档统计门店数及占比。城市未知或冲突单列，计入总量。分档合计等于店均锁单分母。
+- 上市复盘 Job 的 profiles.city_tier.rows 和 modules.channel.active_store_count.data.tier_rows 保留完整统计行。两处各自的 display_rows 供单期展示。多期对比对同一维度的完整行调用 display_tier_rows(*groups)，仅在各期未知数量均明确为零时隐藏未知行。任一侧未知有值时保留整行。缺失不补零，正式城市等级即使为零也保留，分母不变。
 - active_city_coverage(all_orders, as_of) 使用全网订单，取截至观察日已开业、近 30 天有订单的门店。简称和全称归一后去重，冲突或无法识别的门店单列。若有未解析门店，比例为可确认的下限，全部未知时为空。
 - gender_distribution(locked_orders) 默认车主 owner_gender，传 field="order_gender" 切换购车人。男女占比以已知性别锁单数 known 为分母，无已知样本时占比为空。未知单列，unknown_rate 按全部目标锁单计算。
 - returning_buyer_rate(history, start, end, generation="LS9M1") 输入已关联 lead_phone_md5、buyer_one_id、owner_identity_no 的完整零售历史，禁止预切目标代际或窗口。复用 repurchase v3，start 传上市算子返回的 launch_open_at，窗口按精确时刻左闭右开，历史兑现也截至开放前。读取 summary.repeat_rate，附 report 身份覆盖与共享手机号剔除数。表示目标锁单中老用户贡献的比例，不能用于估计存量车主再次购车的概率。
@@ -22,7 +23,7 @@
 ### 新老门店分析
 
 - launch_store_locks(all_orders, generation, launch_open=开放时间戳, as_of=观察时间戳) 需要截至观察时刻的全网订单快照，保留其他代际和零目标锁单门店。传入上市算子使用的开放时刻，两个时刻均含。全量目标锁单按订单号去重后除以观察日有效门店数。有效门店沿用 active_store 的近30日口径。旧 store_avg_lock 的日均店效保留。
-- age_rows 按观察日与最早开业日的自然日差分组，0–30、31–60、61–90、91天及以上。按观察日店龄归属该店全部上市期目标锁单。lock_share 以有效门店内的锁单为分母，unassigned_or_inactive_locks 单列未归属或非有效门店的订单。分组锁单量合计加该项等于上市累计锁单量。原 D30/D60/D90 爬坡曲线独立保留。
+- age_rows 按观察日与最早开业日的自然日差分组，0–30、31–60、61–90、91–365、366+ 五档，按天计算，365 天归第四档。五档门店数合计须等于活跃门店数，包括零锁单门店。按观察日店龄归属该店全部上市期目标锁单。lock_share 以有效门店内的锁单为分母，unassigned_or_inactive_locks 单列未归属或非有效门店的订单。分组锁单量合计加该项等于上市累计锁单量。原 D30/D60/D90 爬坡曲线独立保留。
 
 ## 范围说明
 

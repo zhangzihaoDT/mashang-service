@@ -173,9 +173,31 @@ class LaunchReviewTest(unittest.TestCase):
                                         launch_open=day, as_of=day)
         self.assertEqual(out["locks_per_store"], 4 / 6)
         self.assertEqual(out["unassigned_or_inactive_locks"], 1)
-        self.assertEqual([r["stores"] for r in out["age_rows"]], [2, 2, 1, 1])
-        self.assertEqual([r["locks"] for r in out["age_rows"]], [2, 1, 0, 0])
+        self.assertEqual([r["stores"] for r in out["age_rows"]], [2, 2, 1, 1, 0])
+        self.assertEqual([r["locks"] for r in out["age_rows"]], [2, 1, 0, 0, 0])
         self.assertEqual(out["age_rows"][0]["lock_share"], 2 / 3)
+
+    def test_store_age_boundaries(self):
+        day = pd.Timestamp("2026-12-22")
+        ages = [0, 30, 31, 60, 61, 90, 91, 365, 366, 730]
+        data = pd.DataFrame(dict(order_number=range(10), store_name=list("ABCDEFGHIJ"),
+                                 order_create_date=day, lock_time=day,
+                                 store_create_date=day - pd.to_timedelta(ages, unit="D"),
+                                 series_group_logic=list("GGGGGGGGGX")))
+        result = review.launch_store_locks(data, "G", launch_open=day, as_of=day)
+        rows = result["age_rows"]
+        self.assertEqual([r["stores"] for r in rows], [2] * 5)
+        self.assertEqual([r["locks"] for r in rows], [2, 2, 2, 2, 1])
+        self.assertEqual(rows[-1]["locks_per_store"], .5)
+
+    def test_unknown_display(self):
+        known = {"tier": "五线", "count": 0}
+        zero = [known, {"tier": "未知", "count": 0}]
+        self.assertEqual(review.display_tier_rows(zero, zero), ([known], [known]))
+        for value in (1, None):
+            other = [known, {"tier": "未知", "count": value}]
+            self.assertEqual(review.display_tier_rows(zero, other), (zero, other))
+        self.assertEqual(review.display_tier_rows(zero, [known]), (zero, [known]))
 
     def test_review_metric_contract(self):
         metrics = json.loads((ROOT / "knowledge/metrics/metrics.json").read_text())

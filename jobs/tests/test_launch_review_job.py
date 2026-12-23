@@ -52,6 +52,10 @@ def test_partial_and_privacy(frames):
     active = groups["channel"]["active_store_count"]["data"]
     assert active["active_store_count"] == 2
     assert active["tier_rows"][0]["count"] == 2
+    assert active["display_rows"] == active["tier_rows"][:-1]
+    ages = groups["channel"]["store_age"]["data"]
+    assert [r["age_days"] for r in ages] == ["0–30", "31–60", "61–90", "91–365", "366+"]
+    assert ages[3]["stores"] == 2 and ages[3]["locks"] == 1
     assert groups["conversion"]["leads"]["data"] == 10
     assert groups["conversion"]["drive_rate"]["status"] == "FAIL"
     assert out["followup_context"]["generation"] == "LS9M1"
@@ -66,6 +70,18 @@ def test_license_city_official_tiers(frames):
     assert [row["tier"] for row in city["rows"]] == ["一线", "新一线", "二线", "三线", "四线", "五线", "未知"]
     assert [row["count"] for row in city["rows"]] == [0, 0, 0, 0, 0, 1, 0]
     assert city["total"] == result["retail_locks"]
+    assert city["display_rows"] == city["rows"][:-1]
+
+
+def test_nonzero_unknown_visible(frames):
+    frames["order_data"]["license_city"] = "未匹配"
+    frames["order_data"]["store_city"] = "未匹配"
+    result = job.build_contract("LS9M1", "2026-12-17")["result"]
+    city = result["profiles"]["city_tier"]
+    active = result["modules"]["channel"]["active_store_count"]["data"]
+    assert city["display_rows"] == city["rows"]
+    assert active["display_rows"] == active["tier_rows"]
+    assert city["unknown_count"] == 1 and active["tier_rows"][-1]["count"] == 2
 
 
 def test_incomplete_day(frames):

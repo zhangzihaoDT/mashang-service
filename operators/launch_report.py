@@ -158,6 +158,9 @@ def compute(frames, definition, generation, day):
             target, *dates, None, "license_city", granularity="official"
         ),
     }
+    city_profile = profiles["city_tier"]
+    if "rows" in city_profile:
+        city_profile["display_rows"], = review.display_tier_rows(city_profile["rows"])
     for name, profile in profiles.items():
         if profile.get("error"):
             warnings.append(f"{name}: {profile['error']}")
@@ -182,6 +185,7 @@ def compute(frames, definition, generation, day):
                    "city_field": "store_city", "tier_rows": cities.pop("tier_rows"),
                    "window_start": (day - pd.Timedelta(days=29)).date().isoformat(),
                    "as_of": day.date().isoformat()}
+        network["display_rows"], = review.display_tier_rows(network["tier_rows"])
         cities.pop("cities")
         cities["unresolved_stores"] = len(cities["unresolved_stores"])
     network_gap = ("门店网络不可用" if not cities else
