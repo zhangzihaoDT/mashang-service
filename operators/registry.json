@@ -23,6 +23,17 @@
         "optional": []
       }
     },
+    "new_store_ramp": {
+      "name": "新店爬坡分析（New Store Ramp Analyzer）",
+      "intent": "new_store_ramp",
+      "dataset": ["order_data", "store_daily_leads", "store_info"],
+      "callable": "operators.new_store_ramp.run_new_store_ramp_operator",
+      "description": "按订单侧 store_name 最早的 store_create_date 确定开业日；计算开业后 D30/D60/D90（含首尾）累计锁单，按 order_number 去重并排除开业前锁单。未满观察期不补零。支持按开业批次（年/季/月）、门店城市线级及 store_info.Dealer_type 分组；业态经门店代码桥接，未匹配或歧义归入未知。",
+      "parameters": {
+        "required": ["orders", "leads", "store_info", "as_of"],
+        "optional": ["horizons", "opening_years", "batch_granularity"]
+      }
+    },
     "retained_intention": {
       "name": "留存小订",
       "intent": "retained_intention",

@@ -10,6 +10,11 @@
     "parent_operator": "active_store"
   },
   {
+    "title": "新店爬坡分析（New Store Ramp Analyzer）",
+    "summary": "按订单侧 store_name 最早的 store_create_date 确定开业日；计算开业后 D30/D60/D90（含首尾）累计锁单，按 order_number 去重且排除开业前锁单。未满观察期不补零。输出可按开业批次（年/季/月）、门店城市线级及 store_info.Dealer_type 分组，业态经 store_daily_leads 最新无歧义门店代码桥接，未匹配/歧义保留为未知。",
+    "callable": "operators.new_store_ramp.run_new_store_ramp_operator"
+  },
+  {
     "title": "留存小订（计数）",
     "summary": "对指定 series，按 business_definition.time_periods 的 start~end（预售期）筛选意向金订单（intention_payment_time 落在预售期内，order_number 去重）；按查询日期的当日结束时刻判定留存：exit_time（intention_refund_time / deposit_payment_time / deposit_refund_time / lock_time 中的最小值）为空或 >= 当日+1天即为留存。支持单日查询和逐日趋势。"
   },
