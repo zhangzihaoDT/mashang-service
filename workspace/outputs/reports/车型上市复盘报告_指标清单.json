@@ -3,9 +3,9 @@
   "说明": "按模块、分组展开的指标清单；计算方式留空的指标待补充。",
   "算子覆盖口径": "按仓库 operators/ 内现有可复用实现判断（含 orders/、market/），包括通过现成日期、过滤和分组参数取得的输出；需要另写阈值、差值、组合或新口径逻辑的指标不打勾。应用层看板和研究脚本不计入算子覆盖。",
   "算子覆盖统计": {
-    "已覆盖": 42,
+    "已覆盖": 43,
     "未覆盖": 36,
-    "总计": 78
+    "总计": 79
   },
   "模块": [
     {
@@ -372,6 +372,12 @@
               "计算方式": "",
               "算子覆盖": "✓",
               "覆盖算子": "operators/new_store_ramp.py · run_new_store_ramp_operator → population_count（订单侧、截至观察日已开业门店）"
+            },
+            {
+              "指标名称": "活跃门店数",
+              "计算方式": "观察日已开业且近30天有零售订单的全网有效门店数，按门店城市官方六档及未知统计家数和占比",
+              "算子覆盖": "✓",
+              "覆盖算子": "operators/active_store.py · get_active_store_names；operators/launch_review.py · active_city_coverage → active_stores / tier_rows"
             },
             {
               "指标名称": "覆盖城市数",

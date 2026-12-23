@@ -44,11 +44,14 @@ def test_partial_and_privacy(frames):
     out = job.build_contract("LS9M1", "2026-12-17")
     assert out["status"] == "partial_success", out["errors"]
     assert "private" not in json.dumps(out, allow_nan=False)
-    assert sum(out["result"]["summary"].values()) == 18
+    assert sum(out["result"]["summary"].values()) == 19
     groups = out["result"]["modules"]
     assert groups["delivery"]["lock_to_delivery"]["data"]["valid"] == 0
     assert groups["product"]["versions"]["data"]["counts"] == {"Hyper": 1}
     assert groups["channel"]["store_locks"]["data"]["zero_lock_stores"] == 1
+    active = groups["channel"]["active_store_count"]["data"]
+    assert active["active_store_count"] == 2
+    assert active["tier_rows"][0]["count"] == 2
     assert groups["conversion"]["leads"]["data"] == 10
     assert groups["conversion"]["drive_rate"]["status"] == "FAIL"
     assert out["followup_context"]["generation"] == "LS9M1"
@@ -68,7 +71,7 @@ def test_config_dimensions_are_not_metrics(frames):
     config["Order Number"] = "private1"
     frames.update(config_attribute=lambda ids: config, config_semantics={})
     result = job.build_contract("LS9M1", "2026-12-17")["result"]
-    assert sum(result["summary"].values()) == 18
+    assert sum(result["summary"].values()) == 19
     product = result["modules"]["product"]
     assert product["config_selection_rate"]["status"] == "PASS"
     ranks = product["config_preference_ranking"]["data"]

@@ -28,6 +28,27 @@ class LaunchReviewTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             review.core_competitor_tp(data, {"core_competitor_mapping": {}}, "LS9", as_of="2026-11")
 
+    def test_ls9_competitor_sources(self):
+        definition = json.loads((ROOT / "knowledge/rules/business_definition.json").read_text())
+        data = pd.DataFrame([
+            ("领克", "领克900", "900", "插电式混合动力", 1, 10),
+            ("腾势", "腾势N8L", "DM", "插电式混合动力", 3, 20),
+            ("腾势", "腾势N8L", "EV", "纯电动", 4, 80),
+            ("极氪", "极氪9X", "9X", "插电式混合动力", 2, 30),
+            ("AITO", "问界M9", "REEV", "增程", 3, 40),
+            ("AITO", "问界M9", "EV", "纯电动", 1, 60),
+        ], columns=["brand", "model", "sub_model", "fuel_type", "sales", "weighted_tp"])
+        data["date_month"] = "2025-11-01"
+        tp = review.core_competitor_tp(data, definition, "LS9", as_of="2025-11-17")["rows"]
+        self.assertEqual([r["name"] for r in tp], ["领克900", "腾势N8L DM", "ZEEKR 9X", "问界M9"])
+        self.assertEqual([r["tp_yuan"] for r in tp], [10, 20, 30, 45])
+        mix = review.core_competitor_mix(data, definition, "LS9", as_of="2025-11-17")["rows"]
+        self.assertEqual([r["sales"] for r in mix], [1, 3, 2, 4])
+        self.assertEqual(mix[3]["versions"][0]["share"], .75)
+        missing = review.core_competitor_tp(data.drop(columns="fuel_type"), definition,
+                                            "LS9", as_of="2025-11-17")["rows"]
+        self.assertEqual(missing[1]["status"], "missing_fuel_type")
+
     def test_leads(self):
         orders = pd.DataFrame(dict(order_number=list("aabcd"), lock_time="2026-05-02",
                                    first_assign_time=["2026-05-01 12:00"] * 2 +
@@ -51,6 +72,17 @@ class LaunchReviewTest(unittest.TestCase):
         out = review.active_city_coverage(orders, "2026-05-31")
         self.assertEqual(out["coverage"], 1 / 337)
         self.assertEqual(out["unresolved_stores"], ["c"])
+        self.assertEqual([r["count"] for r in out["tier_rows"]], [2, 0, 0, 0, 0, 0, 1])
+        self.assertEqual(out["tier_rows"][-1]["share"], 1 / 3)
+
+    def test_active_store_official_tiers(self):
+        from operators.city_tier import CITY_TIER_GROUPS
+        cities = [group[0][1] for group in CITY_TIER_GROUPS.values()]
+        orders = pd.DataFrame(dict(store_name=list("abcdefaa"), store_create_date="2025-01-01",
+                                   store_city=cities + ["上海", "上海市"], order_create_date="2026-05-31"))
+        out = review.active_city_coverage(orders, "2026-05-31")
+        self.assertEqual(out["active_stores"], 6)
+        self.assertEqual([r["count"] for r in out["tier_rows"]], [1] * 6 + [0])
 
     def test_gender(self):
         orders = pd.DataFrame(dict(order_number=list("abbc"), order_gender=["男"] * 4, owner_gender=["女", "男", "男", None]))

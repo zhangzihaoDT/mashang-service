@@ -2,9 +2,10 @@
 
 从 operators.launch_review 导入下列函数。输入为同一快照的 DataFrame 和随快照固定的业务定义字典。调用方负责零售过滤、时间窗口和代际识别。除复购、上市店效和网络覆盖外，订单输入须先限定目标群体。订单号去重，参与计算字段冲突时报错。结果为比例原值，展示时再转为百分比。
 
-- core_competitor_tp(model_monthly, definition, "LS9M1", as_of="2026-12-23") 取截至观察月数据表最新可用月，按定义顺序逐车返回元价。上险销量加权，零销量行不计。按 model 或 brand + model 忽略空白和大小写精确匹配。可传 aliases={标准名称: (源品牌, 源车型)}。未定义代际报错，未匹配、歧义、异常销量、无销量或正销量缺价格均返回原因与空值，不跨月补数。
+- core_competitor_tp(model_monthly, definition, "LS9M1", as_of="2026-12-23") 取截至观察月数据表最新可用月，按定义顺序逐车返回元价。上险销量加权，零销量行不计。按 model 或 brand + model 忽略空白和大小写精确匹配。代际专用的源品牌、车型及可选动力筛选由业务定义 core_competitor_tp_mix_sources 登记，缺动力字段时该车型返回 missing_fuel_type。可传 aliases={标准名称: (源品牌, 源车型)}。未定义代际报错，未匹配、歧义、异常销量、无销量或正销量缺价格均返回原因与空值，不跨月补数。
 - lead_to_lock(orders) 使用订单表首次下发时间，按 (lock_time − first_assign_time) / 24 小时计算天数。缺失和逆序单列，不纳入均值及中位数。
 - lock_to_delivery(orders) 使用 delivery_date 与锁单日期之差。传 timestamp_field 指定实际交付时间戳列时按 24 小时折天。两个周期均返回逐单天数、均值、中位数和缺失、逆序计数，零天有效。
+- 渠道 active_store_count 复用 get_active_store_names。观察日已开业、含当日在内近 30 天有全网零售订单的门店，按原始店名去重。按 store_city 和第一财经 2025 官方六档统计门店数及占比。城市未知或冲突单列，计入总量。分档合计等于店均锁单分母。
 - active_city_coverage(all_orders, as_of) 使用全网订单，取截至观察日已开业、近 30 天有订单的门店。简称和全称归一后去重，冲突或无法识别的门店单列。若有未解析门店，比例为可确认的下限，全部未知时为空。
 - gender_distribution(locked_orders) 默认车主 owner_gender，传 field="order_gender" 切换购车人。男女占比以已知性别锁单数 known 为分母，无已知样本时占比为空。未知单列，unknown_rate 按全部目标锁单计算。
 - returning_buyer_rate(history, start, end, generation="LS9M1") 输入已关联 lead_phone_md5、buyer_one_id、owner_identity_no 的完整零售历史，禁止预切目标代际或窗口。复用 repurchase v3，start 传上市算子返回的 launch_open_at，窗口按精确时刻左闭右开，历史兑现也截至开放前。读取 summary.repeat_rate，附 report 身份覆盖与共享手机号剔除数。表示目标锁单中老用户贡献的比例，不能用于估计存量车主再次购车的概率。
@@ -31,7 +32,7 @@
 
 两个参数必填。Job 读取本地登记生产表，返回本次业务定义 SHA-256 和各表截止时间。只接受已覆盖的完整观察日。按当前属性回看历史事件，不保证能还原当日尚未回填的属性。无可确认开放时刻或用户车母集时返回 error。
 
-外层 status=ok 后读取 summary_json。result.modules 的 launch、product、conversion、channel、delivery 合计 18 项，每项包含 status、data、reason。缺数时保留可计算项并返回 partial_success。result.profiles 单列年龄和上牌城市等级。followup_context 可用于追问。使用方法见 [上市复盘 Skill](../skills/launch-review/SKILL.md)。
+外层 status=ok 后读取 summary_json。result.modules 的 launch、product、conversion、channel、delivery 合计 19 项，每项包含 status、data、reason。缺数时保留可计算项并返回 partial_success。result.profiles 单列年龄和上牌城市等级。followup_context 可用于追问。使用方法见 [上市复盘 Skill](../skills/launch-review/SKILL.md)。
 
 
 ### 产品配置

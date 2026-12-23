@@ -1,13 +1,17 @@
 """上市复盘纯计算入口。调用方传同版快照、业务定义及零售订单，详见 docs/launch_review.md。"""
 from __future__ import annotations
 
+from collections import Counter
 import math
 import re
 
 import pandas as pd
 
 from operators.active_store import _to_day_series, get_active_store_names
-from operators.city_tier import CITY_TIER_STANDARD, _load_city_registry, _normalize_city
+from operators.city_tier import (
+    CITY_TIER_STANDARD, OFFICIAL_TIER_ORDER, UNKNOWN_TIER,
+    _load_city_registry, _normalize_city, classify_city,
+)
 from operators.repurchase import run_repurchase_operator
 
 
@@ -36,12 +40,21 @@ def _competitor_month(monthly, definition, generation, as_of, aliases):
     data = monthly.loc[months.eq(month)].copy()
     brand, model = data.brand.map(_key), data.model.map(_key)
     matches = []
+    sources = definition.get("core_competitor_tp_mix_sources", {}).get(generation, {})
     for name in names:
+        source = sources.get(name, {})
         if aliases and name in aliases:
             b, m = aliases[name]
             mask = brand.eq(_key(b)) & model.eq(_key(m))
+        elif source:
+            mask = brand.eq(_key(source["brand"])) & model.eq(_key(source["model"]))
         else:
             mask = model.eq(_key(name)) | ((brand + model).eq(_key(name)) & model.ne(""))
+        if "fuel_type" in source:
+            if "fuel_type" not in data:
+                matches.append((name, data.iloc[:0], "missing_fuel_type"))
+                continue
+            mask &= data.fuel_type.eq(source["fuel_type"]).fillna(False)
         selected = data.loc[mask]
         status = "ok"
         if selected.empty:
@@ -115,17 +128,24 @@ def active_city_coverage(orders, as_of):
         raise ValueError("未取得有效门店母集")
     window = orders.loc[dates.between(day - pd.Timedelta(days=29), day)
                         & orders.store_name.isin(active)]
+    tiers = Counter()
     cities = set()
     unresolved = []
     for name, group in window.groupby("store_name", observed=True):
         values = {_normalize_city(c) for c in group.store_city.dropna() if str(c).strip()}
         if len(values) == 1 and None not in values:
             cities.update(values)
+            tiers[classify_city(next(iter(values)))] += 1
         else:
             unresolved.append(str(name))
+            tiers[UNKNOWN_TIER] += 1
+    tier_rows = [{"tier": tier, "count": tiers[tier], "share": tiers[tier] / len(active)}
+                 for tier in (*OFFICIAL_TIER_ORDER, UNKNOWN_TIER)]
+    if sum(row["count"] for row in tier_rows) != len(active):
+        raise ValueError("门店分级合计与有效门店数不一致")
     total = len(_load_city_registry()[0])
     return {"standard": CITY_TIER_STANDARD, "active_stores": len(active),
-            "unresolved_stores": unresolved, "cities": sorted(cities),
+            "tier_rows": tier_rows, "unresolved_stores": unresolved, "cities": sorted(cities),
             "covered": len(cities) or None, "total": total, "coverage": len(cities) / total if cities else None}
 
 

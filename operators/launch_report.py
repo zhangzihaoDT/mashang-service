@@ -165,12 +165,21 @@ def compute(frames, definition, generation, day):
         add(module, key, duration, "缺少周期字段" if not duration else "存在缺失或逆序日期" if duration["valid"] < n else None)
 
     cities = optional(lambda: review.active_city_coverage(retail, day))
+    network = None
     if cities:
+        network = {"active_store_count": cities["active_stores"], "standard": cities["standard"],
+                   "city_field": "store_city", "tier_rows": cities.pop("tier_rows"),
+                   "window_start": (day - pd.Timedelta(days=29)).date().isoformat(),
+                   "as_of": day.date().isoformat()}
         cities.pop("cities")
         cities["unresolved_stores"] = len(cities["unresolved_stores"])
-    add("channel", "city_coverage", cities, "门店网络不可用" if not cities else
-        "存在未解析门店" if cities["unresolved_stores"] else None)
+    network_gap = ("门店网络不可用" if not cities else
+                   "存在未解析门店" if cities["unresolved_stores"] else None)
+    add("channel", "active_store_count", network, network_gap)
+    add("channel", "city_coverage", cities, network_gap)
     stores = optional(lambda: review.launch_store_locks(retail, generation, launch_open=opened, as_of=cutoff))
+    if stores and network and stores["active_stores"] != network["active_store_count"]:
+        raise ReviewError("活跃门店数与店均锁单分母不一致")
     if stores and stores["locks"] != n:
         raise ReviewError("店效锁单母集核对失败")
     rows = stores.pop("age_rows") if stores else None
