@@ -24,7 +24,7 @@ def _key(value):
     return re.sub(r"\s+", "", str(value)).casefold() if pd.notna(value) else ""
 
 
-def core_competitor_tp(monthly, definition, generation, *, as_of, aliases=None):
+def _competitor_month(monthly, definition, generation, as_of, aliases):
     """按代际取最新版月度切片。aliases 为标准名称到 (brand, model) 的明确映射。"""
     names = definition["core_competitor_mapping"].get(generation)
     if not names:
@@ -35,7 +35,7 @@ def core_competitor_tp(monthly, definition, generation, *, as_of, aliases=None):
         raise ValueError("观察月及之前无 TP&MIX 数据")
     data = monthly.loc[months.eq(month)].copy()
     brand, model = data.brand.map(_key), data.model.map(_key)
-    rows = []
+    matches = []
     for name in names:
         if aliases and name in aliases:
             b, m = aliases[name]
@@ -43,12 +43,23 @@ def core_competitor_tp(monthly, definition, generation, *, as_of, aliases=None):
         else:
             mask = model.eq(_key(name)) | ((brand + model).eq(_key(name)) & model.ne(""))
         selected = data.loc[mask]
-        row = {"name": name, "tp_yuan": None, "status": "unmatched"}
-        rows.append(row)
+        status = "ok"
         if selected.empty:
-            continue
-        if len(set(zip(brand[mask], model[mask]))) != 1:
-            row["status"] = "ambiguous"
+            status = "unmatched"
+        elif len(set(zip(brand[mask], model[mask]))) != 1:
+            status = "ambiguous"
+        matches.append((name, selected, status))
+    return str(month), matches
+
+
+def core_competitor_tp(monthly, definition, generation, *, as_of, aliases=None):
+    """同月逐车销量加权成交价。"""
+    month, matches = _competitor_month(monthly, definition, generation, as_of, aliases)
+    rows = []
+    for name, selected, status in matches:
+        row = {"name": name, "tp_yuan": None, "status": status}
+        rows.append(row)
+        if status != "ok":
             continue
         sales = pd.to_numeric(selected.sales, errors="coerce").astype(float)
         tp = pd.to_numeric(selected.weighted_tp, errors="coerce").astype(float)
@@ -81,8 +92,10 @@ def _duration(orders, start, end, *, calendar=False):
     }
 
 
-def lead_to_lock(orders, *, assign_field="first_assign_time"):
-    """使用订单已关联的首次有效下发时间，不由渠道留资反推。"""
+def lead_to_lock(orders, *, assign_field="valid_assign_time"):
+    """只接受上游确认的有效下发时刻，不回退普通首次下发。"""
+    if assign_field == "first_assign_time" or assign_field not in orders:
+        raise ValueError("请提供经业务确认的有效线索下发时间列 valid_assign_time")
     return _duration(orders, assign_field, "lock_time")
 
 
@@ -137,3 +150,103 @@ def returning_buyer_rate(history, start, end, *, generation=None):
     if generation is not None:
         fields.append("series_group_logic")
     return run_repurchase_operator(_unique_orders(history, fields), start, end, series=generation)
+
+
+def core_competitor_mix(monthly, definition, generation, *, as_of, aliases=None):
+    """按 sub_model 汇总各车版本份额，同月按销量排名横向比较。"""
+    month, matches = _competitor_month(monthly, definition, generation, as_of, aliases)
+    rows = []
+    for name, selected, status in matches:
+        row = {"name": name, "status": status, "sales": None, "versions": []}
+        rows.append(row)
+        if status != "ok":
+            continue
+        sales = pd.to_numeric(selected.sales, errors="coerce").astype(float)
+        if not sales.map(math.isfinite).all() or sales.lt(0).any():
+            row["status"] = "invalid_sales"
+            continue
+        total = float(sales.sum())
+        row["sales"] = total
+        if not total:
+            row["status"] = "no_sales"
+            continue
+        labels = selected.sub_model.astype("string").str.strip().replace("", pd.NA).fillna("未知")
+        counts = sales.groupby(labels, sort=True).sum().sort_values(ascending=False, kind="stable")
+        row["versions"] = [
+            {"sub_model": label, "sales": float(count), "share": float(count / total)}
+            for label, count in counts.items()
+        ]
+    comparison = []
+    for i in range(max(len(row["versions"]) for row in rows)):
+        comparison.append({
+            "rank": i + 1,
+            "models": {r["name"]: r["versions"][i] if i < len(r["versions"]) else None
+                       for r in rows},
+        })
+    return {"generation": generation, "month": month, "rows": rows, "comparison": comparison}
+
+
+def _period_total(df, date_col, count_col, days):
+    raw = df[date_col].astype("string").str.strip()
+    dates = pd.to_datetime(raw.str.replace("年", "-").str.replace("月", "-").str.replace("日", ""),
+                           format="mixed", errors="raise").dt.normalize()
+    mask = dates.isin(days)
+    if dates.isna().any() or dates[mask].duplicated().any() or mask.sum() != len(days):
+        raise ValueError(f"{date_col} 日期缺失或重复，须覆盖整个统计期")
+    values = df.loc[mask, count_col].astype("string").str.replace(r"[,，]", "", regex=True)
+    counts = pd.to_numeric(values, errors="coerce").astype(float)
+    if not counts.map(math.isfinite).all() or counts.lt(0).any() or counts.mod(1).ne(0).any():
+        raise ValueError(f"{count_col} 有缺失或非法数量")
+    return int(counts.sum())
+
+
+def period_drive_rate(drives, assignments, start, end, *, drive_field=None):
+    """两个独立日汇总表在 [start, end) 各自求和。"""
+    days = pd.date_range(pd.Timestamp(start).normalize(), pd.Timestamp(end).normalize(),
+                         inclusive="left")
+    if days.empty or pd.Timestamp(start).normalize() >= pd.Timestamp(end).normalize():
+        raise ValueError("统计期结束日须晚于开始日")
+    if drive_field is None:
+        fields = [c for c in ("试驾量", "试驾数", "试驾次数") if c in drives]
+        if len(fields) != 1:
+            raise ValueError("请指定试驾表总量列 drive_field")
+        drive_field = fields[0]
+    if drive_field == "下发线索当日试驾数":
+        raise ValueError("请使用独立试驾表的统计期试驾量")
+    count = _period_total(drives, "create_date 年/月/日", drive_field, days)
+    leads = _period_total(assignments, "Assign Time 年/月/日", "下发线索数", days)
+    return {"drives": count, "leads": leads, "drive_rate": count / leads if leads else None}
+
+
+def launch_store_locks(all_orders, generation, *, launch_open, as_of):
+    """同一全网快照下的目标车型累计店效和观察日店龄结构。时刻含首尾。"""
+    start, end = pd.Timestamp(launch_open), pd.Timestamp(as_of)
+    if pd.isna(start) or pd.isna(end) or start > end or not generation:
+        raise ValueError("请指定有效代际、上市开放时刻与观察时刻")
+    day = end.normalize()
+    dates = _to_day_series(all_orders)
+    source = all_orders.loc[dates.le(day)]
+    active = get_active_store_names(source, day)
+    if active.empty:
+        raise ValueError("未取得全网有效门店母集")
+    opened = pd.to_datetime(source.store_create_date, errors="coerce").groupby(
+        source.store_name, observed=True
+    ).min().reindex(active).dt.normalize()
+    ages = (day - opened).dt.days
+    times = pd.to_datetime(all_orders.lock_time, errors="raise", format="mixed")
+    target = all_orders.series_group_logic.eq(generation) & times.between(start, end)
+    locks = _unique_orders(all_orders.loc[target], ["store_name", "lock_time"])
+    counts = locks.store_name.value_counts().reindex(active, fill_value=0)
+    active_total = int(counts.sum())
+    rows = []
+    for label, lower, upper in (("0–30", 0, 30), ("31–60", 31, 60),
+                                ("61–90", 61, 90), ("91+", 91, None)):
+        mask = ages.ge(lower) if upper is None else ages.between(lower, upper)
+        stores = int(mask.sum())
+        n = int(counts[mask].sum())
+        rows.append({"age_days": label, "stores": stores, "store_share": stores / len(active),
+                     "locks": n, "lock_share": n / active_total if active_total else None,
+                     "locks_per_store": n / stores if stores else None})
+    return {"generation": generation, "active_stores": len(active), "locks": len(locks),
+            "locks_per_store": len(locks) / len(active), "active_store_locks": active_total,
+            "unassigned_or_inactive_locks": len(locks) - active_total, "age_rows": rows}

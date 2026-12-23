@@ -30,7 +30,7 @@ class LaunchReviewTest(unittest.TestCase):
 
     def test_leads(self):
         orders = pd.DataFrame(dict(order_number=list("aabcd"), lock_time="2026-05-02",
-                                   first_assign_time=["2026-05-01 12:00"] * 2 +
+                                   valid_assign_time=["2026-05-01 12:00"] * 2 +
                                    [None, "2026-05-03", "2026-05-02"]))
         out = review.lead_to_lock(orders)
         self.assertEqual(out["days_by_order"], {"a": 0.5, "d": 0})
@@ -68,3 +68,61 @@ class LaunchReviewTest(unittest.TestCase):
         out = review.returning_buyer_rate(orders, "2026-05-01", "2026-06-01", generation="LS9M1")
         self.assertEqual(out["summary"]["repeat_rate"], .5)
         self.assertEqual(out["summary"]["unknown"], 1)
+
+    def test_period_rate(self):
+        drives = pd.DataFrame({"create_date 年/月/日": ["2026年5月1日", "2026年5月2日"],
+                               "试驾数": [10, 20]})
+        leads = pd.DataFrame({"Assign Time 年/月/日": ["2026-05-02", "2026-05-01"],
+                              "下发线索数": [90, 10], "下发线索当日试驾数": [1, 2]})
+        window = ("2026-05-01", "2026-05-03")
+        self.assertEqual(review.period_drive_rate(drives, leads, *window)["drive_rate"], .3)
+        with self.assertRaises(ValueError):
+            review.period_drive_rate(drives.iloc[:1], leads, *window)
+        leads["下发线索数"] = 0
+        self.assertIsNone(review.period_drive_rate(drives, leads, *window)["drive_rate"])
+
+    def test_no_implicit_assignment(self):
+        orders = pd.DataFrame(dict(order_number=["a"], lock_time=["2026-05-02"],
+                                   first_assign_time=["2026-05-01"]))
+        with self.assertRaises(ValueError):
+            review.lead_to_lock(orders)
+        orders["valid_assign_time"] = ["2026-05-01 18:00"]
+        self.assertEqual(review.lead_to_lock(orders)["mean_days"], .25)
+
+    def test_mix(self):
+        config = {"core_competitor_mapping": {"G": ["甲A", "乙B", "丙C"]}}
+        data = pd.DataFrame(dict(date_month=["2026-01-01"] * 5 + ["2025-12-01"],
+                                 brand=list("甲甲甲乙乙丙"), model=list("AAABBC"),
+                                 sub_model=["高", "高", "低", None, "中", "旧"],
+                                 sales=[2, 4, 2, 1, 4, 9]))
+        out = review.core_competitor_mix(data, config, "G", as_of="2026-02-01")
+        first = out["comparison"][0]["models"]
+        self.assertEqual(first["甲A"]["share"], .75)
+        self.assertEqual(first["乙B"]["share"], .8)
+        self.assertIsNone(first["丙C"])
+        self.assertEqual(out["rows"][1]["versions"][1]["sub_model"], "未知")
+
+    def test_store_age(self):
+        day = pd.Timestamp("2026-06-01")
+        data = pd.DataFrame(dict(
+            order_number=list("abcdefg"), store_name=list("ABCDEFG"),
+            order_create_date=[day] * 6 + [day - pd.Timedelta(days=31)],
+            store_create_date=[day - pd.Timedelta(days=n) for n in (0, 30, 31, 60, 90, 91, 100)],
+            series_group_logic=list("GGGXGGG"),
+            lock_time=[day, day, day, day, day - pd.Timedelta(days=1),
+                       day + pd.Timedelta(days=1), day]))
+        out = review.launch_store_locks(pd.concat([data, data.iloc[:1]]), "G",
+                                        launch_open=day, as_of=day)
+        self.assertEqual(out["locks_per_store"], 4 / 6)
+        self.assertEqual(out["unassigned_or_inactive_locks"], 1)
+        self.assertEqual([r["stores"] for r in out["age_rows"]], [2, 2, 1, 1])
+        self.assertEqual([r["locks"] for r in out["age_rows"]], [2, 1, 0, 0])
+        self.assertEqual(out["age_rows"][0]["lock_share"], 2 / 3)
+
+    def test_review_metric_contract(self):
+        metrics = json.loads((ROOT / "knowledge/metrics/metrics.json").read_text())
+        relations = metrics["metric_relations"]
+        self.assertNotIn("试驾率", relations["下发线索当日试驾率"]["aliases"])
+        self.assertEqual(relations["试驾率"]["numerator"], "试驾量")
+        self.assertEqual(metrics["metrics"]["试驾量"]["dataset"], "test_drive_data")
+        self.assertEqual(relations["试驾率"]["denominator"], "下发线索数")

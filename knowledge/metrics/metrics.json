@@ -170,6 +170,15 @@
       "group": "线索分析",
       "type": "base"
     },
+    "试驾量": {
+      "dataset": "test_drive_data",
+      "time_field": "create_date 年/月/日",
+      "type": "operator",
+      "operator": "launch_review.period_drive_rate",
+      "value": "drives",
+      "group": "线索分析",
+      "aliases": ["统计期试驾量"]
+    },
     "下发线索当日试驾数": {
       "dataset": "assign_data",
       "field": "下发线索当日试驾数",
@@ -375,11 +384,17 @@
       "denominator": "下发线索数",
       "aliases": ["门店线索占比", "门店下发线索占比", "门店线索比例"]
     },
+    "试驾率": {
+      "type": "ratio",
+      "numerator": "试驾量",
+      "denominator": "下发线索数",
+      "aliases": ["统计期试驾率"]
+    },
     "下发线索当日试驾率": {
       "type": "ratio",
       "numerator": "下发线索当日试驾数",
       "denominator": "下发线索数",
-      "aliases": ["当日试驾率", "试驾率"]
+      "aliases": ["当日试驾率"]
     },
     "下发线索7日锁单率": {
       "type": "ratio",

@@ -3,8 +3,8 @@
   "说明": "按模块、分组展开的指标清单；计算方式留空的指标待补充。",
   "算子覆盖口径": "按仓库 operators/ 内现有可复用实现判断（含 orders/、market/），包括通过现成日期、过滤和分组参数取得的输出；需要另写阈值、差值、组合或新口径逻辑的指标不打勾。应用层看板和研究脚本不计入算子覆盖。",
   "算子覆盖统计": {
-    "已覆盖": 41,
-    "未覆盖": 37,
+    "已覆盖": 42,
+    "未覆盖": 36,
     "总计": 78
   },
   "模块": [
@@ -236,9 +236,9 @@
             },
             {
               "指标名称": "核心竞品Mix版本",
-              "计算方式": "",
+              "计算方式": "最新可用月各竞品 sub_model 上险量 / 该竞品当月上险总量，按销量排名并排比较",
               "算子覆盖": "✓",
-              "覆盖算子": "operators/market/automotive_query.py · model_monthly（--dimension sub_model）"
+              "覆盖算子": "operators/launch_review.py · core_competitor_mix → comparison"
             },
             {
               "指标名称": "核心竞品TP值",
@@ -288,15 +288,15 @@
             },
             {
               "指标名称": "试驾量",
-              "计算方式": "",
+              "计算方式": "独立试驾表按创建日汇总统计期试驾量",
               "算子覆盖": "✓",
-              "覆盖算子": "operators/assign_conversion.py · run_assign_conversion_operator → summary_totals[\"下发线索当日试驾数\"]"
+              "覆盖算子": "operators/launch_review.py · period_drive_rate → drives"
             },
             {
               "指标名称": "试驾率",
-              "计算方式": "",
+              "计算方式": "统计期试驾量 / 同期下发线索量，分母为零返回空",
               "算子覆盖": "✓",
-              "覆盖算子": "operators/assign_conversion.py · run_assign_conversion_operator → summary_rates[\"下发线索当日试驾率\"]"
+              "覆盖算子": "operators/launch_review.py · period_drive_rate → drive_rate"
             }
           ]
         },
@@ -313,7 +313,8 @@
               "指标名称": "试驾转锁单率",
               "计算方式": "",
               "算子覆盖": "☐",
-              "覆盖算子": ""
+              "覆盖算子": "",
+              "复盘范围": "本期不计算"
             },
             {
               "指标名称": "线索转锁单率",
@@ -346,7 +347,7 @@
             },
             {
               "指标名称": "线索到锁单周期",
-              "计算方式": "锁单时间减首次有效下发时间，按 24 小时折天，排除缺失和逆序",
+              "计算方式": "锁单时间 − 有效线索下发时间，按24小时折天，缺失及逆序单列",
               "算子覆盖": "✓",
               "覆盖算子": "operators/launch_review.py · lead_to_lock"
             }
@@ -409,9 +410,9 @@
           "指标列表": [
             {
               "指标名称": "店均锁单量",
-              "计算方式": "",
+              "计算方式": "目标代际上市累计去重锁单量 / 观察日全网有效门店数，含零锁单门店",
               "算子覆盖": "✓",
-              "覆盖算子": "operators/store_avg_lock.py · run_store_avg_lock_operator → overall_store_avg_lock"
+              "覆盖算子": "operators/launch_review.py · launch_store_locks → locks_per_store"
             },
             {
               "指标名称": "门店锁单量中位数",
@@ -443,10 +444,10 @@
               "覆盖算子": "operators/new_store_ramp.py · run_new_store_ramp_operator → horizon_days=30 的 mean_cumulative_locks / total_cumulative_locks"
             },
             {
-              "指标名称": "新店爬坡周期",
-              "计算方式": "",
-              "算子覆盖": "☐",
-              "覆盖算子": ""
+              "指标名称": "有效门店按店龄锁单分布",
+              "计算方式": "按观察日有效门店店龄分0–30、31–60、61–90、91天及以上，统计目标代际上市累计锁单分布",
+              "算子覆盖": "✓",
+              "覆盖算子": "operators/launch_review.py · launch_store_locks → age_rows"
             },
             {
               "指标名称": "新店爬坡曲线",
@@ -556,7 +557,8 @@
               "指标名称": "库龄与版本分布",
               "计算方式": "",
               "算子覆盖": "☐",
-              "覆盖算子": ""
+              "覆盖算子": "",
+              "复盘范围": "暂缓"
             },
             {
               "指标名称": "版本分布",
