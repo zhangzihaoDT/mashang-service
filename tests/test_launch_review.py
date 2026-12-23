@@ -30,7 +30,7 @@ class LaunchReviewTest(unittest.TestCase):
 
     def test_leads(self):
         orders = pd.DataFrame(dict(order_number=list("aabcd"), lock_time="2026-05-02",
-                                   valid_assign_time=["2026-05-01 12:00"] * 2 +
+                                   first_assign_time=["2026-05-01 12:00"] * 2 +
                                    [None, "2026-05-03", "2026-05-02"]))
         out = review.lead_to_lock(orders)
         self.assertEqual(out["days_by_order"], {"a": 0.5, "d": 0})
@@ -81,13 +81,13 @@ class LaunchReviewTest(unittest.TestCase):
         leads["下发线索数"] = 0
         self.assertIsNone(review.period_drive_rate(drives, leads, *window)["drive_rate"])
 
-    def test_no_implicit_assignment(self):
+    def test_first_assignment_is_default(self):
         orders = pd.DataFrame(dict(order_number=["a"], lock_time=["2026-05-02"],
                                    first_assign_time=["2026-05-01"]))
-        with self.assertRaises(ValueError):
-            review.lead_to_lock(orders)
         orders["valid_assign_time"] = ["2026-05-01 18:00"]
-        self.assertEqual(review.lead_to_lock(orders)["mean_days"], .25)
+        self.assertEqual(review.lead_to_lock(orders)["mean_days"], 1)
+        with self.assertRaisesRegex(ValueError, "first_assign_time"):
+            review.lead_to_lock(orders.drop(columns="first_assign_time"))
 
     def test_mix(self):
         config = {"core_competitor_mapping": {"G": ["甲A", "乙B", "丙C"]}}

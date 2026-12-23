@@ -92,10 +92,10 @@ def _duration(orders, start, end, *, calendar=False):
     }
 
 
-def lead_to_lock(orders, *, assign_field="valid_assign_time"):
-    """只接受上游确认的有效下发时刻，不回退普通首次下发。"""
-    if assign_field == "first_assign_time" or assign_field not in orders:
-        raise ValueError("请提供经业务确认的有效线索下发时间列 valid_assign_time")
+def lead_to_lock(orders, *, assign_field="first_assign_time"):
+    """上市复盘按订单首次下发至锁单的实际时间差折天。"""
+    if assign_field not in orders:
+        raise ValueError(f"缺少线索下发时间列 {assign_field}")
     return _duration(orders, assign_field, "lock_time")
 
 
@@ -219,7 +219,7 @@ def period_drive_rate(drives, assignments, start, end, *, drive_field=None):
 
 
 def launch_store_locks(all_orders, generation, *, launch_open, as_of):
-    """同一全网快照下的目标车型累计店效和观察日店龄结构。时刻含首尾。"""
+    """新老门店分析，按观察日开业天数分组统计目标车型累计锁单和店效。时刻含首尾。"""
     start, end = pd.Timestamp(launch_open), pd.Timestamp(as_of)
     if pd.isna(start) or pd.isna(end) or start > end or not generation:
         raise ValueError("请指定有效代际、上市开放时刻与观察时刻")
