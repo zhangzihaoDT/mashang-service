@@ -20,7 +20,7 @@
 | 交付-库存 | Tableau `vin-table` → [tableau-hs/delivery](../../data/production/tableau-hs/delivery) | [delivery_inventory.parquet](../../data/production/delivery_inventory.parquet) |
 | 门店主数据 | Tableau `store_info_1` | [store_info.csv](../../data/production/store_info.csv) |
 | 门店下发线索 | Tableau `leads_assign_city_store2_1` | [store_daily_leads.csv](../../data/production/store_daily_leads.csv) |
-| 订单-手机号映射 | Tableau 手机号视图 → `tableau-hs/orders/order_phone_map.csv` | [order_phone_map.parquet](../../data/production/order_phone_map.parquet) |
+| 订单-手机号 / OneID 映射 | Tableau 手机号视图 → `tableau-hs/orders/order_phone_map.csv`（导出含 `buyer_one_id`） | [order_phone_map.parquet](../../data/production/order_phone_map.parquet) |
 | 锁单归因 | Tableau `1h/sheet10` → [tableau-hs/attribution](../../data/production/tableau-hs/attribution) | [lock_attribution_data.parquet](../../data/production/lock_attribution_data.parquet) |
 | TP&MIX 六表 | 六张 Tableau 视图 → [TP&MIX-ways/raw_csv](<../../data/production/TP&MIX-ways/raw_csv/>) | [TP&MIX-ways/parquet](<../../data/production/TP&MIX-ways/parquet/>) |
 | 区域上险量 | Tableau `_17942928090430/1` → [regional_registration/raw_csv](../../data/production/regional_registration/raw_csv) | 原始月度快照与 [matches](../../data/production/regional_registration/matches) |

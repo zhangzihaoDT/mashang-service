@@ -88,13 +88,13 @@ DATASETS: tuple[DatasetSpec, ...] = (
     ),
     DatasetSpec(
         "order_phone_map",
-        "订单-手机号映射（哈希）",
+        "订单-手机号 / OneID 映射",
         DATASET_DIR / "order_phone_map.parquet",
         "2",
-        grain="订单关联的手机号哈希",
-        purpose="授权范围内关联线索与订单，禁止输出个人标识。",
+        grain="订单关联的手机号哈希与 OneID",
+        purpose="授权范围内关联手机号哈希、OneID 与订单，禁止输出个人标识。",
         key_fields=("order_number",),
-        note="仅哈希无明文；md5(纯11位) 与 lock_attribution.lc_user_phone_md5 对齐",
+        note="手机号仅哈希无明文，buyer_one_id 为 OneID 原值；md5(纯11位) 与 lock_attribution.lc_user_phone_md5 对齐",
     ),
     DatasetSpec(
         "assign_data",

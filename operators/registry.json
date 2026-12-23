@@ -137,10 +137,10 @@
       "name": "复购 / 老车主拆分",
       "intent": "repurchase",
       "dataset": "order_data",
-      "description": "复购口径 v2（B 方案）：按 lead_phone_md5（手机号统计身份，非车主身份）将窗口内零售锁单拆为四互斥且穷尽桶（prior_fulfilled/no_prior_history/shared_phone_excluded/unknown_identity）；仅窗口前已完成购车（交付或开票早于窗口开始）计复购；历史与 ≥2 个 owner_identity_no 关联的共享手机号整号剔除（严格 PIT）；调用方负责 JOIN order_phone_map 与零售过滤；prior_locker 宽松口径已移除",
+      "description": "复购口径 v3（手机号 + OneID 补充）：主身份 lead_phone_md5，补充身份 buyer_one_id。窗口前同一手机号已完成购车，或非共享手机号且同一非共享 OneID 已完成购车（窗口前已兑现）即计入 prior_fulfilled；共享手机号仍整号剔除，OneID 不解除（严格 PIT）。调用方负责 JOIN order_phone_map 与 OneID 映射及零售过滤；prior_locker 宽松口径已移除",
       "parameters": {
         "required": ["df", "window_start", "window_end"],
-        "optional": ["mode", "series", "series_col", "identity_col"]
+        "optional": ["mode", "series", "series_col", "identity_col", "oneid_col"]
       }
     }
   },

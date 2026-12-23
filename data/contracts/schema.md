@@ -54,6 +54,8 @@
 - `buyer_phone_md5` / `lead_phone_md5` / `capp_phone_md5`: **手机号 MD5**（仅 `order_phone_map.parquet`），
   一行一订单；与 `lc_user_phone_md5` 同算法（`md5(纯11位)`），可跨表等值关联。
   **订单层用三列任一匹配**（覆盖最全），**渠道层用 `lead_phone_md5`** 对接归因表。详见对应章节。
+- `buyer_one_id`: **买方 OneID**（仅 `order_phone_map.parquet`，原值）；作为复购 v3 口径的补充统计身份，
+  不等同于自然人身份。详见 `order_phone_map.parquet` 章节。
 - `lc_user_phone_md5`: **用户手机号 MD5**（仅 `lock_attribution_data.parquet`），无盐 MD5，可按手机号等值匹配；
   详见下文「lock_attribution_data.parquet」章节。注意 `order_data` 无手机号字段。
 
@@ -400,33 +402,36 @@ order_phone_map.lead_phone_md5 → lock_attribution_data.lc_user_phone_md5
 
 **数据源**：`data/updater/lock_attribution_data_to_parquet.py`（Tableau `1h/sheet10` → 本表；仅 `allupdate` 或独立更新）。
 
-### order_phone_map.parquet (Total Rows: 554,295 · Columns: 5)
+### order_phone_map.parquet (Total Rows: 564,854 · Columns: 7)
 
-**订单 ↔ 手机号映射表**：补上「订单表无手机号、归因表无订单」的结构缺口，
-使 **手机号 → 订单明细 → 线索渠道** 可连通。粒度 = **一行一个 `order_number`（唯一）**。
+**订单 ↔ 手机号 / OneID 映射表**：补上「订单表无手机号、归因表无订单」的结构缺口，
+使 **手机号或 OneID → 订单明细 → 线索渠道** 可连通。粒度 = **一行一个 `order_number`（唯一）**。
 
 | Column Name       | Data Type | Description |
 | :---------------- | :-------- | :---------- |
 | `order_number`    | str       | 订单号，关联 `order_data.order_number`（唯一） |
 | `buyer_phone_md5` | str       | **购车人**手机号 MD5（32 位小写十六进制），订单层匹配用 |
 | `lead_phone_md5`  | str       | **线索**手机号 MD5，对接 `lc_user_phone_md5` 查渠道用 |
-| `capp_phone_md5`  | str       | **CAPP 订单**手机号 MD5（约 4,130 行为空），订单层匹配用（早期订单可能仅此列命中） |
+| `capp_phone_md5`  | str       | **CAPP 订单**手机号 MD5（4,203 行为空），订单层匹配用（早期订单可能仅此列命中） |
 | `has_phone`       | bool      | 三个手机号至少一个非空（本表恒为 true，建表时已过滤） |
+| `buyer_one_id`    | str       | **买方 OneID**（原值，来自 OneID 映射）；560,687 行非空（99.26%），可作复购口径的补充统计身份 |
+| `has_oneid`       | bool      | `buyer_one_id` 非空 |
 
 **哈希口径（与现有表严格对齐）**：
 
 - 算法为 `md5(纯 11 位手机号)`，**无盐、无前缀、无后缀**，小写 32 位十六进制
   —— 与 `lock_attribution_data.lc_user_phone_md5` **完全一致**，两表可直接等值关联。
 - 例（虚构）：`md5("13800138000") = 7945bd83237335e5376ff44d62e4f0ae`。
-- 输出**只保留哈希，不落明文**；明文 CSV 位于 `data/production/tableau-hs/orders/order_phone_map.csv`（被 `.gitignore` 忽略）。
+- 手机号输出**只保留哈希，不落明文**；明文 CSV 位于输入源（被 `.gitignore` 忽略）。
+- `buyer_one_id` 为 OneID 原值，**不是哈希**；它也是统计身份标识，按个人信息同等级别管控，禁止在分析结果中输出原值。
 
 **三个手机号字段的关系（实测）**：
 
 | 对比 | 一致行数 | 占比 |
 | :--- | ---: | ---: |
-| `buyer` = `lead` | 553,852 / 554,295 | 99.92% |
-| `buyer` = `capp` | 522,138 / 554,295 | 94.2% |
-| 三者全等 | 522,127 / 554,295 | 94.2% |
+| `buyer` = `lead` | 564,322 / 564,854 | 99.91% |
+| `buyer` = `capp` | 532,254 / 564,854 | 94.93% |
+| 三者全等 | 532,243 / 564,854 | 94.93% |
 
 三者高度一致但**不完全等价**，因此**按查询目的分层使用，不要混用**：
 
@@ -453,9 +458,9 @@ order_phone_map.lead_phone_md5 → lock_attribution_data.lc_user_phone_md5
 
 **覆盖度（相对 `order_data`）**：
 
-- 本表 554,295 个订单号中 **553,878 个（99.92%）** 可在 `order_data` 命中；
-- 反向覆盖 `order_data` 559,513 单中的 **98.99%**；
-- 4,417 个订单匹配不上（本表多 417 / 订单表多 5,635），差异来自两表导出时点与范围不同，**关联时用 LEFT JOIN 并以订单表为主表**。
+- 本表 564,854 个订单号中 **564,407 个（99.92%）** 可在 `order_data` 命中；
+- 反向覆盖 `order_data` 570,187 单中的 **98.99%**；
+- 本表多 447 个 / 订单表多 5,780 个，差异来自两表导出时点与范围不同，**关联时用 LEFT JOIN 并以订单表为主表**。
 
 **与其他表的关联（推荐两层路径）**：
 
@@ -494,11 +499,12 @@ order_phone_map.lead_phone_md5 → lock_attribution_data.lc_user_phone_md5
 **⚠️ 安全提示**：无盐 MD5 可被穷举还原（手机号空间约 10 亿），本表**不提供实质匿名保护**，
 应按个人信息同等级别管控：限定分发范围、禁止批量导出、仅限合规用途定向查询。
 
-**数据源**：Tableau 视图 `W14/2`
-（`https://tableau-hs.immotors.com/#/views/W14/2`）→
+**数据源**：Tableau 视图 `W14/2` →
 `data/production/tableau-hs/orders/order_phone_map.csv` → 本表。
-更新入口：`data/updater/order_phone_map_to_parquet.py`（`make allupdate` 的 STEP 2；
-`--no-export` 仅整理本地 CSV，`--input` 指定输入）。
+该视图导出已含 `buyer_one_id`，按 `order_number` 增量合并；当前 564,854 行。
+常规更新入口为 `data/updater/order_phone_map_to_parquet.py`
+（`make allupdate` 的 STEP 2，或 `data/updater/update_all_datasets.py --scope order_phone_map`；
+全量重建可用 `--full-rebuild`）。
 
 ### store_info.csv — 门店/经销商主数据（`data/production/`）
 

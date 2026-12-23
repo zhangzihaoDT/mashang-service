@@ -1,25 +1,26 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-订单-手机号映射更新流水线（order_phone_map）
+订单-手机号 / OneID 映射更新流水线（order_phone_map）
 
 背景
 ----
 `order_data.parquet` 不含任何手机号字段，`lock_attribution_data.parquet` 只有
 `lc_user_phone_md5` 而无订单维度，两者无法按客户关联。本数据集补上这一缺口：
-以 `order_number` 为粒度，提供订单侧手机号（哈希化），从而打通
-「手机号 → 订单明细 → 线索渠道」。
+以 `order_number` 为粒度，提供订单侧手机号（哈希化）与补充统计身份
+`buyer_one_id`，从而打通「手机号/OneID → 订单明细 → 线索渠道」。
 
 隐私约束（重要）
 ----------------
-- 输出 **只保留哈希**，不落明文手机号；明文仅在内存中短暂存在。
+- 手机号输出 **只保留哈希**，不落明文；明文仅在内存中短暂存在。
+- `buyer_one_id` 按输入原值写入，属于统计身份标识；按个人信息同等级别管控。
 - 哈希算法与 `lock_attribution_data.lc_user_phone_md5` **严格对齐**：
   `md5(纯 11 位手机号)`，无盐、无前缀、小写 32 位十六进制。
   对齐之后两张表可直接等值关联。
 - ⚠️ 无盐 MD5 可被穷举还原，不提供实质匿名保护，按个人信息同等级别管控。
 
 1. 从 Tableau 导出最新视图数据到 data/production/tableau-hs/orders/order_phone_map.csv
-2. 读取该 CSV（兼容全量导出与滚动增量），哈希化手机号后与现有 Parquet 合并
+2. 读取该 CSV（兼容全量导出与滚动增量），哈希化手机号、保留 buyer_one_id
 3. 以 order_number 去重，输出 data/production/order_phone_map.parquet
 
 默认运行:
@@ -30,6 +31,10 @@
 
 指定已有输入文件:
     python data/updater/order_phone_map_to_parquet.py --no-export --input <path>
+
+全量重建（不沿用旧 Parquet，适合全量 CSV）:
+    python data/updater/order_phone_map_to_parquet.py --no-export \
+        --input <full_export.csv> --full-rebuild
 
 Tableau PAT 从仓库根目录 .env 读取:
 - TABLEAU_TOKEN_NAME="..."
@@ -78,6 +83,8 @@ PHONE_COLUMNS = {
     "capp_order_phone": "capp_phone_md5",
 }
 
+ONEID_COLUMN = "buyer_one_id"
+
 # 列名别名的归一化映射（兼容 Tableau 可能导出的不同写法）
 COLUMN_ALIASES = {
     "order_number": "order_number",
@@ -89,6 +96,8 @@ COLUMN_ALIASES = {
     "lead phone number": "lead_phone_number",
     "capp_order_phone": "capp_order_phone",
     "capp order phone": "capp_order_phone",
+    "buyer_one_id": "buyer_one_id",
+    "buyer one id": "buyer_one_id",
 }
 
 # 合法的中国大陆手机号：11 位、1 开头、第二位 3-9
@@ -176,6 +185,14 @@ def hash_phone(series: "pd.Series") -> "pd.Series":
     return hashed.astype("string")
 
 
+def normalize_oneid(series: "pd.Series") -> "pd.Series":
+    """OneID 归一：去首尾空白，非空字符串为有效值，否则置 NA。"""
+    import pandas as pd
+
+    s = series.astype("string").str.strip()
+    return s.where(s.notna() & s.ne(""), pd.NA).astype("string")
+
+
 def build_frame(df: "pd.DataFrame") -> "pd.DataFrame":
     """明文 CSV → 哈希 Parquet 帧（一行一 order_number）。"""
     import pandas as pd
@@ -198,6 +215,12 @@ def build_frame(df: "pd.DataFrame") -> "pd.DataFrame":
             print(f"⚠️ 输入缺少列 {src}，输出 {dst} 将全部为空")
             out[dst] = pd.NA
             out[dst] = out[dst].astype("string")
+
+    if ONEID_COLUMN in df.columns:
+        out[ONEID_COLUMN] = normalize_oneid(df[ONEID_COLUMN])
+    else:
+        print(f"⚠️ 输入缺少列 {ONEID_COLUMN}，输出 {ONEID_COLUMN} 将全部为空")
+        out[ONEID_COLUMN] = pd.Series(pd.NA, index=out.index, dtype="string")
 
     # 至少要有一种手机号，否则该行无关联价值
     phone_cols = list(PHONE_COLUMNS.values())
@@ -248,7 +271,7 @@ def merge_with_existing(df_new: "pd.DataFrame") -> "pd.DataFrame":
 
 
 def attach_flags(df: "pd.DataFrame") -> "pd.DataFrame":
-    """附加可解释性字段：是否存在买家/线索/CAPP 手机号。"""
+    """附加可解释性字段：是否存在买家/线索/CAPP 手机号、是否有 OneID。"""
     import pandas as pd
 
     df = df.copy()
@@ -261,10 +284,17 @@ def attach_flags(df: "pd.DataFrame") -> "pd.DataFrame":
         .any(axis=1)
         .astype(bool)
     )
+    if ONEID_COLUMN in df.columns:
+        df[ONEID_COLUMN] = df[ONEID_COLUMN].astype("string")
+        df["has_oneid"] = df[ONEID_COLUMN].notna().astype(bool)
+    else:
+        df["has_oneid"] = False
     return df
 
 
-def process_order_phone_map(input_file: Path = INPUT_CSV) -> int:
+def process_order_phone_map(
+    input_file: Path = INPUT_CSV, *, full_rebuild: bool = False
+) -> int:
     import pandas as pd  # noqa: F401
 
     raw = read_csv_smart(input_file)
@@ -280,7 +310,11 @@ def process_order_phone_map(input_file: Path = INPUT_CSV) -> int:
 
     print(f"✅ 本次输入有效行: {len(df_new)}")
 
-    df_final = merge_with_existing(df_new)
+    if full_rebuild:
+        print("🆕 全量重建：不沿用现有 Parquet")
+        df_final = df_new
+    else:
+        df_final = merge_with_existing(df_new)
     df_final = attach_flags(df_final)
 
     # 列顺序稳定，便于 diff 与消费方引用
@@ -290,6 +324,8 @@ def process_order_phone_map(input_file: Path = INPUT_CSV) -> int:
         "lead_phone_md5",
         "capp_phone_md5",
         "has_phone",
+        ONEID_COLUMN,
+        "has_oneid",
     ]
     cols = [c for c in preferred if c in df_final.columns] + [
         c for c in df_final.columns if c not in preferred
@@ -333,6 +369,11 @@ def main() -> int:
         action="store_true",
         help="非办公网链路（使用移动端 Tableau 地址）",
     )
+    parser.add_argument(
+        "--full-rebuild",
+        action="store_true",
+        help="全量重建：只使用本次输入，不合并现有 Parquet",
+    )
     args = parser.parse_args()
 
     input_file = args.input or INPUT_CSV
@@ -358,7 +399,7 @@ def main() -> int:
             return 1
         input_file = INPUT_CSV
 
-    return process_order_phone_map(input_file)
+    return process_order_phone_map(input_file, full_rebuild=args.full_rebuild)
 
 
 if __name__ == "__main__":

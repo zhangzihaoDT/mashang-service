@@ -55,6 +55,6 @@
   },
   {
     "title": "复购 / 老车主拆分",
-    "summary": "按 owner_identity_no 将窗口内零售锁单拆为四个互斥桶：prior_fulfilled（窗口前已兑现购车）/ prior_unfulfilled（悬置历史，已锁未兑现）/ no_prior_history（首购）/ unknown_identity（身份无效）。mode=fulfilled_repurchase（默认，canonical）仅计 prior_fulfilled 为复购；mode=prior_locker（宽松对照）计 prior_fulfilled + prior_unfulfilled。兑现判定以交付/开票事件时间早于窗口开始为界，PIT 不穿越。"
+    "summary": "复购口径 v3（手机号 + OneID 补充）：窗口内用户车锁单按 lead_phone_md5 主身份 + buyer_one_id 补充身份拆四桶（prior_fulfilled/no_prior_history/shared_phone_excluded/unknown_identity）。手机号命中窗口前已兑现购车，或非共享手机号且同一非共享 OneID 命中，即计 prior_fulfilled；共享手机号整号剔除仍优先（严格 PIT）；OneID 是或逻辑补充，不替代手机号。mode=fulfilled_repurchase（默认、唯一模式）。兑现以交付/开票早于窗口开始为界。"
   }
 ]
