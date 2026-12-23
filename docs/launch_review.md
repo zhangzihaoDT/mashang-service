@@ -6,8 +6,8 @@
 - lead_to_lock(orders) 使用订单表首次下发时间，按 (lock_time − first_assign_time) / 24 小时计算天数。缺失和逆序单列，不纳入均值及中位数。
 - lock_to_delivery(orders) 使用 delivery_date 与锁单日期之差。传 timestamp_field 指定实际交付时间戳列时按 24 小时折天。两个周期均返回逐单天数、均值、中位数和缺失、逆序计数，零天有效。
 - active_city_coverage(all_orders, as_of) 使用全网订单，取截至观察日已开业、近 30 天有订单的门店。简称和全称归一后去重，冲突或无法识别的门店单列。若有未解析门店，比例为可确认的下限，全部未知时为空。
-- gender_distribution(locked_orders) 默认购车人，传 field="owner_gender" 切换车主。未知计入分母，按锁单数统计。
-- returning_buyer_rate(history, start, end, generation="LS9M1") 输入已关联 lead_phone_md5、buyer_one_id、owner_identity_no 的完整零售历史，禁止预切目标代际或窗口。复用 repurchase v3，窗口左闭右开。读取 summary.repeat_rate，附 report 身份覆盖与共享手机号剔除数。表示目标锁单中老用户贡献的比例，不能用于估计存量车主再次购车的概率。
+- gender_distribution(locked_orders) 默认车主 owner_gender，传 field="order_gender" 切换购车人。男女占比以已知性别锁单数 known 为分母，无已知样本时占比为空。未知单列，unknown_rate 按全部目标锁单计算。
+- returning_buyer_rate(history, start, end, generation="LS9M1") 输入已关联 lead_phone_md5、buyer_one_id、owner_identity_no 的完整零售历史，禁止预切目标代际或窗口。复用 repurchase v3，start 传上市算子返回的 launch_open_at，窗口按精确时刻左闭右开，历史兑现也截至开放前。读取 summary.repeat_rate，附 report 身份覆盖与共享手机号剔除数。表示目标锁单中老用户贡献的比例，不能用于估计存量车主再次购车的概率。
 
 ## 上市复盘专项口径
 
@@ -22,3 +22,18 @@
 ## 范围说明
 
 试驾转锁单率本期不计算，库龄与版本交叉分析暂缓。
+
+## 只读 Business Job
+
+```bash
+.venv/bin/python -m jobs.cli --job launch_review --job-param generation=LS9M1 --job-param as_of=2026-12-22 --format json
+```
+
+两个参数必填。Job 读取本地登记生产表，返回本次业务定义 SHA-256 和各表截止时间。只接受已覆盖的完整观察日。按当前属性回看历史事件，不保证能还原当日尚未回填的属性。无可确认开放时刻或用户车母集时返回 error。
+
+外层 status=ok 后读取 summary_json。result.modules 的 launch、product、conversion、channel、delivery 合计 18 项，每项包含 status、data、reason。缺数时保留可计算项并返回 partial_success。result.profiles 单列年龄和上牌城市等级。followup_context 可用于追问。使用方法见 [上市复盘 Skill](../skills/launch-review/SKILL.md)。
+
+
+### 产品配置
+
+config_selection_rate（配置选装率）与 config_preference_ranking（配置偏好排名）沿用上市开放后的用户车锁单母集和 order_config_mix 算子。外饰、内饰、轮毂、选装包及其他观察到的属性是维度。按属性编码归并，缺失、冲突不计入已知分母。share_of_known 为维度内占比，share_of_total 为全部目标锁单占比，布尔项 included_rate 为含该配置的已知订单比例。按维度内订单数降序、同量按显示名排序。各代际按实际记录和配置语义确定维度，未出现的维度不补行、不判缺失。已出现维度有缺失或冲突时标记 PARTIAL，全部无可用维度时标记 FAIL。标配与付费选配需另有证据区分。

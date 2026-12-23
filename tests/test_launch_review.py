@@ -53,9 +53,17 @@ class LaunchReviewTest(unittest.TestCase):
         self.assertEqual(out["unresolved_stores"], ["c"])
 
     def test_gender(self):
-        orders = pd.DataFrame(dict(order_number=list("abbc"), order_gender=["女", "男", "男", None]))
-        self.assertEqual(review.gender_distribution(orders)["shares"]["未知"], 1 / 3)
-        orders.loc[2, "order_gender"] = "女"
+        orders = pd.DataFrame(dict(order_number=list("abbc"), order_gender=["男"] * 4, owner_gender=["女", "男", "男", None]))
+        result = review.gender_distribution(orders)
+        self.assertEqual(result["known"], 2)
+        self.assertEqual(result["shares"], {"男": .5, "女": .5, "未知": None})
+        self.assertEqual(result["unknown_rate"], 1 / 3)
+        for sample in (orders.tail(1), orders.head(0)):
+            out = review.gender_distribution(sample)
+            self.assertEqual(out["known"], 0)
+            self.assertTrue(all(value is None for value in out["shares"].values()))
+        self.assertEqual(review.gender_distribution(orders, field="order_gender")["counts"]["男"], 3)
+        orders.loc[2, "owner_gender"] = "女"
         with self.assertRaises(ValueError):
             review.gender_distribution(orders)
 
@@ -68,6 +76,24 @@ class LaunchReviewTest(unittest.TestCase):
         out = review.returning_buyer_rate(orders, "2026-05-01", "2026-06-01", generation="LS9M1")
         self.assertEqual(out["summary"]["repeat_rate"], .5)
         self.assertEqual(out["summary"]["unknown"], 1)
+
+    def test_launch_window(self):
+        orders = pd.DataFrame(dict(
+            order_number=list("abcd"), series_group_logic=["LS9"] + ["LS9M1"] * 3,
+            lock_time=pd.to_datetime(["2026-04-01 10:00", "2026-05-01 19:59",
+                                      "2026-05-01 20:00", "2026-05-01 21:00"]),
+            delivery_date=["2026-05-01 12:00", None, None, None], invoice_upload_time=None,
+            lead_phone_md5=None, buyer_one_id=["1"] * 4, owner_identity_no=None))
+        out = review.returning_buyer_rate(orders, "2026-05-01 20:00", "2026-05-01 21:00", generation="LS9M1")
+        self.assertEqual(out["window_start"], "2026-05-01T20:00:00")
+        self.assertEqual(out["summary"]["n"], 1)
+        self.assertEqual(out["summary"]["repeat"], 1)
+
+    def test_hyper(self):
+        from operators.orders.product_names import classify_product_names
+        orders = pd.DataFrame({"product_name": ["全新智己LS9 Hyper", "全新智己LS9 52 Ultra 航盾", "全新智己LS9 66 Ultra 骁遥"]})
+        self.assertEqual(classify_product_names(orders, "LS9M1").product_version.tolist(),
+                         ["Hyper", "52 Ultra", "66 Ultra"])
 
     def test_period_rate(self):
         drives = pd.DataFrame({"create_date 年/月/日": ["2026年5月1日", "2026年5月2日"],

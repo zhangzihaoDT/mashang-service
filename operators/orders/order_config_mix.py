@@ -200,6 +200,23 @@ def _config_values(rows: pd.DataFrame, seats: bool, definitions: dict):
     return by_order.map(display), conflicts
 
 
+def config_labels(scoped, rows, semantics, *, seats=False):
+    """Resolve one configuration value per scoped order, preserving conflicting IDs."""
+    rows = rows[["Order Number", "Attribute", "value", "value_code"]].copy()
+    rows["generation"] = rows["Order Number"].map(scoped.set_index("order_number")["series_group_logic"])
+    cfg_labels, conflict_ids = _config_values(rows, seats, semantics)
+    labels = scoped["order_number"].map(cfg_labels)
+    return labels, conflict_ids
+
+
+def scoped_config_mix(scoped, config, dimension, semantics):
+    """Apply the same attribute, conflict and denominator rules to a preselected cohort."""
+    rows, name, code = _attribute_rows(config, dimension, set())
+    labels, conflicts = config_labels(scoped, rows, semantics)
+    return {"dimension": name, "attribute_code": code,
+            **_summary(labels, scoped["order_number"].isin(conflicts))}
+
+
 def _summary(labels: pd.Series, conflicts: pd.Series) -> dict:
     counts = labels.loc[~conflicts].dropna().value_counts()
     pairs = sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))
@@ -292,10 +309,7 @@ def compute(scope, paths, definitions, *, request, options):
             registered = set().union(*(series["attributes"].keys() for key, series in definitions["config_semantics"]["series"].items()
                 if key in generations or set(bdef["model_series_mapping"].get(key, ())) & set(generations)))
             rows, dimension, attribute_code = _attribute_rows(config, dimension, registered)
-        rows = rows[["Order Number", "Attribute", "value", "value_code"]].copy()
-        rows["generation"] = rows["Order Number"].map(scoped.set_index("order_number")["series_group_logic"])
-        cfg_labels, conflict_ids = _config_values(rows, seats, definitions["config_semantics"])
-        labels = scoped["order_number"].map(cfg_labels)
+        labels, conflict_ids = config_labels(scoped, rows, definitions["config_semantics"], seats=seats)
         matched = labels.notna() | scoped["order_number"].isin(conflict_ids)
         matched_time = scoped.loc[matched, field].max()
         matched_cutoff = matched_time.isoformat() if pd.notna(matched_time) else None

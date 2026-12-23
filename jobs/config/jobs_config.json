@@ -452,6 +452,26 @@
       "input_contract": "date 必填，格式 YYYY-MM-DD；Job 固定调用 daily_lock_count --date <date> --format json，不暴露其他筛选。",
       "output_contract": "summary_json 为 Result Contract（scope/result/artifacts/followup_context/errors/warnings），给出单日锁单量、口径与窗口。"
     },
+    "launch_review": {
+      "module": "jobs",
+      "label": "车型上市复盘",
+      "cwd": "{repo_root}",
+      "argv_template": ["{python}", "-B", "-m", "jobs.launch_review", "--generation={generation}", "--as-of={as_of}"],
+      "params": {
+        "generation": {"type": "pattern", "pattern": "[A-Za-z0-9_]+", "required": true},
+        "as_of": {"type": "date", "required": true}
+      },
+      "summary": "json",
+      "timeout_seconds": 180,
+      "category": "订单分析",
+      "intent": "按代际和完整观察日复盘上市、产品、转化、渠道和交付。",
+      "side_effect": "read-only",
+      "authorization": "只读本地登记数据，不刷新、不发送。",
+      "applicable_when": ["复盘单个代际从上市到观察日的核心指标和数据覆盖。"],
+      "not_applicable_when": ["跨代际等日龄对比、数据刷新或发送。"],
+      "input_contract": "generation 为业务定义代际，as_of 为 YYYY-MM-DD 完整观察日，两项必填。",
+      "output_contract": "summary_json 为 Result Contract，result.modules 含五模块 18 项及状态，profiles 含年龄和上牌城市等级。缺项返回 partial_success。"
+    },
     "inventory_distribution": {
       "module": "jobs",
       "label": "库存结构查询（Inventory Distribution）",

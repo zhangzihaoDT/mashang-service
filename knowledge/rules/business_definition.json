@@ -456,6 +456,10 @@
       }
     },
     "LS9M1": {
+      "Hyper": {
+        "priority": 2,
+        "condition": "product_name LIKE '%LS9%' AND product_name LIKE '%Hyper%'"
+      },
       "52 Ultra": {
         "priority": 1,
         "condition": "product_name LIKE '%LS9%' AND product_name LIKE '%52Ultra%'"

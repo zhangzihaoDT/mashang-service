@@ -130,13 +130,14 @@ def split_repurchase(
     owner_id_col: str = OWNER_ID_COL,
     series: str | None = None,
     series_col: str = "series_group_logic",
+    exact_window: bool = False,
 ) -> dict:
     """复购 / 首购四桶拆分（v3 / 手机号 + OneID 补充）。
 
     df      —— 订单数据，须含 identity_col（默认 lead_phone_md5）；建议同时含
                oneid_col（默认 buyer_one_id）。调用方负责 JOIN order_phone_map、
                OneID 映射与零售过滤，并保证 order_number 唯一。
-    window  —— [window_start, window_end) 左闭右开。
+    window  —— [window_start, window_end) 左闭右开。exact_window=True 时保留时分秒，历史兑现截止同步使用该时刻。
     series  —— 若指定，仅把该 series_group_logic 的订单作为「窗口订单」评估；
                历史不按 series 过滤（老车主可能来自任何既往代际）。
     """
@@ -158,8 +159,9 @@ def split_repurchase(
                        f"（phone JOIN 应在上游调用方完成）",
         }
 
-    start = pd.Timestamp(window_start).normalize()
-    end = pd.Timestamp(window_end).normalize()
+    start, end = pd.Timestamp(window_start), pd.Timestamp(window_end)
+    if not exact_window:
+        start, end = start.normalize(), end.normalize()
     if end <= start:
         return {"error": "invalid_window", "message": "window_end 必须晚于 window_start"}
 
@@ -222,8 +224,8 @@ def split_repurchase(
         "type": "repurchase",
         "version": VERSION,
         "mode": mode,
-        "window_start": start.strftime("%Y-%m-%d"),
-        "window_end": end.strftime("%Y-%m-%d"),
+        "window_start": start.isoformat() if exact_window and start != start.normalize() else start.strftime("%Y-%m-%d"),
+        "window_end": end.isoformat() if exact_window and end != end.normalize() else end.strftime("%Y-%m-%d"),
         "series": series,
         "scope": {
             "identity_col": identity_col,
@@ -291,15 +293,15 @@ def run_repurchase_operator(
     oneid_col: str | None = ONEID_COL,
     series: str | None = None,
     series_col: str = "series_group_logic",
+    exact_window: bool = False,
 ) -> dict:
     """算子层入口（registry 调用）。window_start/end 传 ISO 日期字符串。"""
     try:
-        start = pd.Timestamp(window_start).normalize()
-        end = pd.Timestamp(window_end).normalize()
+        start, end = pd.Timestamp(window_start), pd.Timestamp(window_end)
     except Exception:
         return {"type": "repurchase", "error": "invalid_window",
                 "message": f"window 格式错误: {window_start} ~ {window_end}"}
     return split_repurchase(
         df, start, end, mode=mode, oneid_col=oneid_col, series=series,
-        series_col=series_col,
+        series_col=series_col, exact_window=exact_window,
     )

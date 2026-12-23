@@ -96,7 +96,7 @@
           "指标列表": [
             {
               "指标名称": "性别分布",
-              "计算方式": "按购车人性别分组的锁单数 / 全部目标锁单数，含未知",
+              "计算方式": "按车主性别（owner_gender）分组的锁单数 / 已知性别锁单数，未知单列并按全部目标锁单计算缺失率",
               "算子覆盖": "✓",
               "覆盖算子": "operators/launch_review.py · gender_distribution"
             },
@@ -138,7 +138,7 @@
             },
             {
               "指标名称": "老用户复购率",
-              "计算方式": "复购 v3：窗口前已兑现购车的复购锁单数 / 剔除共享手机号后的有效锁单数",
+              "计算方式": "复购 v3：上市开放时刻起的目标锁单中，开放前已兑现购车的复购锁单数 / 剔除共享手机号后的有效锁单数",
               "算子覆盖": "✓",
               "覆盖算子": "operators/launch_review.py · returning_buyer_rate → summary.repeat_rate"
             }
@@ -172,7 +172,7 @@
           "指标列表": [
             {
               "指标名称": "配置选装率",
-              "计算方式": "",
+              "计算方式": "各配置值订单数 / 该维度已知无冲突订单数，布尔项取含该配置的比例",
               "算子覆盖": "✓",
               "覆盖算子": "operators/orders/order_config_mix.py · compute（dimension=config:<attribute_code>）→ groups[].share_of_known / share_of_total"
             },
@@ -201,7 +201,7 @@
           "指标列表": [
             {
               "指标名称": "配置偏好排名",
-              "计算方式": "",
+              "计算方式": "按外饰、内饰、轮毂、选装包等维度分别以锁单数降序排列，同量按显示名排序",
               "算子覆盖": "✓",
               "覆盖算子": "operators/orders/order_config_mix.py · compute → groups 按 count/share 排序"
             },

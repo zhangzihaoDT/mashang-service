@@ -129,8 +129,8 @@ def active_city_coverage(orders, as_of):
             "covered": len(cities) or None, "total": total, "coverage": len(cities) / total if cities else None}
 
 
-def gender_distribution(orders, *, field="order_gender"):
-    """传目标锁单群体，按单计数，性别未知保留在分母。"""
+def gender_distribution(orders, *, field="owner_gender"):
+    """传目标锁单群体，按单计数，男女占比仅以已知性别为分母，未知单列。"""
     if field not in ("order_gender", "owner_gender"):
         raise ValueError("请选择购车人或车主性别")
     rows = _unique_orders(orders, [field])
@@ -139,8 +139,11 @@ def gender_distribution(orders, *, field="order_gender"):
          "女": "女", "女性": "女", "f": "女", "female": "女"}
     ).fillna("未知")
     counts = labels.value_counts().reindex(["男", "女", "未知"], fill_value=0).to_dict()
-    return {"field": field, "total": len(rows), "counts": counts,
-            "shares": {k: v / len(rows) if len(rows) else None for k, v in counts.items()}}
+    known = counts["男"] + counts["女"]
+    shares = {k: counts[k] / known if known else None for k in ("男", "女")}
+    shares["未知"] = None
+    return {"field": field, "total": len(rows), "known": known, "counts": counts,
+            "shares": shares, "unknown_rate": counts["未知"] / len(rows) if len(rows) else None}
 
 
 def returning_buyer_rate(history, start, end, *, generation=None):
@@ -149,7 +152,7 @@ def returning_buyer_rate(history, start, end, *, generation=None):
               "buyer_one_id", "owner_identity_no"]
     if generation is not None:
         fields.append("series_group_logic")
-    return run_repurchase_operator(_unique_orders(history, fields), start, end, series=generation)
+    return run_repurchase_operator(_unique_orders(history, fields), start, end, series=generation, exact_window=True)
 
 
 def core_competitor_mix(monthly, definition, generation, *, as_of, aliases=None):
@@ -200,12 +203,7 @@ def _period_total(df, date_col, count_col, days):
     return int(counts.sum())
 
 
-def period_drive_rate(drives, assignments, start, end, *, drive_field=None):
-    """两个独立日汇总表在 [start, end) 各自求和。"""
-    days = pd.date_range(pd.Timestamp(start).normalize(), pd.Timestamp(end).normalize(),
-                         inclusive="left")
-    if days.empty or pd.Timestamp(start).normalize() >= pd.Timestamp(end).normalize():
-        raise ValueError("统计期结束日须晚于开始日")
+def drive_total_field(drives, drive_field=None):
     if drive_field is None:
         fields = [c for c in ("试驾量", "试驾数", "试驾次数") if c in drives]
         if len(fields) != 1:
@@ -213,9 +211,28 @@ def period_drive_rate(drives, assignments, start, end, *, drive_field=None):
         drive_field = fields[0]
     if drive_field == "下发线索当日试驾数":
         raise ValueError("请使用独立试驾表的统计期试驾量")
-    count = _period_total(drives, "create_date 年/月/日", drive_field, days)
-    leads = _period_total(assignments, "Assign Time 年/月/日", "下发线索数", days)
-    return {"drives": count, "leads": leads, "drive_rate": count / leads if leads else None}
+    return drive_field
+
+
+def period_drive_rate(drives, assignments, start, end, *, drive_field=None, allow_partial=False):
+    """两个独立日汇总表在 [start, end) 各自求和。"""
+    days = pd.date_range(pd.Timestamp(start).normalize(), pd.Timestamp(end).normalize(),
+                         inclusive="left")
+    if days.empty or pd.Timestamp(start).normalize() >= pd.Timestamp(end).normalize():
+        raise ValueError("统计期结束日须晚于开始日")
+    def total(table, date, field=None):
+        try:
+            if table is None:
+                raise ValueError("缺少日汇总表")
+            return _period_total(table, date, field or drive_total_field(table, drive_field), days)
+        except (KeyError, ValueError):
+            if not allow_partial:
+                raise
+            return None
+
+    count = total(drives, "create_date 年/月/日")
+    leads = total(assignments, "Assign Time 年/月/日", "下发线索数")
+    return {"drives": count, "leads": leads, "drive_rate": count / leads if leads and count is not None else None}
 
 
 def launch_store_locks(all_orders, generation, *, launch_open, as_of):
@@ -248,5 +265,5 @@ def launch_store_locks(all_orders, generation, *, launch_open, as_of):
                      "locks": n, "lock_share": n / active_total if active_total else None,
                      "locks_per_store": n / stores if stores else None})
     return {"generation": generation, "active_stores": len(active), "locks": len(locks),
-            "locks_per_store": len(locks) / len(active), "active_store_locks": active_total,
+            "locks_per_store": len(locks) / len(active), "active_store_locks": active_total, "zero_lock_stores": int(counts.eq(0).sum()),
             "unassigned_or_inactive_locks": len(locks) - active_total, "age_rows": rows}
