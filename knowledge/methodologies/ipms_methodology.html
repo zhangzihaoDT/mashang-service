@@ -1,0 +1,1512 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IPMS的六阶段和八大分析模块</title>
+
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --white: #ffffff;
+        --ink: #172b3b;
+        --secondary: #64748b;
+        --border: #e2e8f0;
+        --primary: #174b47;
+        --green: #087f68;
+        --blue-bg: #dbeafe;
+        --blue-border: #60a5fa;
+        --blue-text: #1e3a8a;
+        --yellow-bg: #fef3c7;
+        --yellow-border: #fbbf24;
+        --yellow-text: #92400e;
+        --green-bg: #dcfce7;
+        --green-border: #4ade80;
+        --green-text: #166534;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei',
+          sans-serif;
+        font-size: 15px;
+        line-height: 1.75;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .container {
+        width: min(1120px, 92%);
+        margin: auto;
+      }
+
+      header {
+        background: #12363b;
+        color: white;
+        padding: 28px 0 46px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #ffffff30;
+      }
+
+      .eyebrow {
+        font-size: 12px;
+        letter-spacing: 2px;
+        color: #a7d9cf;
+      }
+
+      .print-btn {
+        border: 1px solid #ffffff50;
+        background: transparent;
+        color: white;
+        border-radius: 6px;
+        padding: 6px 14px;
+        font-size: 13px;
+      }
+
+      .print-btn:hover {
+        background: #ffffff15;
+      }
+
+      h1 {
+        font-size: clamp(27px, 4vw, 42px);
+        line-height: 1.4;
+        margin: 30px 0 10px;
+        letter-spacing: -0.5px;
+      }
+
+      h1 span {
+        color: #8ee2c9;
+      }
+
+      .subtitle {
+        color: #b9d6d3;
+        font-size: 14px;
+        margin-bottom: 20px;
+      }
+
+      .intro {
+        color: #e1efed;
+        max-width: 830px;
+        margin: 0;
+        font-size: 16px;
+      }
+
+      section {
+        margin-top: 44px;
+      }
+
+      .section-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      h2 {
+        font-size: 25px;
+        line-height: 1.4;
+        margin: 0;
+      }
+
+      h2 span {
+        color: var(--green);
+        font-family: monospace;
+        font-size: 17px;
+        margin-right: 14px;
+      }
+
+      h3 {
+        margin: 0 0 18px;
+        font-size: 17px;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      .muted {
+        color: var(--secondary);
+        font-size: 13px;
+      }
+
+      .panel {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 24px;
+      }
+
+      .reset-btn {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 7px 16px;
+        color: var(--green);
+        font-size: 13px;
+      }
+
+      .reset-btn:hover {
+        border-color: var(--green);
+      }
+
+      /* 第一部分：六阶段 */
+
+      .phase-layout {
+        display: grid;
+        grid-template-columns: 37% 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+
+      .flowchart {
+        max-width: 430px;
+        margin: auto;
+        position: relative;
+      }
+
+      .flowchart svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+      }
+
+      .stage-node {
+        cursor: pointer;
+        outline: none;
+      }
+
+      .stage-node rect {
+        transition:
+          stroke-width 0.2s,
+          filter 0.2s;
+      }
+
+      .stage-node:hover rect,
+      .stage-node:focus-visible rect,
+      .stage-node.active rect {
+        stroke: #087f68;
+        stroke-width: 3;
+      }
+
+      .stage-node.active rect {
+        filter: drop-shadow(0 2px 5px #087f6830);
+      }
+
+      .stage-node text {
+        pointer-events: none;
+      }
+
+      .tasks {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .task {
+        background: white;
+        padding: 18px;
+        border-radius: 11px;
+        border: 1px solid var(--border);
+        transition: all 0.2s;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .task:hover {
+        border-color: #87bcb0;
+      }
+
+      .task.active {
+        border-color: var(--green);
+        background: #edf9f4;
+      }
+
+      .task-id {
+        font-family: monospace;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--green);
+        letter-spacing: 1px;
+      }
+
+      .task h4 {
+        font-size: 17px;
+        margin: 5px 0 9px;
+      }
+
+      .task p {
+        font-size: 14px;
+        line-height: 1.7;
+        color: #536477;
+        margin-bottom: 14px;
+      }
+
+      .output {
+        margin-top: auto;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--primary);
+      }
+
+      .output b {
+        margin-right: 6px;
+      }
+
+      .summary-box {
+        margin-top: 16px;
+        padding: 19px 20px;
+        background: #e8f3ef;
+        border-left: 4px solid var(--green);
+        border-radius: 0 9px 9px 0;
+      }
+
+      .summary-box p {
+        font-size: 14px;
+        margin-top: 6px;
+        color: #365b52;
+      }
+
+      .stage-groups {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        margin-top: 18px;
+        gap: 12px;
+      }
+
+      .group-card {
+        padding: 16px 18px;
+        border-radius: 10px;
+      }
+
+      .group-card strong {
+        display: block;
+        margin-bottom: 5px;
+      }
+
+      .group-card p {
+        font-size: 14px;
+      }
+
+      .blue {
+        background: var(--blue-bg);
+        color: var(--blue-text);
+      }
+
+      .yellow {
+        background: var(--yellow-bg);
+        color: var(--yellow-text);
+      }
+
+      .green {
+        background: var(--green-bg);
+        color: var(--green-text);
+      }
+
+      details {
+        margin-top: 14px;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+
+      summary {
+        cursor: pointer;
+      }
+
+      pre {
+        background: #f1f5f9;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: #334155;
+        padding: 14px;
+        border-radius: 8px;
+      }
+
+      /* 第二部分：核心架构 */
+
+      .architecture {
+        overflow-x: auto;
+      }
+
+      .architecture svg {
+        display: block;
+        width: 100%;
+        min-width: 680px;
+        max-width: 1000px;
+        margin: 10px auto;
+      }
+
+      .module-node rect {
+        transition: all 0.2s;
+      }
+
+      .module-node.active rect {
+        fill: #dcfce7;
+        stroke: #059669;
+        stroke-width: 2.5;
+      }
+
+      .module-node.active text {
+        fill: #166534;
+        font-weight: 700;
+      }
+
+      .hint {
+        font-size: 13px;
+        color: var(--green);
+      }
+
+      .table-wrap {
+        margin-top: 20px;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 14px;
+        min-width: 650px;
+      }
+
+      th {
+        background: #163d43;
+        color: white;
+        padding: 15px 18px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      td {
+        padding: 17px 18px;
+        border-bottom: 1px solid #edf0f4;
+        vertical-align: middle;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      tbody tr {
+        transition: background 0.2s;
+      }
+
+      tbody tr:hover {
+        background: #f5f9f8;
+      }
+
+      tbody tr.active {
+        background: #e6f7ef;
+      }
+
+      tbody tr.active td:first-child {
+        box-shadow: inset 4px 0 var(--green);
+      }
+
+      td:first-child {
+        white-space: nowrap;
+        font-weight: 600;
+      }
+
+      td:last-child {
+        color: #536477;
+      }
+
+      .module-id {
+        font-family: monospace;
+        color: var(--green);
+        font-size: 13px;
+        margin-right: 10px;
+      }
+
+      /* 第三部分：五个经营要素 */
+
+      .elements {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .element {
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        border-top: 3px solid var(--green);
+        background: white;
+        padding: 20px 16px;
+      }
+
+      .element .word {
+        font-size: 36px;
+        color: var(--green);
+        font-weight: 700;
+        line-height: 1.3;
+      }
+
+      .element .english {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1.4px;
+        color: var(--secondary);
+        margin: 5px 0 16px;
+      }
+
+      .element strong {
+        font-size: 14px;
+      }
+
+      .element p {
+        font-size: 13px;
+        color: var(--secondary);
+        margin-top: 8px;
+      }
+
+      .example {
+        margin-top: 24px;
+        border-radius: 12px;
+        padding: 24px;
+        background: #e8f1ee;
+      }
+
+      .example h3 {
+        margin-bottom: 10px;
+      }
+
+      .example p {
+        color: #36574f;
+        font-size: 14px;
+      }
+
+      .logic {
+        background: #12363b;
+        color: white;
+        padding: 28px;
+        border-radius: 12px;
+        margin-top: 32px;
+      }
+
+      .logic h3 {
+        color: #9de2ce;
+        margin-bottom: 12px;
+      }
+
+      .logic-chain {
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 2;
+      }
+
+      .logic p {
+        margin-top: 12px;
+        color: #c4dbd7;
+        font-size: 14px;
+      }
+
+      footer {
+        color: var(--secondary);
+        border-top: 1px solid var(--border);
+        font-size: 12px;
+        line-height: 1.8;
+        margin-top: 34px;
+        padding: 20px 0 40px;
+      }
+
+      /* 响应式 */
+
+      @media (max-width: 960px) {
+        .phase-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .elements {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      @media (max-width: 620px) {
+        .container {
+          width: 92%;
+        }
+
+        header {
+          padding: 22px 0 30px;
+        }
+
+        h2 {
+          font-size: 21px;
+        }
+
+        .panel {
+          padding: 15px;
+        }
+
+        .tasks,
+        .stage-groups {
+          grid-template-columns: 1fr;
+        }
+
+        .elements {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .elements .element:last-child {
+          grid-column: 1 / -1;
+        }
+
+        .section-title {
+          flex-wrap: wrap;
+        }
+
+        .eyebrow {
+          font-size: 11px;
+          letter-spacing: 1px;
+        }
+
+        .print-btn {
+          font-size: 12px;
+        }
+      }
+
+      /* 打印 */
+
+      @page {
+        size: A4;
+        margin: 13mm;
+      }
+
+      @media print {
+        * {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+
+        body {
+          background: white;
+          font-size: 11px;
+        }
+
+        .container {
+          width: 100%;
+        }
+
+        header {
+          padding: 16px;
+        }
+
+        h1 {
+          font-size: 26px;
+          margin-top: 12px;
+        }
+
+        h2 {
+          font-size: 20px;
+        }
+
+        .topbar,
+        .reset-btn,
+        details,
+        .hint {
+          display: none;
+        }
+
+        section {
+          margin-top: 20px;
+        }
+
+        .phase-layout {
+          grid-template-columns: 37% 1fr;
+          gap: 12px;
+        }
+
+        .panel {
+          padding: 12px;
+        }
+
+        .task {
+          padding: 10px;
+          break-inside: avoid;
+        }
+
+        .task h4 {
+          font-size: 13px;
+        }
+
+        .task p,
+        .output,
+        .summary-box p,
+        .group-card p {
+          font-size: 11px;
+        }
+
+        .tasks {
+          gap: 8px;
+        }
+
+        #modules {
+          break-before: page;
+        }
+
+        .architecture svg {
+          min-width: 0;
+        }
+
+        .table-wrap {
+          overflow: visible;
+        }
+
+        table {
+          min-width: 0;
+          font-size: 11px;
+        }
+
+        td,
+        th {
+          padding: 9px;
+        }
+
+        tr {
+          break-inside: avoid;
+        }
+
+        #elements {
+          break-before: page;
+        }
+
+        .elements {
+          grid-template-columns: repeat(5, 1fr);
+        }
+
+        .element {
+          padding: 12px;
+        }
+
+        .element p,
+        .element strong {
+          font-size: 11px;
+        }
+
+        .element .word {
+          font-size: 26px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="container">
+        <div class="topbar">
+          <div class="eyebrow">AUTOMOTIVE RESEARCH · 汽车经营研究</div>
+
+          <button class="print-btn" onclick="window.print()">
+            打印 / 保存为 PDF
+          </button>
+        </div>
+
+        <h1><span>IPMS</span>的六阶段和八大分析模块</h1>
+
+        <div class="subtitle">
+          Integrated Product Marketing & Sales · 集成产品营销与销售
+        </div>
+
+        <p class="intro">
+          以单一产品的商业成功为目标，贯穿市场洞察、产品定义、
+          上市操盘及生命周期管理，通过经营数据与用户反馈，
+          建立持续迭代的经营管理闭环。
+        </p>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- 第一部分 -->
+
+      <section id="phases">
+        <div class="section-title">
+          <h2><span>01</span>六阶段</h2>
+
+          <button class="reset-btn" onclick="selectPhase(-1)">
+            查看全流程
+          </button>
+        </div>
+
+        <div class="phase-layout">
+          <div class="panel">
+            <h3>核心流程</h3>
+
+            <div class="flowchart" id="flowchart"></div>
+
+            <p class="muted" style="text-align: center">
+              点击阶段节点，联动查看对应分析模块
+            </p>
+
+            <details>
+              <summary>查看 Mermaid 源码</summary>
+              <pre id="mermaidPreview"></pre>
+            </details>
+          </div>
+
+          <div>
+            <h3>阶段任务与产出</h3>
+
+            <div class="tasks" id="tasks"></div>
+
+            <div class="summary-box" id="phaseSummary">
+              <strong>从市场反馈回到产品定义</strong>
+              <p>
+                将订单、退订原因和交付后的用户反馈结合起来，
+                验证最初的需求判断，为下一轮产品规划提供依据。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-groups">
+          <div class="group-card blue">
+            <strong>上市前 · Phase 1～2</strong>
+            <p>验证市场机会与产品竞争力。</p>
+          </div>
+
+          <div class="group-card yellow">
+            <strong>上市中 · Phase 3～4</strong>
+            <p>制定商业策略与组织资源。</p>
+          </div>
+
+          <div class="group-card green">
+            <strong>上市后 · Phase 5～6</strong>
+            <p>验证经营结果与持续优化。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 第二部分 -->
+
+      <section id="modules">
+        <div class="section-title">
+          <h2><span>02</span>八大分析模块</h2>
+          <div class="hint" id="moduleHint">全流程 · 8 个分析模块</div>
+        </div>
+
+        <div class="panel">
+          <h3>核心架构</h3>
+
+          <div class="architecture" id="architecture"></div>
+
+          <p class="muted" style="text-align: center">
+            四个分析层次 · 八个经营分析模块
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 20%">分析模块</th>
+                <th style="width: 28%">核心业务问题</th>
+                <th>关键指标与分析维度</th>
+              </tr>
+            </thead>
+            <tbody id="moduleTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 第三部分 -->
+
+      <section id="elements">
+        <div class="section-title">
+          <h2><span>03</span>五个核心经营要素</h2>
+        </div>
+
+        <div class="elements" id="elementCards"></div>
+
+        <div class="example">
+          <h3>应用示例 · 首销锁单低于预期，要增加投放吗？</h3>
+
+          <p>
+            先看有效线索是否达标。如果线索充足、到店正常，
+            试驾率却下降，就按门店对照试驾车到位率和预约等待时间。
+            若确认瓶颈在试驾资源，可先调配试驾车，再比较调配前后
+            与同类门店的试驾率、锁单率和获客成本。
+          </p>
+        </div>
+
+        <div class="logic">
+          <h3>底层逻辑</h3>
+
+          <div class="logic-chain">
+            市场机会 → 产品价值 → 上市表现 → 营销获客 → 销售转化 → 渠道承接 →
+            供应交付 → 财务回报
+          </div>
+
+          <p>
+            以市场需求为起点，以经营数据为依据，围绕量、价、利、
+            费、存五大经营要素，实现产品全生命周期的经营监控、
+            问题诊断、趋势预测与决策优化。
+          </p>
+        </div>
+      </section>
+
+      <footer>
+        <strong>口径说明</strong><br />
+        本文结合汽车行业经营分析实践，对 IPMS 的六阶段、
+        八大分析模块及其对应关系进行归纳，供业务研究参考。
+        华为内部标准流程及上汽实际岗位分工以各自正式文件为准。
+      </footer>
+    </main>
+
+    <!-- 原始 Mermaid 流程图源码 -->
+
+    <script type="text/plain" id="mermaidSource">
+      flowchart TD
+          A["Phase 1 · 市场洞察<br/>市场机会在哪里？"]
+          B["Phase 2 · 产品定义校验<br/>用户是否愿意购买？"]
+          C["Phase 3 · 上市策略制定<br/>卖给谁、卖多少钱、卖多少？"]
+          D["Phase 4 · 上市准备<br/>是否具备上市条件？"]
+          E["Phase 5 · 首销与平销<br/>市场表现是否符合预期？"]
+          F["Phase 6 · 生命周期管理<br/>如何实现商业价值最大化？"]
+
+          A --> B --> C --> D --> E --> F
+          F -. 用户反馈与市场变化 .-> A
+
+          style A fill:#DBEAFE,stroke:#60A5FA,color:#1E3A8A
+          style B fill:#DBEAFE,stroke:#60A5FA,color:#1E3A8A
+          style C fill:#FEF3C7,stroke:#FBBF24,color:#92400E
+          style D fill:#FEF3C7,stroke:#FBBF24,color:#92400E
+          style E fill:#DCFCE7,stroke:#4ADE80,color:#166534
+          style F fill:#DCFCE7,stroke:#4ADE80,color:#166534
+    </script>
+
+    <script>
+      /* ========================================
+   一、基础数据
+   ======================================== */
+
+      const phases = [
+        {
+          name: '市场洞察',
+          question: '市场机会在哪里？',
+          task: '对比细分市场增速与竞品份额，访谈目标用户，识别尚未满足的需求。',
+          output: '市场机会与目标客群',
+          modules: [1, 2],
+        },
+        {
+          name: '产品定义校验',
+          question: '用户是否愿意购买？',
+          task: '把用户需求与竞品配置逐项对照，验证核心卖点，决定哪些功能标配、选装或取消。',
+          output: '核心卖点与版本组合',
+          modules: [1, 2, 8],
+        },
+        {
+          name: '上市策略制定',
+          question: '卖给谁、卖多少钱、卖多少？',
+          task: '测算不同定价下的销量与利润，确定上市节奏、销售权益及各渠道的预算。',
+          output: '商业计划与上市方案',
+          modules: [1, 2, 6, 8],
+        },
+        {
+          name: '上市准备',
+          question: '是否具备上市条件？',
+          task: '核对宣传物料与量产配置，检查展车、试驾车、人员培训和首批备货，明确风险负责人及期限。',
+          output: '上市就绪评估与风险清单',
+          modules: [3, 4, 6, 7],
+        },
+        {
+          name: '首销与平销',
+          question: '市场表现是否符合预期？',
+          task: '按城市、门店和获客渠道拆解订单，定位从线索到交付的损失环节，调整投放、试驾资源或销售政策。',
+          output: '经营复盘与纠偏行动',
+          modules: [3, 4, 5, 6, 7],
+        },
+        {
+          name: '生命周期管理',
+          question: '如何实现商业价值最大化？',
+          task: '结合成交价、单车利润与库龄调整产销计划，安排改款和清库，把用户反馈带回下一轮产品规划。',
+          output: '改款、清库与换代计划',
+          modules: [1, 2, 7, 8],
+        },
+      ]
+
+      const modules = [
+        {
+          name: '市场与竞争',
+          question: '哪些市场还有增长空间？',
+          metrics: '市场容量、细分市场增速、市占率、竞品销量、价格带',
+        },
+        {
+          name: '产品竞争力',
+          question: '用户为什么选择这款车？',
+          metrics: '用户画像、版本销量占比、选装率、配置偏好、竞品差异',
+        },
+        {
+          name: '上市表现',
+          question: '上市节奏和订单是否达标？',
+          metrics: '展车到店率、预售订单量、上市锁单量、首销达成率、退订率',
+        },
+        {
+          name: '营销效率',
+          question: '哪些渠道能高效获客？',
+          metrics:
+            '曝光量、有效线索量、单条线索成本（CPL）、获客成本（CAC）、营销投资回报率（ROI）',
+        },
+        {
+          name: '销售转化',
+          question: '用户在哪一步流失？',
+          metrics: '到店率、试驾率、试驾转锁单率、线索到锁单周期',
+        },
+        {
+          name: '渠道经营',
+          question: '哪里需要增店或提升店效？',
+          metrics: '城市覆盖率、店均锁单量、新店爬坡周期、人均销量',
+        },
+        {
+          name: '供应与交付',
+          question: '库存结构与用户需求匹配吗？',
+          metrics: '交付周期、订单满足率、库存深度、库龄与版本分布',
+        },
+        {
+          name: '经营财务',
+          question: '销量增长能否带来利润？',
+          metrics: '平均成交价（ASP）、单车贡献利润、预算执行率、盈亏平衡销量',
+        },
+      ]
+
+      const groups = [
+        {
+          name: '市场与产品分析',
+          fill: '#DBEAFE',
+          stroke: '#60A5FA',
+          color: '#1E3A8A',
+        },
+        {
+          name: '上市与营销分析',
+          fill: '#FEF3C7',
+          stroke: '#FBBF24',
+          color: '#92400E',
+        },
+        {
+          name: '销售与渠道分析',
+          fill: '#DCFCE7',
+          stroke: '#4ADE80',
+          color: '#166534',
+        },
+        {
+          name: '供应与财务分析',
+          fill: '#F3E8FF',
+          stroke: '#C084FC',
+          color: '#6B21A8',
+        },
+      ]
+
+      const elements = [
+        {
+          word: '量',
+          english: 'Volume',
+          question: '销量能否达标？',
+          metrics: '锁单量、交付量、市占率',
+        },
+        {
+          word: '价',
+          english: 'Price',
+          question: '实际卖到什么价格？',
+          metrics: '平均成交价、折扣率',
+        },
+        {
+          word: '利',
+          english: 'Profit',
+          question: '每卖一辆能贡献多少？',
+          metrics: '单车贡献利润、毛利率',
+        },
+        {
+          word: '费',
+          english: 'Expense',
+          question: '获客投入是否划算？',
+          metrics: '获客成本、营销费用率',
+        },
+        {
+          word: '存',
+          english: 'Inventory',
+          question: '库存能支撑多久？',
+          metrics: '库存周转天数、库龄结构',
+        },
+      ]
+
+      const pad = (n) => String(n).padStart(2, '0')
+
+      /* ========================================
+   二、六阶段核心流程图
+   ======================================== */
+
+      function renderFlowchart() {
+        const source = document.getElementById('mermaidSource').textContent
+
+        document.getElementById('mermaidPreview').textContent = source
+
+        /*
+         * 针对当前六阶段 Mermaid 源码提取节点及配色，
+         * 使用原生 SVG 离线绘制，无需加载外部 Mermaid 库。
+         */
+
+        const labels = Array.from(
+          source.matchAll(/([A-F])\["(.*?)<br\/>(.*?)"\]/g),
+        )
+
+        const colors = Array.from(
+          source.matchAll(
+            /style ([A-F]) fill:(#\w+),stroke:(#\w+),color:(#\w+)/g,
+          ),
+        )
+
+        const feedback = source.match(/F -\. (.*?) \.-> A/)
+
+        let svg = `
+        <svg viewBox="0 0 400 640"
+             xmlns="http://www.w3.org/2000/svg"
+             aria-label="IPMS六阶段核心流程图">
+
+            <defs>
+                <marker id="flowArrow"
+                        viewBox="0 0 10 10"
+                        refX="9"
+                        refY="5"
+                        markerWidth="7"
+                        markerHeight="7"
+                        orient="auto">
+                    <path d="M0 0 L10 5 L0 10 Z"
+                          fill="#475569"/>
+                </marker>
+            </defs>
+
+            <path d="M300 592
+                     Q370 592 370 540
+                     V100
+                     Q370 48 300 48"
+                  fill="none"
+                  stroke="#64748b"
+                  stroke-width="1.6"
+                  stroke-dasharray="5 5"
+                  marker-end="url(#flowArrow)"/>
+
+            <rect x="354" y="218"
+                  width="32" height="198"
+                  fill="#ffffff"/>
+
+            <text x="370" y="317"
+                  text-anchor="middle"
+                  dominant-baseline="middle"
+                  fill="#475569"
+                  font-size="16"
+                  style="writing-mode:vertical-rl">
+                ${feedback ? feedback[1] : '用户反馈与市场变化'}
+            </text>
+    `
+
+        phases.forEach((phase, i) => {
+          const y = 8 + i * 109
+
+          const color = colors[i]
+
+          const title = labels[i]
+            ? labels[i][2]
+            : 'Phase ' + (i + 1) + ' · ' + phase.name
+
+          const question = labels[i] ? labels[i][3] : phase.question
+
+          const fill = color ? color[2] : '#DBEAFE'
+          const stroke = color ? color[3] : '#60A5FA'
+          const text = color ? color[4] : '#1E3A8A'
+
+          if (i > 0) {
+            svg += `
+                <path d="M155 ${y - 29} V${y - 2}"
+                      fill="none"
+                      stroke="#475569"
+                      stroke-width="1.6"
+                      marker-end="url(#flowArrow)"/>
+            `
+          }
+
+          svg += `
+            <g class="stage-node"
+               data-phase="${i}"
+               role="button"
+               tabindex="0"
+               aria-pressed="false"
+               aria-label="${phase.name}"
+               onclick="selectPhase(${i})"
+               onkeydown="if(event.key==='Enter'||event.key===' '){
+                   event.preventDefault();
+                   selectPhase(${i});
+               }">
+
+                <rect x="10"
+                      y="${y}"
+                      width="290"
+                      height="80"
+                      rx="3"
+                      fill="${fill}"
+                      stroke="${stroke}"
+                      stroke-width="1.6"/>
+
+                <text x="155"
+                      y="${y + 32}"
+                      text-anchor="middle"
+                      font-size="17"
+                      font-weight="600"
+                      fill="${text}">
+                    ${title}
+                </text>
+
+                <text x="155"
+                      y="${y + 59}"
+                      text-anchor="middle"
+                      font-size="16"
+                      fill="${text}">
+                    ${question}
+                </text>
+
+            </g>
+        `
+        })
+
+        svg += '</svg>'
+
+        document.getElementById('flowchart').innerHTML = svg
+      }
+
+      /* ========================================
+   三、六阶段任务卡片
+   ======================================== */
+
+      function renderTasks() {
+        document.getElementById('tasks').innerHTML = phases
+          .map(
+            (phase, i) => `
+            <article class="task"
+                     data-task="${i}"
+                     role="button"
+                     tabindex="0"
+                     aria-pressed="false"
+                     onclick="selectPhase(${i})"
+                     onkeydown="if(event.key==='Enter'||event.key===' '){
+                         event.preventDefault();
+                         selectPhase(${i});
+                     }">
+
+                <div class="task-id">
+                    PHASE ${pad(i + 1)}
+                </div>
+
+                <h4>${phase.name}</h4>
+
+                <p>${phase.task}</p>
+
+                <div class="output">
+                    <b>产出</b>${phase.output}
+                </div>
+
+            </article>
+        `,
+          )
+          .join('')
+      }
+
+      /* ========================================
+   四、八大分析模块核心架构图
+   ======================================== */
+
+      function renderArchitecture() {
+        let svg = `
+        <svg viewBox="0 0 960 350"
+             xmlns="http://www.w3.org/2000/svg"
+             aria-label="IPMS经营分析体系核心架构">
+
+            <defs>
+                <marker id="treeArrow"
+                        viewBox="0 0 10 10"
+                        refX="9"
+                        refY="5"
+                        markerWidth="6"
+                        markerHeight="6"
+                        orient="auto">
+                    <path d="M0 0 L10 5 L0 10 Z"
+                          fill="#64748b"/>
+                </marker>
+            </defs>
+
+            <rect x="315" y="5"
+                  width="330" height="58"
+                  rx="9"
+                  fill="#1E3A8A"/>
+
+            <text x="480" y="41"
+                  text-anchor="middle"
+                  font-size="22"
+                  font-weight="600"
+                  fill="#ffffff">
+                IPMS 经营分析体系
+            </text>
+
+            <path d="M480 63 V90 M120 90 H840"
+                  stroke="#64748b"
+                  stroke-width="1.6"
+                  fill="none"/>
+    `
+
+        groups.forEach((group, i) => {
+          const x = 120 + i * 240
+
+          svg += `
+            <path d="M${x} 90 V118"
+                  stroke="#64748b"
+                  stroke-width="1.6"
+                  fill="none"
+                  marker-end="url(#treeArrow)"/>
+
+            <rect x="${x - 108}" y="120"
+                  width="216" height="54"
+                  rx="8"
+                  fill="${group.fill}"
+                  stroke="${group.stroke}"
+                  stroke-width="1.5"/>
+
+            <text x="${x}" y="154"
+                  text-anchor="middle"
+                  font-size="19"
+                  font-weight="600"
+                  fill="${group.color}">
+                ${group.name}
+            </text>
+
+            <path d="M${x - 94} 174 V303"
+                  stroke="#94a3b8"
+                  stroke-width="1.5"
+                  fill="none"/>
+        `
+
+          for (let j = 0; j < 2; j++) {
+            const index = i * 2 + j
+
+            const y = 226 + j * 77
+
+            svg += `
+                <path d="M${x - 94} ${y}
+                         H${x - 70}"
+                      stroke="#94a3b8"
+                      stroke-width="1.5"
+                      fill="none"
+                      marker-end="url(#treeArrow)"/>
+
+                <g class="module-node"
+                   data-module="${index + 1}">
+
+                    <rect x="${x - 67}"
+                          y="${y - 26}"
+                          width="174"
+                          height="52"
+                          rx="7"
+                          fill="#f8fafc"
+                          stroke="#cbd5e1"
+                          stroke-width="1.2"/>
+
+                    <text x="${x + 20}"
+                          y="${y + 6}"
+                          text-anchor="middle"
+                          fill="#334155"
+                          font-size="17"
+                          font-weight="500">
+                        ${pad(index + 1)}　${modules[index].name}
+                    </text>
+
+                </g>
+            `
+          }
+        })
+
+        svg += '</svg>'
+
+        document.getElementById('architecture').innerHTML = svg
+      }
+
+      /* ========================================
+   五、分析指标表
+   ======================================== */
+
+      function renderModuleTable() {
+        document.getElementById('moduleTable').innerHTML = modules
+          .map(
+            (item, i) => `
+            <tr data-row="${i + 1}">
+                <td>
+                    <span class="module-id">
+                        ${pad(i + 1)}
+                    </span>
+                    ${item.name}
+                </td>
+
+                <td>${item.question}</td>
+
+                <td>${item.metrics}</td>
+            </tr>
+        `,
+          )
+          .join('')
+      }
+
+      /* ========================================
+   六、五个核心经营要素
+   ======================================== */
+
+      function renderElements() {
+        document.getElementById('elementCards').innerHTML = elements
+          .map(
+            (item) => `
+            <article class="element">
+
+                <div class="word">
+                    ${item.word}
+                </div>
+
+                <div class="english">
+                    ${item.english}
+                </div>
+
+                <strong>${item.question}</strong>
+
+                <p>${item.metrics}</p>
+
+            </article>
+        `,
+          )
+          .join('')
+      }
+
+      /* ========================================
+   七、阶段与分析模块联动
+   ======================================== */
+
+      let currentPhase = -1
+
+      function selectPhase(index) {
+        if (currentPhase === index && index !== -1) {
+          index = -1
+        }
+
+        currentPhase = index
+
+        const selected = phases[index]
+
+        const activeModules = selected ? selected.modules : []
+
+        document.querySelectorAll('.stage-node').forEach((node, i) => {
+          const active = i === index
+
+          node.classList.toggle('active', active)
+
+          node.setAttribute('aria-pressed', String(active))
+        })
+
+        document.querySelectorAll('.task').forEach((task, i) => {
+          task.classList.toggle('active', i === index)
+
+          task.setAttribute('aria-pressed', String(i === index))
+        })
+
+        document.querySelectorAll('.module-node').forEach((node) => {
+          const id = Number(node.dataset.module)
+
+          node.classList.toggle('active', activeModules.includes(id))
+        })
+
+        document.querySelectorAll('[data-row]').forEach((row) => {
+          const id = Number(row.dataset.row)
+
+          row.classList.toggle('active', activeModules.includes(id))
+        })
+
+        const summary = document.getElementById('phaseSummary')
+
+        const hint = document.getElementById('moduleHint')
+
+        if (selected) {
+          const moduleNames = activeModules
+            .map((id) => modules[id - 1].name)
+            .join('、')
+
+          summary.innerHTML = `
+            <strong>
+                Phase ${index + 1} · ${selected.name}
+            </strong>
+
+            <p>
+                <b>核心问题</b>　${selected.question}
+            </p>
+
+            <p>
+                <b>重点分析</b>　${moduleNames}
+            </p>
+
+            <p>
+                <b>关键产出</b>　${selected.output}
+            </p>
+
+            <p style="margin-top:12px;">
+                <a href="#modules"
+                   style="color:#087f68;font-weight:600;">
+                    查看对应分析模块 ↓
+                </a>
+            </p>
+        `
+
+          hint.textContent =
+            selected.name +
+            ' · 已突出显示 ' +
+            activeModules.length +
+            ' 个重点模块'
+        } else {
+          summary.innerHTML = `
+            <strong>从市场反馈回到产品定义</strong>
+
+            <p>
+                将订单、退订原因和交付后的用户反馈结合起来，
+                验证最初的需求判断，为下一轮产品规划提供依据。
+            </p>
+        `
+
+          hint.textContent = '全流程 · 8 个分析模块'
+        }
+      }
+
+      /* ========================================
+   八、初始化
+   ======================================== */
+
+      renderFlowchart()
+      renderTasks()
+      renderArchitecture()
+      renderModuleTable()
+      renderElements()
+    </script>
+  </body>
+</html>
