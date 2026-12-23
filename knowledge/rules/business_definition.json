@@ -568,6 +568,15 @@
     }
   },
   "product_route_terminology_mapping_semantics": "车系限定的产品路线别名 → {series, generation, power_type}。M/T 是车系内的产品生命周期/技术路线命名，不是可跨车系套用的动力规则。LS6 M2 与 LS6 T1 同属 CM2 生命周期，但动力分别为纯电与增程；LS8 M0 对应 LS8 增程，LS8 T1 对应 LS8Neo 纯电。解析产品路线别名必须保留 generation 与 power_type 两个过滤条件；若消费者只接收代际，LS6 M2/T1 不能被解析成 CM2 后丢弃动力条件。该映射只用于用户术语解析，不用于从原始 product_name 推断动力；原始订单动力继续依据版本字典/已登记产品属性规则判定。别名去空白并忽略大小写后必须唯一，series/generation 必须已登记，动力只允许「纯电」或「增程」。",
+  "core_competitor_mapping": {
+    "LS9M1": [
+      "小鹏GX",
+      "奕境X9",
+      "ID.ERA 9X",
+      "领克900L"
+    ]
+  },
+  "core_competitor_mapping_semantics": "分车系-代际的核心竞品业务定义：键为 series_group_logic 代际，值为该代际的核心竞品车型名称列表（按业务给定顺序）。仅登记业务确认的核心竞品，未登记代际返回空，不推定。新增代际或调整竞品在此维护，消费者不得自建映射。",
   "monitor": {
     "description": "预售/上市监控配置：open_hour_by_series = 预售开放时刻（按代际，默认 20:00；CM0=10:00、CM1=11:00 为数据校准的白天开放）；open_minute_by_series = 预售开放分钟（默认 0，用于非整点开放，如 CM2=20:55、CM3=19:45）；launch_open_hour_by_series = 上市开放时刻（历史对标用，默认 20:00）；launch_open_minute_by_series = 上市开放分钟（历史对标用，默认 0；数据校准的各代际上市日 20:00 后首笔锁单分钟，用于等时长历史对比对齐真实开放时刻）；series_labels 展示名、compare_by_series 历史对标代际、launch_window_days 上市窗口、monitor_until_by_series 按代际显式监控截止日、freshness 数据新鲜度 gate。",
     "default_open_hour": 20,
