@@ -15,6 +15,11 @@
     "callable": "operators.new_store_ramp.run_new_store_ramp_operator"
   },
   {
+    "title": "库存分布（Inventory Distribution）",
+    "summary": "复用 dealer_unsold_inventory 的库存判定（全量 / DC 在库 / 国内 DC 在库 / 核心库存，默认核心库存），按 VIN 去重。严格按 Model_Code 拆解车型、车型项目/迭代、动力配置编码、配置版本、完整配置，支持 model / project 筛选和 group_by 组合分布；空值与异常编码单独保留，VIN 车系只作质量交叉核查。",
+    "callable": "operators.inventory_distribution.run_inventory_distribution"
+  },
+  {
     "title": "留存小订（计数）",
     "summary": "对指定 series，按 business_definition.time_periods 的 start~end（预售期）筛选意向金订单（intention_payment_time 落在预售期内，order_number 去重）；按查询日期的当日结束时刻判定留存：exit_time（intention_refund_time / deposit_payment_time / deposit_refund_time / lock_time 中的最小值）为空或 >= 当日+1天即为留存。支持单日查询和逐日趋势。"
   },

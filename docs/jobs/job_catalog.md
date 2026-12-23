@@ -26,6 +26,7 @@
 | 汽车上险查询 | `auto-sales-trend` | 需要跨月趋势，或按主题查看某实体/市场的时间走势 | 只查单月某实体销量时，改用对应的单月查询；topic 必须属于允许的六个主题 |
 | 汽车上险查询 | `auto-dataset-status` | 需要确认可用月份、数据覆盖或版本时；查询参数不确定时先查它 | 已经有明确月份和实体时不要重复调用；直接执行对应查询 |
 | 订单分析 | `daily_lock_count` | 用户要某一自然日的全量锁单总量（默认口径） | 需要车系、车型、城市过滤或日期区间时，本 Job 的参数白名单不提供这些字段；改用已有 CLI/Operator 并说明该入口未登记 Job |
+| 库存分析 | `inventory_distribution` | 用户需要按库存范围查看库存总量、分车型、车型项目/迭代、动力配置、配置版本或完整配置分布；用户要核验 Model_Code 分类覆盖率、VIN 车系冲突或库存数据质量 | 需要刷新交付-库存数据时使用 data_refresh_delivery_inventory；需要订单锁单分析时使用订单分析 Job；需要新增或修改算子、规则或数据时，不走本 Job |
 | 销售监控 | `monitor_sync` | 用户明确要「刷新订单并运行/发送销售监控」，即原 make monitor-sync 的流程 | 只要查看现有监控、不刷新数据时用 sales-monitor / sales-monitor-dry-run（尚未登记为 Job）；只需要刷新订单数据时用 data_refresh_order_data；未获发送授权时用 dry=1 |
 | 生产数据刷新 | `data_refresh_daily` | 日常订单与下发线索刷新（Daily pipeline） | 只需要单表时用对应 data_refresh_* Job；需要全量其余数据集时使用对应独立入口并另行授权 |
 | 生产数据刷新 | `data_refresh_tableau_hs` | 需要同时更新 Tableau HS 四张数据集时 | 只需单表时用对应的 data_refresh_* Job；上险月表用 update_tp_and_mix_ways_dataset |
@@ -54,6 +55,7 @@
 | `auto-sales-trend` | 按主题查询月度销量趋势 | 汽车上险查询 | 按主题查询月度销量趋势（market/brand/model/geo/price/product）。 | `read-only` | `request` | 120 |
 | `auto-dataset-status` | 数据覆盖时间与可用性 | 汽车上险查询 | 查看上险数据覆盖月份、版本与可用性。 | `read-only` | — | 120 |
 | `daily_lock_count` | Daily Lock Count | 订单分析 | 查询指定自然日的全量锁单数。 | `read-only` | `date` | 120 |
+| `inventory_distribution` | 库存结构查询（Inventory Distribution） | 库存分析 | 查询当前或历史时点的库存结构：库存范围、Model_Code 分车型/项目/动力/配置/完整配置分布及质量核查。 | `read-only` | — | 120 |
 | `monitor_sync` | 刷新订单并运行销售监控 | 销售监控 | 通过 data_refresh_order_data 受控刷新订单数据，再按代际/阶段运行销售监控并（非 dry-run 时）发送飞书卡片。 | `production-write+external-notify` | — | 2700 |
 | `data_refresh_daily` | Data refresh daily + status | 生产数据刷新 | 刷新订单数据（order_data）与下发线索（assign_data），并读取状态、比较刷新前后。 | `production-write` | — | 2100 |
 | `data_refresh_tableau_hs` | Tableau HS refresh + status | 生产数据刷新 | 一次刷新订单、选配、锁单归因和交付库存四张 Tableau HS 相关数据集。 | `production-write` | — | 3900 |
@@ -248,6 +250,20 @@
   - `date`（date，必填）
 - **输入契约**：date 必填，格式 YYYY-MM-DD；Job 固定调用 daily_lock_count --date <date> --format json，不暴露其他筛选。
 - **输出契约**：summary_json 为 Result Contract（scope/result/artifacts/followup_context/errors/warnings），给出单日锁单量、口径与窗口。
+
+### `inventory_distribution` · 库存结构查询（Inventory Distribution）
+
+- **类别**：库存分析
+- **意图**：查询当前或历史时点的库存结构：库存范围、Model_Code 分车型/项目/动力/配置/完整配置分布及质量核查。
+- **副作用**：`read-only`
+- **授权**：只读；无需写入授权；调用方负责身份与本地数据访问授权。
+- **超时**：120 秒
+- **适用**：用户需要按库存范围查看库存总量、分车型、车型项目/迭代、动力配置、配置版本或完整配置分布；用户要核验 Model_Code 分类覆盖率、VIN 车系冲突或库存数据质量
+- **不适用**：需要刷新交付-库存数据时使用 data_refresh_delivery_inventory；需要订单锁单分析时使用订单分析 Job；需要新增或修改算子、规则或数据时，不走本 Job
+- **参数**：
+  - `request`（str，默认 `{}`）
+- **输入契约**：request 为 JSON 对象字符串；允许 scope（all/dc/domestic_dc/core，默认 core）、model、project、group_by（model/project/powertrain/trim/model_code，可字符串或数组）、as_of（YYYY-MM-DD，可选）；未知字段拒绝。
+- **输出契约**：summary_json 为 Result Contract（status/script/scope/result/followup_context/errors/warnings）；result 含 summary、model_rows、project_rows、model_code_rows、quality_rows、group_rows、exception_rows。summary.classification_coverage 为按车辆数加权分类覆盖率（另附未加权 Model_Code 字典计数）；exception_rows 保留 VIN 车系冲突清单，不自动修正。
 
 ### `monitor_sync` · 刷新订单并运行销售监控
 

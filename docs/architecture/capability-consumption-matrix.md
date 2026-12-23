@@ -41,6 +41,7 @@
 | `auto-sales-trend` | 汽车上险查询 | 按主题查询月度销量趋势（market/brand/model/geo/price/product）。 | `read-only` | `request` | `automotive-sales-query` |
 | `auto-dataset-status` | 汽车上险查询 | 查看上险数据覆盖月份、版本与可用性。 | `read-only` | — | `automotive-sales-query` |
 | `daily_lock_count` | 订单分析 | 查询指定自然日的全量锁单数。 | `read-only` | `date` | `order-analysis` |
+| `inventory_distribution` | 库存分析 | 查询当前或历史时点的库存结构：库存范围、Model_Code 分车型/项目/动力/配置/完整配置分布及质量核查。 | `read-only` | — | `inventory-distribution` |
 | `monitor_sync` | 销售监控 | 通过 data_refresh_order_data 受控刷新订单数据，再按代际/阶段运行销售监控并（非 dry-run 时）发送飞书卡片。 | `production-write+external-notify` | — | `orders-and-sales-production-entrypoints` |
 | `data_refresh_daily` | 生产数据刷新 | 刷新订单数据（order_data）与下发线索（assign_data），并读取状态、比较刷新前后。 | `production-write` | — | `orders-and-sales-production-entrypoints` |
 | `data_refresh_tableau_hs` | 生产数据刷新 | 一次刷新订单、选配、锁单归因和交付库存四张 Tableau HS 相关数据集。 | `production-write` | — | `orders-and-sales-production-entrypoints` |
@@ -56,7 +57,7 @@
 
 - Canonical Skills: 8; active/projectable: 8; retired/unavailable: 4.
 - Host projections: `.dsh`: 8 active Skills; `.opencode`: 8 active Skills + 1 explicit upstream exceptions.
-- Non-Skill Agent entries: 1; production/inventory families: 3; registered Jobs: 23.
+- Non-Skill Agent entries: 1; production/inventory families: 3; registered Jobs: 24.
 - `Verified=Yes` requires both DSH and OpenCode independent new-Session evidence; `Partial` means one host or no safe callable smoke; `No` means no recorded evidence. It does not prove production data results or external authorization.
 - `Efficient=Yes` requires a registered, accepted efficiency benchmark with a quality-equivalent fresh-session control and all approved thresholds met; `Partial` means registered evidence did not pass all gates; `No` means no recorded efficiency evidence (not a claim of slowness); retired rows are `N/A`.
 

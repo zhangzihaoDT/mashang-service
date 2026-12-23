@@ -452,6 +452,40 @@
       "input_contract": "date 必填，格式 YYYY-MM-DD；Job 固定调用 daily_lock_count --date <date> --format json，不暴露其他筛选。",
       "output_contract": "summary_json 为 Result Contract（scope/result/artifacts/followup_context/errors/warnings），给出单日锁单量、口径与窗口。"
     },
+    "inventory_distribution": {
+      "module": "jobs",
+      "label": "库存结构查询（Inventory Distribution）",
+      "cwd": "{repo_root}",
+      "argv_template": [
+        "{python}",
+        "-B",
+        "-m",
+        "jobs.inventory_distribution",
+        "--request={request}"
+      ],
+      "params": {
+        "request": {
+          "type": "str",
+          "default": "{}"
+        }
+      },
+      "summary": "json",
+      "timeout_seconds": 120,
+      "category": "库存分析",
+      "intent": "查询当前或历史时点的库存结构：库存范围、Model_Code 分车型/项目/动力/配置/完整配置分布及质量核查。",
+      "side_effect": "read-only",
+      "authorization": "只读；无需写入授权；调用方负责身份与本地数据访问授权。",
+      "applicable_when": [
+        "用户需要按库存范围查看库存总量、分车型、车型项目/迭代、动力配置、配置版本或完整配置分布。",
+        "用户要核验 Model_Code 分类覆盖率、VIN 车系冲突或库存数据质量。"
+      ],
+      "not_applicable_when": [
+        "需要刷新交付-库存数据时使用 data_refresh_delivery_inventory；需要订单锁单分析时使用订单分析 Job。",
+        "需要新增或修改算子、规则或数据时，不走本 Job。"
+      ],
+      "input_contract": "request 为 JSON 对象字符串；允许 scope（all/dc/domestic_dc/core，默认 core）、model、project、group_by（model/project/powertrain/trim/model_code，可字符串或数组）、as_of（YYYY-MM-DD，可选）；未知字段拒绝。",
+      "output_contract": "summary_json 为 Result Contract（status/script/scope/result/followup_context/errors/warnings）；result 含 summary、model_rows、project_rows、model_code_rows、quality_rows、group_rows、exception_rows。summary.classification_coverage 为按车辆数加权分类覆盖率（另附未加权 Model_Code 字典计数）；exception_rows 保留 VIN 车系冲突清单，不自动修正。"
+    },
     "monitor_sync": {
       "module": "jobs",
       "label": "刷新订单并运行销售监控",
