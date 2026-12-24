@@ -12,6 +12,7 @@ Usage:
 """
 
 import argparse
+from base64 import b64encode
 import json
 import os
 import sys
@@ -174,11 +175,26 @@ def _compute_static_prefix(output_path: str | Path | None) -> str:
         return ".."
 
 
+def report_assets(output_path, build="distribution"):
+    if build == "development":
+        return {"static_prefix": _compute_static_prefix(output_path)}
+    if build != "distribution":
+        raise ValueError("unknown report build mode")
+
+    def image(filename):
+        raw = (HERE / "assets" / "brand" / filename).read_bytes()
+        return "data:image/png;base64," + b64encode(raw).decode("ascii")
+
+    return {"report_css": (TEMPLATE_DIR / "report_style.css").read_text(encoding="utf-8"),
+            "avatar": image("raccoon_avatar_light.png"), "signature": image("zihao_signature_transparent.png")}
+
+
 def render_report(
     contract: dict,
     output_path: str | None = None,
     title: str | None = None,
     template_name: str = "report_generic.html",
+    build: str = "distribution",
 ) -> str:
     env = Environment(loader=FileSystemLoader(str(TEMPLATE_DIR)))
     template = env.get_template(template_name)
@@ -189,14 +205,13 @@ def render_report(
     kpis = build_kpis(result.get("metrics", {}))
     tables = build_tables_from_contract(result)
     data_scope = build_data_scope(scope)
-    static_prefix = _compute_static_prefix(output_path)
 
     script_name = Path(contract.get("script", "report")).stem
     now = contract.get("generated_at", "")
 
     html = template.render(
         contract=contract,
-        static_prefix=static_prefix,
+        **report_assets(output_path, build),
         title=title or derive_title(contract),
         brand_name=contract.get("brand_name", "mashang"),
         meta=contract.get("meta", f"{script_name} | {now[:10] if now else ''}"),
@@ -222,6 +237,7 @@ def main():
     parser.add_argument("--output", "-o", help="Output HTML file path")
     parser.add_argument("--title", "-t", help="Report title (overrides auto-detect)")
     parser.add_argument("--template", default="report_generic.html", help="Template name (default: report_generic.html)")
+    parser.add_argument("--build", choices=("distribution", "development"), default="distribution")
     args = parser.parse_args()
 
     if args.input:
@@ -242,7 +258,7 @@ def main():
         output_path = str(OUTPUT_DIR / f"{script_name}_{date_part}.html")
 
     try:
-        render_report(contract, output_path=output_path, title=args.title, template_name=args.template)
+        render_report(contract, output_path=output_path, title=args.title, template_name=args.template, build=args.build)
     except Exception as e:
         print(f"  Error rendering report: {e}", file=sys.stderr)
         sys.exit(1)

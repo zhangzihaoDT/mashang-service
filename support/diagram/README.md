@@ -1,10 +1,65 @@
-# support/diagram — Diagram Base Capability
+# Mashang Diagram V2.0
+
+## 静态研究报告
+
+从仓库根调用。标准输入是 JSON Chart Spec，默认单图 SVG，矩阵用语义化 HTML 表格，正式报告为单文件 HTML。只在要求分享时加 `--png`，使用原有固定 Chromium 和 2× 导出。不会自动生成交互脚本或 PDF。
+
+```bash
+.venv/bin/python -m support.diagram.registry \
+  --input support/diagram/examples/indexed_funnel.json --output workspace/outputs/charts/funnel.svg
+
+.venv/bin/python -m support.reports.launch_comparison \
+  --baseline baseline.json --baseline-name LS9M0 --current current.json \
+  --output workspace/outputs/reports/comparison.html
+```
+
+报告输入为两个同定义、同快照、同观察日数的 `launch_review` Result Contract 或 Job 包装。每期至少两天，先验证状态、时间窗、缺口与合计，再调用组件。只读契约，报告不查表。完整报告要求关键图表数据齐全，有可用值的 PARTIAL 随文展示原因。FAIL、无效数据、缺少日序列或窗口不一致时返回非零错误。历史输出缺少新字段时按原参数重新执行只读 Job，禁止拼接旧表。
+
+- 默认 `distribution` 内联 CSS、图表和品牌图片，同时保留同名 `.charts.json` 重绘数据。分发只需 HTML。开发用 `--build development` 引用公共资源。通用 `support.reports.render_html_report` 同样支持两个模式。
+- 默认检查 upstream self_check（分发模式）、Chromium 离线请求、资源、图数、标题、字号、边界、文字碰撞及页面溢出。验收看 stdout JSON 的 `status`、`business_status`、`warnings`、`layout`。异常时复核画面。开发可传 `--no-check`，回执明确显示 unchecked，不能作为验收通过。浏览器检查失败时只将输出视为待修草稿。
+- 窄屏用容器查询切换同一 SVG 内按 332px 重新排版的图层。矩阵和明细表可以横滚。无脚本，不使用远程字体。时间序列按同一组相对日对齐，锁单 D1 为上市自然日，全网走势另含上市前 8 天。
+
+## Chart Spec
+
+调用 `from support.diagram.registry import render_chart`，传 `render_chart(**spec)`。必填 title、source_note、chart_type、categories、series、metric。每个系列包含 key、role 和按 categories 对齐的 values。类别和系列键唯一。单图默认 standalone，可附 subtitle。报告用 embedded（图题与注释交给外层），搭配 report_style.css 时可传 responsive=True。独立输出保留 title、desc、来源和口径。数据来自已验证的业务结果，不能在模板手绘图形。原有 Result Contract CLI 仍执行自己的严格缺失检查。
+
+| 业务问题 | chart_type | 约束 |
+|---|---|---|
+| 多序列走势 | compare_line | 有序类别，至少两条完整序列，沿用 Comparison Line |
+| 单项对比 | kpi_comparison | 一个类别，百分比差使用 pp |
+| 两点比较 | dumbbell | 同量纲双序列 |
+| 同类结构、排名 | grouped_bar / grouped_ranked_bar | 按传入顺序，先按维度和主对象排名对齐，保留缺项 |
+| 正负差异 | diverging_bar | 单列带符号原始差值，统一零轴 |
+| 阶段规模 | indexed_comparison_funnel | 输入两期原始数量，index 基准 100%，逐行计算，零基期或缺失显示 — |
+| 分箱对比 | comparison_histogram | 各系列为构成占比，bins 为递增下界，共享左闭右开区间，末箱无上界 |
+| 百分比堆叠 | stacked_100 | 每个类别内各系列相加约 100% |
+| 交叉分析 | matrix_table | 每列另传 metric，顶层 metric.name 为行标题 |
+
+- theme 固定 raccoon。series 角色 current / baseline / reference / highlight。变化默认 direction，performance 须传 better=higher 或 lower，series 以对象着色。状态由 STATUS 独立管理。
+- layout 可选 compact、standard、wide、tall、social、slide。条形按行数排高，social 与 slide 超高报错。shared_scale、shared_categories、shared_bins、zero_baseline 固定为 true，系列不得覆写。对比面板合并为同一画布，单一坐标变换。
+- metric.unit 必填，precision 默认 1，计数传 0。metric_type 为 absolute、percentage_point（pp）、index（必填 base）、composition、independent_rate 或 conversion_rate。后三者传 unit=% 和 denominator 口径文本，值 12.3 表示 12.3%。composition 每系列容差 0.1 个百分点，堆叠按行。独立比率不求和。conversion_rate 每系列另传 numerator、denominator 数组，零分母只允许 null。null 显示 —，真实零保留；完整构成、折线须先解决缺失。使用原始精度计算，最后按十进制四舍五入展示。
+
+## 可选交互与视觉回归
+
+waterfall 以单列首值为期初，其余为带符号变化，自动计算期末。heatmap 按全图最大值统一着色，空值留白。以下命令生成包含全部 V2 组件的演示页。仅使用演示数据。
+
+```bash
+.venv/bin/python -m support.diagram.gallery --output workspace/outputs/reports/gallery.html \
+  --baseline support/diagram/examples/gallery_baseline.json
+```
+
+验收沿用固定 Chromium，按 1440、390 两种窗口宽度在内存截图，按组件比较散列值。基线在 macOS 本机生成。字体或平台不同可能导致差异，changed 列表须人工复核。去掉 --baseline 可生成候选回执，审阅后再更新基线。不会落盘 PNG。
+
+仅用户要求交互时，单图命令加 `--echarts-js /path/to/echarts/dist/echarts.min.js` 并将输出改为 .html。只支持 compare_line、grouped_bar、grouped_ranked_bar、stacked_100 的 standalone 模式。使用开发环境单独提供的 npm echarts@6.0.0 原版文件，先按 SHA-256 验证再内嵌，支持缩放、图例筛选和悬停读数。库文件属于外部运行依赖，不进仓库，不自动安装。该模式含 JavaScript，不适用静态无脚本验收，禁止与 --png 混用。
+
+## 兼容入口
+
 
 ## 能力定位
 
 **领域无关的图表数据契约 + 确定性渲染原语。**
 
-当前包含五个图表类型：
+以下五个原有入口继续兼容。
 
 > **① Milestone Temporal Dumbbell（里程碑时间哑铃图）**
 > 比较两个主体在多个对应里程碑上的时间位置及时间差。
@@ -138,7 +193,7 @@ delta_days   # 派生字段，date_b - date_a，不接受调用方输入
 1. **一个主体 = 一种颜色 + 一种线形**，颜色与线形双编码；四条以上同图时，仅靠颜色无法区分。
 2. 本品固定 solid + 3.0px + 深蓝，且最后绘制压在最上层；对标主体按 clay/dash → sage/dashdot → mauve/longdash → steel/dash 轮换。
 3. 图例画**线段样例**（带 dash），不画色块——读者先认线形，再认颜色。
-4. 每条线在末端直接标数值，按最小 17px 间距避让，省掉图例与曲线之间的往返。
+4. 每条线在末端直接标数值，按最小 24px 间距避让，省掉图例与曲线之间的往返。
 5. 点数 ≤ 8 显示标记点；更多点只保留线与末端点，避免点阵噪声。
 6. 纵轴默认含 0（累计/存量类指标不截断）；确实需要放大差异时显式传 `y_min`，并在 `subtitle` 注明。
 
@@ -325,3 +380,18 @@ python -m support.diagram.contract_chart --chart-type diverging_bar \
 
 新增图表类型时，按本目录模式逐个沉淀（schema + renderer + CLI + tests + README 类型小节），
 不提前搭建完整图表平台；只有在日常工作中重复出现时才升级为通用能力。
+
+## 双列排名条形图（Side-by-Side Ranked Bar Chart）
+
+结构与偏好分析使用 HTML 组件 dual_ranked_bar。每行是一个组、维度和类目的汇总计数。输入须覆盖该维度全部互斥的已知样本，禁止预先截取 Top N。每列每维度以计数之和为分母，条宽固定在 0%–100%，零分母和未返回项显示 —。同量保留输入顺序。
+
+```python
+from support.diagram.dual_ranked_bar import dual_ranked_bar
+html = dual_ranked_bar(data=df, group="generation", facet="config_type",
+                       category="config_name", value="order_count",
+                       groups=["M0","M1"], rank_mode="independent", precision=1)
+```
+
+groups 默认按首次出现顺序确定基期和本期。independent 按各列名次对齐，禁止展示差值。aligned 以基期降序排列同名类目，本期独有项追加，show_delta=True 仅对双方有效的同名项展示本期减基期的 pp。show_rank、show_value、show_share 默认开启。colors 默认浅灰和浅橙。JSON 入口使用 chart_type=dual_ranked_bar、data 记录数组和上述字段映射，输出 .html，无需 categories 和 series。
+
+Gallery 已采用 P2 橙灰主题，正式报告沿用原默认主题。详见 [P2 审计](visual-audit.md) 与 [视觉规范和复现命令](visual-foundation.md)。

@@ -93,7 +93,7 @@ def _svg_header(chart: RankedBarChart, prefix: str, height: int, theme: Dumbbell
     title = chart.title or "Ranked Bar"
     out.append(
         f'<text x="{MARGIN_X}" y="44" font-size="24" font-weight="600" '
-        f'font-family="{theme.font_serif}" fill="{theme.ink}">{_esc(title)}</text>'
+        f'font-family="{_esc(theme.font_serif)}" fill="{theme.ink}">{_esc(title)}</text>'
     )
     if chart.subtitle:
         out.append(
@@ -104,12 +104,10 @@ def _svg_header(chart: RankedBarChart, prefix: str, height: int, theme: Dumbbell
 
 
 def ranked_bar_description(chart: RankedBarChart) -> str:
-    totals = chart.category_totals()
     series = "、".join(item.name for item in chart.series)
     return (
         f"排名条形图：{chart.title or 'Ranked Bar'}。"
-        f"{len(chart.categories)} 个类别，{series}；"
-        f"合计 {sum(totals):,.{chart.decimals}f}。"
+        f"{len(chart.categories)} 个类别，{series}。"
     )
 
 
@@ -242,7 +240,8 @@ def _table_html(chart: RankedBarChart, theme: DumbbellTheme) -> str:
     foot += [f'<td class="num">{_esc(_format_value(chart, value))}</td>' for value in totals]
     if multi:
         foot.append(f'<td class="num total">{_esc(_format_value(chart, sum(totals)))}</td>')
-    rows.append('<tr class="grand-total">' + "".join(foot) + "</tr>")
+    if chart.value_suffix not in ("%", "pp"):
+        rows.append('<tr class="grand-total">' + "".join(foot) + "</tr>")
     return (
         '<div class="table-wrap"><table>'
         f'<thead><tr>{head}</tr></thead>'

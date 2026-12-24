@@ -217,7 +217,7 @@ def core_competitor_mix(monthly, definition, generation, *, as_of, aliases=None)
     return {"generation": generation, "month": month, "rows": rows, "comparison": comparison}
 
 
-def _period_total(df, date_col, count_col, days):
+def _period_counts(df, date_col, count_col, days):
     raw = df[date_col].astype("string").str.strip()
     dates = pd.to_datetime(raw.str.replace("年", "-").str.replace("月", "-").str.replace("日", ""),
                            format="mixed", errors="raise").dt.normalize()
@@ -228,7 +228,7 @@ def _period_total(df, date_col, count_col, days):
     counts = pd.to_numeric(values, errors="coerce").astype(float)
     if not counts.map(math.isfinite).all() or counts.lt(0).any() or counts.mod(1).ne(0).any():
         raise ValueError(f"{count_col} 有缺失或非法数量")
-    return int(counts.sum())
+    return dict(zip(dates[mask], map(int, counts)))
 
 
 def drive_total_field(drives, drive_field=None):
@@ -242,8 +242,8 @@ def drive_total_field(drives, drive_field=None):
     return drive_field
 
 
-def period_drive_rate(drives, assignments, start, end, *, drive_field=None, allow_partial=False):
-    """两个独立日汇总表在 [start, end) 各自求和。"""
+def daily_drive_counts(drives, assignments, start, end, *, drive_field=None, allow_partial=False):
+    """两个独立日汇总表在 [start, end) 各自校验。"""
     days = pd.date_range(pd.Timestamp(start).normalize(), pd.Timestamp(end).normalize(),
                          inclusive="left")
     if days.empty or pd.Timestamp(start).normalize() >= pd.Timestamp(end).normalize():
@@ -252,7 +252,7 @@ def period_drive_rate(drives, assignments, start, end, *, drive_field=None, allo
         try:
             if table is None:
                 raise ValueError("缺少日汇总表")
-            return _period_total(table, date, field or drive_total_field(table, drive_field), days)
+            return _period_counts(table, date, field or drive_total_field(table, drive_field), days)
         except (KeyError, ValueError):
             if not allow_partial:
                 raise
@@ -260,6 +260,15 @@ def period_drive_rate(drives, assignments, start, end, *, drive_field=None, allo
 
     count = total(drives, "create_date 年/月/日")
     leads = total(assignments, "Assign Time 年/月/日", "下发线索数")
+    return count, leads
+
+
+def period_drive_rate(drives, assignments, start, end, *, drive_field=None, allow_partial=False):
+    """两个独立日汇总表在 [start, end) 各自求和。"""
+    daily, assigned = daily_drive_counts(drives, assignments, start, end,
+                                         drive_field=drive_field, allow_partial=allow_partial)
+    count = sum(daily.values()) if daily is not None else None
+    leads = sum(assigned.values()) if assigned is not None else None
     return {"drives": count, "leads": leads, "drive_rate": count / leads if leads and count is not None else None}
 
 

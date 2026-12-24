@@ -1,0 +1,39 @@
+{
+  "chart_type": "indexed_comparison_funnel",
+  "title": "LS9M1 上市 D7 · 各环节相对规模",
+  "subtitle": "",
+  "categories": [
+    "下发线索量",
+    "试驾量",
+    "预售订单量",
+    "上市累计锁单"
+  ],
+  "metric": {
+    "metric_type": "index",
+    "base": 100,
+    "unit": "%"
+  },
+  "series": [
+    {
+      "key": "M0",
+      "role": "baseline",
+      "values": [
+        112569,
+        20505,
+        9929,
+        4124
+      ]
+    },
+    {
+      "key": "M1",
+      "role": "current",
+      "values": [
+        98423,
+        12275,
+        4887,
+        1019
+      ]
+    }
+  ],
+  "source_note": "各行分别以 M0 为100%。各环节统计对象及时间窗口存在差异，不能据此推算逐客转化率。"
+}

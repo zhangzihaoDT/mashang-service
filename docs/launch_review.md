@@ -43,3 +43,7 @@
 ### 产品配置
 
 config_selection_rate（配置选装率）与 config_preference_ranking（配置偏好排名）沿用上市开放后的用户车锁单母集和 order_config_mix 算子。外饰、内饰、轮毂、选装包及其他观察到的属性是维度。按属性编码归并，缺失、冲突不计入已知分母。share_of_known 为维度内占比，share_of_total 为全部目标锁单占比，布尔项 included_rate 为含该配置的已知订单比例。按维度内订单数降序、同量按显示名排序。各代际按实际记录和配置语义确定维度，未出现的维度不补行、不判缺失。已出现维度有缺失或冲突时标记 PARTIAL，全部无可用维度时标记 FAIL。标配与付费选配需另有证据区分。
+
+## Diagram V2 报告输入
+
+单期 result.cumulative_locks 为上市自然日开始的日末用户车累计，末值与 retail_locks 核平。daily 含上市前 8 天至观察日的日期、相对日 offset、全网 drives 与 leads，上市日为 0。前置期和上市期独立校验，任一区间某项缺日或异常时该区间该项留空，不影响另一区间的汇总。profiles.store_city 为门店城市锁单分布，区别于上牌城市。conversion.lead_to_lock.data.histogram 返回按实际 24 小时折天的 lower_days 和 counts，左闭右开，末箱无上界。仅输出汇总，21 项指标及其状态口径不变。两期报告入口及验收见 [Diagram V2](../support/diagram/README.md)。

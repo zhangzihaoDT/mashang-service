@@ -4,13 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{ title | default("数据分析报告") }}</title>
+  {% if report_css is defined %}<style>{{ report_css | safe }}</style>{% else %}
   <link rel="stylesheet" href="{{ static_prefix | default('..') }}/templates/report_style.css" />
+  {% endif %}
 </head>
 <body>
   <header>
     <div class="container">
       <div class="brand">
-        <img class="brand-avatar" src="{{ static_prefix | default('..') }}/assets/brand/raccoon_avatar_light.png" alt="" />
+        <img class="brand-avatar" src="{{ avatar | default((static_prefix | default('..')) ~ '/assets/brand/raccoon_avatar_light.png') }}" alt="" />
         <span class="brand-name">{{ brand_name | default("Raccoon Research") }}</span>
       </div>
       <span class="header-meta">{{ meta | default("") }}</span>
@@ -31,7 +33,7 @@
   </main>
 
   <footer>
-    <img class="brand-sig" src="{{ static_prefix | default('..') }}/assets/brand/zihao_signature_transparent.png" alt="Raccoon Research" />
+    <img class="brand-sig" src="{{ signature | default((static_prefix | default('..')) ~ '/assets/brand/zihao_signature_transparent.png') }}" alt="Raccoon Research" />
     <div class="brand-sentence">用数据、AI 和一点点常识，研究复杂世界。</div>
   </footer>
 </body>

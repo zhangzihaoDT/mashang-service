@@ -25,8 +25,8 @@ import math
 import re
 from typing import Optional
 
-from support.diagram.schemas import ComparisonLineChart
-from support.diagram.theme import DEFAULT_THEME, DumbbellTheme
+from support.diagram.schemas import ComparisonLineChart, ComparisonLineValidationError
+from support.diagram.theme import DEFAULT_THEME, DumbbellTheme, SERIES, TYPE, P2_THEME, P2_LAYOUT
 
 VIEW_W = 1040
 VIEW_H = 452
@@ -36,11 +36,11 @@ PLOT_TOP = 118
 PLOT_BOTTOM = 60
 
 #: own series — solid, heavy, primary ink
-OWN_STYLE = {"color": "#174A7C", "dash": "", "width": 3.0}
+OWN_STYLE = {"color": SERIES["current"], "dash": "", "width": 3.0}
 
 #: peers — colour + dash cycle (never colour alone)
 PEER_STYLES = (
-    {"color": "#C06F45", "dash": "6 4", "width": 1.9},  # clay / dash
+    {"color": SERIES["baseline"], "dash": "6 4", "width": 1.9},  # clay / dash
     {"color": "#7A8B76", "dash": "9 4 2 4", "width": 2.0},  # sage / dashdot
     {"color": "#7D6A8E", "dash": "14 6", "width": 1.9},  # mauve / longdash
     {"color": "#4F6F82", "dash": "6 4", "width": 1.9},  # steel / dash
@@ -48,7 +48,7 @@ PEER_STYLES = (
 )
 
 AUTO_MARKER_MAX_POINTS = 8
-END_LABEL_GAP = 17.0
+END_LABEL_GAP = TYPE["value"][0] + 10
 
 
 def _esc(value: object) -> str:
@@ -134,31 +134,6 @@ def render_line_svg(
     theme = theme or DEFAULT_THEME
     prefix = line_slug(chart)
 
-    low, high, step = _axis_domain(chart)
-    ticks = []
-    value = low
-    while value <= high + step * 1e-6 and len(ticks) <= 12:
-        ticks.append(value)
-        value += step
-
-    plot_w = VIEW_W - MARGIN_LEFT - MARGIN_RIGHT
-    plot_h = VIEW_H - PLOT_TOP - PLOT_BOTTOM
-    categories = chart.categories
-    n = len(categories)
-
-    def x_of(index: int) -> float:
-        if n == 1:
-            return MARGIN_LEFT + plot_w / 2
-        return MARGIN_LEFT + plot_w * index / (n - 1)
-
-    def y_of(value: float) -> float:
-        return PLOT_TOP + plot_h - (value - low) / (high - low) * plot_h
-
-    show_markers = (
-        chart.markers if chart.markers is not None else n <= AUTO_MARKER_MAX_POINTS
-    )
-    styles = series_styles(chart)
-
     out: list[str] = []
     out.append(
         f'<svg viewBox="0 0 {VIEW_W} {VIEW_H}" xmlns="http://www.w3.org/2000/svg" '
@@ -169,14 +144,51 @@ def render_line_svg(
     out.append(f'<title id="{prefix}-title">{title}</title>')
     out.append(
         f'<desc id="{prefix}-desc">对比折线图：{_esc(names)} 在 '
-        f'{_esc("、".join(categories))} 上的数值对比。</desc>'
+        f'{_esc("、".join(chart.categories))} 上的数值对比。</desc>'
     )
     out.append(f'<rect width="100%" height="100%" fill="{theme.paper}"/>')
 
+    out.append(line_plot(chart, theme, VIEW_W, VIEW_H))
+    out.append("</svg>")
+    return "".join(out)
+
+
+def line_plot(chart, theme, width, height, *, top=PLOT_TOP, right=MARGIN_RIGHT, bottom=PLOT_BOTTOM, formatter=None):
+    fmt = formatter or (lambda value: _format_value(chart, value))
+    low, high, step = _axis_domain(chart)
+    ticks = [low + i * step for i in range(min(13, round((high - low) / step) + 1))]
+    plot_w = width - MARGIN_LEFT - right
+    plot_h = height - top - bottom
+    categories = chart.categories
+    n = len(categories)
+
+    def x_of(index: int) -> float:
+        if n == 1:
+            return MARGIN_LEFT + plot_w / 2
+        return MARGIN_LEFT + plot_w * index / (n - 1)
+
+    def y_of(value: float) -> float:
+        return top + plot_h - (value - low) / (high - low) * plot_h
+
+    show_markers = (
+        chart.markers if chart.markers is not None else n <= AUTO_MARKER_MAX_POINTS
+    )
+    styles = series_styles(chart)
+    if theme is P2_THEME:
+        for item, style in zip(chart.series, styles):
+            style["width"] = P2_LAYOUT["line_primary_width" if item.role == "own" else "line_reference_width"]
+
+    out = []
     # ── legend: line swatch carries the dash pattern ──
     legend_x = MARGIN_LEFT
-    legend_y = 30.0
+    legend_y = 21.0
     for item, style in zip(chart.series, styles):
+        swatch = 34 + _rough_width(item.name, 12)
+        if legend_x + swatch + 8 > width:
+            legend_x = MARGIN_LEFT
+            legend_y += 23
+        if legend_y > top - 34 or legend_x + swatch > width:
+            raise ComparisonLineValidationError("legend too large for chart layout")
         dash_attr = f' stroke-dasharray="{style["dash"]}"' if style["dash"] else ""
         out.append(
             f'<line x1="{legend_x:.1f}" y1="{legend_y:.1f}" x2="{legend_x + 26:.1f}" '
@@ -187,47 +199,45 @@ def render_line_svg(
             f'<text x="{legend_x + 34:.1f}" y="{legend_y + 4:.1f}" font-size="12" '
             f'fill="{theme.ink_strong}">{_esc(item.name)}</text>'
         )
-        legend_x += 34 + _rough_width(item.name, 12) + 26
-        if legend_x > VIEW_W - MARGIN_RIGHT - 120:
-            legend_x = MARGIN_LEFT
-            legend_y += 22
-            if legend_y > PLOT_TOP - 30:
-                break
+        legend_x += swatch + 20
 
     # ── y grid + ticks ──
     for tick in ticks:
         y = y_of(tick)
         out.append(
-            f'<line x1="{MARGIN_LEFT}" y1="{y:.1f}" x2="{VIEW_W - MARGIN_RIGHT}" '
+            f'<line x1="{MARGIN_LEFT}" y1="{y:.1f}" x2="{width - right}" '
             f'y2="{y:.1f}" stroke="{theme.rule}" stroke-width="1"/>'
         )
         out.append(
             f'<text x="{MARGIN_LEFT - 10}" y="{y + 4:.1f}" text-anchor="end" '
-            f'font-size="11" fill="{theme.muted}">{_esc(_format_value(chart, tick))}</text>'
+            f'font-size="12" fill="{theme.muted}">{_esc(fmt(tick))}</text>'
         )
     out.append(
-        f'<line x1="{MARGIN_LEFT}" y1="{PLOT_TOP + plot_h}" '
-        f'x2="{VIEW_W - MARGIN_RIGHT}" y2="{PLOT_TOP + plot_h}" '
+        f'<line x1="{MARGIN_LEFT}" y1="{top + plot_h}" '
+        f'x2="{width - right}" y2="{top + plot_h}" '
         f'stroke="{theme.rule_solid}" stroke-width="1"/>'
     )
 
     # ── x categories ──
+    stride = max(1, math.ceil((max(_rough_width(c, 12) for c in categories) + 14) * (n-1) / plot_w))
     for index, category in enumerate(categories):
+        if index != n - 1 and (index % stride or index > n - 1 - stride):
+            continue
         out.append(
-            f'<text x="{x_of(index):.1f}" y="{PLOT_TOP + plot_h + 24:.1f}" '
-            f'text-anchor="middle" font-size="11.5" fill="{theme.muted}">'
+            f'<text x="{x_of(index):.1f}" y="{top + plot_h + 24:.1f}" '
+            f'text-anchor="middle" font-size="12" fill="{theme.muted}">'
             f"{_esc(category)}</text>"
         )
     if chart.x_label:
         out.append(
-            f'<text x="{VIEW_W - MARGIN_RIGHT}" y="{PLOT_TOP + plot_h + 46:.1f}" '
-            f'text-anchor="end" font-size="11" fill="{theme.muted}">'
+            f'<text x="{width - right}" y="{top + plot_h + 46:.1f}" '
+            f'text-anchor="end" font-size="12" fill="{theme.muted}">'
             f"{_esc(chart.x_label)}</text>"
         )
     if chart.y_label:
         out.append(
-            f'<text x="{MARGIN_LEFT}" y="{PLOT_TOP - 14}" text-anchor="start" '
-            f'font-size="11" fill="{theme.muted}">{_esc(chart.y_label)}</text>'
+            f'<text x="{MARGIN_LEFT}" y="{top - 14}" text-anchor="start" '
+            f'font-size="12" fill="{theme.muted}">{_esc(chart.y_label)}</text>'
         )
 
     # ── lines: peers first, own last so the subject stays on top ──
@@ -250,7 +260,7 @@ def render_line_svg(
             f'stroke-linecap="butt"{dash_attr}/>'
         )
         if show_markers:
-            radius = 4.4 if item.role == "own" else 3.2
+            radius = P2_LAYOUT["point_radius"] if theme is P2_THEME else (4.4 if item.role == "own" else 3.2)
             for i, value in enumerate(item.values):
                 out.append(
                     f'<circle cx="{x_of(i):.1f}" cy="{y_of(value):.1f}" r="{radius}" '
@@ -262,24 +272,23 @@ def render_line_svg(
         (
             y_of(item.values[-1]),
             index,
-            _format_value(chart, item.values[-1]),
+            fmt(item.values[-1]),
         )
         for index, item in enumerate(chart.series)
     )
-    placed: list[float] = []
-    for y, index, label in ends:
-        adjusted = y
-        while any(abs(adjusted - other) < END_LABEL_GAP for other in placed):
-            adjusted += END_LABEL_GAP
+    placed = []
+    for pos, (y, index, label) in enumerate(ends):
+        # Leave room for all remaining endpoints above the category tick row.
+        ceiling = top + plot_h - END_LABEL_GAP * (len(ends) - pos - 1)
+        adjusted = min(ceiling, max(y, placed[-1] + END_LABEL_GAP) if placed else y)
         placed.append(adjusted)
         out.append(
             f'<text x="{x_of(n - 1) + 10:.1f}" y="{adjusted + 4:.1f}" '
-            f'font-size="11.5" fill="{styles[index]["color"]}" '
+            f'font-size="14" fill="{theme.ink_strong if theme is P2_THEME else styles[index]["color"]}" '
             f'font-weight="{700 if chart.series[index].role == "own" else 500}">'
             f"{_esc(label)}</text>"
         )
 
-    out.append("</svg>")
     return "".join(out)
 
 

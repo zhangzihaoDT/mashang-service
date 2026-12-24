@@ -27,7 +27,11 @@ def _repeat(retail, mapping, opened, end, generation):
 
 def _duration(frame, op):
     result = op(frame)
-    result.pop("days_by_order")
+    days = result.pop("days_by_order")
+    if op is review.lead_to_lock:
+        edges = [0, 1, 3, 7, 14, 30, 90]
+        bins = pd.cut(list(days.values()), edges + [float("inf")], right=False)
+        result["histogram"] = {"lower_days": edges, "counts": bins.value_counts().tolist()}
     return result
 
 
@@ -201,10 +205,28 @@ def compute(frames, definition, generation, day):
     add("channel", "store_locks", stores, None if stores else "有效门店不可用")
     add("channel", "store_age", rows, "有效门店不可用" if not stores else
         "存在非有效或未归属锁单" if stores["unassigned_or_inactive_locks"] else None)
+    # 同一母集的日末累计与门店城市分布，禁止输出逐单信息。
+    days = pd.date_range(listing, end, inclusive="left")
+    cumulative = target.lock_time.dt.normalize().value_counts().reindex(days, fill_value=0).cumsum()
+    if int(cumulative.iloc[-1]) != n:
+        raise ReviewError("日末累计与上市锁单不一致")
+    daily = []
+    for start, stop in ((listing - pd.Timedelta(days=8), listing), (listing, end)):
+        drives, leads = review.daily_drive_counts(
+            frames.get("test_drive_data"), frames.get("assign_data"), start, stop, allow_partial=True)
+        for date in pd.date_range(start, stop, inclusive="left"):
+            daily.append({"offset": (date - listing).days, "date": date.date().isoformat(),
+                          "drives": (drives or {}).get(date), "leads": (leads or {}).get(date)})
+    profiles["store_city"] = run_city_tier_distribution_operator(
+        target, *dates, None, "store_city", granularity="official")
+    if profiles["store_city"].get("error"):
+        warnings.append("store_city: 门店城市锁单分布不可用")
     statuses = Counter(item["status"] for group in modules.values() for item in group.values())
     return {
         "window": {"listing": dates[0], "launch_open": opened.isoformat(), "end_exclusive": dates[1],
-                   "conversion_scope": "全网自然日", "conversion_days": (end - listing).days},
+                   "conversion_scope": "全网自然日", "conversion_days": (end - listing).days,
+                   "lock_observation_end": info.get("lock_cutoff")},
+        "daily": daily, "cumulative_locks": cumulative.tolist(),
         "retail_locks": n, "modules": modules, "profiles": profiles,
         "summary": {key: statuses[key] for key in ("PASS", "PARTIAL", "FAIL")},
     }, warnings

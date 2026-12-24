@@ -1,6 +1,6 @@
 ---
 name: mashang-diagram
-description: Project-owned diagram router for mashang-service. Use when a request needs a diagram, chart, or figure (图示/图表/可视化/画图) and you must decide between the project's own chart capability and the upstream diagram-design skill. Routes Milestone Temporal Dumbbell (里程碑时间哑铃图), Comparison Line (对比折线图), and Result-Contract data charts — Ranked Bar (数据条形图), Trend Line (单序列时间趋势图), Diverging Bar (正负变化条形图) — to support/diagram; routes every other visual type to the diagram-design skill, whose type references, visual rules, style-guide gate, and self_check remain the source of truth.
+description: Project-owned diagram router for mashang-service. Use when a request needs a diagram, chart, or figure (图示/图表/可视化/画图) and you must decide between the project's own chart capability and the upstream diagram-design skill. Routes Milestone Temporal Dumbbell (里程碑时间哑铃图), Comparison Line (对比折线图), and Result-Contract data charts — Ranked Bar (数据条形图), Trend Line (单序列时间趋势图), Diverging Bar (正负变化条形图) — to support/diagram; routes Diagram V2 research reports and comparison charts to support.diagram.registry, and other visual types to the diagram-design skill, whose type references, visual rules, style-guide gate, and self_check remain the source of truth.
 license: MIT
 ---
 
@@ -27,6 +27,14 @@ diagram-design visual rules / self_check
 - 本 Skill **不修改** upstream `diagram-design`（`.opencode/skills/diagram-design` 是 symlink）。
 - 本 Skill **不内联**图表几何算法；几何属于 `support/diagram`。
 - 视觉皮肤是**参数**，不是路由层的硬编码。路由不写死任何调色板。
+
+## Diagram V2 报告与单图
+
+已验证 Job 结果生成的研究报告使用自有组件。两个上市复盘契约直接调用 `support.reports.launch_comparison`，见 [上市复盘](../launch-review/SKILL.md)。默认单文件 HTML + 内联 SVG + 内部 Chart Spec JSON。先看 JSON 回执的业务状态、warnings、layout，异常再检查画面。无分享要求时不导出 PNG。
+
+单图已有 Chart Spec 时执行 `.venv/bin/python -m support.diagram.registry --input spec.json --output chart.svg`。独立图用 standalone，内嵌用 embedded。单指标用 kpi_comparison，版本对比用 grouped_bar，按同名选项对齐的分组排名用 grouped_ranked_bar，配置偏好排名用 dual_ranked_bar（双列排名条形图，HTML，默认 independent 各列独立排序，同行不可相减，aligned 才可展示同名项 pp），按类别的有符号差用 diverging_bar，共享分箱用 comparison_histogram，构成用 stacked_100，阶段相对规模用 indexed_comparison_funnel，表格用 matrix_table（.html）。指标单位、分母和缺失规则见 [Diagram V2](../../support/diagram/README.md)。不在报告层实现几何。
+
+贡献拆解用 waterfall，二维强度分布用 heatmap。组件样例与视觉基线由 `support.diagram.gallery` 生成。仅明确要求交互时，按 Diagram V2 文档给 registry 传 --echarts-js 和本地已校验的 echarts@6.0.0。缺库时报错，禁止在线回退。
 
 ## 最短路径（已有 Result Contract 的数值图优先）
 
@@ -55,7 +63,7 @@ diagram-design visual rules / self_check
 | 已有 Result Contract 的**数值排名/构成**（按车型、品牌等类别排序，可堆叠动力等系列） | **Ranked Bar（数据条形图）** | → 自有：`support.diagram.contract_chart` |
 | 一个指标在**真实日期/月份时间轴**上的观测趋势（如月度销量、价格、渗透率、订单） | **Trend Line（单序列时间趋势图）** | → 自有：`support.diagram.contract_chart` |
 | 多个类别的正负变化（同比、环比、百分点差、绝对增量、贡献） | **Diverging Bar（正负变化条形图）** | → 自有：`support.diagram.contract_chart` |
-| 同量纲两点数值比较，关注差距（before/after、target vs actual） | Dumbbell（数值型，bar 变体） | → upstream `diagram-design`（`type-bar.md`） |
+| 同量纲两点数值比较，关注差距（before/after、target vs actual） | Dumbbell（数值型，bar 变体） | → 自有 `support.diagram.registry` 的 `dumbbell` |
 | 单主体事件沿时间轴铺开 | Timeline | → upstream `diagram-design`（`type-timeline.md`） |
 | 其他任何类型 | 见 upstream 40 类型表 | → upstream `diagram-design` |
 
@@ -67,7 +75,7 @@ diagram-design visual rules / self_check
 - 有已验证 Result Contract、要按数值排名或构成画条形/堆叠条形 → 走自有 Ranked Bar；不要手写 HTML/SVG，也不要把业务数据塞进 upstream 视觉规范。没有 Result Contract 的示意图/非数据图形仍走 upstream。
 - 单个指标 + 真实时间轴 + 缺期需断线 → 走自有 Trend Line（横轴按日历时间比例，不是观测点序号）。
 - 类别 + 有符号变化（含 0）→ 走自有 Diverging Bar（统一零基准线；`value_kind` 必须显式）。
-- 量纲是数值而不是日期 → 走 upstream 数值型 Dumbbell（bar 变体）。
+- 量纲是数值而不是日期 → 走自有数值型 Dumbbell。
 - 拿不准时，先读两边对应的 type reference，再选；不要凭标题猜。
 
 ## 自有类型：Milestone Temporal Dumbbell

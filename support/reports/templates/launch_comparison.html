@@ -1,0 +1,86 @@
+{% extends "report_base.html" %}
+{% macro plot(i) %}
+{% set chart = charts[i] %}
+<figure>
+  <figcaption><span>{{ "%02d"|format(i) if i else "总览" }}</span>{{ chart.title }}</figcaption>
+  <div class="rr-plot">{{ graphics[i] | safe }}</div>
+  <p class="rr-note">{{ chart.source_note }}</p>
+</figure>
+{% endmacro %}
+{% block content %}
+<article class="rr">
+<p class="rr-summary">{{ b.name }} 的上市累计锁单为 <strong>{{ num(b.n, "单", 0) }}</strong>，{{ a.name }} 为 {{ num(a.n, "单", 0) }}，{{ '减少' if b.n < a.n else '增加' if b.n > a.n else '相差' }} {{ num((b.n-a.n)|abs, "单", 0) }}（{{ change(a.n, b.n) }}）。同期全网下发线索量{{ change(a.leads,b.leads) }}，试驾量{{ change(a.drives,b.drives) }}，试驾率{{ pp(a.drive_rate,b.drive_rate) }}。</p>
+{{ plot(0) }}
+<div class="rr-columns">
+{% for x in pair %}
+<section class="rr-period">
+  <h3>{{ x.name }}　{{ x.result.summary.PASS }} 项完整 · {{ x.result.summary.PARTIAL }} 项有缺口</h3>
+  <p>{{ x.result.window.launch_open|replace("T"," ") }} 至 {{ x.result.window.lock_observation_end|replace("T"," ") }}</p>
+  <p class="rr-note">预售开放于 {{ x.presale.presale_open }}。观察日为 {{ x.scope.filters.as_of }}。</p>
+  {% for warning in x.warnings if '锁单数据最大时间' in warning %}<p class="rr-note">{{ warning }}</p>{% endfor %}
+</section>
+{% endfor %}
+</div>
+<nav>{% for name in ["上市", "产品", "转化", "渠道", "交付", "21 项指标与数据缺口"] %}<a href="#part{{ loop.index }}">{{ name }}</a>{% endfor %}</nav>
+<h2 id="part1">01　上市</h2>
+<p>小订转化率从 {{ pct(a.presale_lock_rate) }} 变为 {{ pct(b.presale_lock_rate) }}（{{ pp(a.presale_lock_rate,b.presale_lock_rate) }}），上市当日小订占比{{ pp(a.launch_day_intention_share,b.launch_day_intention_share) }}。两批小订均追踪到各自观察日末。</p>
+{{ plot(1) }}
+<div class="table-wrap"><table class="data-table">
+<thead><tr><th>代际</th><th>支付时间</th><th>小订</th><th>占总池</th><th>用户车转锁</th><th>小订转化率</th></tr></thead><tbody>
+{% for x in pair %}{% set p=x.presale %}
+{% for label, count, locks, rate in [("上市日前",p.prelaunch_intentions,p.prelaunch_intention_locks,p.prelaunch_lock_rate),("上市当日",p.launch_day_intentions,p.launch_day_intention_locks,p.launch_day_lock_rate)] %}
+<tr><td>{{ x.name }}</td><td>{{ label }}</td><td>{{ num(count,"",0) }}</td><td>{{ pct(count/p.cohort_total) }}</td><td>{{ num(locks,"",0) }}</td><td>{{ pct(rate) }}</td></tr>
+{% endfor %}{% endfor %}</tbody></table></div>
+{% for x in pair %}{% set p=x.presale %}
+<p class="rr-note">{{ x.name }} 的 {{ num(p.cohort_total,"",0) }} 单小订中，全类型已锁 {{ num(p.all_type_locks,"",0) }}，大定未锁 {{ p.deposit_not_locked }}，退订未推进 {{ p.refunded_not_progressed }}，待转化 {{ num(p.pending,"",0) }}。订单类型缺失 {{ num(p.missing_order_type,"",0) }} 单仍计入池内，当日支付且当日转锁 {{ p.launch_day_same_day_locks }} 单。</p>
+{% endfor %}
+<h2 id="part2">02　产品</h2>
+<p>用户车锁单中，占比最高的版本分别为 {{ a.name }} 的 {{ rows[0].versions }} 和 {{ b.name }} 的 {{ rows[1].versions }}。年龄和性别的有效样本量不同，解读差异时需考虑覆盖率。</p>
+<div class="rr-columns">{{ plot(2) }}{{ plot(3) }}{{ plot(4) }}{{ plot(5) }}</div>
+{{ plot(6) }}
+<details><summary>配置选装率与样本覆盖</summary>
+<div class="table-wrap"><table class="data-table"><thead><tr><th>代际</th><th>维度</th><th>有效</th><th>覆盖</th><th>缺失</th><th>冲突</th><th>含该配置</th></tr></thead><tbody>
+{% for x in pair %}{% for r in x.config_selection_rate %}
+<tr><td>{{ x.name }}</td><td>{{ r.dimension }}</td><td>{{ num(r.known_orders,"",0) }}</td><td>{{ pct(r.coverage) }}</td><td>{{ r.missing_orders }}</td><td>{{ r.conflict_orders }}</td><td>{{ pct(r.get("included_rate")) }}</td></tr>
+{% endfor %}{% endfor %}
+</tbody></table></div></details>
+{{ plot(7) }}
+<details><summary>核心竞品TP 与核心竞品Mix</summary>
+<p class="rr-note">各期截至观察月的最新可用上险月，TP 按上险量加权。版本份额只描述竞品车内上险构成。</p>
+<div class="table-wrap"><table class="data-table"><thead><tr><th>代际 / 月份</th><th>竞品</th><th>上险量</th><th>TP（元）</th><th>版本份额</th></tr></thead><tbody>
+{% for x in pair %}{% for r in x.competitor_tp.rows %}
+<tr><td>{{ x.name }} / {{ x.competitor_tp.month }}</td><td>{{ r.name }}</td><td>{{ num(r.get("sales"),"",0) }}</td><td>{{ num(r.tp_yuan,"",2) }}</td><td>{% for v in x.competitor_mix.rows[loop.index0].versions %}{{ v.sub_model }} {{ pct(v.share) }}　{% else %}—{% endfor %}</td></tr>
+{% endfor %}{% endfor %}</tbody></table></div></details>
+<h2 id="part3">03　转化</h2>
+<p>上市后 {{ days }} 个自然日，全网试驾率从 {{ pct(a.drive_rate) }} 变为 {{ pct(b.drive_rate) }}。按同期试驾总量除以下发线索总量计算，不能直接归因于单一车型。</p>
+{{ plot(8) }}{{ plot(9) }}{{ plot(10) }}
+<p>用户车线索到锁单周期的中位数从 {{ num(a.lead_to_lock.median_days,"天") }} 变为 {{ num(b.lead_to_lock.median_days,"天") }}。</p>
+{{ plot(11) }}
+<h2 id="part4">04　渠道</h2>
+<p>活跃门店数从 {{ a.active_store_count.active_store_count }} 家变为 {{ b.active_store_count.active_store_count }} 家，店均锁单量从 {{ rows[0].store_locks }} 变为 {{ rows[1].store_locks }}（{{ change(a.store_locks.locks_per_store,b.store_locks.locks_per_store) }}）。城市等级采用第一财经 2025 年分级。</p>
+<div class="rr-columns">{{ plot(12) }}{{ plot(13) }}</div>
+{{ plot(14) }}
+<h2 id="part5">05　交付</h2>
+{% for x in pair %}{% set d=x.lock_to_delivery %}
+<p>{{ x.name }} 的锁单到交付周期有 {{ d.valid }} 单有效，覆盖 {{ pct(d.valid/x.n) }}。{% if d.valid %}平均 {{ num(d.mean_days,"天") }}，中位 {{ num(d.median_days,"天") }}。{% else %}无有效样本，周期不可比。{% endif %}</p>
+{% endfor %}
+<p class="rr-note">只统计截至观察日已有有效交付日期的订单，缺失日期无法证明仍在等待交付。</p>
+<h2 id="part6">21 项指标与数据缺口</h2>
+<div class="table-wrap"><table class="data-table"><thead><tr><th>指标</th>{% for x in pair %}<th>{{ x.name }}</th><th>数据状态</th>{% endfor %}</tr></thead><tbody>
+{% for path, title in names.items() %}
+<tr><td>{{ "%02d"|format(loop.index) }}　{{ title }}</td>
+{% for x in pair %}{% set status=x.statuses[path] %}
+<td>{{ rows[loop.index0][path.split(".")[1]] }}</td><td><i style="background:{{ status_colors[status] }}"></i>{{ status }}</td>
+{% endfor %}</tr>
+{% endfor %}</tbody></table></div>
+{% for x in pair %}
+<h3>{{ x.name }}</h3>
+<p class="rr-note">{{ x.gaps|join("。") }}。</p>
+{% endfor %}
+<h3>数据来源与口径</h3>
+<p class="rr-note">只读 launch_review Job，按当前快照回看历史，属性可能回填。时间均为北京时间。锁单按订单号去重，剔除测试单。版本、画像及交付均限上市开放后的用户车。预售转化按全类型小订中支付后已锁用户车计算。箭头表示数值升降，pp 表示百分点，— 表示未返回或无有效样本。</p>
+{% for key, source in b.scope.data_source.items() %}
+<p class="rr-note">{{ key }}　{{ source.data_asof or "无独立业务截止字段" }}　{{ source.refresh_status }}　文件时间 {{ source.file_mtime }}</p>
+{% endfor %}
+</article>
+{% endblock %}

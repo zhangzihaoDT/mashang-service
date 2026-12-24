@@ -171,3 +171,14 @@ def test_full_pool_retail_conversion(frames):
     assert pool["launch_day_lock_rate"] == 1 / 4
     assert launch["locks"]["data"]["cumulative_lock_count"] == 2
     assert launch["locks"]["data"]["cumulative_intention_conv"] == 2
+
+
+def test_launch_chart_inputs_are_aggregates(frames):
+    result = job.build_contract("LS9M1", "2026-12-17")["result"]
+    assert result["cumulative_locks"] == [result["retail_locks"]] == [1]
+    assert result["daily"][-1] == {"date": "2026-12-17", "offset": 0, "leads": 10, "drives": None}
+    assert result["profiles"]["store_city"]["city_field"] == "store_city"
+    cycle = result["modules"]["conversion"]["lead_to_lock"]["data"]
+    assert "days_by_order" not in cycle
+    assert cycle["histogram"]["lower_days"] == [0, 1, 3, 7, 14, 30, 90]
+    assert cycle["histogram"]["counts"] == [0, 0, 0, 1, 0, 0, 0]

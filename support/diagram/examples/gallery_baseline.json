@@ -1,0 +1,60 @@
+{
+  "pixels": {
+    "1440/compare_line": "b7bd15de1a9b4c45719fdf323e19ffdaa4f5d7c62775d67f1ccf5d3c0aa98a27",
+    "1440/grouped_bar": "edf21edd250ab75fb8abbf1a094f4b84c609000647b8efa224dbb8965f4f7beb",
+    "1440/grouped_ranked_bar": "9eb36c3a8e0dac36b83b97aa8bd87e02eb14b6809b64712dbe8c629ecf8d60f5",
+    "1440/comparison_histogram": "88566f14492403748d26a6f32c1127cfbed497c1a0290df3167bacffec195aac",
+    "1440/diverging_bar": "80f7518351fd43420ce8714b9d14d1676edd22a5d8a54e4ac08b91cfdb32d96a",
+    "1440/dumbbell": "52e9a01ae877e21fed5a526422c84c5884121dc1582666bacf79a0a32ac63d09",
+    "1440/kpi_comparison": "b54139b8a11d6d40d5e1ba80fb0595fcef9f95b4ddb90a4ef5b340362981d87f",
+    "1440/stacked_100": "5662b07bc64862c68fffbe81081e89cd0b124ec57ec37f763c9ac222d64b1a6d",
+    "1440/indexed_comparison_funnel": "b0af5b7d20d0ac7cb17a1bd55e6410828617860f88fa81aef95687d4be22d170",
+    "1440/matrix_table": "bc871c9c7d887cd3ed3884224a28e5aa61e6f80dfca5867d8c27c232002eb403",
+    "1440/waterfall": "c1fee8690faaa08d9908f0693e4d3bdce9f58d62d681afa636909c6dfb4e6938",
+    "1440/heatmap": "6f245c6ef55e2194595d16f3c7bc73667359832b02f009dc7654675c140974d6",
+    "1440/dual_ranked_bar": "0e88ca5cf74bad47fbbbb69a61d7b9a4cd40a7780ac2d2979eb19dad68b2d24f",
+    "390/compare_line": "5cf2ebf5f0cb920eefb1f6514d249333f6369b2569c1fd7a3dddfd966823707e",
+    "390/grouped_bar": "184b85c03f49436541f8696615eedd928dc56b3d66bac62f2ef86931acd2a353",
+    "390/grouped_ranked_bar": "8090c63ae1cff81190b89569f92a1d88d54a7ecfc2405a9b3fc86709b6aa9853",
+    "390/comparison_histogram": "e954af655ec723e410912ba61447431b1d81583377f37295fb1b8ed2291124a0",
+    "390/diverging_bar": "a6b0473f16b1541946f1fb7e71d978622e726765bd3c8f38fd1246fdef9aed6d",
+    "390/dumbbell": "67720bd9a278019a2ccffc48b7d30396bc35090acc48d3bea042fc4dc2355ba2",
+    "390/kpi_comparison": "cd9548fde74cbe5a26f368ed1e6a7c61d970181dc242b583c74bb1850690714d",
+    "390/stacked_100": "3bdafcce2e1641d478f62df061a60c3884fb37ed14ef8bf2bd901068beea17a1",
+    "390/indexed_comparison_funnel": "8f6f6b8248d070e19499c2165dedf0186123bb9f02cd74888cd4ef2bc6236640",
+    "390/matrix_table": "af4b9a5d699bf942f966efed63c9d5a18fdeaa711ec6006b94039a3532cb3786",
+    "390/waterfall": "018f54481ac48664949f1b0ad97e0ee4f463dc74e6af77e3eef5dd85b6c48e6a",
+    "390/heatmap": "13a73fb64c559237cf4b83cb584e4f8375f86fbc826fbb8cf51da7bcd22094be",
+    "390/dual_ranked_bar": "ee899af6cba219ac7b44cead60a396099a8fdde3a9232abb07973464ce4aa4c1"
+  },
+  "runtime": "148.0.7778.96",
+  "requests": 1,
+  "viewports": [
+    {
+      "width": 1440,
+      "figures": 13,
+      "errors": []
+    },
+    {
+      "width": 1200,
+      "figures": 13,
+      "errors": []
+    },
+    {
+      "width": 1040,
+      "figures": 13,
+      "errors": []
+    },
+    {
+      "width": 768,
+      "figures": 13,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "figures": 13,
+      "errors": []
+    }
+  ],
+  "status": "success"
+}

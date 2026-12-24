@@ -1,0 +1,12 @@
+{
+  "chart_type": "indexed_comparison_funnel",
+  "title": "各环节相对规模",
+  "subtitle": "每个环节独立以基期为 100%",
+  "categories": ["线索", "试驾", "小订", "锁单"],
+  "metric": {"metric_type": "index", "base": 100, "unit": "%"},
+  "series": [
+    {"key": "基期", "role": "baseline", "values": [20000, 4000, 2000, 1000]},
+    {"key": "本期", "role": "current", "values": [18000, 2400, 1000, 250]}
+  ],
+  "source_note": "演示数据。各环节统计对象和时间窗口不同，不能推算逐客转化率。"
+}

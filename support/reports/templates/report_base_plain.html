@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{ title | default("数据分析报告") }}</title>
+  {% if report_css is defined %}<style>{{ report_css | safe }}</style>{% else %}
   <link rel="stylesheet" href="{{ static_prefix | default('..') }}/templates/report_style.css" />
+  {% endif %}
 </head>
 <body>
   <header>

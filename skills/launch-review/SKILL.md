@@ -65,3 +65,13 @@ description: 单代际车型上市复盘，按完整观察日核验上市、产�
 - 交付。报告已交付有效样本和覆盖率，均值与中位数只描述截至观察日已交付订单。缺交付日期不等于全部待交付。排除试驾转锁单率及库龄与版本交叉分析。
 
 先给结论和主要缺口，再按模块列数字、分母与限制。口径和异常语义见 [算子说明](../../docs/launch_review.md)。
+
+## 两期等日龄图表报告
+
+只在要求两期完整对比报告时，分别按上面的只读命令取得两份 JSON，再调用 Diagram V2。单期 Job 保持只读，以下报告命令仅写本地成果。
+
+```bash
+.venv/bin/python -m support.reports.launch_comparison --baseline baseline.json --baseline-name LS9M0 --current current.json --output workspace/outputs/reports/comparison.html
+```
+
+示例使用 LS9 作为 LS9M0 的代际键，显示名按任务替换。核对来源、定义、等日龄、外层状态及两期业务状态。按 [Diagram V2](../../support/diagram/README.md) 检查构建回执与 warnings。各环节相对规模的分母是同环节基期量，不能据此推算逐客转化率。交付单文件 HTML，内部保留 .charts.json。缺少新增聚合字段的旧契约不可与新契约混用。
