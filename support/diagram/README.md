@@ -15,6 +15,8 @@
 
 报告输入为两个同定义、同快照、同观察日数的 `launch_review` Result Contract 或 Job 包装。每期至少两天，先验证状态、时间窗、缺口与合计，再调用组件。只读契约，报告不查表。完整报告要求关键图表数据齐全，有可用值的 PARTIAL 随文展示原因。FAIL、无效数据、缺少日序列或窗口不一致时返回非零错误。历史输出缺少新字段时按原参数重新执行只读 Job，禁止拼接旧表。
 
+正式报告默认沿用 Raccoon 主题；追加 `--p2` 可把 V2.0-P2 橙灰视觉体系（P2_COLORS、P2_TYPE、P2_FONT、P2_LAYOUT）应用到全部 15 张图及双列排名、矩阵表组件。P2 只切换图表皮肤，报告壳的章节蓝与 Raccoon 品牌头保持不变。构建回执 `theme` 字段标明 `default` 或 `p2`。
+
 - 默认 `distribution` 内联 CSS、图表和品牌图片，同时保留同名 `.charts.json` 重绘数据。分发只需 HTML。开发用 `--build development` 引用公共资源。通用 `support.reports.render_html_report` 同样支持两个模式。
 - 默认检查 upstream self_check（分发模式）、Chromium 离线请求、资源、图数、标题、字号、边界、文字碰撞及页面溢出。验收看 stdout JSON 的 `status`、`business_status`、`warnings`、`layout`。异常时复核画面。开发可传 `--no-check`，回执明确显示 unchecked，不能作为验收通过。浏览器检查失败时只将输出视为待修草稿。
 - 窄屏用容器查询切换同一 SVG 内按 332px 重新排版的图层。矩阵和明细表可以横滚。无脚本，不使用远程字体。时间序列按同一组相对日对齐，锁单 D1 为上市自然日，全网走势另含上市前 8 天。
@@ -28,16 +30,22 @@
 | 多序列走势 | compare_line | 有序类别，至少两条完整序列，沿用 Comparison Line |
 | 单项对比 | kpi_comparison | 一个类别，百分比差使用 pp |
 | 两点比较 | dumbbell | 同量纲双序列 |
+| 主条形 + 参照标记 | bullet | current 为主条形并按其值降序排序，baseline 只画竖线参照；current 不得留空，baseline 允许 null |
 | 同类结构、排名 | grouped_bar / grouped_ranked_bar | 按传入顺序，先按维度和主对象排名对齐，保留缺项 |
 | 正负差异 | diverging_bar | 单列带符号原始差值，统一零轴 |
 | 阶段规模 | indexed_comparison_funnel | 输入两期原始数量，index 基准 100%，逐行计算，零基期或缺失显示 — |
 | 分箱对比 | comparison_histogram | 各系列为构成占比，bins 为递增下界，共享左闭右开区间，末箱无上界 |
+| 分面频率分布 | faceted_frequency_distribution | 两期各占一个面板，共用分箱和纵轴刻度；每期占比合计 100%；medians 与 series 对齐 |
 | 百分比堆叠 | stacked_100 | 每个类别内各系列相加约 100% |
 | 交叉分析 | matrix_table | 每列另传 metric，顶层 metric.name 为行标题 |
 
 - theme 固定 raccoon。series 角色 current / baseline / reference / highlight。变化默认 direction，performance 须传 better=higher 或 lower，series 以对象着色。状态由 STATUS 独立管理。
 - layout 可选 compact、standard、wide、tall、social、slide。条形按行数排高，social 与 slide 超高报错。shared_scale、shared_categories、shared_bins、zero_baseline 固定为 true，系列不得覆写。对比面板合并为同一画布，单一坐标变换。
 - metric.unit 必填，precision 默认 1，计数传 0。metric_type 为 absolute、percentage_point（pp）、index（必填 base）、composition、independent_rate 或 conversion_rate。后三者传 unit=% 和 denominator 口径文本，值 12.3 表示 12.3%。composition 每系列容差 0.1 个百分点，堆叠按行。独立比率不求和。conversion_rate 每系列另传 numerator、denominator 数组，零分母只允许 null。null 显示 —，真实零保留；完整构成、折线须先解决缺失。使用原始精度计算，最后按十进制四舍五入展示。
+
+`faceted_frequency_distribution` 的 `series` 必须是一条 `baseline` 加一条 `current`。`values` 为各分箱占比，`bins` 为递增下界（左闭右开，末箱无上界）。可选 `medians` 数组按 `series` 顺序给数值中位数或 null；给定值须在首界以上，按所属箱内的相对位置绘制虚线及“中位数”标签。`median_unit` 控制标签单位，`sample_sizes` 显示各面板有效样本 n，`x_label` 控制横轴说明。宽屏时两个面板并排，窄屏时上下堆叠。
+
+`bullet`（子弹图）同样要求一条 `baseline` 和一条 `current`：`current` 是主条形，类别按当前值降序；`baseline` 只画竖线参照，不画第二条柱，缺失可为 null、不补零。`current` 不能有 null，数值标签只标主条形。适合“本期为主、基期为参照”的排名对比。
 
 ## 可选交互与视觉回归
 

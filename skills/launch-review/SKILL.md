@@ -7,7 +7,7 @@ description: 单代际车型上市复盘，按完整观察日核验上市、产�
 
 ## 明确范围
 
-先确认代际与北京时间最后完整观察日。按 knowledge/rules/business_definition.json 的 series_group_logic 和 time_periods 确认代际，车系有多个代际时澄清。追问继承未改变的条件。跨代际等日龄节奏对比用 vehicle-launch-deep-dive。
+先确认代际与北京时间最后完整观察日。按 knowledge/rules/business_definition.json 的 series_group_logic 和 time_periods 确认代际，车系有多个代际时澄清。追问继承未改变的条件。跨代际等日龄节奏对比用 vehicle-launch-deep-dive。锁单数据允许观察日结束前最多 30 分钟无新增锁单事件（`max(lock_time) >= 观察日次日 00:00 - 30 分钟`），仍可执行；实际锁单截止时间与容差须随结果披露，超过 30 分钟按不完整日停止。
 
 从仓库根目录直接执行，替换两个参数。
 
@@ -57,7 +57,7 @@ description: 单代际车型上市复盘，按完整观察日核验上市、产�
 
 - 上市。先核对 scope.order_scope。预售池按支付时间从预售开放到上市自然日结束，按订单号去重，剔除测试单，保留空类型及其他类型。禁止先按用户车筛选小订。小订转化率用池内从支付至观察日末已锁的用户车数除以全部小订数。全类型锁单仅用于核对。上市累计、当日新增、预售转锁和直接锁单均限正式开放后的用户车。
 - 对比时列上市日前、上市当日两批的小订量、占总池比例、截至观察日已锁用户车数及各批转化率。上市当日小订转锁单含跨日转化。核对两批小订及转锁分别加总，另列订单类型缺失量。预售池内开放前已锁的用户车计入预售转化，不计入上市锁单。核对全类型已锁、已转大定未锁、退订未推进、待转化之和等于总池。
-- 产品。以 retail_locks 为用户车母集。车主性别按已知样本计算，另报未知率。复购 v3 核对目标母集、共享手机号剔除和有效分母。版本含未分类。年龄用 buyer_age，上牌城市按 license_city 和第一财经 337 城市原始分级（granularity=official）分列一线、新一线、二线、三线、四线、五线及未知，占比以全部用户车锁单为分母。逐车列出最新可用月、上险量、加权 TP 元价和 sub_model 份额，未匹配留空，不用近名替换。上险份额与本品锁单份额口径不同。
+- 产品。以 retail_locks 为用户车母集。车主性别按已知样本计算，另报未知率。06 后紧接两张用户画像图：车主年龄分布用 `owner_age`（按锁定年份减年龄推出生年，占比以已知车主年龄为分母），Top10 城市分布用 `license_city`（沿用 `apps/orders/user_profile.py` 的 `norm_city` 归一，按 LS9M1 锁单量取 Top10，同量依次按 LS9M0 锁单量、城市名）。补充画像的年龄仍用 `buyer_age`，须标为购车人年龄，不能与 `owner_age` 混写。复购 v3 核对目标母集、共享手机号剔除和有效分母。版本含未分类。上牌城市按 license_city 和第一财经 337 城市原始分级（granularity=official）分列一线、新一线、二线、三线、四线、五线及未知，占比以全部用户车锁单为分母。逐车列出最新可用月、上险量、加权 TP 元价和 sub_model 份额，未匹配留空，不用近名替换。上险份额与本品锁单份额口径不同。
 - 配置选装率与配置偏好排名只计两项。外饰、内饰、轮毂、选装包等按维度分别展示，每项先列有效订单数、覆盖率、缺失与冲突，再按已知订单占比列出选择及名次。布尔项用“含”占比。各代际按实际记录和配置语义确定维度，未出现的维度不补行、不判缺失。已出现维度有缺失或冲突时标记 PARTIAL，全部无可用维度时标记 FAIL。配置记录不能证明用户主动付费。
 - 转化。全网从上市自然日起汇总下发线索、试驾和同期试驾量除以下发线索量，不能归因到目标代际。线索到锁单按 first_assign_time 折天，同时看均值、中位数、缺失和逆序。
 - 渠道。先报活跃门店数，按门店城市分列一线、新一线、二线、三线、四线、五线及未知的门店数和占比。对比时列各档家数差额。合计与近 30 天有效门店分母核平，再核对 337 城覆盖。店均分母保留零锁单门店。按观察日与门店最早开业日的自然日差固定分为 0–30、31–60、61–90、91–365、366 天及以上五档，含两端。第 365 天仍在第四档。五档门店数合计等于活跃门店数，五档锁单之和加未归属量须等于用户车锁单量。分档占比仅用有效门店内锁单。
@@ -71,7 +71,9 @@ description: 单代际车型上市复盘，按完整观察日核验上市、产�
 只在要求两期完整对比报告时，分别按上面的只读命令取得两份 JSON，再调用 Diagram V2。单期 Job 保持只读，以下报告命令仅写本地成果。
 
 ```bash
-.venv/bin/python -m support.reports.launch_comparison --baseline baseline.json --baseline-name LS9M0 --current current.json --output workspace/outputs/reports/comparison.html
+.venv/bin/python -m support.reports.launch_comparison --baseline baseline.json --baseline-name LS9M0 --current current.json --output workspace/outputs/reports/comparison.html --p2
 ```
 
-示例使用 LS9 作为 LS9M0 的代际键，显示名按任务替换。核对来源、定义、等日龄、外层状态及两期业务状态。按 [Diagram V2](../../support/diagram/README.md) 检查构建回执与 warnings。各环节相对规模的分母是同环节基期量，不能据此推算逐客转化率。交付单文件 HTML，内部保留 .charts.json。缺少新增聚合字段的旧契约不可与新契约混用。
+示例使用 LS9 作为 LS9M0 的代际键，显示名按任务替换。核对来源、定义、等日龄、外层状态及两期业务状态。按 [Diagram V2](../../support/diagram/README.md) 检查构建回执与 warnings。各环节相对规模的分母是同环节基期量，不能据此推算逐客转化率。交付单文件 HTML，内部保留 .charts.json。缺少新增聚合字段的旧契约不可与新契约混用。图表使用 `--p2`；报告壳按 [报告视觉规范](../../docs/共享规范/report_visual_system.md) 的智己报告版（IMM Research）执行。
+
+**2026-12-24 成稿基线**：[LS9M1_上市复盘_D7_对比LS9M0.html](../../workspace/outputs/reports/LS9M1_上市复盘_D7_对比LS9M0.html)。这是「智己报告版（IMM Research）+ Raccoon V2.0-P2」的基线；同目录的 `_V2_P2.html` 是过渡版。结构、图表类型、两列网格、图号顺序、竞品 PK 周对比（上市周为主条形、预售周为参照）、±10.0pp 共同量程和数值格式，以 [报告基线](references/report_baseline.md) 为准。后续同类报告沿用该版式；不要把它当数据模板。

@@ -47,6 +47,22 @@ def examples():
         bins=[0, 1, 7],
         metric=share,
     )
+    yield dict(
+        common,
+        chart_type="faceted_frequency_distribution",
+        title="分面频率分布",
+        categories=["0–1 天", "1–3 天", "3–7 天", "7–14 天", "14–30 天", "30–90 天", "≥90 天"],
+        series=series(
+            [22.4163, 13.5614, 18.8743, 31.6351, 4.9733, 6.0408, 2.4988],
+            [13.9489, 7.3674, 23.7721, 27.1120, 7.6621, 12.5737, 7.5639],
+        ),
+        metric=share,
+        bins=[0, 1, 3, 7, 14, 30, 90],
+        medians=[6.451, 7.854],
+        median_unit="天",
+        sample_sizes=[4122, 1018],
+        x_label="按 24 小时折算的等待天数（分箱）",
+    )
     yield make(
         "diverging_bar",
         "占比差异",
@@ -54,6 +70,7 @@ def examples():
         metric=dict(unit="pp", metric_type="percentage_point"),
     )
     yield make("dumbbell", "两组份额", metric=share)
+    yield make("bullet", "主条形与参照", series=series([62, 25, 13], [45, 35, 20]))
     yield make("kpi_comparison", "单指标对比", categories=["锁单"], series=series([1250], [863]))
     yield make(
         "stacked_100",
@@ -106,8 +123,10 @@ GUIDE = {
     "grouped_bar": "同一类目共用零点和刻度，直接比较两期数量。",
     "grouped_ranked_bar": "按本期选装率降序排列。各项独立计算，不能相加。",
     "comparison_histogram": "两期共用分箱边界，每期占比合计为 100%。",
+    "faceted_frequency_distribution": "每期一个面板，共用分箱与纵轴刻度；虚线标出该期中位数所在的位置。",
     "diverging_bar": "本期减基期。向左为下降，向右为上升，单位为百分点。",
     "dumbbell": "连线表示同一类目两期份额之间的距离。数值按基期、本期排列。",
+    "bullet": "以本期条形为主，条形长度决定排序；基期竖线仅作参照，缺失不补零。",
     "kpi_comparison": "变化量由两期原始值相减得到，箭头表示数值方向。",
     "stacked_100": "每行合计为 100%。数字从左到右依次对应基期和本期。",
     "matrix_table": "按行查找类目，按列对照两期数量。",
@@ -169,7 +188,7 @@ def gallery_html():
         '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>Mashang Diagram V2</title>'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<style>{css}</style><body class="gallery" style="{escape(style)}"><main class="container"><article class="rr">'
-        "<h1>Raccoon Research · Diagram V2</h1><p class=intro>图表组件库　 /　 13 种图表　 ·　 两期对比以灰色标记基期，橙色突出本期。全部使用演示数据。</p>"
+        "<h1>Raccoon Research · Diagram V2</h1><p class=intro>图表组件库　 /　 15 种图表　 ·　 两期对比以灰色标记基期，橙色突出本期。全部使用演示数据。</p>"
         + "".join(body)
         + "</article></main></body></html>"
     )

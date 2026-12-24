@@ -88,6 +88,18 @@ def test_incomplete_day(frames):
     assert job.build_contract("LS9M1", "2026-12-18")["status"] == "error"
 
 
+def test_incomplete_day_within_thirty_minute_grace(frames):
+    frames["order_data"].loc[1, "lock_time"] = pd.Timestamp("2026-12-18 23:40")
+    out = job.build_contract("LS9M1", "2026-12-18")
+    assert out["status"] != "error"
+    assert out["result"]["window"]["lock_observation_end"].startswith("2026-12-18T23:40")
+
+
+def test_incomplete_day_beyond_thirty_minute_grace(frames):
+    frames["order_data"].loc[1, "lock_time"] = pd.Timestamp("2026-12-18 23:29:59")
+    assert job.build_contract("LS9M1", "2026-12-18")["status"] == "error"
+
+
 def test_config_dimensions_are_not_metrics(frames):
     config = pd.DataFrame([
         ("外饰", "EXCOLOR", "黑", "BK"),

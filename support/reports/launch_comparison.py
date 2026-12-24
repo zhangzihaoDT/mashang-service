@@ -16,11 +16,44 @@ if not __package__:
 from operators.launch_review import display_tier_rows
 from support.diagram.registry import render_chart
 from support.diagram.spec import Metric, number, require
-from support.diagram.theme import STATUS
+from support.diagram.theme import STATUS, p2_css
 from support.reports.render_html_report import TEMPLATE_DIR, report_assets
 
 SKILL = TEMPLATE_DIR.parents[2] / "skills/launch-review/SKILL.md"
 ROLES = ("baseline", "current")
+
+# P2 is an opt-in chart-system skin. The report shell keeps the brand/heading
+# blue from the shipped report style, as specified in the P2 visual foundation.
+P2_REPORT_CSS = (
+    "body{" + p2_css() + "}\n"
+    """
+.rr { color: var(--text-primary); }
+.rr h2, .rr h3, .rr summary, .rr nav a { color: var(--brand-primary); }
+.rr h2 { border-top-color: var(--brand-primary); }
+.rr figcaption { color: var(--text-primary); font-size: 22px; }
+.rr figcaption span { color: var(--text-secondary); font-size: 12px; font-weight: 400; }
+.rr-note { color: var(--text-secondary); font-size: 12px; }
+.rr-summary { color: var(--text-primary); }
+.rr-summary strong { color: var(--brand-primary); }
+@container (704px <= width < 1040px) {
+  .rr .rr-responsive[width="1040"] { width: 704px; height: var(--medium-h); }
+  .rr .rr-responsive .rr-small { display: none; }
+  .rr .rr-responsive .rr-medium { display: inline; }
+}
+.rr .rr-matrix :is(th, td) { font-size: 14px; color: var(--text-primary); border-color: var(--grid-default); background: white; }
+.rr .rr-matrix thead th { font-weight: 500; letter-spacing: 0; }
+.rr .dual-rank { font-family: inherit; color: inherit; }
+.rr .dual-rank h4 { font-size: 14px; border-color: var(--grid-default); }
+.rr .dual-cell { background: none; box-shadow: none; isolation: isolate; position: relative; }
+.rr .dual-cell::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--share); z-index: -1;
+  background: var(--series-baseline-bg); }
+.rr .dual-cell:nth-child(2)::before { background: var(--series-current); opacity: .24; }
+.rr .dual-head { border-bottom: 3px solid var(--series-baseline); }
+.rr .dual-head:nth-child(2) { border-color: var(--series-current); }
+.rr .dual-cell small { color: var(--text-primary); }
+.rr :is(.dual-head span, .dual-note) { color: var(--text-secondary); }
+"""
+)
 
 
 def metric_names():
@@ -329,14 +362,18 @@ def specifications(pair, names):
     require(edges == new["lead_to_lock"]["histogram"]["lower_days"], "unequal histogram bins")
     bins = [f"{a}–{b} 天" for a, b in zip(edges, edges[1:])] + [f"≥{edges[-1]} 天"]
     add(
-        "comparison_histogram",
+        "faceted_frequency_distribution",
         title["lead_to_lock"],
         bins,
         lambda x: [v / x["lead_to_lock"]["valid"] * 100 for v in x["lead_to_lock"]["histogram"]["counts"]],
         rate("有效周期样本"),
-        "首次下发到锁单按 24 小时折天，分箱左闭右开，条长表示各箱占比。有效 / 缺失 / 逆序分别为 "
+        "首次下发到锁单按 24 小时折天，分箱左闭右开，柱高表示各箱占比，虚线为中位数。有效 / 缺失 / 逆序分别为 "
         + detail(lambda x: " / ".join(f"{x['lead_to_lock'][k]:,}" for k in ("valid", "missing", "negative"))),
         bins=edges,
+        medians=[x["lead_to_lock"]["median_days"] for x in pair],
+        median_unit="天",
+        sample_sizes=[x["lead_to_lock"]["valid"] for x in pair],
+        x_label="按 24 小时折算的等待天数（分箱）",
     )
     diff(
         title["active_store_count"],
@@ -414,7 +451,9 @@ def overview(x):
     }
 
 
-def build_report(baseline, current, output, *, build="distribution", baseline_name=None, current_name=None):
+def build_report(
+    baseline, current, output, *, build="distribution", baseline_name=None, current_name=None, p2=False
+):
     contracts = [check_contract(x) for x in (baseline, current)]
     scopes = [x["scope"] for x in contracts]
     for key in (
@@ -438,12 +477,17 @@ def build_report(baseline, current, output, *, build="distribution", baseline_na
     days = len(b["result"]["cumulative_locks"])
     require(days == len(a["result"]["cumulative_locks"]), "different observation windows")
     charts = specifications(pair, names)
-    graphics = [render_chart(responsive=True, **s) for s in charts]
+    graphics = [render_chart(responsive=True, p2=p2, **s) for s in charts]
     env = Environment(loader=FileSystemLoader(TEMPLATE_DIR), undefined=StrictUndefined, autoescape=True)
     env.globals.update(num=number, pct=percent, change=change, pp=points)
     heading = f"{b['name']} 上市 {days} 日复盘"
+    assets = report_assets(output, build)
+    if p2:
+        assets["report_css"] = assets.get(
+            "report_css", (TEMPLATE_DIR / "report_style.css").read_text(encoding="utf-8")
+        ) + "\n" + P2_REPORT_CSS
     html = env.get_template("launch_comparison.html").render(
-        **report_assets(output, build),
+        **assets,
         title=heading,
         hero_title=heading,
         hero_subtitle=f"对比 {a['name']}   /   上市自然日 D1–D{days}   /   用户车锁单",
@@ -467,6 +511,7 @@ def build_report(baseline, current, output, *, build="distribution", baseline_na
         "business_status": [c["status"] for c in contracts],
         "warnings": [c["warnings"] for c in contracts],
         "build": build,
+        "theme": "p2" if p2 else "default",
         "snapshot": scopes[0]["registry_generated_at"],
         "periods": [
             {
@@ -508,6 +553,11 @@ def main():
         parser.add_argument("--" + role + "-name")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--build", choices=("distribution", "development"), default="distribution")
+    parser.add_argument(
+        "--p2",
+        action="store_true",
+        help="apply the Diagram V2.0-P2 orange/grey chart theme to the report",
+    )
     parser.add_argument(
         "--check",
         action=argparse.BooleanOptionalAction,

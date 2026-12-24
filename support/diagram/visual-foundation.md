@@ -1,6 +1,6 @@
 # Raccoon Research Chart Design System · P2 · Gallery 定稿
 
-漏斗样板已通过人工验收。唯一来源为 theme.py 中的 P2_COLORS、P2_TYPE、P2_FONT、P2_LAYOUT。SVG 直接读取，HTML 用 p2_css() 输出同名 CSS 变量（点转连字符）。旧主题与正式报告样式保留。Gallery 的 13 个组件通过 p2=True 和局部 CSS 使用这套视觉规范，正式报告默认主题保持原样。
+漏斗样板已通过人工验收。唯一来源为 theme.py 中的 P2_COLORS、P2_TYPE、P2_FONT、P2_LAYOUT。SVG 直接读取，HTML 用 p2_css() 输出同名 CSS 变量（点转连字符）。旧主题与正式报告样式保留。Gallery 的 15 个组件通过 p2=True 和局部 CSS 使用这套视觉规范，正式报告默认主题保持原样；`support.reports.launch_comparison --p2` 可按次 opt-in 将 P2 应用到完整两期报告及双列排名、矩阵组件。
 
 ## 色彩与排版
 
@@ -16,4 +16,4 @@
 
 ## 重现
 
-从根目录执行 `.venv/bin/python -m support.diagram.tests.visual_review` 生成 outputs/diagram/v2-p2 下的离线验收页、业务样例、边界页、截图和 validation.json。D6、D7 使用任务给定固定样本，不随生产表变化。旧版快照保留在 tests/fixtures/funnel_current.svg。Gallery 已按新版 13 个组件更新 1440px 和 390px 的 26 个截图散列。另检查 1200、1040、768px 视口。
+从根目录执行 `.venv/bin/python -m support.diagram.tests.visual_review` 生成 outputs/diagram/v2-p2 下的离线验收页、业务样例、边界页、截图和 validation.json。D6、D7 使用任务给定固定样本，不随生产表变化。旧版快照保留在 tests/fixtures/funnel_current.svg。Gallery 在新增 faceted_frequency_distribution 前已按 13 个组件更新 1440px 和 390px 的 26 个截图散列；新增组件的截屏基线尚未重写。另检查 1200、1040、768px 视口。

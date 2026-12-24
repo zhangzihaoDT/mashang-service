@@ -84,7 +84,11 @@ P2_LAYOUT = dict(bar_radius=0, line_primary_width=3, line_reference_width=2, gri
 
 
 def p2_css():
-    variables = ";".join(f"--{key.replace('.', '-').lower()}:{color}" for key,color in P2_COLORS.items())
+    # CSS custom-property names use hyphens; the token table also carries
+    # underscore aliases such as series.baseline_bg.
+    variables = ";".join(
+        f"--{key.replace('.', '-').replace('_', '-').lower()}:{color}" for key,color in P2_COLORS.items()
+    )
     return f"{variables};font-family:{P2_FONT};font-variant-numeric:tabular-nums"
 
 

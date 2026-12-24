@@ -109,6 +109,10 @@ class ChartSpec:
     shared_bins: bool = True
     zero_baseline: bool = True
     bins: list | None = None
+    medians: list | None = None
+    median_unit: str = ""
+    sample_sizes: list | None = None
+    x_label: str = ""
     output: str = "svg"
 
     @classmethod
@@ -137,7 +141,14 @@ class ChartSpec:
         k = s.chart_type
         if k not in ("matrix_table", "heatmap"):
             require(labels(roles) and set(roles) <= SERIES.keys(), "invalid or duplicate roles")
-        if k in ("indexed_comparison_funnel", "kpi_comparison", "dumbbell", "comparison_histogram"):
+        if k in (
+            "indexed_comparison_funnel",
+            "kpi_comparison",
+            "dumbbell",
+            "bullet",
+            "comparison_histogram",
+            "faceted_frequency_distribution",
+        ):
             require(sorted(roles) == ["baseline", "current"], "requires current and baseline")
         if k in ("grouped_bar", "grouped_ranked_bar", "stacked_100"):
             require(len(roles) >= 2, "multiple series required")
@@ -145,9 +156,9 @@ class ChartSpec:
             require(len(s.categories) == 1, "KPI needs one category")
         if k == "diverging_bar":
             require(len(roles) == 1, "one delta series required")
-        if k in ("stacked_100", "comparison_histogram"):
+        if k in ("stacked_100", "comparison_histogram", "faceted_frequency_distribution"):
             require(metric.metric_type == "composition", "requires composition")
-        if k == "comparison_histogram":
+        if k in ("comparison_histogram", "faceted_frequency_distribution"):
             require(
                 isinstance(s.bins, list)
                 and len(s.bins) == len(s.categories)
@@ -155,6 +166,29 @@ class ChartSpec:
                 and sorted(set(s.bins)) == s.bins,
                 "expected increasing bin lower bounds",
             )
+        if k == "faceted_frequency_distribution":
+            require(len(s.series) == 2, "faceted frequency distribution requires exactly two panels")
+            require(
+                isinstance(s.medians, list)
+                and len(s.medians) == len(s.series)
+                and all(v is None or numeric(v) for v in s.medians),
+                "expected one numeric median (or null) per panel",
+            )
+            require(
+                all(v is None or v >= s.bins[0] for v in s.medians),
+                "median below first bin",
+            )
+            require(isinstance(s.median_unit, str), "invalid median_unit")
+            require(
+                s.sample_sizes is None
+                or (
+                    isinstance(s.sample_sizes, list)
+                    and len(s.sample_sizes) == len(s.series)
+                    and all(type(v) is int and v >= 0 for v in s.sample_sizes)
+                ),
+                "expected one non-negative integer sample size per panel",
+            )
+            require(isinstance(s.x_label, str), "invalid x_label")
         if k == "indexed_comparison_funnel":
             require(
                 metric.metric_type == "index" and metric.base == 100 and metric.unit == "%",
@@ -187,6 +221,9 @@ class ChartSpec:
         if k == "stacked_100":
             for group in zip(*(r["values"] for r in s.series)):
                 metric.check_values({}, group)
+        if k == "bullet":
+            current = next(r for r in s.series if r["role"] == "current")
+            require(None not in current["values"], "bullet current values must be complete")
         return s
 
     def pair(self):

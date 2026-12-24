@@ -13,6 +13,8 @@ from operators.orders.order_config_mix import scoped_config_mix
 from operators.orders.product_names import classify_product_names
 from operators.series_group_logic import apply_series_group_logic
 
+LOCK_COVERAGE_GRACE = pd.Timedelta(minutes=30)
+
 
 class ReviewError(ValueError):
     """可向调用方展示的汇总校验错误，不含生产明细。"""
@@ -77,7 +79,8 @@ def compute(frames, definition, generation, day):
     raw = frames["order_data"]
     if raw.order_number.isna().any() or raw.order_number.duplicated().any():
         raise ReviewError("订单号缺失或重复，无法确认订单粒度")
-    if raw.lock_time.max() < end or pd.isna(raw.lock_time.max()):
+    last_lock_time = raw.lock_time.max()
+    if pd.isna(last_lock_time) or last_lock_time < end - LOCK_COVERAGE_GRACE:
         raise ReviewError("锁单数据未覆盖完整观察日")
     orders = apply_series_group_logic(raw.copy(), definition)
     retail_orders = orders.loc[orders.order_type.eq("用户车")]
@@ -222,6 +225,12 @@ def compute(frames, definition, generation, day):
     if profiles["store_city"].get("error"):
         warnings.append("store_city: 门店城市锁单分布不可用")
     statuses = Counter(item["status"] for group in modules.values() for item in group.values())
+    if last_lock_time < end:
+        warnings.append(
+            f"锁单数据最大时间为 {last_lock_time.isoformat()}，"
+            f"距观察日结束少 {(end - last_lock_time).total_seconds() / 60:.1f} 分钟，"
+            "在 30 分钟完整性容差内"
+        )
     return {
         "window": {"listing": dates[0], "launch_open": opened.isoformat(), "end_exclusive": dates[1],
                    "conversion_scope": "全网自然日", "conversion_days": (end - listing).days,

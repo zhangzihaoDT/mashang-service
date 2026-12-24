@@ -32,7 +32,7 @@ diagram-design visual rules / self_check
 
 已验证 Job 结果生成的研究报告使用自有组件。两个上市复盘契约直接调用 `support.reports.launch_comparison`，见 [上市复盘](../launch-review/SKILL.md)。默认单文件 HTML + 内联 SVG + 内部 Chart Spec JSON。先看 JSON 回执的业务状态、warnings、layout，异常再检查画面。无分享要求时不导出 PNG。
 
-单图已有 Chart Spec 时执行 `.venv/bin/python -m support.diagram.registry --input spec.json --output chart.svg`。独立图用 standalone，内嵌用 embedded。单指标用 kpi_comparison，版本对比用 grouped_bar，按同名选项对齐的分组排名用 grouped_ranked_bar，配置偏好排名用 dual_ranked_bar（双列排名条形图，HTML，默认 independent 各列独立排序，同行不可相减，aligned 才可展示同名项 pp），按类别的有符号差用 diverging_bar，共享分箱用 comparison_histogram，构成用 stacked_100，阶段相对规模用 indexed_comparison_funnel，表格用 matrix_table（.html）。指标单位、分母和缺失规则见 [Diagram V2](../../support/diagram/README.md)。不在报告层实现几何。
+单图已有 Chart Spec 时执行 `.venv/bin/python -m support.diagram.registry --input spec.json --output chart.svg`。独立图用 standalone，内嵌用 embedded。单指标用 kpi_comparison，版本对比用 grouped_bar，按同名选项对齐的分组排名用 grouped_ranked_bar，配置偏好排名用 dual_ranked_bar（双列排名条形图，HTML，默认 independent 各列独立排序，同行不可相减，aligned 才可展示同名项 pp），按类别的有符号差用 diverging_bar，共享分箱用 comparison_histogram，双面板分箱频率及中位数用 faceted_frequency_distribution，构成用 stacked_100，阶段相对规模用 indexed_comparison_funnel，表格用 matrix_table（.html）。指标单位、分母和缺失规则见 [Diagram V2](../../support/diagram/README.md)。不在报告层实现几何。
 
 贡献拆解用 waterfall，二维强度分布用 heatmap。组件样例与视觉基线由 `support.diagram.gallery` 生成。仅明确要求交互时，按 Diagram V2 文档给 registry 传 --echarts-js 和本地已校验的 echarts@6.0.0。缺库时报错，禁止在线回退。
 
@@ -64,6 +64,7 @@ diagram-design visual rules / self_check
 | 一个指标在**真实日期/月份时间轴**上的观测趋势（如月度销量、价格、渗透率、订单） | **Trend Line（单序列时间趋势图）** | → 自有：`support.diagram.contract_chart` |
 | 多个类别的正负变化（同比、环比、百分点差、绝对增量、贡献） | **Diverging Bar（正负变化条形图）** | → 自有：`support.diagram.contract_chart` |
 | 同量纲两点数值比较，关注差距（before/after、target vs actual） | Dumbbell（数值型，bar 变体） | → 自有 `support.diagram.registry` 的 `dumbbell` |
+| 一个主值条形 + 一个辅助参照（本期为主、基期只做参照），按主值排序 | Bullet（子弹图） | → 自有 `support.diagram.registry` 的 `bullet` |
 | 单主体事件沿时间轴铺开 | Timeline | → upstream `diagram-design`（`type-timeline.md`） |
 | 其他任何类型 | 见 upstream 40 类型表 | → upstream `diagram-design` |
 

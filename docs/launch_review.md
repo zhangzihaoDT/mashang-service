@@ -37,6 +37,8 @@
 
 两个参数必填。Job 读取本地登记生产表，返回本次业务定义 SHA-256 和各表截止时间。只接受已覆盖的完整观察日。按当前属性回看历史事件，不保证能还原当日尚未回填的属性。无可确认开放时刻或用户车母集时返回 error。
 
+完整观察日的锁单事件门槛允许最多 30 分钟容差：当 `max(lock_time) >= 观察日次日 00:00 - 30 分钟` 时仍执行，实际锁单计算截至该最大 `lock_time`，并在窗口与 warnings 中披露实际截止时间；超过 30 分钟继续返回 error。
+
 外层 status=ok 后读取 summary_json。result.modules 的 launch、product、conversion、channel、delivery 合计 21 项，每项包含 status、data、reason。缺数时保留可计算项并返回 partial_success。result.profiles 单列年龄和上牌城市等级。上牌城市按 license_city 和第一财经 337 城市原始分级（granularity=official）分列一线、新一线、二线、三线、四线、五线及未知，占比以全部用户车锁单为分母。followup_context 可用于追问。使用方法见 [上市复盘 Skill](../skills/launch-review/SKILL.md)。
 
 

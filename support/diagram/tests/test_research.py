@@ -98,6 +98,34 @@ def test_bins_are_shared():
         render_chart(**s)
 
 
+def test_faceted_frequency_distribution():
+    s = chart(
+        "faceted_frequency_distribution",
+        bins=[0, 2],
+        medians=[0.5, 1.8],
+        median_unit="天",
+        sample_sizes=[120, 100],
+        x_label="等待天数",
+    )
+    svg = render_chart(**s)
+    assert svg.count('stroke-dasharray="5 4"') == 2
+    assert svg.count("中位数 0.50 天") == 1 and svg.count("中位数 1.80 天") == 1
+    assert "有效样本 n = 120" in svg and "有效样本 n = 100" in svg
+    assert "等待天数" in svg
+    s["mode"] = "embedded"
+    assert render_chart(**s, responsive=True, p2=True).count('class="rr-medium"') == 1
+    for mutate, message in (
+        (lambda x: x.pop("medians"), "one numeric median"),
+        (lambda x: x.update(bins=None), "bin lower bounds"),
+        (lambda x: x.update(medians=[-1, 1.8]), "median below first bin"),
+        (lambda x: x.update(sample_sizes=[120]), "sample size per panel"),
+    ):
+        bad = json.loads(json.dumps(s))
+        mutate(bad)
+        with pytest.raises(ValueError, match=message):
+            render_chart(**bad)
+
+
 @pytest.mark.parametrize(
     "kind", ["compare_line", "diverging_bar", "dumbbell", "kpi_comparison", "matrix_table"]
 )
@@ -123,6 +151,29 @@ def test_embedded_components(kind):
         assert "↓17.4pp" in out
     if kind == "diverging_bar":
         assert DELTA[-1] in out and DELTA[1] in out
+
+
+def test_bullet_current_bar_sort_and_baseline_reference():
+    spec = chart(
+        "bullet",
+        categories=["甲", "乙", "丙"],
+        metric=dict(unit="单", metric_type="absolute", precision=0),
+        series=[
+            dict(key="预售周", role="baseline", values=[10, None, 30]),
+            dict(key="上市周", role="current", values=[20, 100, 40]),
+        ],
+    )
+    out = render_chart(**spec)
+    root = ET.fromstring(out)
+    assert out.index(">乙<") < out.index(">丙<") < out.index(">甲<")
+    p2 = render_chart(**spec, p2=True)
+    assert p2.count('stroke="#404040" stroke-width="2"') == 3  # legend + two available baseline references
+    assert ">100 单<" in out and ">—<" not in out
+    embedded = {**spec, "mode": "embedded"}
+    assert render_chart(**embedded, responsive=True, p2=True).count('class="rr-medium"') == 1
+    spec["series"][1]["values"][1] = None
+    with pytest.raises(ValueError, match="bullet current values must be complete"):
+        render_chart(**spec)
 
 
 def test_funnel_cli(tmp_path, capsys):
@@ -214,7 +265,7 @@ def test_gallery_p2_is_scoped():
 
     legacy = render_chart(**chart())
     html = gallery_html()
-    assert html.count("<figure>") == 13
+    assert html.count("<figure>") == 15
     assert 'class="rr-medium"' in html and '--medium-h:' in html
     assert 'border-bottom:3px solid ' + P2_COLORS["series.current"] in html
     for role in ("current", "baseline"):

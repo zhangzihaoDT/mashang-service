@@ -1,5 +1,6 @@
 """Raccoon static charts. The report supplies captions and commentary only."""
 
+from bisect import bisect_right
 from hashlib import sha256
 from html import escape
 from math import ceil
@@ -232,6 +233,73 @@ def bar_rows(c):
     c.y = bottom + 30
 
 
+def bullet(c):
+    """Bullet: current is the ranked bar, baseline is a reference marker.
+
+    Sorting is deliberately owned by the chart: the main bars (current)
+    determine category order. Baseline values are rendered as vertical
+    reference marks, never as a second bar or as zero-filled values.
+    """
+    s, m = c.s, c.s.metric
+    current = next(r for r in s.series if r["role"] == "current")
+    baseline = next(r for r in s.series if r["role"] == "baseline")
+    order = sorted(range(len(s.categories)), key=lambda i: (-current["values"][i], i))
+    names = [s.categories[i] for i in order]
+    values = [current["values"][i] for i in order]
+    refs = [baseline["values"][i] for i in order]
+
+    # A filled swatch means "bar"; a vertical mark means "reference only".
+    c.y += 24
+    x = 16
+    c.rect(x, c.y - 10, 16, 10, c.series["current"])
+    current_label = current["key"] + " · 条形"
+    c.text(x + 24, c.y, current_label, "legend")
+    x += 24 + _rough_width(current_label, 13) + 24
+    c.rule(x, c.y - 13, x, c.y + 2, c.theme.ink_strong, 2)
+    c.text(x + 10, c.y, baseline["key"] + " · 参照", "legend")
+    c.y += 14
+
+    peak = max((v for v in [*values, *refs] if v is not None), default=1) or 1
+    step = nice_step(peak, 4)
+    count = ceil(peak / step) or 1
+    high = step * count
+    narrow = c.width < 500
+    label_w = max(_rough_width(name, 14) for name in names) + 32
+    left = 14 if narrow else max(84, label_w)
+    right = c.width - (78 if narrow else 116)
+    require(right - left >= 150, "labels too wide, select a wider layout")
+    zero = left
+    scale = (right - zero) / high
+    spacing = 68 if narrow else 44
+    top = c.y + 16
+    bottom = top + spacing * len(names)
+
+    for i in range(count + 1):
+        if narrow and i not in (0, count):
+            continue
+        tx = zero + scale * i * step
+        c.rule(tx, top, tx, bottom, c.theme.rule if i else c.theme.ink_strong)
+        c.text(tx, bottom + 22, number(i * step, "", m.precision).removesuffix(".0"), "tick", "middle")
+    c.text(right + 30, bottom + 22, m.unit, "tick")
+
+    bar_h = 18 if c.p2 else 14
+    for i, name in enumerate(names):
+        y = top + (i + 0.5) * spacing
+        if narrow:
+            c.text(12, y - spacing / 2 + 15, name)
+            y += 12
+        else:
+            c.text(12, y + 5, name)
+        value = values[i]
+        c.rect(zero, y - bar_h / 2, value * scale, bar_h, c.series["current"])
+        ref = refs[i]
+        if ref is not None:
+            rx = zero + ref * scale
+            c.rule(rx, y - bar_h / 2 - 4, rx, y + bar_h / 2 + 4, c.theme.ink_strong, 2)
+        c.text(zero + value * scale + 8, y + 5, m.format(value), "value", "start", c.theme.ink_strong)
+    c.y = bottom + 30
+
+
 def kpi(c):
     s = c.s
     b, a = next(s.pair())
@@ -259,6 +327,79 @@ def kpi(c):
         color=None if c.p2 else delta_color(delta or 0, s.color_mode, s.better),
     )
     c.y += 74
+
+
+def faceted_frequency_distribution(c):
+    """Two equal-scale frequency panels, with an optional median marker in each."""
+    s, m = c.s, c.s.metric
+    peak = max((v for r in s.series for v in r["values"] if v is not None), default=0) or 1
+    step = nice_step(peak, 4)
+    count = max(1, ceil(peak / step))
+    high = step * count
+    wide = c.width >= 900
+    margin = 16
+    gap = 24 if wide else 16
+    panel_w = (c.width - 2 * margin - gap) / 2 if wide else c.width - 2 * margin
+    top = c.y + 10
+    plot_h = 150 if wide else 128
+    header = 64
+    footer = 52
+    panel_h = header + plot_h + footer
+    for i, r in enumerate(s.series):
+        x0 = margin if wide else margin
+        panel_top = top if wide else top + i * (panel_h + gap)
+        if wide:
+            x0 = margin + i * (panel_w + gap)
+        c.text(x0, panel_top + 20, r["key"], "title")
+        if s.sample_sizes is not None:
+            c.text(
+                x0 + panel_w,
+                panel_top + 20,
+                f'有效样本 n = {number(s.sample_sizes[i], "", 0)}',
+                "note",
+                "end",
+            )
+        c.text(x0, panel_top + 44, f"各箱占比（{m.unit}）", "note")
+        plot_top = panel_top + header
+        plot_left = x0 + 38
+        plot_right = x0 + panel_w - 4
+        slot = (plot_right - plot_left) / len(s.categories)
+        bottom = plot_top + plot_h
+        for j in range(count + 1):
+            value = j * step
+            y = bottom - value / high * plot_h
+            c.rule(plot_left, y, plot_right, y, c.theme.rule if j else c.theme.rule_solid, 1)
+            tick = number(value, "", m.precision).removesuffix(".0")
+            c.text(plot_left - 8, y + 4, tick + m.unit, "tick", "end")
+        for j, value in enumerate(r["values"]):
+            center = plot_left + (j + 0.5) * slot
+            bar_w = min(slot * (0.72 if c.p2 else 0.80), 44 if wide else 30)
+            height = value / high * plot_h
+            c.rect(center - bar_w / 2, bottom - height, bar_w, height, c.series[r["role"]])
+            c.text(center, bottom - height - 6, m.format(value), "tick", "middle")
+            label = s.categories[j]
+            if c.width < 500 and label.endswith(" 天"):
+                label = label[:-2]
+            c.text(center, bottom + 21, label, "tick", "middle")
+        if s.x_label:
+            c.text((plot_left + plot_right) / 2, bottom + 43, s.x_label, "note", "middle")
+        median = s.medians[i]
+        if median is not None:
+            idx = min(max(bisect_right(s.bins, median) - 1, 0), len(s.categories) - 1)
+            low = s.bins[idx]
+            upper = s.bins[idx + 1] if idx + 1 < len(s.bins) else None
+            frac = (median - low) / (upper - low) if upper is not None and upper > low else 0.5
+            frac = min(max(frac, 0), 1)
+            x = plot_left + (idx + frac) * slot
+            c.parts.append(
+                f'<line x1="{x:g}" y1="{plot_top - 2:g}" x2="{x:g}" y2="{bottom:g}" '
+                f'stroke="{c.series[r["role"]]}" stroke-width="1.5" stroke-dasharray="5 4"/>'
+            )
+            label = f"中位数 {number(median, s.median_unit, 2)}"
+            text_w = _rough_width(label, 12)
+            label_x = min(max(x, x0 + text_w / 2 + 4), x0 + panel_w - text_w / 2 - 4)
+            c.text(label_x, plot_top - 8, label, "note", "middle")
+    c.y = top + (panel_h if wide else 2 * panel_h + gap) + 10
 
 
 def stacked(c):
